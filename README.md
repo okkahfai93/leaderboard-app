@@ -11,7 +11,7 @@ The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796
 - React 18 + Vite + TypeScript
 - Tailwind CSS + shadcn-style Radix primitives
 - SWR for data fetching and focus/interval revalidation
-- Supabase Postgres, Auth (email magic link), and RLS
+- Supabase Postgres, Auth (email magic link plus name-only guest sessions), and RLS
 - Cloudflare Pages for the static SPA
 
 ## Quick start
@@ -63,6 +63,15 @@ The currently linked pilot project is configured for the project owner's account
 - Hosted projects use Supabase's built-in SMTP by default. It is rate-limited and sometimes spam-filtered; add custom SMTP (for example Resend) before the pilot if deliverability is a risk.
 - Add every deployed origin to **Authentication → URL Configuration** (`site_url` and redirect allow list). The callback is `/auth/callback`.
 - This repo's local config allows `http://localhost:5173/**` and `http://127.0.0.1:5173/**`. Add the Cloudflare Pages URL before deploying.
+
+### Guest join
+
+The public join QR opens a name-only guest option first. Guest entry uses Supabase anonymous sign-ins, so no email is collected:
+
+- Local config enables `auth.enable_anonymous_sign_ins`.
+- Hosted projects must enable **Authentication → Providers → Anonymous sign-ins**.
+- Anonymous guests use the `authenticated` database role, so existing RLS and RPCs apply unchanged.
+- A guest session is stored on that device. OAuth/email claiming and merge are still out of scope, so guests who need a portable identity should use the email link instead.
 
 ## Commands
 
@@ -144,7 +153,7 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 
 | Route | Purpose |
 | --- | --- |
-| `/join/:slug` | Public join page, magic-link request |
+| `/join/:slug` | Public join page: name-only guest join or magic-link request |
 | `/login`, `/auth/callback` | Magic-link sign-in and callback |
 | `/leaderboard` | Seasonal standings |
 | `/events`, `/events/:id` | Schedule and RSVP |
@@ -168,7 +177,7 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 
 ## Out of scope for this MVP
 
-No guests, claim/merge, OAuth, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, permanent event URLs, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
+No guest claiming/merge, OAuth, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, permanent event URLs, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
 
 ## Project layout
 
@@ -177,7 +186,7 @@ src/
   app/            providers, router, layouts
   components/     shared UI and shadcn-style primitives
   features/
-    auth/         magic link, callback, guards, bootstrap
+    auth/         magic link, guest join, callback, guards, bootstrap
     join/         public join page and QR
     leaderboard/  seasonal standings
     events/       schedule, detail, RSVP

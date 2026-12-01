@@ -88,7 +88,8 @@ export function AppLayout() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="normal-case tracking-normal text-muted-foreground">
-                    {session.user.email}
+                    {session.user.email ??
+                      (session.user.is_anonymous ? "Guest session · this device" : "Member")}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>

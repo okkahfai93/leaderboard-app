@@ -55,8 +55,8 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
                 <DialogHeader>
                   <DialogTitle>Scan to join</DialogTitle>
                   <DialogDescription>
-                    Point a phone camera at this code. The page collects an email and sends a
-                    per-person magic link.
+                    Point a phone camera at this code. The page defaults to name-only guest join,
+                    with an optional email magic link for members.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="mx-auto rounded-2xl bg-white p-4">
@@ -87,8 +87,8 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
         <DialogHeader>
           <DialogTitle>Public join QR · {name}</DialogTitle>
           <DialogDescription>
-            Print this or share the link. It stays valid for the pilot and never embeds a secret or
-            guest token.
+            Print this or share the link. People can join as a guest with just a name, or request an
+            email magic link. It never embeds a secret or guest token.
           </DialogDescription>
         </DialogHeader>
         <div className="mx-auto rounded-2xl bg-white p-4">

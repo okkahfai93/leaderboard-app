@@ -1,10 +1,12 @@
 import { Link, useParams } from "react-router-dom";
 import { CalendarDays, UserPlus } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { Logo } from "@/components/Logo";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FullPageSpinner } from "@/components/States";
 import { useSettings } from "@/lib/api";
@@ -107,8 +109,10 @@ export function JoinPage() {
           <div className="surface-muted flex gap-3 p-3.5">
             <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <div>
-              <p className="text-sm font-semibold">Email only</p>
-              <p className="text-xs text-muted-foreground">A magic link signs you in. No password to remember.</p>
+              <p className="text-sm font-semibold">Name or email</p>
+              <p className="text-xs text-muted-foreground">
+                Join the QR with just a name, or use an email magic link for other devices.
+              </p>
             </div>
           </div>
         </div>
@@ -122,8 +126,22 @@ export function JoinPage() {
           <div className="space-y-1.5">
             <p className="eyebrow">Join {settings.name}</p>
             <h2 className="font-display text-2xl font-semibold">Make your character</h2>
+            <p className="text-sm text-muted-foreground">
+              Guest join takes a name only. Email is optional and keeps the profile portable.
+            </p>
           </div>
-          <MagicLinkForm submitLabel="Join and send link" />
+          <Tabs defaultValue="guest">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="guest">Name only</TabsTrigger>
+              <TabsTrigger value="email">Email link</TabsTrigger>
+            </TabsList>
+            <TabsContent value="guest" className="space-y-4">
+              <GuestJoinForm submitLabel="Join with my name" />
+            </TabsContent>
+            <TabsContent value="email" className="space-y-4">
+              <MagicLinkForm submitLabel="Join and send link" />
+            </TabsContent>
+          </Tabs>
           <p className="text-center text-xs text-muted-foreground">
             Already a member?{" "}
             <Link to="/login" className="text-amber-300 underline-offset-4 hover:underline">

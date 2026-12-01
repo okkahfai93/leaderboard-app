@@ -1,9 +1,12 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("public shell", () => {
-  test("join page asks for an email and does not require a token", async ({ page }) => {
+  test("join page defaults to name-only guest join and still offers email", async ({ page }) => {
     await page.goto("/join/community-quest");
     await expect(page.getByRole("heading", { name: /Join Community Quest/i })).toBeVisible();
+    await expect(page.getByLabel("Your name")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Join with my name/i })).toBeVisible();
+    await page.getByRole("tab", { name: /Email link/i }).click();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByRole("button", { name: /Join and send link/i })).toBeVisible();
   });

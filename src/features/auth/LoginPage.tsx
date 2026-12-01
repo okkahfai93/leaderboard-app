@@ -55,13 +55,14 @@ export function LoginPage() {
             <p className="eyebrow">Member sign in</p>
             <h2 className="font-display text-2xl font-semibold">Enter the quest</h2>
             <p className="text-sm text-muted-foreground">
-              Use the email you joined with. We will send a magic link.
+              Use the email you joined with. We will send a magic link. Guest profiles joined by name
+              stay on the device they were created on.
             </p>
           </div>
           <MagicLinkForm />
           <div className="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-            Email only. No passwords, OAuth, or guest profiles in this pilot.
+            No passwords. Email uses a magic link; guests enter from the QR join page with a name.
           </div>
           <Button asChild variant="ghost" size="sm" className="w-full">
             <Link to={`/join/${settings?.slug ?? config.communitySlug}`}>
