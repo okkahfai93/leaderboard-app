@@ -1,24 +1,60 @@
 # Product Requirements Document (PRD)
 
-## Community Leaderboard
+## Community Quest
 
 | Field | Value |
 | --- | --- |
-| Product | Community Leaderboard |
+| Product | Community Quest |
 | Document type | Product Requirements Document |
-| Version | 1.1 |
+| Version | 1.2 |
 | Status | Draft for review |
 | Date | 2026-12-02 |
 | Owners | Product + Community Operations |
-| Supporting documents | [Project Proposal](../.kilo/plans/1796118362787-community-leaderboard-proposal.md), [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
+| Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot implementation](../README.md), [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
 
 ---
 
 ## 1. Purpose
 
-This PRD defines the product requirements for a community leaderboard web application that increases member engagement through seasonal points, events, tournaments, and recognition. It translates the project proposal into testable requirements, user journeys, release scopes, and acceptance criteria.
+This PRD defines the product requirements for a community progression web application that increases member engagement through seasonal points, events, tournaments, and recognition. It translates the product narrative into testable requirements, user journeys, release scopes, and acceptance criteria.
 
-The document is the source of truth for **what** the product must do. The supporting proposal covers **how** it will be built (React, Vite, SWR, Zustand, Supabase, PostgreSQL, RLS, Realtime) and the proposed data model.
+The document is the source of truth for **what** the product must do. The [Adventure Progression Design](ADVENTURE_PROGRESSION.md) covers progression rules; the [Avatar and Visual Progression](AVATAR_ART.md) covers the visual system; the [root README](../README.md) and [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) cover what is built today.
+
+**Document precedence:** PRD for required behavior and scope, Adventure Progression Design for progression mechanics, Avatar and Visual Progression for art and avatar behavior, root README for as-built behavior. The PRD's full product scope is broader than the current pilot; see the [documentation index](README.md) for the current build status.
+
+### 1.1 Product summary
+
+> **The idea in one sentence:** Give every member a character sheet that grows as they take part — points raise their level, different activities build different stats, and their avatar visibly evolves as they develop — so progress feels personal, not just competitive.
+
+The original leaderboard answers "where do I stand?" Community Quest keeps the seasonal leaderboard but changes the feeling: instead of a single number that only moves against other people, each member grows a **character**. Every event earns points and feeds one or more stats. Sports and physical activities build **Strength**. Hands-on and agility-based activities build **Dexterity**. Board games, puzzles, and strategy build **Intelligence**. Community, service, and social activities build **Charisma**. Points raise the member's level; levels and stats unlock stages, badges, titles, and visible avatar changes.
+
+The primary loop is personal: *"I showed up, I grew, and I can see it."* That loop works even for members who will never top the table. The leaderboard remains one view among several. Underneath the game layer, the same app handles permanent shareable links and QR codes, guest access with later account claiming, live standings, event RSVP, attendance check-in, post-event feedback, announcements, tournament brackets and match scoring, and casual game-night scoring.
+
+Gamification is optional. **Adventure Mode** can be switched off for a plain experience — attendance, organizing, points, and the leaderboard still work without stats, levels, or avatars. Progression keeps tracking behind the scenes, so turning it back on reveals current growth.
+
+### 1.2 Why character progression
+
+The original leaderboard is strong, but ranking is zero-sum. For every member who rises, someone else falls. Members who join late, or who are not naturally competitive, can feel permanently behind and disengage. A character-progression model changes the psychology:
+
+- **Growth instead of comparison.** A member can always earn points and raise a stat, regardless of where they rank.
+- **Identity instead of a number.** "I'm the person who grows Charisma" is a stronger reason to return than "I'm 34th this season."
+- **Visible reward.** An avatar that changes shape gives progress a face, which is more memorable than a points total.
+- **Many valid paths.** A volunteer, a board-game regular, and a sports competitor each have a stat to build and a look to earn.
+- **Friendlier onboarding.** New members start at Level 1 with a clear path forward, not at the bottom of a table full of veterans.
+
+The two directions are not mutually exclusive. Community Quest runs a seasonal leaderboard underneath, so the competitive surface is preserved while the growth loop does the retention work.
+
+### 1.3 Pilot ask
+
+To test the idea without committing to the full system, the pilot asks for:
+
+1. **Approval to proceed** with one pilot season using a representative set of events.
+2. **A small pilot group** of organizers and members for honest feedback, ideally including one group that runs in Standard Mode.
+3. **A season owner** to choose the mode, stat mapping, point values, and evolution thresholds.
+4. **Time from the artist/designer** to define the final progression designs and supply image assets, with placeholder art used until those assets are ready.
+5. **A review at season end** against the objectives in this PRD, compared alongside the original leaderboard results.
+
+The pilot question is simple: **does personal character growth bring people back more reliably than a shared scoreboard alone — and does the choice of mode help each group get the experience it actually wants?**
 
 ---
 
@@ -31,7 +67,7 @@ Community participation today is often invisible between events. Members who att
 3. **Operations do not scale.** Manual spreadsheets create errors, disputes, and duplicated work for organizers.
 4. **Momentum decays.** Without seasons, early joiners dominate permanently and there is no recurring moment to re-engage lapsed members.
 
-The Community Leaderboard addresses these problems with a transparent points system, seasonal resets, organizer tooling, and a member-facing history of achievements.
+The Community Quest model addresses these problems with a transparent points system, seasonal resets, organizer tooling, and a member-facing history of achievements.
 
 ### 2.1 Product Vision
 
@@ -95,7 +131,48 @@ The following are explicitly out of scope for the initial releases:
 - Full tournament bracket automation for every format at launch.
 - Automated anti-cheat detection beyond rule limits and audit review.
 - Account-wide mechanical progression, stat-based matchmaking, or level-based team balancing.
-- Public anonymous leaderboards at launch (assumption; see Section 16).
+- Anonymous participation or editing; public read-only boards are in scope (see Section 7.16).
+
+### 3.4 Value by audience
+
+**Members**
+
+- A character that is theirs: stats, titles, badges, and an avatar that reflects their journey.
+- A plain mode when preferred; participation and the leaderboard still work, and progress keeps tracking quietly.
+- One link to share: a permanent group or event URL with a QR code that works on posters and phones.
+- No account needed to start: guest entry by magic link, with the option to claim the profile later without losing standing.
+- Live, big-screen standings, with a projector mode for events.
+- Easy event participation: RSVP, waitlists, calendar links, and reminders in one place.
+- Visible attendance history across casual and competitive play.
+- Post-event feedback that helps organizers improve.
+- Announcements, news, events, results, and milestones in a single feed.
+- Competition for every level: structured tournaments and casual game-night scoring.
+- Recognition beyond the podium: volunteering and helping are first-class ways to grow.
+- Moments to share: level-ups, evolutions, and titles.
+
+**Organizers**
+
+- A participation model that is easy to explain: "Every event gives points; different events grow different stats."
+- A choice of modes, with Adventure Mode off per member or as a group default without pausing progression.
+- Permanent shareable links and QR codes with rename-safe redirects.
+- Guest onboarding that converts: magic-link entry now, OAuth claim later, without losing scores or history.
+- Event operations in one place: RSVP, waitlists, check-in, attendance, and feedback.
+- Targeted, pinnable announcements with scheduling and acknowledgement tracking.
+- Tournament formats, match scoring, and casual game scoring on one results engine.
+- Configurable stat mapping and point values.
+- Automatic computation: award points once; levels, stats, and evolution are derived.
+- Correction tools that reverse an award or result with a reason while keeping history intact.
+- A dashboard of what needs attention: unpublished results, pending corrections, low feedback response, and upcoming events.
+- Insight into which activities grow engagement and which stats members pursue.
+
+### 3.5 What makes this different
+
+- **It rewards growth, not just rank.** The leaderboard answers "who is winning?" Community Quest also answers "who am I becoming?"
+- **It gives every activity a home.** Sports build Strength, games build Intelligence, service builds Charisma; no contribution is a side category.
+- **It makes progress visible.** A character visibly growing stronger, sharper, or more connected is concrete and emotional.
+- **It is fair to late joiners.** Retired character growth is permanent, but seasonal competition always resets.
+- **It creates identity and conversation.** "My Charisma build" and "I finally awakened" are social statements a scoreboard alone rarely produces.
+- **It does not force the game.** A group that only wants attendance, organizing, points, and a leaderboard can turn Adventure Mode off and get exactly that.
 
 ---
 
@@ -295,12 +372,17 @@ Profile fields:
 | EVT-06 | Events can be filtered by season, type, status, and date. | P1 | Filters update results without full page reload and preserve state on navigation. |
 | EVT-07 | Organizers can bulk import participants from CSV. | P1 | Valid rows are imported; invalid rows are reported with row-level errors. |
 | EVT-08 | Events expose a shareable public detail page for published events. | P2 | Link opens the event detail without requiring staff access; private events remain protected. |
+| EVT-09 | Full events can use a waitlist that automatically promotes the next member on cancellation. | P1 | Joining a full event places the member on the waitlist; cancellation promotes the next member and notifies them. |
+| EVT-10 | Members can submit post-event feedback with a rating and optional quick tags or comments. | P1 | Feedback is accepted only for completed events and responses can be limited to one per member per event. |
+| EVT-11 | Organizers can review feedback response rates, averages, and trends, and moderate comments. | P2 | Organizer view reconciles with submitted feedback; hidden comments are removed from member view and the action is audited. |
 
 Event types: `activity`, `volunteer`, `tournament`, `social`, `challenge`.
 
 Participant statuses: `registered`, `checked_in`, `completed`, `no_show`, `cancelled`.
 
 Participant roles: `competitor`, `volunteer`, `judge`, `organizer`, `spectator`.
+
+Attendance supports member check-in by personal code or QR scan, or organizer check-in individually or in bulk. Walk-ins, late arrivals, partial attendance, and no-shows are supported. Attendance is what triggers participation points and stat growth, and corrections require a reason so mistakes do not become permanent.
 
 ### 7.5 Tournaments
 
@@ -313,6 +395,18 @@ Participant roles: `competitor`, `volunteer`, `judge`, `organizer`, `spectator`.
 | TRN-05 | The system generates and updates brackets for supported formats. | P1 | Generated bracket matches the participant list and seeding; organizers can override results. |
 | TRN-06 | Tournament standings and the champion are published on the tournament page and feed. | P1 | Champion and placements match recorded results; completed tournament becomes read-only. |
 | TRN-07 | Organizers can record match-level results in addition to final placements. | P2 | Match results recalculate standings and preserve an audit history. |
+
+Tournament formats:
+
+| Format | How it works | Best for | Key needs |
+| --- | --- | --- | --- |
+| **Knockout (single elimination)** | One loss eliminates a participant; winners advance through a bracket. | Fast, high-stakes events | Bracket generation, seeding, byes |
+| **Double elimination** | A participant is eliminated after two losses, with winners and losers brackets. | Fairer competitive events | Losers bracket, reset final |
+| **Round robin** | Everyone plays everyone; standings decide the winner. | Small groups, social competitions | Schedule generation, tiebreakers |
+| **Swiss system** | Players are paired by similar records each round, with no early elimination. | Larger events with limited time | Pairing logic, round count, tiebreakers |
+| **Groups then knockout** | Participants are split into groups, play round robin, then top finishers advance to a knockout stage. | Larger events that mix fair play and finals | Group assignment, advancement rules |
+
+Match scoring supports configurable win/loss, points, sets or games, timed matches, or a custom scheme. Best-of-N series, draws, forfeits, walkovers, and penalties are supported. Brackets advance automatically, standings update from results, tiebreakers are published before the event, and rescheduling or corrections keep an audit trail. Match results feed placement points and the relevant stats through the shared results engine.
 
 ### 7.6 Scoring Engine
 
@@ -371,6 +465,8 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | LDR-06 | Category leaderboards can be enabled for volunteering, tournaments, or other categories. | P2 | Category standings reconcile with category-scoped awards. |
 | LDR-07 | The leaderboard handles ties deterministically. | P0 | Equal totals are ordered by podiums, events completed, earliest last award, then username. |
 | LDR-08 | The leaderboard has loading, empty, and error states. | P1 | No blank screen; retry is available on error. |
+| LDR-09 | A projector mode renders live standings in a large-type, high-contrast layout. | P1 | Projector mode uses the same standings data as the phone view and remains readable from across a room. |
+| LDR-10 | Live standings degrade gracefully when realtime is unavailable. | P0 | The surface shows a reconnecting state, falls back to polling, and recovers without a full page reload. |
 
 ### 7.8 Historical Archives
 
@@ -392,6 +488,18 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | ACH-05 | Badges are displayed on profiles, event context, and season recaps. | P1 | Badge display is consistent across surfaces. |
 | ACH-06 | Achievements can be scoped to a season/character or to the account. | P1 | Seasonal achievements freeze on character retirement; account achievements persist across seasons. |
 
+Badge families (initial catalog; names and criteria are editable):
+
+| Family | Examples |
+| --- | --- |
+| **Onboarding** | First Step (first event), First Level-Up |
+| **Pillar mastery** | Iron Bound (Strength), Quick Study (Dexterity), Deep Thinker (Intelligence), Connector (Charisma) |
+| **Participation** | Three in a Row, Season Regular, Ten Events |
+| **Competition** | First Podium, Tournament Champion, Giant Slayer |
+| **Community** | Welcome Wagon (mentored a newcomer), Reliable (volunteered repeatedly), Hall Keeper (organized events) |
+| **Seasonal** | Season Champion, Most Improved, Pillar of the Season |
+| **Evolution** | Adept, Veteran, Champion, Awakened |
+
 ### 7.10 Feed and Notifications
 
 | ID | Requirement | Priority | Acceptance criteria |
@@ -402,6 +510,11 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | FEED-04 | Members receive in-app notifications for registrations, schedule changes, results, disputes, and badges. | P1 | Notification center shows unread count and read state. |
 | FEED-05 | Members can control notification preferences. | P2 | Preferences persist and are respected for supported channels. |
 | FEED-06 | Results and announcements can be delivered to Discord or Slack. | P3 | Integration posts configured events to the selected channel. |
+| FEED-07 | Organizers can target, pin, schedule, and expire announcements by group, event, or whole community. | P1 | Targeted posts appear only to the intended audience; pinned and scheduled posts follow their configured window. |
+| FEED-08 | Organizers can require read or acknowledgement tracking on critical announcements. | P2 | Acknowledgement state is recorded per member and summarized for organizers. |
+| FEED-09 | Comments and reactions can be enabled per announcement, with moderation. | P2 | Disabled posts hide the interaction surface; moderated content is hidden from members and audited. |
+
+Announcements are informational and do not award points. A single feed combines announcements, upcoming events, published results, and badge or level-up moments. Posts support text, images, links, and an optional linked event. Moderators can edit, hide, expire, and audit posts.
 
 ### 7.11 Organizer Console
 
@@ -464,6 +577,8 @@ Adventure Mode is an optional display layer over the same award ledger. It never
 | ADV-13 | Stat gain applies diminishing returns and a per-event-type season cap. | P1 | Repeated event types stop granting stats after the configured cap; points continue to accrue. |
 | ADV-14 | Penalties and revocations do not reduce stats or level below earned values. | P1 | A no-show reduces season points only; revocation reverses the original delta and clamps at zero. |
 | ADV-15 | Guest claims and season reopenings preserve or version retired snapshots. | P2 | Merged awards recompute stats from the ledger; a reopened season creates a new snapshot version or an audited correction. |
+| ADV-16 | Avatars are generated deterministically from a stored seed and a designer-controlled part set. | P1 | The same character always renders the same look; regenerating from the seed is stable and cached. |
+| ADV-17 | The avatar system accepts final art through a stable asset contract without client code changes. | P1 | Stage and stat assets resolve by naming convention; placeholder assets can be swapped for final art without a schema or route change. |
 
 Default stat mapping (seeded and editable):
 
@@ -481,6 +596,7 @@ Default progression parameters (seeded and editable):
 
 | Parameter | Default |
 | --- | --- |
+| Starting stat value | 5 in each stat |
 | Conversion rate | 0.25 stat points per point |
 | Primary stat weight | 1.0 |
 | Secondary stat weight | 0.4 |
@@ -499,6 +615,52 @@ Progression rules:
 - No stat or level may grant points, bonuses, matchmaking priority, or event eligibility.
 - Career stats are derived by summing character snapshots and the active character; no separate career progression engine is maintained.
 
+Avatar stages, stat-driven visual variants, and the asset contract are specified in [Avatar and Visual Progression](AVATAR_ART.md).
+
+### 7.16 Sharing, Guest Access, and Public Links
+
+Public sharing is a first-class surface, not a marketing afterthought. Public pages expose read-only data only; participation, private profile data, and awards require authentication.
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| SHARE-01 | Every group and event has a stable public URL with a human-readable slug. | P1 | The URL resolves for published public content and remains stable across renames. |
+| SHARE-02 | Owners can change a slug; old slugs redirect permanently to the new slug. | P1 | A renamed group or event returns a 301 to the current slug, and previously shared links continue to work. |
+| SHARE-03 | Public boards, event standings, and schedules are readable without login when marked public. | P1 | Anonymous visitors see only published public data and no private profile fields. |
+| SHARE-04 | A Share action copies the permanent link and displays a QR code beside it. | P1 | The copied link and QR encode the same stable URL. |
+| SHARE-05 | The system supports a public read-only QR and a short-lived guest-join QR. | P1 | The public QR exposes public data only; the guest-join QR carries a single-use token and cannot be reused. |
+| SHARE-06 | QR images can be downloaded as PNG or SVG with an optional printed caption. | P2 | The downloaded image renders correctly at print scale and includes the configured caption. |
+| SHARE-07 | Custom-domain vanity URLs can be configured where available. | P2 | A vanity URL resolves to the same public board and is used by generated QR codes. |
+| GUEST-01 | A guest can enter a group through a magic link without creating a password. | P1 | The link creates or restores a guest identity scoped to the group and redirects to the group page. |
+| GUEST-02 | Guest profiles are first-class, flagged records linked to a claimable slot. | P1 | Guest attendance, scores, and standing persist across sessions and are visible to organizers. |
+| GUEST-03 | A guest can claim the profile later with an OAuth provider. | P1 | Claiming moves guest awards and history to the authenticated profile without re-registration. |
+| GUEST-04 | Claim collisions merge by default without deleting scores. | P1 | Scores are repointed, aliases are preserved, standings are recomputed, and the member can confirm ambiguous merges. |
+| GUEST-05 | Guest and claim tokens are short-lived, single-use, rate-limited, and re-issuable. | P1 | Expired, reused, or rate-limited tokens are rejected; re-issue creates a new token without exposing the old one. |
+| GUEST-06 | Claiming is optional; a guest can keep participating without an account. | P1 | No core guest flow requires OAuth or a claimed profile. |
+
+### 7.17 Casual Game Scoring
+
+Casual game sessions use the same award ledger and stat mapping as structured events. They are not a separate scoring system.
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| GAME-01 | Organizers can define a game with configurable scoring rules. | P2 | A game saves its rule set and can be reused across sessions. |
+| GAME-02 | Organizers can enter results for a single session or a full game night. | P2 | Bulk entry validates all rows before publishing and reports row-level errors. |
+| GAME-03 | Sessions produce per-game and session standings. | P2 | Standings reconcile with session results and the shared point ledger. |
+| GAME-04 | Games can use house rules, handicaps, or team scoring where configured. | P2 | Configured variants are applied consistently and shown on the session view. |
+| GAME-05 | Casual participation awards points, with a smaller optional winner bonus. | P2 | Participation is primary; winner bonuses stay within the per-event secondary cap. |
+| GAME-06 | Casual results feed the same stats, history, and leaderboard as other events. | P2 | A casual result appears in the member's award history and changes the same character stats as an equivalent event award. |
+
+### 7.18 Titles
+
+Titles are earned labels that express identity. They are distinct from badges and do not grant mechanical power.
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| TITLE-01 | The system maintains a title catalog with account or season scope and award criteria. | P1 | A title resolves to its scope and criteria and cannot be equipped by a member who has not earned it. |
+| TITLE-02 | Retired characters receive a season label and a retired title at season close. | P1 | Every participant receives at least an `S1 Adventurer`-style title; higher titles follow published rules. |
+| TITLE-03 | Members can equip an owned cosmetic title on their active profile. | P2 | Equipping changes only the displayed label and never points, stats, level, or eligibility. |
+| TITLE-04 | Title creation, award, and revocation record the actor in the audit log. | P1 | Every title mutation has an actor, timestamp, and target; members cannot grant themselves titles. |
+
 ---
 
 ## 8. Information Architecture and Key Screens
@@ -506,15 +668,17 @@ Progression rules:
 ### 8.1 Navigation
 
 - **Home / Season hub** — active season summary, personal rank, upcoming events, feed.
-- **Leaderboard** — full standings, search, tiebreaker explanation.
-- **Events** — list and detail; registration and participants.
+- **Leaderboard** — full standings, search, tiebreaker explanation, projector mode.
+- **Events** — list and detail; registration, participants, waitlist, and post-event feedback.
 - **Tournaments** — list, detail, standings, bracket.
+- **Games** — casual session scoring, per-game rules, and session standings.
+- **Public group and event pages** — stable share URL, read-only board, and QR code.
 - **Archives** — completed seasons and personal history.
-- **Profile** — personal or member profile, badges, history, and Adventure Mode setting.
+- **Profile** — personal or member profile, badges, titles, history, and Adventure Mode setting.
 - **Character / Legacy** — active character sheet, stats, stage, retired characters, and season cards.
 - **Notifications** — in-app notification center.
-- **Organizer** — dashboard, seasons, events, tournaments, scoring rules, results, disputes, audit.
-- **Admin** — roles, settings, integrations, audit.
+- **Organizer** — dashboard, seasons, events, tournaments, games, scoring rules, results, feedback, disputes, audit.
+- **Admin** — roles, settings, integrations, sharing configuration, audit.
 
 ### 8.2 Key Screens
 
@@ -538,6 +702,10 @@ Progression rules:
 | Results entry | Organizers | Participant rows, placements, points preview, publish | P0 |
 | Dispute queue | Staff | Filters, context, resolution actions | P1 |
 | Admin roles | Admins | Member search, role assignment, audit | P0 |
+| Public group / event | Visitors | Read-only schedule or standings, Share action, QR | P1 |
+| Event feedback | Members | Rating, quick tags, optional comment | P1 |
+| Game session | Members / organizers | Game rules, score entry, session standings | P2 |
+| Projector board | Event audience | Large-type live standings, reconnect state | P1 |
 
 ### 8.3 Empty, Loading, and Error States
 
@@ -595,7 +763,7 @@ Every data surface must define:
 
 ## 10. Data Requirements
 
-The detailed schema and RLS policies are defined in the supporting project proposal. The PRD requires the following capabilities:
+The detailed schema is defined in the [Adventure Progression Design](ADVENTURE_PROGRESSION.md) and the [diagrams](diagrams/entity-relationship.md); the current pilot schema lives in `supabase/migrations/`. The PRD requires the following capabilities:
 
 | Data domain | Requirement |
 | --- | --- |
@@ -612,7 +780,12 @@ The detailed schema and RLS policies are defined in the supporting project propo
 | Standings | Derived read model for fast leaderboard queries. |
 | Archives | Immutable final standings written at season close. |
 | Achievements | Badge catalog and member awards, optionally season-scoped. |
+| Titles | Title catalog, account or season scope, unlock rules, and equipped title. |
 | Legacy | Retired character snapshots, persistent account badges and titles, and derived career totals. |
+| Sharing | Stable group and event slugs, redirect history, public visibility, and QR metadata. |
+| Guests | Guest profiles, claim state, magic-link tokens, and merge aliases. |
+| Feedback | Per-member event ratings, tags, moderated comments, and organizer aggregates. |
+| Games | Game definitions, session results, house rules, and per-game standings. |
 | Audit | Append-only log of staff and system actions. |
 | Disputes | Member-raised issues with status, resolution, and audit context. |
 | Notifications | Per-member in-app notifications with read state. |
@@ -673,6 +846,15 @@ Data rules:
 | `character_retired` | Season close retires a character | `character_id`, `season_id`, `final_level`, `final_rank` |
 | `retired_character_viewed` | Member opens a retired character | `character_id`, `season_id`, `surface` |
 | `season_card_viewed` | Member opens a Standard Mode Season Card | `season_id`, `surface` |
+| `share_link_copied` | Member copies a public group or event link | `target_type`, `target_id`, `surface` |
+| `qr_downloaded` | Member or organizer downloads a QR image | `target_type`, `target_id`, `format` |
+| `public_board_viewed` | Anonymous or signed-in visitor opens a public board | `target_type`, `target_id`, `surface` |
+| `guest_joined` | Guest enters through a magic link | `group_id`, `source` |
+| `guest_claimed` | Guest claims a profile | `group_id`, `provider`, `merge` |
+| `event_feedback_submitted` | Member submits event feedback | `event_id`, `rating`, `has_comment`, `season_id` |
+| `announcement_acknowledged` | Member acknowledges a critical announcement | `announcement_id`, `season_id` |
+| `game_session_published` | Organizer publishes a casual game session | `event_id`, `game_id`, `participant_count`, `season_id` |
+| `projector_mode_opened` | Projector board is opened | `season_id`, `event_id` |
 | `dispute_submitted` | Member submits dispute | `event_id`, `award_id`, `category` |
 | `dispute_resolved` | Staff resolves dispute | `dispute_id`, `resolution` |
 | `season_archived` | Season close completes | `season_id`, `participant_count` |
@@ -684,13 +866,15 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 
 ## 13. Release Plan
 
+The current codebase implements the focused pilot MVP defined in the [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) and the [root README](../README.md): one community, one-week season, magic-link auth, event types and stat mappings, events and RSVP, attendance awards, points, stats, derived level, Novice/Apprentice stages, the Adventure Mode toggle, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
+
 ### 13.1 Release 1 — MVP
 
-**Objective:** Run a real pilot season end to end with structured events, configurable basic scoring, and a live leaderboard.
+**Objective:** Run a real pilot season end to end with structured events, configurable basic scoring, the progression core, and a live leaderboard.
 
 **Scope (P0):**
 
-- Auth and onboarding with one OAuth provider plus magic link.
+- Auth and onboarding with magic link; at least one OAuth provider may be added in the same release if guest claiming is included.
 - Profiles with season totals and edit controls.
 - Seasonal lifecycle: create, activate, close.
 - Event creation, publishing, registration, check-in, and completion.
@@ -701,6 +885,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - Role-based access control for member, moderator, organizer, admin.
 - Organizer console for seasons, events, participants, rules, and results.
 - Audit log for awards and role changes.
+- Progression core: seasonal character, points-derived stats and level, Novice/Apprentice stages, Adventure Mode toggle, and retirement into Character and Season Cards.
 
 **Exit criteria:**
 
@@ -709,6 +894,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - Duplicate submissions are rejected.
 - RLS tests pass for all roles.
 - Leaderboard performance target is met under load.
+- Adventure Mode and Standard Mode pilot members complete a season with identical points and retired-character history.
 
 ### 13.2 Release 2 — Full Launch
 
@@ -726,7 +912,12 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - Bulk CSV participant import.
 - Audit search and organizer season-close checklist.
 - Analytics instrumentation for core actions.
-- Adventure Mode progression: seasonal characters, stats, derived season level, stage evolution, retirement snapshots, and Standard Mode Season Cards.
+- Advanced progression: full evolution ladder, stat-driven avatar branches, the full badge and title catalogs, seasonal recaps, and achievement celebrations.
+- Avatar asset contract and procedural generation guardrails, including designer overrides and placeholder replacement.
+- Sharing and guest access: permanent group and event URLs, slug redirects, public read-only boards, Share actions, QR codes, guest magic-link entry, and OAuth claim/merge.
+- Event operations: waitlists, post-event feedback, targeted and pinned announcements, scheduling, and acknowledgement tracking.
+- Live experience: projector mode, aggregated realtime subscriptions, debouncing, and a polling fallback.
+- Casual game scoring with configurable game rules, session standings, and the shared award ledger.
 
 **Exit criteria:**
 
@@ -734,6 +925,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - Adventure Mode and Standard Mode complete a season with identical points and retired-character history.
 - Organizers can run a multi-format tournament with bracket support.
 - Disputes resolve with full context and notification.
+- Shared links and QR codes resolve to the correct public surface; guest claims preserve history.
 - Accessibility and performance checks pass.
 - Launch checklist is signed off.
 
@@ -752,6 +944,8 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - PWA installation and offline event details.
 - Account data export.
 - Admin season reopening and integration settings.
+- Custom-domain vanity URLs.
+- Announcement comments and reactions with moderation.
 
 **Exit criteria:**
 
@@ -765,28 +959,32 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 
 ### 14.1 Assumptions
 
-- The community is a single tenant; multi-community hosting is out of scope.
-- Leaderboards are visible to authenticated members at launch; anonymous access is limited to a marketing page.
-- Points are the primary competitive metric; no matchmaking rating is needed.
+- The community is a single tenant for the pilot; multi-community hosting is out of scope for Release 1.
+- Public groups and events use stable, read-only pages. Participation, private profile data, and awards require authentication; anonymous visitors cannot edit or earn.
+- Points are the primary competitive metric; no matchmaking rating is needed. EXP is the Adventure Mode display label for points, not a separate currency or ledger.
 - A season contains multiple events, and tournaments are a specialized event type.
 - Organizers are trusted staff, and their actions are auditable and reversible.
 - The initial interface is English-only.
 - Expected initial scale is thousands of members.
 - Organizers will record tournament placements even if brackets are run externally.
 - Adventure Mode is optional; Standard Mode is fully usable without progression surfaces.
+- Progression is computed for every member regardless of display mode; the toggle changes rendered surfaces only.
 - Stats and level are cosmetic and never affect standings, tiebreakers, seeding, or eligibility.
 - Each season has one active character per member; retired characters are preserved.
-- Level is derived from positive season points, not a separate EXP ledger.
+- Level is derived from positive season points, not a separate EXP ledger, and is not a second leaderboard.
 - Retired characters do not grant mechanical power to the new character.
+- Guests are first-class, claimable profiles; claiming is optional and preserves history.
+- The current pilot is one group and a one-week season. The full product scope in this PRD is the roadmap, not the as-built scope.
 
 ### 14.2 Dependencies
 
 - Supabase project for staging and production, including Auth, PostgreSQL, Realtime, and Storage.
-- At least one OAuth provider configured.
+- At least one OAuth provider configured for guest claiming and account sign-in.
 - Frontend hosting with preview deployments.
 - Transactional email provider if email notifications are enabled.
 - Discord and/or Slack workspace access for later integrations.
 - Community operations owner to define season cadence, rules, and moderation policy.
+- A designer or art owner to define the avatar style guide, part library, and final stage assets.
 
 ### 14.3 Constraints
 
@@ -795,6 +993,8 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - All privileged writes go through SQL functions or Edge Functions.
 - Historical competition data is retained.
 - Season rules must be published before events for penalties to apply.
+- Public pages must expose only public data; guest tokens must be short-lived, single-use, and rate-limited.
+- Generated avatar output must respect the designer's style guide and reduced-motion and contrast requirements.
 
 ---
 
@@ -816,28 +1016,62 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 | Mode confusion | Medium | Visible mode indicator, progress-tracking hint in Standard Mode, and parity tests. |
 | Retirement confusion | Medium | Immutable snapshot, clear `S1`-style label, retired title, and season recap. |
 | Level becoming a power metric | Medium | Keep level cosmetic; no matchmaking, bonuses, or eligibility based on level. |
+| Visual scope creep | Medium | Layered asset system, procedural generation, and placeholders; expand hand-crafted art only after the concept is proven. |
+| Inconsistent generated art | Medium | Constrain generation to the designer's style guide, cache seeds, and allow designer overrides. |
+| Pending design work | Medium | Keep the avatar system asset-driven and design-agnostic, agree the asset contract early, and run the pilot on placeholders. |
+| Feedback abuse or low response | Medium | Moderation, optional anonymity, short tag-based forms, and a small one-time point incentive. |
+| Misleading or stale news | Medium | Moderator-only publishing, edit history, scheduling and expiry, pinning, and a single official feed. |
+| Guest link abuse | High | Single-use, short-lived tokens, email hints, rate limits, re-issue flow, and no sensitive data in the link. |
+| Claim collisions | High | Default merge with aliases, never delete scores, recompute standings, and let the member confirm when unsure. |
+| Realtime dropouts | Medium | Subscribe to aggregated standings, debounce updates, show a reconnecting state, and fall back to polling. |
+| Printed QR goes stale | Medium | Permanent slugs with 301 redirects, and generated QR codes that encode the stable URL. |
+| Hidden progress surprise | Medium | Show a quiet "progress is still tracking" hint in Standard Mode and a short reveal when the layer is enabled. |
+| Default vs. preference conflict | Medium | Treat the group setting as a default only; the member-level toggle always wins and is easy to find. |
+| Comparison anxiety | Medium | Keep retired character growth and seasonal rank separate; celebrate personal milestones as loudly as ranks. |
+| Confusing rules | Medium | Plain-language explanations, an in-app "how to grow" guide, and a clear next-level indicator. |
+| Organizer workload | Medium | Derive levels and evolution automatically; keep organizer input to recording participation only. |
+| Privacy concerns | Medium | Profile visibility controls and minimal collected data. |
 
 ---
 
-## 16. Open Questions and Decisions Needed
+## 16. Decisions and Remaining Questions
 
-These decisions should be resolved before Release 1 build begins or before the affected release.
+### 16.1 Resolved decisions
 
-1. **Community domain and tone.** Gaming, sports, professional, or general community? This affects event types, tournament formats, visuals, and copy.
-2. **Visibility model.** Should leaderboards, profiles, and archives be visible to anonymous visitors, or authenticated members only?
-3. **Tournament operations.** Will brackets be generated in-app, or will organizers run tournaments externally and record placements only?
-4. **Scoring complexity for season one.** Are fixed rules and placement tiers sufficient, or are streaks, multipliers, and team scoring required immediately?
-5. **Identity providers.** Confirm Discord, Google, email magic links, or another provider for launch.
-6. **Notification channels at launch.** In-app only, or also email, Discord, or Slack?
-7. **Season cadence and primary timezone.** Confirm the default season length, start/end day, and display timezone.
-8. **Dispute window and service level.** How long after an event can a member dispute a result, and what response time is promised?
-9. **Moderation scope.** Should members be able to post to the feed at launch, or are feed posts organizer-only until moderation capacity exists?
-10. **Badge catalog ownership.** Who defines badge names, art, and criteria, and what is the approval process?
-11. **Adventure Mode release.** Does Adventure Mode launch in Release 1 or Release 2? The pilot question is whether character progression improves retention enough to justify the extra surfaces.
-12. **Group default mode.** Should the default be Adventure Mode on or off for the pilot, and which member segments choose each mode?
-13. **Retired titles.** Can retired titles be equipped on the new active character, or do they stay attached to the retired card?
-14. **Career stats visibility.** Are derived career stats private, members-only, or public?
-15. **Season calibration.** What season length and event volume should calibrate the level curve, stat conversion rate, and per-event-type stat cap?
+These decisions are reflected in the requirements and should not be reopened without updating the PRD.
+
+| Topic | Decision | Where it lives |
+| --- | --- | --- |
+| **Visibility model** | Public read-only boards, event standings, and schedules may be viewed without login. Participation, private profile data, and awards require authentication. | Section 7.16 |
+| **Points vs. EXP** | Points are the only competitive currency. EXP is the Adventure Mode display label for points; there is no second ledger. | Sections 7.6, 7.15 |
+| **Tournament operations** | The MVP records placements for tournament events. Full bracket generation is Release 2. | Section 7.5 |
+| **Scoring complexity** | Fixed participation, placement, role, and capped secondary bonuses for the pilot. Streaks, multipliers, and team scoring are later releases. | Section 7.6 |
+| **Identity providers** | Magic link is the launch sign-in. At least one OAuth provider supports account sign-in and guest claiming. | Sections 7.1, 7.16 |
+| **Notification channels** | In-app notifications and feed are the core. Email, Discord, and Slack delivery are later phases. | Section 7.10 |
+| **Season cadence** | The current pilot is one week with two or three events. Production cadence is set by the season owner. | Section 13, [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| **Moderation scope** | Feed posts are organizer-authored at launch. Member comments and reactions are opt-in and moderated. | Sections 7.10, 7.16, 3.3 |
+| **Adventure Mode release** | The progression core ships in the pilot and Release 1. Advanced evolution, full badges, and titles ship in Release 2. | Section 13 |
+| **Group default mode** | Adventure Mode defaults on for the pilot group. The member-level toggle always overrides the group default. | Sections 4.6, 7.15 |
+| **Retired titles** | Retired titles are cosmetic and attached to the retired character card. Equipping a cosmetic account title on the active character is optional. | Sections 7.15, 7.18 |
+| **Career stats visibility** | Derived career stats are private by default, with members-only visibility as an option. | Section 7.15 |
+| **Level and stat tuning** | Pilot defaults are in the design document; the season owner tunes the level curve, conversion rate, and stat cap between seasons. | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
+| **Community tone** | The pilot is a general community with configurable event types and stat mappings. | [Root README](../README.md) |
+| **Badge and title ownership** | Product and community operations own names and criteria; the designer owns badge and title art. | Sections 7.9, 7.18 |
+
+### 16.2 Remaining questions
+
+These need an owner and a decision before the affected release.
+
+1. **Production season cadence and primary timezone.** Confirm the default season length, start/end day, and display timezone for the real community.
+2. **Dispute window and service level.** How long after an event can a member dispute a result, and what response time is promised?
+3. **OAuth provider set.** Google only, or Google plus GitHub and Apple, for account sign-in and guest claiming?
+4. **Custom domain and vanity URLs.** Which domain should public boards and QR codes use, and when is it available?
+5. **Career stats exposure.** Should members be able to publish derived career stats beyond the members-only option?
+6. **Announcement comments.** Do comments and reactions launch in Release 2 or Release 3, and who moderates them?
+7. **Group default policy.** Should Adventure Mode default on or off for groups beyond the pilot, and who changes it?
+8. **Season reopen snapshots.** Confirm whether a reopened season creates a new snapshot version or an append-only correction. Engineering owns the final choice.
+9. **Post-pilot calibration.** Use real pilot data to recalibrate the level curve, conversion rate, stat caps, and diminishing-returns thresholds.
+10. **Guest delivery channels.** Confirm whether magic links are delivered by email only or also by WhatsApp in the first release.
 
 ---
 
@@ -895,6 +1129,10 @@ A release is done when:
 | US-14 | As an admin, I want to manage roles and review audit history so that access stays controlled. | ADM-01, ADM-03, ADM-05 |
 | US-15 | As a member, I want a character that grows and retires each season so that my progress is visible and preserved. | ADV-02, ADV-06, ADV-10, ADV-11 |
 | US-16 | As a member, I want to turn Adventure Mode on or off without losing progress or recognition. | ADV-08, ADV-09, ADV-12 |
+| US-17 | As a member or organizer, I want to share a permanent link or QR code so that people can find the group or event. | SHARE-01–SHARE-06 |
+| US-18 | As a guest, I want to join without an account and claim my profile later so that my history is preserved. | GUEST-01–GUEST-06 |
+| US-19 | As a member, I want to give feedback after an event so that organizers can improve. | EVT-10, EVT-11 |
+| US-20 | As a member, I want casual game sessions to count toward the same progress as other events. | GAME-01–GAME-06 |
 
 ---
 
@@ -910,16 +1148,82 @@ A release is done when:
 | Standing | A member's aggregated points and tiebreakers for a season. |
 | Archive | The immutable final standings and recap of a completed season. |
 | Adventure Mode | Optional display layer that shows character stats, level, stage, and avatar; it never changes awards or standings. |
+| Standard Mode | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete without progression surfaces. |
+| EXP | The Adventure Mode display label for points in narrative and member-facing copy. It is not a separate ledger and never changes rank independently of points. |
 | Character | A member's season-scoped progression record, including stats, level, stage, and seasonal achievements. |
 | Retired character | An immutable character snapshot preserved at season close with a season label and retired title. |
 | Season Card | Standard Mode summary of a season's points, rank, events, badges, and retired status. |
 | Stat | A progression value (STR, DEX, INT, CHA) derived from the award ledger. |
 | Level | A derived, cosmetic summary of a character's positive season points. |
 | Stage | The character's evolution state, gated by configured level and stat thresholds. |
+| Title | An earned label with account or season scope. Titles are cosmetic and never grant mechanical power. |
 | Legacy | Persistent account-level history: retired characters, unlocked titles, and persistent badges. |
 | Badge | A visible achievement awarded automatically or manually. |
+| Guest | A first-class, claimable profile created through a magic link without a password. |
+| Share link | A stable public URL for a group or event, with an optional QR code and rename-safe redirects. |
+| QR code | A scannable code encoding a stable public link or a short-lived guest-join token. |
+| Game session | A casual game event scored through the shared award ledger and stat mapping. |
+| Projector mode | A large-type, high-contrast view of live standings for a venue screen. |
 | Dispute | A member-raised request to review a result or award. |
 | RLS | Row-Level Security, PostgreSQL's per-row authorization mechanism used by Supabase. |
+
+---
+
+## Appendix C — Stakeholder FAQ
+
+**Do I have to care about stats?**
+No. Stats appear automatically from participation. A member can ignore them and still see their level and badges, or lean into them and chase a build.
+
+**Can we turn the game layer off entirely?**
+Yes. Adventure Mode can be turned off per member, with a group default set by the organizer. With it off, the app runs in Standard Mode: RSVP, attendance, organizing, points, and the leaderboard still work, while stats, levels, and evolution are hidden. The group can still be fully operational without the role-playing layer.
+
+**What happens to what we already earned if the mode changes?**
+Nothing is lost. Progression keeps tracking behind the scenes while Adventure Mode is off, so turning it back on simply reveals the current points, stats, level, and evolution. There is no backfill wait and no loss of participation.
+
+**What happens if I join mid-season?**
+You start at Level 1 and grow immediately. Seasonal standing is a separate, fresh race, so you are never permanently behind. The previous season's retired characters stay in the community archive.
+
+**Does my character reset each season?**
+Yes. Each season starts a new character at Level 1. The previous character is retired with its final stats, stage, and badges and stays in your legacy collection. Account-level titles and persistent badges carry forward.
+
+**Can I choose my stats?**
+Indirectly. You grow the stats of the activities you take part in, and you choose which activities to join. Some unlocks let you pick titles and cosmetic details.
+
+**Will everyone end up with the same character?**
+No. Because growth follows what a member actually does, characters diverge by pillar. A Strength-focused member and a Charisma-focused member look different even at the same level.
+
+**How is this different from the original leaderboard?**
+The original is a shared scoreboard built around ranking. Community Quest is a personal growth system built around a character, with a seasonal ladder underneath. They share the same objectives and can be run together.
+
+**Why start with placeholder avatars?**
+The artist/designer is still finalizing the progression designs and assets. Using placeholders early lets engineering prove the system — stats, stages, and evolution triggers — without waiting on final art. When the designs are ready, they drop in through the agreed asset contract. See [Avatar and Visual Progression](AVATAR_ART.md).
+
+**Where do announcements and news live?**
+In the same app, in one feed alongside events, results, and milestones. Organizers can target posts, pin important notices, schedule them, and track acknowledgement. Announcements are informational and do not award points.
+
+**Do I need an account to join?**
+No. You can join a group or event as a guest through a magic link. If you want to keep your progress long-term, you can claim the profile later with Google, GitHub, or Apple — your scores, attendance, and standing carry over.
+
+**What happens if I claim a profile and I already have one in that group?**
+The default is a merge: scores are combined under one identity, both names are kept as aliases, and standings are recomputed. You may be asked to confirm if the app cannot safely decide.
+
+**Can shared links change?**
+The public URL stays stable. If an owner renames a group or event, the old slug redirects to the new one, so posters and previously shared links keep working.
+
+**Can we put the board on a projector at an event?**
+Yes. Projector mode is a large-type, high-contrast view of the same live standings. It updates as results are published and falls back to polling if the venue connection drops.
+
+**How are the sprites and icons made?**
+The app can generate them procedurally from a deterministic seed, composed from a designer-controlled parts library and style guide. That gives every member a consistent, personal look without waiting for bespoke art for each stage. Final hand-crafted art can replace or sit alongside generated forms.
+
+**Which tournament formats are supported?**
+Knockout (single elimination), double elimination, round robin, Swiss, and groups followed by knockout. Each format has its own match scoring, tiebreakers, and bracket or standings view.
+
+**Can we score casual games?**
+Yes. Board games, card games, party games, and video games can use quick session scoring with per-game rules, session leaderboards, and optional house rules. Casual play still earns points and grows the relevant stats.
+
+**Does a tournament win affect my character?**
+Yes. Participation, placement, and wins in structured events feed points and the relevant stats, just like casual participation. The results engine is shared, so every result counts consistently.
 
 ---
 

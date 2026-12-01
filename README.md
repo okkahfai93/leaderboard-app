@@ -4,7 +4,7 @@ A one-group, one-week pilot that tests whether visible character growth increase
 
 **Join → RSVP → attend → earn points → grow stats/level → see a character → retire it into a card.**
 
-The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796120241516-community-quest-mvp.md`.
+The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796120241516-community-quest-mvp.md`. The full documentation map is in `docs/README.md`; product scope and requirements are in `docs/PRD.md`.
 
 ## Stack
 

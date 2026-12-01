@@ -2,18 +2,18 @@
 
 | Field | Value |
 | --- | --- |
-| Product | Community Leaderboard / Community Quest |
+| Product | Community Quest |
 | Document type | Design specification |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft for review |
 | Date | 2026-12-02 |
-| Related | [PRD](PRD.md), [Proposal v1](PROPOSAL.md), [Proposal v2](PROPOSAL_V2.md) |
+| Related | [PRD](PRD.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
 
 ---
 
 ## 1. Purpose
 
-This document records the recommended design for Adventure Mode progression. It resolves the open questions left by [Proposal v2](PROPOSAL_V2.md) and defines how these pieces fit together:
+This document records the recommended design for Adventure Mode progression. It defines how these pieces fit together:
 
 - Seasonal points for the leaderboard.
 - Character stats for Adventure Mode.
@@ -24,7 +24,7 @@ This document records the recommended design for Adventure Mode progression. It 
 
 It is a design specification, not a migration plan. The schema sketch in Section 8 is intended to guide implementation.
 
-The [PRD](PRD.md) remains the source of truth for product requirements. This document provides the detailed design that satisfies them, and the [Proposal v2](PROPOSAL_V2.md) remains the stakeholder-facing pitch.
+The [PRD](PRD.md) is the source of truth for product requirements. This document provides the detailed design that satisfies them. The [Avatar and Visual Progression](AVATAR_ART.md) document covers the visual system and asset contract.
 
 ---
 
@@ -251,7 +251,7 @@ Display as `S1 - Retired` plus the earned title. The title belongs to the retire
 ### 5.6 Edge cases
 
 - **Did not participate:** no character is created. The member starts with the next season.
-- **Joined mid-season:** create the active character at first activity; stats start at zero.
+- **Joined mid-season:** create the active character at first activity; stats start at the 5-point baseline in each stat.
 - **Guest claim:** merge the guest into the account, re-point awards, and keep one character per season. Recompute stats and standings from the ledger rather than adding cached totals.
 - **Season reopen:** admin-only and audited. Do not silently mutate a retired snapshot. Create a new snapshot version or an append-only correction.
 - **Deactivated member:** retain retired characters but hide them from public surfaces.
@@ -327,6 +327,8 @@ Stage uses level plus stats. Both are season-scoped and reset with the new chara
 | Awakened | 12 | Two stats at 40+ |
 
 The stage is frozen on the retired character. The new character starts at Novice. A legacy frame or visual accent may be equipped based on prior seasons, but it grants no mechanical benefit.
+
+Avatar appearance, asset contracts, and procedural generation are defined in [Avatar and Visual Progression](AVATAR_ART.md).
 
 ### 6.6 Level and Adventure Mode
 
@@ -431,8 +433,8 @@ characters
   status             text check (status in ('active', 'retired'))
   positive_points    integer not null default 0
   level              integer not null default 1
-  stat_totals        jsonb not null default '{}'
-  total_stat_points  numeric(10,2) not null default 0
+  stat_totals        jsonb not null default '{"str":5,"dex":5,"int":5,"cha":5}'
+  total_stat_points  numeric(10,2) not null default 20
   stage              text not null default 'novice'
   avatar_seed        text
   points_final       integer
@@ -450,12 +452,13 @@ characters
 
 | Item | Recommended default | Range | Decision owner |
 | --- | --- | ---: | --- |
+| Starting stat value | 5 in each stat | 0-10 | Product |
 | Stat conversion rate | 0.25 | 0.20-0.33 | Season owner |
 | Per-event-type stat cap | 90 total stat points | 80-120 | Season owner |
 | Diminishing returns | 5 full, 5 at 75%, rest at 50% | Adjust per event volume | Season owner |
 | Level 2 threshold | 10 positive points | 5-15 | Season owner |
 | Champion stage | Level 10 plus one stat at 60+ | Calibrate to calendar | Season owner |
-| Group default mode | Off for general communities, on for game-focused groups | Per group | Group owner |
+| Group default mode | Pilot: on. General communities: off by default; game-focused groups: on | Per group | Group owner |
 | Retired titles on new character | Cosmetic only, equip allowed | Cosmetic only vs. locked to retired card | Product |
 | Career stats visibility | Private by default, members-only optional | Private, members, public | Product |
 | Season reopen snapshot behavior | New snapshot version | Versioned vs. append-only correction | Engineering |
@@ -464,7 +467,7 @@ characters
 
 ## 10. Success measures
 
-Pilot measures adapted from Proposal v2:
+Pilot measures adapted from the [PRD](PRD.md):
 
 | Measure | Target |
 | --- | --- |

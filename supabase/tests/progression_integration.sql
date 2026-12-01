@@ -68,7 +68,7 @@ begin
   if v_char.level <> 3 or v_char.stage <> 'apprentice' then
     raise exception 'Expected Level 3 apprentice, got level % stage %', v_char.level, v_char.stage;
   end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 4.38 or (v_char.stat_totals ->> 'int')::numeric <> 1.88 then
+  if (v_char.stat_totals ->> 'cha')::numeric <> 9.38 or (v_char.stat_totals ->> 'int')::numeric <> 6.88 then
     raise exception 'Unexpected stats %', v_char.stat_totals;
   end if;
 
@@ -95,7 +95,7 @@ begin
   if v_char.positive_points <> 40 then
     raise exception 'Expected cap value 40, got %', v_char.positive_points;
   end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 7.00 or (v_char.stat_totals ->> 'int')::numeric <> 3.00 then
+  if (v_char.stat_totals ->> 'cha')::numeric <> 12.00 or (v_char.stat_totals ->> 'int')::numeric <> 8.00 then
     raise exception 'Custom title did not inherit event profile: %', v_char.stat_totals;
   end if;
 
@@ -169,8 +169,8 @@ begin
   if v_char.positive_points <> 0 or v_char.level <> 1 or v_char.stage <> 'novice' then
     raise exception 'Revocation recompute failed: % points / level % / %', v_char.positive_points, v_char.level, v_char.stage;
   end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 0 or (v_char.stat_totals ->> 'int')::numeric <> 0 then
-    raise exception 'Revocation did not clear stats: %', v_char.stat_totals;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 5 or (v_char.stat_totals ->> 'int')::numeric <> 5 then
+    raise exception 'Revocation did not reset stats to the baseline: %', v_char.stat_totals;
   end if;
   if not exists (
     select 1 from public.event_participants

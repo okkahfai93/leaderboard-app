@@ -36,6 +36,7 @@ export const STAT_META: Record<
   },
 };
 
+export const DEFAULT_STAT_VALUE = 5;
 export const BASE_ATTENDANCE_POINTS = 10;
 export const EVENT_POINT_CAP = 40;
 export const TITLE_POINT_CAP = 30;
@@ -74,7 +75,12 @@ export function statTotal(stats: Partial<StatTotals> | null | undefined, stat: S
 }
 
 export function emptyStats(): StatTotals {
-  return { str: 0, dex: 0, int: 0, cha: 0 };
+  return {
+    str: DEFAULT_STAT_VALUE,
+    dex: DEFAULT_STAT_VALUE,
+    int: DEFAULT_STAT_VALUE,
+    cha: DEFAULT_STAT_VALUE,
+  };
 }
 
 export function highestStat(stats: Partial<StatTotals> | null | undefined): StatCode {

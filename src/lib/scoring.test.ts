@@ -2,12 +2,21 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_ATTENDANCE_POINTS,
   DEFAULT_LEVEL_THRESHOLDS,
+  DEFAULT_STAT_VALUE,
   canCombineAward,
   computeStatDelta,
+  emptyStats,
   levelForPoints,
   levelProgress,
   stageForLevel,
 } from "@/lib/scoring";
+
+describe("default stats", () => {
+  it("starts all four stats at the default value", () => {
+    expect(DEFAULT_STAT_VALUE).toBe(5);
+    expect(emptyStats()).toEqual({ str: 5, dex: 5, int: 5, cha: 5 });
+  });
+});
 
 describe("computeStatDelta", () => {
   it("maps a 10-point board game to CHA 1.75 / INT 0.75", () => {
