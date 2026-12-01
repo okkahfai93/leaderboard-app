@@ -12,7 +12,8 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 4 | [Pilot implementation](../README.md) | What is built and runnable today. | As-built reference |
 | 5 | [Diagrams](diagrams/) | Architecture, data model, award flow, and delivery shape. | Supporting reference |
 | 6 | [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) | The fixed decisions and tasks for the current pilot build. | Delivery plan |
-| 7 | [Product pitch](pitch.html) | A visual overview of the product story for presentations. | Supporting presentation |
+| 7 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
+| 8 | [Product pitch](pitch.html) | A visual overview of the product story for presentations. | Supporting presentation |
 
 ## Source of truth
 
@@ -22,6 +23,7 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | How does progression behave? | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
 | How do avatars and visual progression work? | [Avatar and Visual Progression](AVATAR_ART.md) |
 | What is implemented today? | [Root README](../README.md) and [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| What does adding a sign-in provider require? | [OAuth Provider Setup](OAUTH_PROVIDERS.md) |
 | How is the system shaped? | [Diagrams](diagrams/) |
 
 When documents disagree, use this precedence:
