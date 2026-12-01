@@ -1,0 +1,708 @@
+import useSWR, { mutate } from "swr";
+import { supabase } from "@/lib/supabase";
+import { config, isSupabaseConfigured } from "@/lib/config";
+import type {
+  AwardAttendanceResult,
+  Character,
+  CloseSeasonResult,
+  CommunitySettings,
+  EventParticipant,
+  EventRow,
+  EventType,
+  LevelThreshold,
+  Profile,
+  ProfileTitle,
+  RsvpStatus,
+  Season,
+  StatCode,
+  Title,
+} from "@/types/db";
+import type { AttendeeRow, EventAwardRow, EventDetail, EventWithType, LeaderboardEntry } from "@/types/domain";
+
+function unwrap<T>(data: T | null, error: { message: string } | null): T {
+  if (error) throw new Error(error.message);
+  if (data === null || data === undefined) throw new Error("No data returned");
+  return data;
+}
+
+export const swrKeys = {
+  settings: "community-settings",
+  currentSeason: "current-season",
+  seasons: "seasons",
+  eventTypes: "event-types",
+  leaderboard: (seasonId: string) => `leaderboard:${seasonId}`,
+  events: (seasonId: string) => `events:${seasonId}`,
+  event: (eventId: string) => `event:${eventId}`,
+  character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
+  history: (characterId: string) => `history:${characterId}`,
+  eventAwards: (eventId: string) => `event-awards:${eventId}`,
+  myTitles: (profileId: string, seasonId: string) => `titles:${profileId}:${seasonId}`,
+};
+
+export async function fetchSettings(): Promise<CommunitySettings> {
+  const { data, error } = await supabase
+    .from("community_settings")
+    .select("id,name,slug,adventure_mode_default,current_season_id")
+    .limit(1)
+    .maybeSingle();
+  return unwrap(data as CommunitySettings | null, error);
+}
+
+export async function fetchSeasons(): Promise<Season[]> {
+  const { data, error } = await supabase
+    .from("seasons")
+    .select("*")
+    .order("starts_at", { ascending: false });
+  return unwrap(data, error);
+}
+
+export async function fetchCurrentSeason(): Promise<Season | null> {
+  const settings = await fetchSettings().catch(() => null);
+  if (settings?.current_season_id) {
+    const { data, error } = await supabase
+      .from("seasons")
+      .select("*")
+      .eq("id", settings.current_season_id)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (data) return data;
+  }
+  const { data, error } = await supabase
+    .from("seasons")
+    .select("*")
+    .eq("status", "active")
+    .order("starts_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+export async function fetchEventTypes(): Promise<EventType[]> {
+  const { data, error } = await supabase
+    .from("event_types")
+    .select("*")
+    .eq("is_active", true)
+    .order("name");
+  return unwrap(data, error);
+}
+
+export async function fetchLeaderboard(seasonId: string): Promise<LeaderboardEntry[]> {
+  const { data: characters, error } = await supabase
+    .from("characters")
+    .select("*")
+    .eq("season_id", seasonId)
+    .order("positive_points", { ascending: false })
+    .order("created_at", { ascending: true });
+
+  const rows = unwrap(characters, error);
+  if (rows.length === 0) return [];
+
+  const profileIds = rows.map((row) => row.profile_id);
+  const [{ data: profiles, error: profileError }, { data: assignments, error: titleError }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").in("id", profileIds),
+      supabase
+        .from("profile_titles")
+        .select("*")
+        .eq("season_id", seasonId)
+        .in("profile_id", profileIds),
+    ]);
+
+  if (profileError) throw new Error(profileError.message);
+  if (titleError) throw new Error(titleError.message);
+
+  const titleIds = [...new Set((assignments ?? []).map((row) => row.title_id))];
+  const { data: titles, error: catalogError } =
+    titleIds.length > 0
+      ? await supabase.from("titles").select("*").in("id", titleIds)
+      : { data: [] as Title[], error: null };
+  if (catalogError) throw new Error(catalogError.message);
+
+  const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+  const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
+  const titlesByProfile = new Map<string, Title[]>();
+  for (const assignment of assignments ?? []) {
+    const title = titleMap.get(assignment.title_id);
+    if (!title) continue;
+    const list = titlesByProfile.get(assignment.profile_id) ?? [];
+    list.push(title);
+    titlesByProfile.set(assignment.profile_id, list);
+  }
+
+  const sorted = rows
+    .filter((row) => profileMap.has(row.profile_id))
+    .sort((a, b) => {
+      if (b.positive_points !== a.positive_points) return b.positive_points - a.positive_points;
+      const created = a.created_at.localeCompare(b.created_at);
+      if (created !== 0) return created;
+      return a.id.localeCompare(b.id);
+    });
+
+  return sorted.map((character, index) => ({
+    character,
+    profile: profileMap.get(character.profile_id)!,
+    rank: index + 1,
+    titles: titlesByProfile.get(character.profile_id) ?? [],
+  }));
+}
+
+export async function fetchEvents(seasonId: string): Promise<EventWithType[]> {
+  const { data: events, error } = await supabase
+    .from("events")
+    .select("*")
+    .eq("season_id", seasonId)
+    .order("starts_at", { ascending: true });
+  const eventRows = unwrap(events, error);
+  if (eventRows.length === 0) return [];
+
+  const typeIds = [...new Set(eventRows.map((event) => event.event_type_id))];
+  const [{ data: types, error: typeError }, { data: auth }] = await Promise.all([
+    supabase.from("event_types").select("*").in("id", typeIds),
+    supabase.auth.getUser(),
+  ]);
+  if (typeError) throw new Error(typeError.message);
+
+  const typeMap = new Map((types ?? []).map((type) => [type.id, type]));
+  const userId = auth.user?.id;
+  let participations: EventParticipant[] = [];
+  if (userId) {
+    const { data, error: participationError } = await supabase
+      .from("event_participants")
+      .select("*")
+      .eq("profile_id", userId)
+      .in(
+        "event_id",
+        eventRows.map((event) => event.id),
+      );
+    if (participationError) throw new Error(participationError.message);
+    participations = data ?? [];
+  }
+
+  const participationMap = new Map(participations.map((row) => [row.event_id, row]));
+  return eventRows
+    .filter((event) => typeMap.has(event.event_type_id))
+    .map((event) => ({
+      ...event,
+      event_type: typeMap.get(event.event_type_id)!,
+      participation: participationMap.get(event.id) ?? null,
+    }));
+}
+
+export async function fetchEventDetail(eventId: string, isStaff: boolean): Promise<EventDetail> {
+  const { data: event, error } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", eventId)
+    .maybeSingle();
+  const eventRow = unwrap(event, error);
+
+  const [{ data: type, error: typeError }, { data: auth }] = await Promise.all([
+    supabase.from("event_types").select("*").eq("id", eventRow.event_type_id).maybeSingle(),
+    supabase.auth.getUser(),
+  ]);
+  if (typeError) throw new Error(typeError.message);
+  if (!type) throw new Error("Event type not found");
+
+  const userId = auth.user?.id;
+  const { data: participation } = userId
+    ? await supabase
+        .from("event_participants")
+        .select("*")
+        .eq("event_id", eventId)
+        .eq("profile_id", userId)
+        .maybeSingle()
+    : { data: null };
+
+  const { data: titles, error: titleError } = await supabase
+    .from("titles")
+    .select("*")
+    .or(`kind.eq.common,event_id.eq.${eventId}`)
+    .neq("kind", "auto")
+    .order("kind")
+    .order("bonus_points", { ascending: false });
+  if (titleError) throw new Error(titleError.message);
+
+  let attendees: AttendeeRow[] = [];
+  if (isStaff) {
+    const { data: participants, error: participantError } = await supabase
+      .from("event_participants")
+      .select("*")
+      .eq("event_id", eventId)
+      .order("created_at");
+    if (participantError) throw new Error(participantError.message);
+
+    const profileIds = [...new Set((participants ?? []).map((row) => row.profile_id))];
+    const [{ data: profiles, error: profileError }, { data: characters, error: charError }] =
+      await Promise.all([
+        profileIds.length
+          ? supabase.from("profiles").select("*").in("id", profileIds)
+          : Promise.resolve({ data: [] as Profile[], error: null }),
+        profileIds.length
+          ? supabase.from("characters").select("*").eq("season_id", eventRow.season_id).in("profile_id", profileIds)
+          : Promise.resolve({ data: [] as Character[], error: null }),
+      ]);
+    if (profileError) throw new Error(profileError.message);
+    if (charError) throw new Error(charError.message);
+
+    const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+    const characterMap = new Map((characters ?? []).map((character) => [character.profile_id, character]));
+    attendees = (participants ?? [])
+      .filter((participant) => profileMap.has(participant.profile_id))
+      .map((participant) => ({
+        participant,
+        profile: profileMap.get(participant.profile_id)!,
+        character: characterMap.get(participant.profile_id) ?? null,
+      }));
+  }
+
+  return {
+    event: eventRow,
+    event_type: type,
+    participation: participation ?? null,
+    attendees,
+    titles: titles ?? [],
+  };
+}
+
+export async function fetchCharacterBundle(
+  profileId: string,
+  seasonId: string,
+): Promise<{
+  profile: Profile;
+  character: Character | null;
+  season: Season;
+  titles: Array<Title & { awarded_at: string }>;
+  thresholds: LevelThreshold[];
+} | null> {
+  const [{ data: profile, error: profileError }, { data: season, error: seasonError }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", profileId).maybeSingle(),
+      supabase.from("seasons").select("*").eq("id", seasonId).maybeSingle(),
+    ]);
+  if (profileError) throw new Error(profileError.message);
+  if (seasonError) throw new Error(seasonError.message);
+  if (!profile || !season) return null;
+
+  const [{ data: character }, { data: assignments, error: titleError }, { data: thresholds }] =
+    await Promise.all([
+      supabase
+        .from("characters")
+        .select("*")
+        .eq("profile_id", profileId)
+        .eq("season_id", seasonId)
+        .maybeSingle(),
+      supabase
+        .from("profile_titles")
+        .select("*")
+        .eq("profile_id", profileId)
+        .eq("season_id", seasonId)
+        .order("awarded_at"),
+      supabase.from("level_thresholds").select("*").order("level"),
+    ]);
+  if (titleError) throw new Error(titleError.message);
+
+  const titleIds = [...new Set((assignments ?? []).map((row: ProfileTitle) => row.title_id))];
+  const { data: titles } =
+    titleIds.length > 0
+      ? await supabase.from("titles").select("*").in("id", titleIds)
+      : { data: [] as Title[] };
+  const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
+
+  return {
+    profile,
+    character,
+    season,
+    titles: (assignments ?? [])
+      .map((assignment: ProfileTitle) => {
+        const title = titleMap.get(assignment.title_id);
+        return title ? { ...title, awarded_at: assignment.awarded_at } : null;
+      })
+      .filter((title): title is Title & { awarded_at: string } => title !== null),
+    thresholds: thresholds ?? [],
+  };
+}
+
+export async function fetchHistory(characterId: string) {
+  const { data: awards, error } = await supabase
+    .from("point_awards")
+    .select("*")
+    .eq("character_id", characterId)
+    .order("created_at", { ascending: false });
+  const rows = unwrap(awards, error);
+  const eventIds = [...new Set(rows.map((row) => row.event_id).filter(Boolean) as string[])];
+  const titleIds = [...new Set(rows.map((row) => row.title_id).filter(Boolean) as string[])];
+
+  const [{ data: events }, { data: titles }] = await Promise.all([
+    eventIds.length ? supabase.from("events").select("id,title").in("id", eventIds) : Promise.resolve({ data: [] }),
+    titleIds.length ? supabase.from("titles").select("id,name").in("id", titleIds) : Promise.resolve({ data: [] }),
+  ]);
+
+  const eventMap = new Map((events ?? []).map((event) => [event.id, event.title]));
+  const titleMap = new Map((titles ?? []).map((title: { id: string; name: string }) => [title.id, title.name]));
+
+  return rows.map((award) => ({
+    id: award.id,
+    created_at: award.created_at,
+    points: award.points,
+    source: award.source,
+    title_name: award.title_id ? (titleMap.get(award.title_id) ?? null) : null,
+    event_title: award.event_id ? (eventMap.get(award.event_id) ?? null) : null,
+    revoked_at: award.revoked_at,
+  }));
+}
+
+export async function fetchEventAwards(eventId: string): Promise<EventAwardRow[]> {
+  const { data: awards, error } = await supabase
+    .from("point_awards")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("created_at", { ascending: false });
+  const rows = unwrap(awards, error);
+  if (rows.length === 0) return [];
+
+  const characterIds = [...new Set(rows.map((row) => row.character_id))];
+  const titleIds = [...new Set(rows.map((row) => row.title_id).filter(Boolean) as string[])];
+  const [{ data: characters }, { data: titles }] = await Promise.all([
+    supabase.from("characters").select("id,profile_id").in("id", characterIds),
+    titleIds.length
+      ? supabase.from("titles").select("*").in("id", titleIds)
+      : Promise.resolve({ data: [] as Title[] }),
+  ]);
+  const profileIds = [...new Set((characters ?? []).map((character) => character.profile_id))];
+  const { data: profiles } = profileIds.length
+    ? await supabase.from("profiles").select("*").in("id", profileIds)
+    : { data: [] as Profile[] };
+
+  const characterMap = new Map((characters ?? []).map((character) => [character.id, character]));
+  const profileMap = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+  const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
+
+  return rows.map((award) => {
+    const character = characterMap.get(award.character_id);
+    return {
+      award,
+      profile: character ? (profileMap.get(character.profile_id) ?? null) : null,
+      title: award.title_id ? (titleMap.get(award.title_id) ?? null) : null,
+    };
+  });
+}
+
+export async function markAttendance(
+  eventId: string,
+  profileId: string,
+  status: "registered" | "no_show",
+) {
+  const { data, error } = await supabase.rpc("mark_attendance", {
+    p_event_id: eventId,
+    p_profile_id: profileId,
+    p_status: status,
+  });
+  return unwrap(data, error);
+}
+
+export function fetchEventAwardsForHook(eventId: string) {
+  return fetchEventAwards(eventId);
+}
+
+export async function fetchMyTitles(profileId: string, seasonId: string) {
+  return fetchCharacterBundle(profileId, seasonId);
+}
+
+// Mutations -----------------------------------------------------------------
+
+export async function ensureProfile(): Promise<Profile> {
+  const { data, error } = await supabase.rpc("ensure_profile");
+  return unwrap(data, error);
+}
+
+export async function ensureCharacter(seasonId?: string | null): Promise<Character> {
+  const { data, error } = await supabase.rpc("ensure_character", {
+    p_season_id: seasonId ?? null,
+  });
+  return unwrap(data, error);
+}
+
+export async function rsvpEvent(eventId: string, status: RsvpStatus) {
+  const { data, error } = await supabase.rpc("rsvp_event", {
+    p_event_id: eventId,
+    p_rsvp: status,
+  });
+  return unwrap(data, error);
+}
+
+export async function awardAttendance(input: {
+  eventId: string;
+  profileId: string;
+  titleId: string | null;
+  idempotencyKey?: string;
+}): Promise<AwardAttendanceResult> {
+  const { data, error } = await supabase.rpc("award_attendance", {
+    p_event_id: input.eventId,
+    p_profile_id: input.profileId,
+    p_title_id: input.titleId,
+    p_idempotency_key: input.idempotencyKey ?? null,
+  });
+  return unwrap(data, error);
+}
+
+export async function revokeAward(awardId: string, reason: string): Promise<Character> {
+  const { data, error } = await supabase.rpc("revoke_award", {
+    p_award_id: awardId,
+    p_reason: reason,
+  });
+  return unwrap(data, error);
+}
+
+export async function closeSeason(seasonId: string): Promise<CloseSeasonResult> {
+  const { data, error } = await supabase.rpc("close_season", { p_season_id: seasonId });
+  return unwrap(data, error);
+}
+
+export async function setAdventureMode(enabled: boolean): Promise<boolean> {
+  const { data, error } = await supabase.rpc("set_adventure_mode", { p_enabled: enabled });
+  return unwrap(data, error);
+}
+
+export async function createEventTitle(
+  eventId: string,
+  name: string,
+  bonusPoints: number,
+): Promise<Title> {
+  const { data, error } = await supabase.rpc("create_event_title", {
+    p_event_id: eventId,
+    p_name: name,
+    p_bonus_points: bonusPoints,
+  });
+  return unwrap(data, error);
+}
+
+export async function updateProfile(input: { displayName?: string }) {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Authentication required");
+  const { error } = await supabase
+    .from("profiles")
+    .update({ display_name: input.displayName?.slice(0, 60) })
+    .eq("id", auth.user.id);
+  if (error) throw new Error(error.message);
+}
+
+export async function createSeason(input: {
+  label: string;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+}): Promise<Season> {
+  const { data, error } = await supabase
+    .from("seasons")
+    .insert({
+      label: input.label,
+      name: input.name,
+      starts_at: input.startsAt,
+      ends_at: input.endsAt,
+      status: "active",
+    })
+    .select()
+    .single();
+  const season = unwrap(data, error);
+  const { error: settingsError } = await supabase
+    .from("community_settings")
+    .update({ current_season_id: season.id })
+    .eq("id", true);
+  if (settingsError) throw new Error(settingsError.message);
+  return season;
+}
+
+export async function updateSeason(
+  seasonId: string,
+  input: { name?: string; label?: string; startsAt?: string; endsAt?: string },
+) {
+  const payload: Record<string, string> = {};
+  if (input.name !== undefined) payload.name = input.name;
+  if (input.label !== undefined) payload.label = input.label;
+  if (input.startsAt !== undefined) payload.starts_at = input.startsAt;
+  if (input.endsAt !== undefined) payload.ends_at = input.endsAt;
+  const { data, error } = await supabase.from("seasons").update(payload).eq("id", seasonId).select().single();
+  return unwrap(data, error);
+}
+
+export async function updateCommunitySettings(input: {
+  name?: string;
+  slug?: string;
+  adventureModeDefault?: boolean;
+}) {
+  const payload: Record<string, string | boolean> = {};
+  if (input.name !== undefined) payload.name = input.name;
+  if (input.slug !== undefined) payload.slug = input.slug;
+  if (input.adventureModeDefault !== undefined) payload.adventure_mode_default = input.adventureModeDefault;
+  const { error } = await supabase.from("community_settings").update(payload).eq("id", true);
+  if (error) throw new Error(error.message);
+}
+
+export async function createEvent(input: {
+  seasonId: string;
+  eventTypeId: string;
+  title: string;
+  description?: string;
+  location?: string;
+  startsAt: string;
+  endsAt: string;
+}): Promise<EventRow> {
+  const { data, error } = await supabase
+    .from("events")
+    .insert({
+      season_id: input.seasonId,
+      event_type_id: input.eventTypeId,
+      title: input.title,
+      description: input.description?.trim() || null,
+      location: input.location?.trim() || null,
+      starts_at: input.startsAt,
+      ends_at: input.endsAt,
+      status: "published",
+    })
+    .select()
+    .single();
+  return unwrap(data, error);
+}
+
+export async function updateEvent(
+  eventId: string,
+  input: {
+    title?: string;
+    description?: string | null;
+    location?: string | null;
+    eventTypeId?: string;
+    startsAt?: string;
+    endsAt?: string;
+    status?: "published" | "completed";
+  },
+) {
+  const payload: Record<string, string | null> = {};
+  if (input.title !== undefined) payload.title = input.title;
+  if (input.description !== undefined) payload.description = input.description;
+  if (input.location !== undefined) payload.location = input.location;
+  if (input.eventTypeId !== undefined) payload.event_type_id = input.eventTypeId;
+  if (input.startsAt !== undefined) payload.starts_at = input.startsAt;
+  if (input.endsAt !== undefined) payload.ends_at = input.endsAt;
+  if (input.status !== undefined) payload.status = input.status;
+  const { data, error } = await supabase.from("events").update(payload).eq("id", eventId).select().single();
+  return unwrap(data, error);
+}
+
+export async function updateEventType(
+  typeId: string,
+  input: {
+    name?: string;
+    primaryStat?: StatCode;
+    secondaryStat?: StatCode | null;
+    secondaryShare?: number;
+  },
+) {
+  const payload: Record<string, string | number | null> = {};
+  if (input.name !== undefined) payload.name = input.name;
+  if (input.primaryStat !== undefined) payload.primary_stat = input.primaryStat;
+  if (input.secondaryStat !== undefined) payload.secondary_stat = input.secondaryStat;
+  if (input.secondaryShare !== undefined) payload.secondary_share = input.secondaryShare;
+  const { data, error } = await supabase
+    .from("event_types")
+    .update(payload)
+    .eq("id", typeId)
+    .select()
+    .single();
+  return unwrap(data, error);
+}
+
+export async function fetchOrganizerOverview(seasonId: string) {
+  const [leaderboard, events] = await Promise.all([fetchLeaderboard(seasonId), fetchEvents(seasonId)]);
+  return {
+    leaderboard,
+    events,
+    totalMembers: leaderboard.length,
+    totalPoints: leaderboard.reduce((sum, entry) => sum + entry.character.positive_points, 0),
+  };
+}
+
+export function invalidateAll() {
+  return mutate(() => true, undefined, { revalidate: true });
+}
+
+export function invalidateSeason(seasonId: string, eventId?: string) {
+  void mutate(swrKeys.leaderboard(seasonId));
+  void mutate(swrKeys.events(seasonId));
+  if (eventId) void mutate(swrKeys.event(eventId));
+  void mutate(() => true, undefined, { revalidate: true });
+}
+
+// SWR hooks -----------------------------------------------------------------
+
+const swrOptions = {
+  revalidateOnFocus: true,
+  refreshInterval: config.refreshIntervalMs,
+  keepPreviousData: true,
+};
+
+export function useSettings() {
+  return useSWR(isSupabaseConfigured ? swrKeys.settings : null, fetchSettings, swrOptions);
+}
+
+export function useCurrentSeason() {
+  return useSWR(isSupabaseConfigured ? swrKeys.currentSeason : null, fetchCurrentSeason, swrOptions);
+}
+
+export function useSeasons() {
+  return useSWR(isSupabaseConfigured ? swrKeys.seasons : null, fetchSeasons, swrOptions);
+}
+
+export function useEventTypes() {
+  return useSWR(isSupabaseConfigured ? swrKeys.eventTypes : null, fetchEventTypes, swrOptions);
+}
+
+export function useLeaderboard(seasonId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && seasonId ? swrKeys.leaderboard(seasonId) : null,
+    () => fetchLeaderboard(seasonId!),
+    swrOptions,
+  );
+}
+
+export function useEvents(seasonId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && seasonId ? swrKeys.events(seasonId) : null,
+    () => fetchEvents(seasonId!),
+    swrOptions,
+  );
+}
+
+export function useEventDetail(eventId: string | null | undefined, isStaff: boolean) {
+  return useSWR(
+    isSupabaseConfigured && eventId ? swrKeys.event(eventId) : null,
+    () => fetchEventDetail(eventId!, isStaff),
+    swrOptions,
+  );
+}
+
+export function useCharacterBundle(profileId: string | null | undefined, seasonId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && profileId && seasonId
+      ? swrKeys.character(profileId, seasonId)
+      : null,
+    () => fetchCharacterBundle(profileId!, seasonId!),
+    swrOptions,
+  );
+}
+
+export function useEventAwards(eventId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && eventId ? swrKeys.eventAwards(eventId) : null,
+    () => fetchEventAwards(eventId!),
+    swrOptions,
+  );
+}
+
+export function useHistory(characterId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && characterId ? swrKeys.history(characterId) : null,
+    () => fetchHistory(characterId!),
+    swrOptions,
+  );
+}

@@ -1,0 +1,81 @@
+import type {
+  AttendanceStatus,
+  Character,
+  EventParticipant,
+  EventRow,
+  EventType,
+  PointAward,
+  Profile,
+  ProfileTitle,
+  RsvpStatus,
+  Season,
+  StatCode,
+  Title,
+} from "@/types/db";
+
+export interface LeaderboardEntry {
+  character: Character;
+  profile: Profile;
+  rank: number;
+  titles: Title[];
+}
+
+export interface EventWithType extends EventRow {
+  event_type: EventType;
+  participation: EventParticipant | null;
+}
+
+export interface AttendeeRow {
+  participant: EventParticipant;
+  profile: Profile;
+  character: Character | null;
+}
+
+export interface EventDetail {
+  event: EventRow;
+  event_type: EventType;
+  participation: EventParticipant | null;
+  attendees: AttendeeRow[];
+  titles: Title[];
+}
+
+export interface ProfileTitlesBySeason {
+  titles: Array<Title & { awarded_at: string; event_id: string | null }>;
+}
+
+export interface CharacterBundle {
+  profile: Profile;
+  character: Character | null;
+  season: Season;
+  titles: Array<Title & { awarded_at: string }>;
+  thresholds: Array<{ level: number; min_points: number }>;
+}
+
+export interface SeasonWithSettings {
+  season: Season;
+  settings: {
+    name: string;
+    slug: string;
+    adventure_mode_default: boolean;
+  };
+}
+
+export interface EventAwardRow {
+  award: PointAward;
+  profile: Profile | null;
+  title: Title | null;
+}
+
+export interface PlayerHistory {
+  awards: Array<{
+    id: string;
+    created_at: string;
+    points: number;
+    source: "attendance" | "title" | "auto";
+    title_name: string | null;
+    event_title: string | null;
+    revoked_at: string | null;
+  }>;
+}
+
+export type { AttendanceStatus, ProfileTitle, RsvpStatus, StatCode };

@@ -1,0 +1,197 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ExternalLink, History, IdCard, Save, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { CharacterSheet } from "@/features/profile/CharacterSheet";
+import { PageHeader } from "@/components/PageHeader";
+import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  invalidateAll,
+  updateProfile,
+  useCharacterBundle,
+  useCurrentSeason,
+  useHistory,
+  useLeaderboard,
+  useSeasons,
+} from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
+import { stageLabel } from "@/lib/scoring";
+
+export function MePage() {
+  const { profile, session, refreshProfile } = useAuth();
+  const { data: currentSeason } = useCurrentSeason();
+  const { data: seasons } = useSeasons();
+  const season = currentSeason ?? seasons?.[0] ?? null;
+  const { data: bundle, error, isLoading, mutate } = useCharacterBundle(profile?.id, season?.id);
+  const { data: leaderboard } = useLeaderboard(season?.id);
+  const rank = leaderboard?.find((entry) => entry.profile.id === profile?.id)?.rank ?? null;
+  const { data: history } = useHistory(bundle?.character?.id);
+
+  if (!profile || !session) return <FullPageSpinner label="Loading your character" />;
+  if (isLoading) return <FullPageSpinner label="Loading your character" />;
+  if (error) return <ErrorState message={error.message} onRetry={() => void mutate()} />;
+
+  if (!season) {
+    return (
+      <EmptyState
+        title="No season available"
+        description="The organizer needs to publish a season before a character can exist."
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow={`${season.label} · ${season.status === "completed" ? "Retired" : "Active"}`}
+        title="My character"
+        description="This is your seasonal record. The account keeps titles and the retired card; stats and level reset next season."
+        actions={
+          <Button asChild variant="outline">
+            <Link to={`/profile/${profile.id}`}>
+              <ExternalLink className="h-4 w-4" /> Public card
+            </Link>
+          </Button>
+        }
+      />
+
+      {!bundle ? (
+        <EmptyState
+          title="Your character has not been created"
+          description="Visit the events page or ask the organizer to record attendance. A Level 1 character is created lazily."
+          action={
+            <Button asChild variant="gold">
+              <Link to="/events">See events</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <CharacterSheet
+            profile={profile}
+            character={bundle.character}
+            season={bundle.season}
+            titles={bundle.titles}
+            thresholds={bundle.thresholds}
+            rank={rank}
+            canToggle
+          />
+
+          <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <History className="h-4 w-4 text-amber-300" /> Award history
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {!history || history.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No awards yet. Attendance and titles will appear here with the reason and the
+                    organizer who recorded them.
+                  </p>
+                ) : (
+                  <ol className="space-y-2">
+                    {history.map((award) => (
+                      <li
+                        key={award.id}
+                        className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3"
+                      >
+                        <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs font-semibold text-muted-foreground">
+                          {award.source === "attendance" ? "A" : award.source === "title" ? "T" : "★"}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className={award.revoked_at ? "text-sm font-medium line-through opacity-60" : "text-sm font-medium"}>
+                              {award.event_title ?? (award.source === "auto" ? "Achievement" : "Season award")}
+                              {award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}
+                            </p>
+                            {award.revoked_at && <Badge variant="destructive">Revoked</Badge>}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground">
+                            {formatDateTime(award.created_at)}
+                            {award.revoked_at ? " · reversed" : ""}
+                          </p>
+                        </div>
+                        <span className={award.revoked_at ? "font-mono text-sm text-muted-foreground line-through" : "font-mono text-sm text-amber-200"}>
+                          +{award.points}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </CardContent>
+            </Card>
+
+            <ProfileEditor currentName={profile.display_name} onSaved={refreshProfile} />
+          </div>
+
+          <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-muted-foreground">
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
+            <p>
+              Character: <span className="text-foreground">{bundle.character?.status === "retired" ? "Retired" : stageLabel(bundle.character?.stage)}</span>
+              {bundle.character?.avatar_seed ? ` · seed ${bundle.character.avatar_seed.slice(0, 8)}` : ""}. Adventure Mode is a
+              display setting only; every member earns the same points.
+            </p>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved: () => Promise<void> | void }) {
+  const [name, setName] = useState(currentName);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => setName(currentName), [currentName]);
+
+  async function save() {
+    setSaving(true);
+    try {
+      await updateProfile({ displayName: name.trim() });
+      toast.success("Display name updated");
+      await onSaved();
+      await invalidateAll();
+    } catch (cause) {
+      toast.error("Could not update your name", {
+        description: cause instanceof Error ? cause.message : undefined,
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <IdCard className="h-4 w-4 text-amber-300" /> Profile
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="space-y-2">
+          <Label htmlFor="profile-name">Display name</Label>
+          <Input
+            id="profile-name"
+            value={name}
+            maxLength={60}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </div>
+        <Button onClick={() => void save()} disabled={saving || name.trim() === currentName || name.trim().length === 0} className="w-full" variant="outline">
+          <Save className="h-4 w-4" /> {saving ? "Saving" : "Save name"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          Visible on the leaderboard and cards. Email is private and never shown.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

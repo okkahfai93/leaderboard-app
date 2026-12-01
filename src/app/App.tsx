@@ -1,0 +1,99 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import { AppLayout } from "@/app/layouts/AppLayout";
+import { NotFoundPage } from "@/app/NotFoundPage";
+import { SetupPage } from "@/features/auth/SetupPage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { CallbackPage } from "@/features/auth/CallbackPage";
+import { RequireAuth, RequireOrganizer } from "@/features/auth/guards";
+import { JoinPage } from "@/features/join/JoinPage";
+import { LeaderboardPage } from "@/features/leaderboard/LeaderboardPage";
+import { EventsPage } from "@/features/events/EventsPage";
+import { EventDetailPage } from "@/features/events/EventDetailPage";
+import { MePage } from "@/features/profile/MePage";
+import { ProfilePage } from "@/features/profile/ProfilePage";
+import { OrganizerLayout } from "@/features/organizer/OrganizerLayout";
+import { OrganizerOverviewPage } from "@/features/organizer/OrganizerOverviewPage";
+import { SeasonPage } from "@/features/organizer/SeasonPage";
+import { OrganizerEventsPage } from "@/features/organizer/OrganizerEventsPage";
+import { MappingsPage } from "@/features/organizer/MappingsPage";
+import { AttendancePage } from "@/features/organizer/AttendancePage";
+import { ClosePage } from "@/features/organizer/ClosePage";
+
+export function App() {
+  if (!isSupabaseConfigured) {
+    return (
+      <Routes>
+        <Route path="*" element={<SetupPage />} />
+      </Routes>
+    );
+  }
+
+  return (
+    <Routes>
+      <Route path="/join/:slug" element={<JoinPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/auth/callback" element={<CallbackPage />} />
+
+      <Route element={<AppLayout />}>
+        <Route index element={<Navigate to="/leaderboard" replace />} />
+        <Route
+          path="/leaderboard"
+          element={
+            <RequireAuth>
+              <LeaderboardPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <RequireAuth>
+              <EventsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/events/:id"
+          element={
+            <RequireAuth>
+              <EventDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/me"
+          element={
+            <RequireAuth>
+              <MePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/profile/:id"
+          element={
+            <RequireAuth>
+              <ProfilePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/organizer"
+          element={
+            <RequireOrganizer>
+              <OrganizerLayout />
+            </RequireOrganizer>
+          }
+        >
+          <Route index element={<OrganizerOverviewPage />} />
+          <Route path="season" element={<SeasonPage />} />
+          <Route path="events" element={<OrganizerEventsPage />} />
+          <Route path="mappings" element={<MappingsPage />} />
+          <Route path="attendance/:eventId" element={<AttendancePage />} />
+          <Route path="close" element={<ClosePage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
+  );
+}

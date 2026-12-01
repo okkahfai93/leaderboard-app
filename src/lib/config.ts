@@ -1,0 +1,18 @@
+const env = import.meta.env;
+
+export const config = {
+  supabaseUrl: String(env.VITE_SUPABASE_URL || "").trim(),
+  supabaseAnonKey: String(env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || "").trim(),
+  communityName: String(env.VITE_COMMUNITY_NAME || "Community Quest").trim(),
+  communitySlug: String(env.VITE_COMMUNITY_SLUG || "community-quest").trim(),
+  refreshIntervalMs: 30_000,
+};
+
+export const isSupabaseConfigured =
+  config.supabaseUrl.length > 0 &&
+  config.supabaseAnonKey.length > 0 &&
+  !config.supabaseAnonKey.includes("replace-with");
+
+export function authCallbackUrl(): string {
+  return `${window.location.origin}/auth/callback`;
+}
