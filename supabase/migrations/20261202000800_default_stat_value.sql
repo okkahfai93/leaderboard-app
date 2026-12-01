@@ -125,3 +125,15 @@ begin
   return v_char;
 end;
 $$;
+
+do $$
+declare
+  v_character_id uuid;
+begin
+  for v_character_id in
+    select id from public.characters where status = 'active'
+  loop
+    perform private.recompute_character(v_character_id);
+  end loop;
+end;
+$$;
