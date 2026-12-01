@@ -9,9 +9,11 @@
 | Date | 2026-12-01 |
 | Relation to v1 | An alternative to the [Community Leaderboard proposal](PROPOSAL.md), sharing the same objectives |
 | Visual assets | Supplied by a dedicated artist/designer; final progression designs are still pending |
-| Supporting documents | [Product Requirements Document](PRD.md), [v1 technical plan](../.kilo/plans/1796118362787-community-leaderboard-proposal.md) |
+| Supporting documents | [Product Requirements Document](PRD.md), [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [v1 technical plan](../.kilo/plans/1796118362787-community-leaderboard-proposal.md) |
 
 > **The idea in one sentence:** Give every member a character sheet that grows as they take part — earned EXP raises their level, different activities build different stats, and their avatar visibly evolves as they develop — so progress feels personal, not just competitive.
+
+> **Design note:** The implementation details for progression, seasonal character retirement, level, and Adventure Mode are defined in [Adventure Progression Design](ADVENTURE_PROGRESSION.md). Where this proposal describes lifetime stat persistence, the design document's seasonal character model takes precedence.
 
 ---
 
@@ -19,7 +21,7 @@
 
 The v1 proposal gives the community a seasonal scoreboard. It answers "where do I stand?" This proposal keeps that goal but changes the feeling: instead of a single number that only goes up or down against other people, each member grows a **character**.
 
-Every event gives EXP and feeds one or more stats. Sports and physical activities build **Strength**. Hands-on and agility-based activities build **Dexterity**. Board games, puzzles, and strategy build **Intelligence** or **Wisdom**. Church and service activities build **Spirit**. Levels unlock badges, titles, and — most visibly — changes to the member's avatar, from a starting novice to a seasoned, visibly developed character.
+Every event gives EXP and feeds one or more stats. Sports and physical activities build **Strength**. Hands-on and agility-based activities build **Dexterity**. Board games, puzzles, and strategy build **Intelligence**. Community, service, and social activities build **Charisma**. Levels unlock badges, titles, and — most visibly — changes to the member's avatar, from a starting novice to a seasoned, visibly developed character.
 
 The leaderboard still exists, but it becomes one view among several. The primary loop is personal: *"I showed up, I grew, and I can see it."* That loop is what brings people back, and it works even for members who will never top the table.
 
@@ -36,7 +38,7 @@ The v1 leaderboard is strong, but it has a known weakness: ranking is zero-sum. 
 A character-progression model changes the psychology:
 
 - **Growth instead of comparison.** A member can always gain EXP and raise a stat, regardless of where they rank.
-- **Identity instead of a number.** "I'm the person who grows Spirit" is a stronger reason to return than "I'm 34th this season."
+- **Identity instead of a number.** "I'm the person who grows Charisma" is a stronger reason to return than "I'm 34th this season."
 - **Visible reward.** An avatar that changes shape gives progress a face, which is far more memorable than a points total.
 - **Many valid paths.** A volunteer, a board-game regular, and a sports competitor each have a stat to build and a look to earn.
 - **Friendlier onboarding.** New members start at Level 1 with a clear path forward, not at the bottom of a table full of veterans.
@@ -68,40 +70,41 @@ Targets are starting points for a pilot season and should be recalibrated with r
 
 Each member has a profile that reads like a simple role-playing character sheet.
 
-### 4.1 The five stats
+### 4.1 The four stats
 
 | Stat | Represents | Built by (examples) |
 | --- | --- | --- |
 | **Strength (STR)** | Physical effort, stamina, teamwork under pressure | Sports events, fitness challenges, physical volunteer work, team tournaments |
 | **Dexterity (DEX)** | Skill, precision, coordination, quickness | Crafts, cooking, music, dance, racing, ping pong, esports, setup and hands-on roles |
 | **Intelligence (INT)** | Knowledge, problem-solving, learning | Trivia, quizzes, workshops, chess, strategy games, coding or study groups |
-| **Wisdom (WIS)** | Judgment, patience, guidance, experience | Board games, mentoring, judging, organizing, welcoming newcomers, community decisions |
-| **Spirit (SPR)** | Faith, service, generosity, care for others | Church activities, worship and prayer groups, charity, pastoral care, community service |
+| **Charisma (CHA)** | Social presence, communication, service, and community-building | Social events, volunteering, hosting, welcoming newcomers, charitable and community service |
 
 The exact mapping is configurable by organizers. The important principle is that **every activity in the community calendar feeds at least one stat**, so no one's contribution is invisible.
 
 ### 4.2 What a character sheet shows
 
 - **Level and total EXP** — overall progression.
-- **Stat values** — how the member has developed across the five pillars.
+- **Stat values** — how the member has developed across the four pillars.
 - **Titles** — earned names such as "Steady Hand," "Keeper of the Hall," or "The Faithful."
 - **Badges** — one-off achievements and milestones.
 - **Evolution stage** — the current visual form of the character.
 - **Recent quests** — recent events and the EXP each one gave.
-- **Seasonal prestige** — this season's standing, kept separate from lifetime growth.
+- **Seasonal prestige** — this season's standing, kept separate from the retired character legacy.
 
 ### 4.3 EXP sources
 
-EXP is the single currency of progress. It is awarded for:
+EXP is the display name for positive points; it is not a separate ledger. Progress is earned for:
 
 | Source | Example | Notes |
 | --- | --- | --- |
-| **Participation** | Attending an event | Base award, scaled by event type |
-| **Role** | Volunteering, judging, organizing | Higher than plain attendance |
-| **Performance** | Podium finish, tournament win, personal best | Bonus on top of participation |
-| **Consistency** | Attending several events in a row or across a season | Streak and milestone bonuses |
-| **Community** | Mentoring, welcoming a newcomer, helping run a channel | Recognizes invisible labour |
-| **Achievements** | Unlocking a badge | One-time EXP reward |
+| **Participation** | Attending an event | Primary award: 10 base points for any event; event type changes stat mapping, not the base award |
+| **Role** | Volunteering, judging, organizing | Secondary; capped with other bonuses |
+| **Performance** | Game win, MVP, podium finish, tournament win, personal best | Secondary; capped with other bonuses |
+| **Consistency** | Attending several events in a row or across a season | Secondary; streak and milestone bonuses |
+| **Community** | Mentoring, welcoming a newcomer, helping run a channel | Secondary; recognizes invisible labour |
+| **Achievements** | Unlocking a badge | Secondary; one-time points reward |
+
+Participation is primary. Role, performance, consistency, community, and achievement bonuses are secondary and capped at **30 total bonus points per event**, so a single event award cannot exceed 40 points.
 
 Each award shows its source and reason, in plain language, on the member's history.
 
@@ -111,18 +114,17 @@ Levels give a simple, always-moving goal. Each level requires more EXP than the 
 
 | Level band | Feel | Unlocks (examples) |
 | --- | --- | --- |
-| 1–4 | Fast, welcoming | First badge, avatar customization |
-| 5–9 | Early identity | First title, first evolution check |
-| 10–19 | Committed member | Stat-specific badges, profile flair |
-| 20–34 | Veteran | Advanced titles, evolution stage |
-| 35–49 | Pillar of the community | Mentor badge, special frames |
-| 50+ | Legacy | Prestige titles, awakened form |
+| 1–3 | Fast, welcoming | First badge, avatar customization |
+| 4–6 | Early identity | First title, first evolution check |
+| 7–9 | Committed member | Stat-specific badges, profile flair |
+| 10–11 | Veteran | Advanced titles, evolution stage |
+| 12 | Pillar of the community | Mentor badge, special frames, awakened form |
 
 Exact EXP thresholds are set by organizers and can be tuned between seasons. Because the curve is public and visible, members always know what their next level needs.
 
 ### 4.5 Stats actually grow
 
-EXP raises the level. Participation in a given category raises the matching **stat**, so a member's sheet tells a story: a sports regular becomes visibly strong, a board-game regular becomes sharp, a church volunteer becomes deeply rooted in Spirit.
+EXP raises the level. Participation in a given category raises the matching **stat**, so a member's sheet tells a story: a sports regular becomes visibly strong, a board-game regular becomes sharp, a community volunteer becomes a trusted connector.
 
 Design rules that keep this meaningful:
 
@@ -197,11 +199,11 @@ The table below describes the intended progression. **The final stage names, tri
 | Stage | Trigger (illustrative) | Visual direction |
 | --- | --- | --- |
 | **Novice** | Start | Simple, neutral silhouette |
-| **Apprentice** | Level 5 or first stat milestone | Small accessories, clearer silhouette |
-| **Adept** | Level 15 and a stat at 20+ | Category-specific details begin to show |
-| **Veteran** | Level 30 and a stat at 40+ | Stronger, more defined build and gear |
-| **Champion** | Level 50 and a stat at 60+ | Distinctive, confident form |
-| **Awakened** | Level 75 and multiple stats developed | Aura, special effects, legacy frame |
+| **Apprentice** | Level 3 | Small accessories, clearer silhouette |
+| **Adept** | Level 5 and a stat at 20+ | Category-specific details begin to show |
+| **Veteran** | Level 8 and a stat at 40+ | Stronger, more defined build and gear |
+| **Champion** | Level 10 and a stat at 60+ | Distinctive, confident form |
+| **Awakened** | Level 12 and two stats at 40+ | Aura, special effects, legacy frame |
 
 ### 5.3 Stat-driven appearance
 
@@ -210,10 +212,9 @@ Growth is not generic. The character reflects the member's strongest pillars. Th
 - **Strength growth** → bulkier, sturdier build, heavier gear, confident stance.
 - **Dexterity growth** → leaner, agile build, lighter gear, movement accents.
 - **Intelligence growth** → scholarly details: satchels, books, tools, focused expression.
-- **Wisdom growth** → calm bearing, cloaks, companion motifs, mentor-like details.
-- **Spirit growth** → warm glow, gentle aura, service and faith motifs.
+- **Charisma growth** → open posture, expressive details, social and community motifs.
 
-A member who grows mostly Spirit looks different from one who grows mostly Strength — even at the same level. That difference is the point: **the avatar becomes a portrait of how someone contributes.**
+A member who grows mostly Charisma looks different from one who grows mostly Strength — even at the same level. That difference is the point: **the avatar becomes a portrait of how someone contributes.**
 
 ### 5.4 Art direction and asset plan
 
@@ -249,7 +250,7 @@ Because the final progression designs are still pending, the app can also **gene
 
 - A **deterministic seed** is derived from the member's profile, stats, and evolution stage. The same member always gets the same look.
 - The generator composes **layers and parameters** — silhouette, build, palette, gear, accessory, aura, frame — rather than drawing free-form.
-- Each stat biases the parameters: Strength changes build and stance, Dexterity changes posture and motion accents, Intelligence and Wisdom change gear and expression, Spirit changes glow and aura.
+- Each stat biases the parameters: Strength changes build and stance, Dexterity changes posture and motion accents, Intelligence changes gear and expression, Charisma changes presence and social accents.
 - Evolution stages increase the parameter ranges, so growth is visible even when the exact final designs are not ready.
 - Icons and badges can be generated from the same rules, giving each stat and achievement a consistent visual family.
 
@@ -420,7 +421,7 @@ Badges mark specific achievements; titles express identity.
 | Badge family | Examples |
 | --- | --- |
 | **Onboarding** | First Step (first event), First Level-Up |
-| **Pillar mastery** | Iron Bound (Strength), Quick Study (Dexterity), Deep Thinker (Intelligence), Sage (Wisdom), Devoted (Spirit) |
+| **Pillar mastery** | Iron Bound (Strength), Quick Study (Dexterity), Deep Thinker (Intelligence), Connector (Charisma) |
 | **Participation** | Three in a Row, Season Regular, Ten Events |
 | **Competition** | First Podium, Tournament Champion, Giant Slayer |
 | **Community** | Welcome Wagon (mentored a newcomer), Reliable (volunteered repeatedly), Hall Keeper (organized events) |
@@ -440,19 +441,20 @@ Seasons give the growth loop a rhythm and a fresh starting line.
 3. **The character grows.** Level-ups, stat milestones, and evolutions are celebrated with small reveals.
 4. **The seasonal ladder runs alongside.** A traditional leaderboard tracks the season's most active members, while everyone's personal growth continues independently.
 5. **The season closes.** Seasonal standings are archived, seasonal badges are awarded, and a recap shows each member how their character changed.
-6. **A new season begins.** Seasonal standing resets. **Lifetime level, stats, badges, and evolved forms persist**, so progress is never lost.
+6. **A new season begins.** Seasonal standing resets and a new character starts at Level 1. The previous character is retired with its final stats, stage, badges, and an `S1`-style season label, so progress is preserved in the member's legacy collection. Account-level titles and persistent badges carry forward.
 
 ### Adventure Mode across a season
 
 Adventure Mode is a display preference, not a separate progression path. With it on, the steps above describe the full experience. With it off, the same season runs visibly on points, attendance, and organizing; the progression engine keeps calculating EXP, stats, and evolution in the background from the same awards. A member can switch the layer on or off at any time, and the numbers they see are always current rather than reconstructed.
 
-### Lifetime growth vs. seasonal competition
+### Character growth vs. seasonal competition
 
 This is the key separation that makes the model fair:
 
-- **Lifetime progression** is personal and permanent. No one can be "demoted" out of the work they did.
+- **Character growth** is personal. Retired characters preserve their final stats, stage, badges, and titles, so no one can be "demoted" out of the work they did.
 - **Seasonal competition** resets each season, so new and returning members always have a fair race.
-- **Seasonal prestige** (badges, recap, titles) is the reward for competing, while **character growth** is the reward for showing up at all.
+- **Account legacy** (retired characters, persistent badges, and unlocked titles) is the long-term reward, while **seasonal prestige** is the reward for competing.
+- **Each season's character** starts fresh, so late joiners are never permanently behind.
 
 ---
 
@@ -504,19 +506,19 @@ The v1 leaderboard answers "who is winning?" Community Quest answers "who am I b
 
 ### It gives every activity a home
 
-Sports build Strength. Games build Intelligence or Wisdom. Service builds Spirit. No member's contribution is a side category — it is a path with its own rewards.
+Sports build Strength. Games build Intelligence. Service builds Charisma. No member's contribution is a side category — it is a path with its own rewards.
 
 ### It makes progress visible
 
-A number going up is abstract. A character visibly growing stronger, wiser, or more devoted is concrete and emotional.
+A number going up is abstract. A character visibly growing stronger, sharper, or more connected is concrete and emotional.
 
 ### It is fair to late joiners
 
-Lifetime growth is permanent, but seasonal competition always resets. A new member can compete on day one and grow forever.
+Retired character growth is permanent, but seasonal competition always resets. A new member can compete on day one and build a legacy across seasons.
 
 ### It creates identity and conversation
 
-"My Spirit build," "I finally awakened," "I'm going for the Wisdom title" are social, shareable statements that a scoreboard alone rarely produces.
+"My Charisma build," "I finally awakened," "I'm going for the Charisma title" are social, shareable statements that a scoreboard alone rarely produces.
 
 ### It does not force the game
 
@@ -542,7 +544,7 @@ The pilot question is simple: **does personal character growth bring people back
 
 ### Phase 1 — Pilot essentials
 
-Profiles with the five stats, EXP awarding, levels, the character sheet, a layered and procedurally generated avatar with two evolution stages, and a seasonal ladder. The **Adventure Mode toggle**, with a complete Standard Mode that runs on attendance, organizing, points, and the leaderboard alone. Permanent group and event URLs, rename-safe redirects, a Share button with QR codes, guest magic-link entry with later OAuth claiming, and live standings with realtime updates and a polling fallback. Event RSVP, waitlists, attendance check-in, post-event feedback, and community announcements are included, along with simple casual game scoring. The avatar renders from placeholder or generated art behind a stable asset contract while the artist/designer finalizes the progression designs. Organizers can map event types to stats, publish events and announcements, record participation, and correct awards.
+Profiles with the four stats, EXP awarding, levels, the character sheet, a layered and procedurally generated avatar with two evolution stages, and a seasonal ladder. The **Adventure Mode toggle**, with a complete Standard Mode that runs on attendance, organizing, points, and the leaderboard alone. Permanent group and event URLs, rename-safe redirects, a Share button with QR codes, guest magic-link entry with later OAuth claiming, and live standings with realtime updates and a polling fallback. Event RSVP, waitlists, attendance check-in, post-event feedback, and community announcements are included, along with simple casual game scoring. The avatar renders from placeholder or generated art behind a stable asset contract while the artist/designer finalizes the progression designs. Organizers can map event types to stats, publish events and announcements, record participation, and correct awards.
 
 **Success looks like:** both modes run a real pilot season end to end — one member grows a visible character, another keeps Adventure Mode off and still earns points, and toggling either way reveals current progression instantly.
 
@@ -606,7 +608,7 @@ We will also listen for the informal signals: whether members talk about their b
 | **Mode confusion** | Members cannot tell whether they are earning stats or only points. | Show the active mode on the group and profile, keep labels explicit, and state that progression keeps tracking in the background. |
 | **Hidden progress surprise** | A member turns the layer on and sees a large jump they did not expect. | Show a subtle “progress is still tracking” hint in Standard Mode and a short reveal when the layer is enabled. |
 | **Default vs. preference** | The group default conflicts with what a member wants to see. | Treat the group setting as a default only; the member-level toggle always wins and is easy to find. |
-| **Comparison anxiety** | Members still feel behind on the seasonal ladder. | Keep lifetime growth and seasonal rank separate; celebrate personal milestones as loudly as ranks. |
+| **Comparison anxiety** | Members still feel behind on the seasonal ladder. | Keep retired character growth and seasonal rank separate; celebrate personal milestones as loudly as ranks. |
 | **Confusing rules** | Members do not understand how to grow. | Plain-language explanations, an in-app "how to grow" guide, and a clear next-level indicator. |
 | **Organizer workload** | New mechanics feel like extra admin. | Derive levels and evolution automatically; keep organizer input to recording participation only. |
 | **Privacy concerns** | Members are unsure who sees their stats. | Profile visibility controls and minimal collected data. |
@@ -628,13 +630,13 @@ Nothing is lost. Progression keeps tracking behind the scenes while Adventure Mo
 You start at Level 1 and grow immediately. Seasonal standing is a separate, fresh race, so you are never permanently behind.
 
 **Does my character reset each season?**
-No. Lifetime level, stats, badges, and evolved forms persist. Only the seasonal ladder resets.
+Yes. Each season starts a new character at Level 1. The previous character is retired with its final stats, stage, and badges and stays in your legacy collection. Account-level titles and persistent badges carry forward.
 
 **Can I choose my stats?**
 Indirectly. You grow the stats of the activities you take part in, and you choose which activities to join. Some unlocks let you pick titles and cosmetic details.
 
 **Will everyone end up with the same character?**
-No. Because growth follows what a member actually does, characters diverge by pillar. A Strength-focused member and a Spirit-focused member look different even at the same level.
+No. Because growth follows what a member actually does, characters diverge by pillar. A Strength-focused member and a Charisma-focused member look different even at the same level.
 
 **How is this different from the v1 leaderboard?**
 v1 is a shared scoreboard built around ranking. This proposal is a personal growth system built around a character, with a seasonal ladder underneath. They share the same objectives and can be run together.

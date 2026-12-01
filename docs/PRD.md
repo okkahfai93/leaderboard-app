@@ -6,11 +6,11 @@
 | --- | --- |
 | Product | Community Leaderboard |
 | Document type | Product Requirements Document |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Draft for review |
-| Date | 2026-12-01 |
+| Date | 2026-12-02 |
 | Owners | Product + Community Operations |
-| Supporting document | [Project Proposal](../.kilo/plans/1796118362787-community-leaderboard-proposal.md) |
+| Supporting documents | [Project Proposal](../.kilo/plans/1796118362787-community-leaderboard-proposal.md), [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
 
 ---
 
@@ -43,6 +43,7 @@ The Community Leaderboard addresses these problems with a transparent points sys
 - **Every point is explainable.** Awards trace back to a published rule and an auditable action.
 - **Seasons create rhythm.** Resets are archival, never destructive.
 - **Contribution is broad.** Volunteering, judging, and organizing are first-class scoring paths.
+- **Adventure Mode is optional, never inferior.** Progression is a display layer over the same awards, so Standard Mode keeps full recognition and history.
 - **Staff actions are accountable.** Organizers can act quickly, and every action is logged and reversible.
 - **Mobile-first and accessible.** Core flows must work on a phone and with assistive technology.
 
@@ -60,6 +61,7 @@ The Community Leaderboard addresses these problems with a transparent points sys
 | G4 | Build trust through transparent rules, auditable awards, and a dispute process. |
 | G5 | Preserve community history through archives, badges, and season recaps. |
 | G6 | Create a repeatable season cadence that re-engages lapsed members. |
+| G7 | Make personal progression visible through a seasonal character without compromising competitive fairness. |
 
 ### 3.2 Success Metrics
 
@@ -75,6 +77,9 @@ Metrics are measured per season and compared with the previous season unless not
 | Dispute health | Disputes resolved within the published service window | ≥ 95% |
 | Belonging | Survey respondents who agree the leaderboard helped them feel connected | ≥ 70% |
 | Fairness perception | Survey respondents who agree scoring feels fair and transparent | ≥ 75% |
+| Adventure Mode adoption | Members who try both modes or keep a chosen mode | ≥ 50% |
+| Progression clarity | Members who can explain how to raise a stat | ≥ 70% |
+| Retirement engagement | Members who view a retired character after season close | ≥ 40% |
 
 Targets are hypotheses for the pilot season and will be recalibrated after baseline data is collected.
 
@@ -89,6 +94,7 @@ The following are explicitly out of scope for the initial releases:
 - User-generated public posting and comments at launch.
 - Full tournament bracket automation for every format at launch.
 - Automated anti-cheat detection beyond rule limits and audit review.
+- Account-wide mechanical progression, stat-based matchmaking, or level-based team balancing.
 - Public anonymous leaderboards at launch (assumption; see Section 16).
 
 ---
@@ -206,10 +212,25 @@ Rules:
 ### 6.4 Organizer: Close a Season
 
 1. Marcus reviews final standings and unresolved disputes.
-2. He closes the season; the system freezes awards and snapshots final standings.
+2. He closes the season; the system freezes awards, snapshots final standings, and retires active characters.
 3. The season becomes `completed`; a recap is posted to the feed.
 4. The next season can be prepared as a draft and activated later.
 5. Members browse the archive and compare seasons.
+
+### 6.5 Member: Grow and Retire a Character
+
+1. Priya opens her character sheet and sees her level, stats, stage, and next milestone.
+2. She attends events; the same awards update both the leaderboard and her character stats.
+3. She reaches a stat threshold and unlocks a new stage and title.
+4. At season close, her character is retired with a final snapshot and an `S1` season label.
+5. She browses the retired character in her legacy collection and starts a new character next season.
+
+### 6.6 Member: Switch Adventure Mode
+
+1. Priya opens her profile settings and sees the active mode.
+2. She turns Adventure Mode off.
+3. Stats, level, stage, and avatar surfaces are hidden, while points, rank, event history, and a Season Card remain visible.
+4. She turns Adventure Mode back on at any time and sees her current progression immediately, with no backfill step.
 
 ---
 
@@ -238,8 +259,8 @@ Priority legend:
 | --- | --- | --- | --- |
 | PROF-01 | Members can view and edit display name, avatar, bio, and timezone. | P0 | Changes persist and appear on the profile after refresh. |
 | PROF-02 | Usernames are unique, URL-safe, and changeable only by the member or an admin. | P0 | Duplicate or invalid usernames are rejected with a clear error. |
-| PROF-03 | Profiles show current season rank, total points, events completed, and podiums. | P0 | Stats match the leaderboard and event history for the same season. |
-| PROF-04 | Members can set profile visibility to public, members-only, or private. | P1 | Unauthorized viewers cannot read hidden profile fields; stats visibility follows the setting. |
+| PROF-03 | Profiles show current season rank, total points, events completed, and podiums. | P0 | These values match the leaderboard and event history for the same season. |
+| PROF-04 | Members can set profile visibility to public, members-only, or private. | P1 | Unauthorized viewers cannot read hidden profile fields; progression and totals visibility follow the setting. |
 | PROF-05 | Profiles display earned badges grouped by season and category. | P1 | Badges match the member's achievement records; manual badges show an award date. |
 | PROF-06 | Profiles show recent event history and awards with rule explanations. | P1 | Each award links to its event and rule; revoked awards are visually distinct. |
 | PROF-07 | Members can export their profile and participation data. | P2 | Export includes profile, awards, events, and badges in a machine-readable format. |
@@ -248,7 +269,7 @@ Profile fields:
 
 - Required: username, display name, timezone.
 - Optional: avatar, bio (max 280 characters), notification preferences, visibility.
-- System-managed: role, active status, created/updated timestamps, achievements.
+- System-managed: role, active status, created/updated timestamps, achievements, active character, legacy.
 
 ### 7.3 Seasons
 
@@ -257,10 +278,10 @@ Profile fields:
 | SEAS-01 | Organizers can create a season with name, description, theme, start/end, and timezone. | P0 | Season saves as draft and appears in the organizer console. |
 | SEAS-02 | Only one season may be active at a time. | P0 | Activating a second season is blocked with a clear error. |
 | SEAS-03 | Organizers can activate a draft season and publish it to members. | P0 | Active season appears on the home page and leaderboard; awards are enabled. |
-| SEAS-04 | Organizers can close a season, freezing awards and archiving final standings. | P0 | Closing writes final standings, sets status, and rejects new awards for that season. |
+| SEAS-04 | Organizers can close a season, freezing awards and archiving final standings. | P0 | Closing writes final standings, retires active characters with immutable snapshots, sets status, and rejects new awards for that season. |
 | SEAS-05 | Season boundaries are stored in UTC and displayed in the season timezone. | P0 | Start/end times display consistently for members in different timezones. |
 | SEAS-06 | Organizers can prepare the next season as a draft. | P1 | Draft season can hold events and rules without appearing to members. |
-| SEAS-07 | Admins can reopen a completed season with an audited reason. | P2 | Reopen restores award eligibility and records the action in the audit log. |
+| SEAS-07 | Admins can reopen a completed season with an audited reason. | P2 | Reopen restores award eligibility, records the action in the audit log, and versions any affected retired character snapshot. |
 
 ### 7.4 Events and Registration
 
@@ -298,9 +319,9 @@ Participant roles: `competitor`, `volunteer`, `judge`, `organizer`, `spectator`.
 | ID | Requirement | Priority | Acceptance criteria |
 | --- | --- | --- | --- |
 | SCR-01 | Organizers can create scoring rules scoped to a season, event type, or specific event. | P0 | Rule saves with scope and appears in the active rule list. |
-| SCR-02 | Rules support participation, placement, role bonus, bonus, and penalty categories. | P0 | Each category computes expected points for a sample participant. |
-| SCR-03 | Placement rules support configurable point tiers for 1st, 2nd, 3rd, and lower placements. | P0 | A 1st-place participant receives the configured 1st-place points, not the base points. |
-| SCR-04 | Role rules can award points for volunteer, judge, organizer, or competitor roles. | P0 | A volunteer with a completed status receives the role bonus once per event. |
+| SCR-02 | Rules support participation, placement, role bonus, MVP, achievement, and penalty categories. | P0 | Each category computes expected points for a sample participant. |
+| SCR-03 | Placement rules support configurable point tiers for 1st, 2nd, 3rd, and lower placements. | P0 | A 1st-place participant receives the configured 1st-place points in addition to tournament participation points. |
+| SCR-04 | Role rules can award points for volunteer, judge, organizer, or competitor roles. | P0 | A volunteer with a completed status receives the role bonus once per event, in addition to participation points. |
 | SCR-05 | Rules can include a per-season cap and an effective window. | P1 | Awards stop at the cap; rules outside their window do not apply. |
 | SCR-06 | Awards are idempotent and cannot be duplicated by retries. | P0 | Submitting the same result twice creates one ledger entry. |
 | SCR-07 | Organizers can preview points before publishing results. | P0 | Preview matches the points written after submission for the same inputs. |
@@ -309,18 +330,32 @@ Participant roles: `competitor`, `volunteer`, `judge`, `organizer`, `spectator`.
 | SCR-10 | The system prevents awarding points to a completed or archived season. | P0 | Award attempt is rejected; no ledger or standings change occurs. |
 | SCR-11 | Organizers can define streak or multiplier bonuses. | P2 | Streak awards trigger only when the configured condition is met and are capped. |
 | SCR-12 | Scoring rules are visible to members in a plain-language explanation. | P1 | The member-facing rules page matches active rules and updates when rules change. |
+| SCR-13 | Participation is the primary award and secondary bonuses are capped. | P0 | A single event award cannot exceed 40 points; total role, game-win, MVP, placement, and achievement bonuses per event are capped at 30. |
 
-Default rule values (seeded and editable):
+Default participation points (seeded and editable):
+
+All event types award **10 base participation points**. Event type affects stat mapping, not the base award.
+
+Default bonus and penalty values (seeded and editable):
 
 | Rule | Points |
 | --- | --- |
-| Event participation | 10 |
 | Volunteer role | 15 |
 | Judge or organizer role | 25 |
-| Tournament 1st place | 50 |
-| Tournament 2nd place | 30 |
-| Tournament 3rd place | 20 |
+| Game win | 5 |
+| Game MVP | 15 |
+| Tournament 1st place | 30 |
+| Tournament 2nd place | 20 |
+| Tournament 3rd place | 10 |
+| Tournament 4th-8th place | 5 |
+| Three-event streak | 20 |
+| Post-event feedback | 2 |
+| First event | 10 |
 | No-show without notice | −5 |
+
+Participation is the primary award. Role, game-win, MVP, placement, and achievement bonuses are secondary: each is capped at 30 points, and the total secondary bonus for a single event is capped at 30 points. A single event award therefore cannot exceed 40 points (10 base participation + 30 secondary).
+
+Role and placement bonuses are additive to participation. Progression stats derive from the same awards as defined in Section 7.15.
 
 Rule precedence: event-specific rules override event-type rules, which override season-wide defaults. Higher `priority` wins when two rules of the same scope apply. A member receives a given rule's points once per event unless the rule explicitly allows repetition.
 
@@ -343,7 +378,7 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | --- | --- | --- | --- |
 | ARC-01 | Members can browse completed seasons with dates, champion, and participation totals. | P1 | Archived seasons appear in reverse chronological order. |
 | ARC-02 | Each archived season has a detail page with final standings. | P1 | Final standings match the snapshot written at season close. |
-| ARC-03 | Members can view their personal rank, points, events, and badges for a past season. | P1 | Personal history matches the archived data for that member. |
+| ARC-03 | Members can view their personal rank, points, events, badges, and retired character for a past season. | P1 | Personal history matches the archived data and character snapshot for that member. |
 | ARC-04 | Season recap content can be shared as a link or image card. | P2 | Shared recap renders correctly on mobile and includes season and champion. |
 
 ### 7.9 Achievements and Badges
@@ -355,6 +390,7 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | ACH-03 | Organizers can award special badges manually with a reason. | P1 | Manual badge appears on the profile and is recorded in the audit log. |
 | ACH-04 | Members receive a notification when a badge unlocks. | P2 | In-app notification is delivered and links to the badge. |
 | ACH-05 | Badges are displayed on profiles, event context, and season recaps. | P1 | Badge display is consistent across surfaces. |
+| ACH-06 | Achievements can be scoped to a season/character or to the account. | P1 | Seasonal achievements freeze on character retirement; account achievements persist across seasons. |
 
 ### 7.10 Feed and Notifications
 
@@ -407,6 +443,62 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | ANL-02 | Organizers can view per-event participation and points totals. | P2 | Totals reconcile with participant and ledger data. |
 | ANL-03 | Admins can export season participation and standings data. | P2 | Export is machine-readable and respects privacy settings. |
 
+### 7.15 Adventure Mode and Progression
+
+Adventure Mode is an optional display layer over the same award ledger. It never changes points, standings, eligibility, or season rewards. The detailed design is in [Adventure Progression Design](ADVENTURE_PROGRESSION.md).
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ADV-01 | Points remain the only competitive currency and are season-scoped. | P1 | Leaderboard totals derive only from points; progression stats never affect rank, tiebreakers, seeding, or eligibility. |
+| ADV-02 | Each member has at most one active character per season. | P1 | A second active character for the same member and season is rejected. |
+| ADV-03 | Characters earn stats from the same award ledger as points. | P1 | Every stat delta traces to an award, rule, and event; no separate EXP ledger exists. |
+| ADV-04 | Stat mapping is configurable by event type and overridable per event. | P1 | An event without an override uses its type's primary and secondary stats; organizer overrides persist. |
+| ADV-05 | Stat conversion uses a published rate and weights. | P1 | Preview matches stored deltas for the same inputs; the rate used is stored on the award. |
+| ADV-06 | Level is derived from positive season points and is not a separate currency. | P1 | Level is recomputable from the ledger and never gates event access or Standard Mode recognition. |
+| ADV-07 | Evolution stages require configured level and stat thresholds. | P1 | A character enters a stage only when both conditions are met; the stage is frozen at retirement. |
+| ADV-08 | Adventure Mode is a member-level toggle with a group default. | P1 | Toggling changes visible surfaces only; awards, stats, and history are unchanged, and member overrides win. |
+| ADV-09 | Standard Mode receives a Season Card. | P1 | The Season Card shows season label, points, rank, events, badges, and retired status, matching the character snapshot. |
+| ADV-10 | Season close retires the active character with an immutable snapshot. | P1 | Retiring twice does not duplicate snapshots; the new season starts a new character at Level 1. |
+| ADV-11 | Retired characters display a season label and earned retired title. | P1 | Every participant receives at least an `S1 Adventurer`-style title; higher titles follow published rules. |
+| ADV-12 | Persistent account badges and titles survive character retirement. | P1 | Retiring a character does not delete account-level unlocks. |
+| ADV-13 | Stat gain applies diminishing returns and a per-event-type season cap. | P1 | Repeated event types stop granting stats after the configured cap; points continue to accrue. |
+| ADV-14 | Penalties and revocations do not reduce stats or level below earned values. | P1 | A no-show reduces season points only; revocation reverses the original delta and clamps at zero. |
+| ADV-15 | Guest claims and season reopenings preserve or version retired snapshots. | P2 | Merged awards recompute stats from the ledger; a reopened season creates a new snapshot version or an audited correction. |
+
+Default stat mapping (seeded and editable):
+
+| Event type | Primary stat | Secondary stat |
+| --- | --- | --- |
+| Social | Charisma (CHA) | Intelligence (INT) |
+| Activity | Dexterity (DEX) | Strength (STR) |
+| Volunteer | Charisma (CHA) | Intelligence (INT) |
+| Challenge | Intelligence (INT) | Dexterity (DEX) |
+| Tournament | Strength (STR) | Dexterity (DEX) |
+
+Role bonuses use role weights rather than the event profile: volunteer uses CHA/INT; judge and organizer use INT/CHA; game win, placement, and MVP use the event profile.
+
+Default progression parameters (seeded and editable):
+
+| Parameter | Default |
+| --- | --- |
+| Conversion rate | 0.25 stat points per point |
+| Primary stat weight | 1.0 |
+| Secondary stat weight | 0.4 |
+| Stat cap | 90 total stat points per event type per season |
+| Diminishing returns | 100% for the first 5 occurrences, 75% for the next 5, 50% thereafter |
+| Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 70, Level 10 at 270 |
+| Stage gates | Novice at Level 1; Apprentice at Level 3; Adept at Level 5 and one stat 20+; Veteran at Level 8 and one stat 40+; Champion at Level 10 and one stat 60+; Awakened at Level 12 and two stats 40+ |
+
+Progression rules:
+
+- Participation is the primary award. Game wins, MVP, role, and achievement bonuses are secondary and are capped at 30 total bonus points per event.
+- Stats are character-scoped and reset with each new season. Retired characters preserve their final stats.
+- Level is a derived, cosmetic summary of positive season points and is not ranked publicly.
+- The account is persistent and owns retired characters, persistent badges, and unlocked titles.
+- Stats and level are computed for all members regardless of display mode, but are hidden in Standard Mode.
+- No stat or level may grant points, bonuses, matchmaking priority, or event eligibility.
+- Career stats are derived by summing character snapshots and the active character; no separate career progression engine is maintained.
+
 ---
 
 ## 8. Information Architecture and Key Screens
@@ -418,7 +510,8 @@ Rule precedence: event-specific rules override event-type rules, which override 
 - **Events** — list and detail; registration and participants.
 - **Tournaments** — list, detail, standings, bracket.
 - **Archives** — completed seasons and personal history.
-- **Profile** — personal or member profile, badges, history.
+- **Profile** — personal or member profile, badges, history, and Adventure Mode setting.
+- **Character / Legacy** — active character sheet, stats, stage, retired characters, and season cards.
 - **Notifications** — in-app notification center.
 - **Organizer** — dashboard, seasons, events, tournaments, scoring rules, results, disputes, audit.
 - **Admin** — roles, settings, integrations, audit.
@@ -433,7 +526,10 @@ Rule precedence: event-specific rules override event-type rules, which override 
 | Leaderboard | Members | Podium, full table, personal rank, search | P0 |
 | Event detail | Members | Schedule, location, capacity, registration, participants | P0 |
 | Tournament detail | Members | Format, bracket/standings, champion | P1 |
-| Profile | Members | Stats, badges, history, privacy controls | P0 |
+| Profile | Members | Season totals, badges, history, privacy controls, mode setting | P0 |
+| Character sheet | Members | Level, stats, stage, avatar, recent awards, next milestone | P1 |
+| Legacy collection | Members | Retired characters by season, final stats, badges, titles | P1 |
+| Mode settings | Members | Group default, personal Adventure Mode toggle, progress-tracking hint | P1 |
 | Archives | Members | Season list and season detail | P1 |
 | Organizer dashboard | Staff | Season status, pending work, disputes | P0 |
 | Season manager | Organizers | Create/edit/activate/close season | P0 |
@@ -462,6 +558,8 @@ Every data surface must define:
 - Organizer result entry must support keyboard-only operation and bulk paste/import.
 - Destructive or irreversible-looking actions (revoke, close season, reopen season) require confirmation and a reason where specified.
 - Points changes must be explained in plain language, not only numeric deltas.
+- The active Adventure Mode must be visible on the group page and profile, and switching it must not require a season boundary.
+- Progression copy must state that stats and level are personal, cosmetic, and never affect standings.
 
 ### 9.2 Accessibility
 
@@ -508,10 +606,13 @@ The detailed schema and RLS policies are defined in the supporting project propo
 | Tournaments | Specialized event with format, seeding, placements, and champion. |
 | Scoring rules | Season-scoped rules with category, points, conditions, caps, and priority. |
 | Participation | Member-event relationship with role, status, placement, and team. |
+| Characters | One active character per member per season; season-scoped stats, level, stage, and retirement snapshot. |
+| Progression config | Stat mapping, conversion rate, stat caps, level thresholds, and stage thresholds. |
 | Point ledger | Immutable, idempotent award records with rule and actor attribution. |
 | Standings | Derived read model for fast leaderboard queries. |
 | Archives | Immutable final standings written at season close. |
 | Achievements | Badge catalog and member awards, optionally season-scoped. |
+| Legacy | Retired character snapshots, persistent account badges and titles, and derived career totals. |
 | Audit | Append-only log of staff and system actions. |
 | Disputes | Member-raised issues with status, resolution, and audit context. |
 | Notifications | Per-member in-app notifications with read state. |
@@ -520,6 +621,10 @@ The detailed schema and RLS policies are defined in the supporting project propo
 Data rules:
 
 - The point ledger is the source of truth; standings are derived and reconcilable.
+- Character stats and level derive from the award ledger; retired character snapshots are immutable.
+- Stats and level never affect standings, tiebreakers, seeding, or eligibility.
+- Retiring a character never deletes account-level achievements or titles.
+- Each member has at most one active character per season.
 - Awards are never hard-deleted; revocation is recorded.
 - Completed seasons and published events are never hard-deleted by normal operations.
 - Deactivated members retain historical competition records.
@@ -562,6 +667,12 @@ Data rules:
 | `result_published` | Organizer publishes results | `event_id`, `award_count`, `season_id` |
 | `award_revoked` | Staff revokes an award | `award_id`, `rule_id`, `season_id` |
 | `badge_unlocked` | Achievement awarded | `achievement_id`, `season_id`, `source` |
+| `adventure_mode_toggled` | Member changes mode or group default changes | `mode`, `source`, `group_id` |
+| `character_leveled_up` | Derived level increases | `character_id`, `season_id`, `level` |
+| `stat_milestone_reached` | Stat crosses a configured threshold | `character_id`, `stat`, `value`, `season_id` |
+| `character_retired` | Season close retires a character | `character_id`, `season_id`, `final_level`, `final_rank` |
+| `retired_character_viewed` | Member opens a retired character | `character_id`, `season_id`, `surface` |
+| `season_card_viewed` | Member opens a Standard Mode Season Card | `season_id`, `surface` |
 | `dispute_submitted` | Member submits dispute | `event_id`, `award_id`, `category` |
 | `dispute_resolved` | Staff resolves dispute | `dispute_id`, `resolution` |
 | `season_archived` | Season close completes | `season_id`, `participant_count` |
@@ -580,7 +691,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 **Scope (P0):**
 
 - Auth and onboarding with one OAuth provider plus magic link.
-- Profiles with stats and edit controls.
+- Profiles with season totals and edit controls.
 - Seasonal lifecycle: create, activate, close.
 - Event creation, publishing, registration, check-in, and completion.
 - Tournament as an event type with manual placements and placement scoring.
@@ -615,10 +726,12 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - Bulk CSV participant import.
 - Audit search and organizer season-close checklist.
 - Analytics instrumentation for core actions.
+- Adventure Mode progression: seasonal characters, stats, derived season level, stage evolution, retirement snapshots, and Standard Mode Season Cards.
 
 **Exit criteria:**
 
 - Members can browse past seasons and badges.
+- Adventure Mode and Standard Mode complete a season with identical points and retired-character history.
 - Organizers can run a multi-format tournament with bracket support.
 - Disputes resolve with full context and notification.
 - Accessibility and performance checks pass.
@@ -660,6 +773,11 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 - The initial interface is English-only.
 - Expected initial scale is thousands of members.
 - Organizers will record tournament placements even if brackets are run externally.
+- Adventure Mode is optional; Standard Mode is fully usable without progression surfaces.
+- Stats and level are cosmetic and never affect standings, tiebreakers, seeding, or eligibility.
+- Each season has one active character per member; retired characters are preserved.
+- Level is derived from positive season points, not a separate EXP ledger.
+- Retired characters do not grant mechanical power to the new character.
 
 ### 14.2 Dependencies
 
@@ -694,6 +812,10 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 | Season boundary confusion | Medium | UTC storage, season timezone display, idempotent close job, boundary tests. |
 | Privilege escalation | High | Column-level grants, trigger guards, server-side role checks, negative tests. |
 | Data loss | High | Soft deletes, backups, tested restore, no hard deletes of published data. |
+| Stat farming | Medium | Verified attendance only, diminishing returns, and per-event-type season caps. |
+| Mode confusion | Medium | Visible mode indicator, progress-tracking hint in Standard Mode, and parity tests. |
+| Retirement confusion | Medium | Immutable snapshot, clear `S1`-style label, retired title, and season recap. |
+| Level becoming a power metric | Medium | Keep level cosmetic; no matchmaking, bonuses, or eligibility based on level. |
 
 ---
 
@@ -711,6 +833,11 @@ These decisions should be resolved before Release 1 build begins or before the a
 8. **Dispute window and service level.** How long after an event can a member dispute a result, and what response time is promised?
 9. **Moderation scope.** Should members be able to post to the feed at launch, or are feed posts organizer-only until moderation capacity exists?
 10. **Badge catalog ownership.** Who defines badge names, art, and criteria, and what is the approval process?
+11. **Adventure Mode release.** Does Adventure Mode launch in Release 1 or Release 2? The pilot question is whether character progression improves retention enough to justify the extra surfaces.
+12. **Group default mode.** Should the default be Adventure Mode on or off for the pilot, and which member segments choose each mode?
+13. **Retired titles.** Can retired titles be equipped on the new active character, or do they stay attached to the retired card?
+14. **Career stats visibility.** Are derived career stats private, members-only, or public?
+15. **Season calibration.** What season length and event volume should calibrate the level curve, stat conversion rate, and per-event-type stat cap?
 
 ---
 
@@ -741,6 +868,9 @@ A release is done when:
 - [ ] Mobile and accessibility checks pass.
 - [ ] Backups and restore are verified.
 - [ ] Organizer and member guides are published.
+- [ ] Adventure Mode and Standard Mode parity verified.
+- [ ] Character retirement snapshots are immutable and idempotent.
+- [ ] Progression stats reconcile to the award ledger.
 - [ ] Pilot feedback is triaged; no open launch blockers.
 
 ---
@@ -763,6 +893,8 @@ A release is done when:
 | US-12 | As an organizer, I want to close a season and archive results so that the next season starts cleanly. | SEAS-04, ARC-01, ARC-02 |
 | US-13 | As a moderator, I want a dispute queue with context so that I can resolve issues fairly. | MOD-02–MOD-05 |
 | US-14 | As an admin, I want to manage roles and review audit history so that access stays controlled. | ADM-01, ADM-03, ADM-05 |
+| US-15 | As a member, I want a character that grows and retires each season so that my progress is visible and preserved. | ADV-02, ADV-06, ADV-10, ADV-11 |
+| US-16 | As a member, I want to turn Adventure Mode on or off without losing progress or recognition. | ADV-08, ADV-09, ADV-12 |
 
 ---
 
@@ -777,6 +909,14 @@ A release is done when:
 | Point award | An immutable ledger entry granting or deducting points from a member. |
 | Standing | A member's aggregated points and tiebreakers for a season. |
 | Archive | The immutable final standings and recap of a completed season. |
+| Adventure Mode | Optional display layer that shows character stats, level, stage, and avatar; it never changes awards or standings. |
+| Character | A member's season-scoped progression record, including stats, level, stage, and seasonal achievements. |
+| Retired character | An immutable character snapshot preserved at season close with a season label and retired title. |
+| Season Card | Standard Mode summary of a season's points, rank, events, badges, and retired status. |
+| Stat | A progression value (STR, DEX, INT, CHA) derived from the award ledger. |
+| Level | A derived, cosmetic summary of a character's positive season points. |
+| Stage | The character's evolution state, gated by configured level and stat thresholds. |
+| Legacy | Persistent account-level history: retired characters, unlocked titles, and persistent badges. |
 | Badge | A visible achievement awarded automatically or manually. |
 | Dispute | A member-raised request to review a result or award. |
 | RLS | Row-Level Security, PostgreSQL's per-row authorization mechanism used by Supabase. |

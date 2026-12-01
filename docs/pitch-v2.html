@@ -163,6 +163,7 @@
   .grid{display:grid;gap:16px}
   .g2{grid-template-columns:1fr 1fr}
   .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
   .g5{grid-template-columns:repeat(5,1fr)}
   .card{
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
@@ -290,6 +291,7 @@
   @media (max-width:1000px){
     .hero{grid-template-columns:1fr;min-height:auto;padding-top:54px}
     .hero-art{min-height:360px}
+    .g4{grid-template-columns:repeat(2,1fr)}
     .g5{grid-template-columns:repeat(2,1fr)}
     .evo-grid{grid-template-columns:repeat(3,1fr)}
     .format-grid{grid-template-columns:repeat(3,1fr)}
@@ -356,11 +358,11 @@
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Awakened · Lv 75</span></div>
+        <div class="stage-label"><span class="stage-pill">Awakened · Lv 12</span></div>
         <div id="heroAvatar"></div>
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Strength +40</div>
-      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 75 reached</div>
+      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 12 reached</div>
       <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: Hall Keeper</div>
     </div>
   </section>
@@ -381,7 +383,7 @@
       </div>
       <div class="card reveal">
         <div class="kicker">Identity over a number</div>
-        <h3>“I'm the Spirit build”</h3>
+        <h3>“I'm the Charisma build”</h3>
         <p>Stats, titles, and badges turn participation into identity — a stronger reason to return than a position on a table.</p>
       </div>
       <div class="card reveal">
@@ -392,7 +394,7 @@
       <div class="card reveal">
         <div class="kicker">Many valid paths</div>
         <h3>Every activity counts</h3>
-        <p>Sports, board games, study, service, and faith each have a stat to grow and a look to earn.</p>
+        <p>Sports, games, study, volunteering, and community life each have a stat to grow and a look to earn.</p>
       </div>
       <div class="card reveal">
         <div class="kicker">Fair onboarding</div>
@@ -431,10 +433,9 @@
           <p>Stats, levels, badges, and evolution are visible. Every event grows the character.</p>
           <div class="mode-person" style="margin-top:14px">
             <div id="modeAvatar"></div>
-            <div><b>Maya Chen</b><span>Lv 42 · Spirit build</span></div>
+            <div><b>Maya Chen</b><span>Lv 10 · Charisma build</span></div>
           </div>
-          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">SPR</span><span class="track"><span class="fill" style="width:67%"></span></span><span class="mono">67</span></div>
-          <div class="mode-mini-row" style="--c:var(--violet)"><span class="mono" style="width:34px">WIS</span><span class="track"><span class="fill" style="width:46%"></span></span><span class="mono">46</span></div>
+          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">CHA</span><span class="track"><span class="fill" style="width:67%"></span></span><span class="mono">67</span></div>
           <div class="mode-mini-row" style="--c:var(--blue)"><span class="mono" style="width:34px">INT</span><span class="track"><span class="fill" style="width:31%"></span></span><span class="mono">31</span></div>
           <div class="mode-note">Progression is stored continuously. Hiding the layer never stops the numbers.</div>
         </div>
@@ -461,10 +462,10 @@
   <section id="stats">
     <div class="sec-head reveal">
       <span class="eyebrow">Stats</span>
-      <h2>Five pillars. Every event feeds one.</h2>
+      <h2>Four pillars. Every event feeds one.</h2>
       <p>The mapping is configurable by organizers. The principle is fixed: no one's contribution is a side category — each activity is a path with its own rewards.</p>
     </div>
-    <div class="grid g5" id="statGrid"></div>
+    <div class="grid g4" id="statGrid"></div>
 
     <div class="card sheet reveal" style="margin-top:18px">
       <div class="sheet-art">
@@ -474,20 +475,19 @@
         <div class="sheet-head">
           <div>
             <div class="sheet-name">Maya Chen</div>
-            <div class="muted" style="font-size:.8rem">Pillar of the Season · Spirit build · joined Season 1</div>
+            <div class="muted" style="font-size:.8rem">Pillar of the Season · Charisma build · joined Season 1</div>
           </div>
-          <div class="lvl">Lv 42 · 8,240 XP</div>
+          <div class="lvl">Lv 10 · 270 XP</div>
         </div>
         <div class="bar-row" data-stat="str"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">24</span></div>
         <div class="bar-row" data-stat="dex"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">18</span></div>
         <div class="bar-row" data-stat="int"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">31</span></div>
-        <div class="bar-row" data-stat="wis"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">46</span></div>
-        <div class="bar-row" data-stat="spr"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">67</span></div>
+        <div class="bar-row" data-stat="cha"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">67</span></div>
         <div style="margin-top:20px">
           <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)">
-            <span>Progress to Level 43</span><span class="mono">8,240 / 9,000 XP</span>
+            <span>Progress to Level 11</span><span class="mono">270 / 325 XP</span>
           </div>
-          <div class="track xp-track"><span class="fill xp-fill" data-w="91"></span></div>
+          <div class="track xp-track"><span class="fill xp-fill" data-w="83"></span></div>
         </div>
         <div class="chips" style="margin-top:18px">
           <span class="chip"><b>12</b> events</span>
@@ -515,10 +515,10 @@
         <p>Early levels arrive quickly for new members. Later levels feel earned. Thresholds are published and tunable between seasons.</p>
         <div class="level-ladder" id="levelLadder"></div>
         <div class="chips">
-          <span class="chip">Lv 1–4 · <b>welcome</b></span>
-          <span class="chip">Lv 10–19 · <b>committed</b></span>
-          <span class="chip">Lv 30+ · <b>veteran</b></span>
-          <span class="chip">Lv 50+ · <b>legacy</b></span>
+          <span class="chip">Lv 1–3 · <b>welcome</b></span>
+          <span class="chip">Lv 4–6 · <b>identity</b></span>
+          <span class="chip">Lv 7–9 · <b>committed</b></span>
+          <span class="chip">Lv 10–12 · <b>pillar</b></span>
         </div>
       </div>
     </div>
@@ -530,14 +530,14 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Visual growth</span>
       <h2>Evolution is the moment people remember.</h2>
-      <p>As level and the relevant stats grow, the character passes checkpoints. Appearance is shaped by <em>how</em> someone contributes — a Spirit build looks different from a Strength build at the same level.</p>
+      <p>As level and the relevant stats grow, the character passes checkpoints. Appearance is shaped by <em>how</em> someone contributes — a Charisma build looks different from a Strength build at the same level.</p>
       <p class="muted" style="font-size:.82rem;margin-top:10px">Stage names, triggers, and final artwork are still being defined by the artist/designer. The forms below are procedurally generated previews.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
       <div class="card reveal"><div class="kicker">Strength growth</div><h3>Bulkier, sturdier</h3><p>Heavier build, shoulder gear, a confident planted stance.</p></div>
-      <div class="card reveal"><div class="kicker">Intelligence / Wisdom</div><h3>Sharper, calmer</h3><p>Satchels, books, tools, cloaks, and a focused or mentor-like bearing.</p></div>
-      <div class="card reveal"><div class="kicker">Spirit growth</div><h3>Warmer, luminous</h3><p>Gentle aura, halo motifs, and an overall glow that grows with the stat.</p></div>
+      <div class="card reveal"><div class="kicker">Dexterity / Intelligence</div><h3>Sharper, calmer</h3><p>Lighter gear, tools, books, and a focused or hands-on bearing.</p></div>
+      <div class="card reveal"><div class="kicker">Charisma growth</div><h3>Open, magnetic</h3><p>Expressive posture, social accents, and a presence that grows with the stat.</p></div>
     </div>
   </section>
 
@@ -603,7 +603,7 @@
       <div class="feed-head"><span>Community feed</span><span class="tag">One place to catch up</span></div>
       <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>New season opens Friday</b><span>Theme, scoring rules, and the first quests are live.</span><div class="when">Announcement · pinned</div></div></div>
       <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Autumn Cup — bracket published</b><span>16 players, double elimination. First matches at 7:00 PM.</span><div class="when">Tournament · today</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Maya reached Awakened</b><span>Spirit 67 · Level 75 · aura unlocked.</span><div class="when">Milestone · 2h ago</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Maya reached Awakened</b><span>Charisma 67 · Level 12 · presence unlocked.</span><div class="when">Milestone · 2h ago</div></div></div>
     </div>
   </section>
 
@@ -648,7 +648,7 @@
       <div class="card reveal">
         <div class="kicker">Procedural generation</div>
         <h3>Infinite variations, one art direction.</h3>
-        <p style="margin-top:8px">A seed derived from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence and Wisdom change gear; Spirit changes the aura. The same member always gets the same result.</p>
+        <p style="margin-top:8px">A seed derived from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence changes gear; Charisma changes presence and expression. The same member always gets the same result.</p>
         <div class="chips">
           <span class="chip"><b>Seed</b> stable</span>
           <span class="chip"><b>SVG</b> lightweight</span>
@@ -677,7 +677,7 @@
       <div class="phase reveal">
         <div class="pnum">Phase 1 — Pilot essentials</div>
         <h3>Run a real season</h3>
-        <p>Profiles, five stats, EXP, levels, character sheet, two evolution stages, seasonal ladder, RSVP, attendance, feedback, announcements, and simple casual game scoring.</p>
+        <p>Profiles, four stats, EXP, levels, character sheet, two evolution stages, seasonal ladder, RSVP, attendance, feedback, announcements, and simple casual game scoring.</p>
         <div class="ok">Success: a season runs end to end; members see real growth.</div>
       </div>
       <div class="phase reveal">
@@ -743,8 +743,7 @@
     str:{name:"Strength", short:"STR", color:"#ff8a5c", role:"Physical effort", desc:"Stamina, teamwork under pressure, and showing up for the physical work.", examples:"Sports · fitness challenges · physical setup · team tournaments"},
     dex:{name:"Dexterity", short:"DEX", color:"#5ff0d0", role:"Skill and precision", desc:"Coordination, quickness, and hands-on craft.", examples:"Crafts · cooking · music · dance · racing · esports"},
     int:{name:"Intelligence", short:"INT", color:"#6cb8ff", role:"Knowledge", desc:"Problem-solving, learning, and strategic thinking.", examples:"Trivia · workshops · chess · strategy games · study groups"},
-    wis:{name:"Wisdom", short:"WIS", color:"#a78bfa", role:"Judgment", desc:"Patience, guidance, and experience shared with others.", examples:"Board games · mentoring · judging · organizing · welcoming"},
-    spr:{name:"Spirit", short:"SPR", color:"#ffd479", role:"Faith and service", desc:"Care for others, generosity, and community service.", examples:"Church activities · worship · charity · pastoral care"}
+    cha:{name:"Charisma", short:"CHA", color:"#ffd479", role:"Social presence", desc:"Communication, community-building, and care for others.", examples:"Social events · volunteering · hosting · welcoming · community service"}
   };
 
   function hash(str){
@@ -769,8 +768,7 @@
       str: '<rect x="4" y="9" width="4" height="6" rx="1"/><rect x="16" y="9" width="4" height="6" rx="1"/><rect x="8" y="10.6" width="8" height="2.8" rx="1.2"/><rect x="2.5" y="7.5" width="2.5" height="9" rx="1"/><rect x="19" y="7.5" width="2.5" height="9" rx="1"/>',
       dex: '<path d="M13.2 2.2 5 13.4h5.2L9.8 21.8 18 10.6h-5.2z"/>',
       int: '<path d="M4 4.6c2.6-1 5.1-.8 8 .6v14c-2.9-1.4-5.4-1.6-8-.6z"/><path d="M20 4.6c-2.6-1-5.1-.8-8 .6v14c2.9-1.4 5.4-1.6 8-.6z"/>',
-      wis: '<path d="M12 5.2c-4.3 0-7.6 3.1-9 6.9 1.4 3.8 4.7 6.9 9 6.9s7.6-3.1 9-6.9c-1.4-3.8-4.7-6.9-9-6.9zm0 10.6a3.7 3.7 0 1 1 0-7.4 3.7 3.7 0 0 1 0 7.4z"/>',
-      spr: '<path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z"/>'
+      cha: '<path d="M12 2.5 14 9l6.5 2-6.5 2-2 6.5-2-6.5L3.5 11 10 9z"/>'
     }[key] || "";
     return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true">'+inner+'</svg>';
   }
@@ -786,8 +784,8 @@
     var bulk = focus === "str" ? 1 + stage*0.07 : 0.9 + stage*0.025;
     var bw = 46*bulk + wob(4);
     var bh = 64 + stage*4;
-    var headR = 19 + (focus === "int" || focus === "wis" ? 1.5 : 0);
-    var auraOpacity = focus === "spr" ? 0.14 + stage*0.02 : 0.06 + stage*0.012;
+    var headR = 19 + (focus === "int" ? 1.5 : 0);
+    var auraOpacity = focus === "cha" ? 0.14 + stage*0.02 : 0.06 + stage*0.012;
     var auraCount = Math.max(1, Math.min(4, stage));
     var parts = [];
     parts.push('<svg viewBox="0 0 200 250" role="img" aria-label="Procedurally generated character at stage '+stage+'">');
@@ -829,11 +827,7 @@
     if(focus === "int"){
       parts.push('<g transform="translate('+(100+bw/2+16)+' 136) rotate(-12)"><rect x="-9" y="-11" width="18" height="22" rx="2" fill="#1b2548" stroke="'+c+'" stroke-width="1.4"/><line x1="0" y1="-11" x2="0" y2="11" stroke="'+c+'" stroke-width="1"/></g>');
     }
-    if(focus === "wis"){
-      parts.push('<line x1="'+(100+bw/2+18)+'" y1="118" x2="'+(100+bw/2+18)+'" y2="206" stroke="'+c+'" stroke-width="3" stroke-linecap="round" opacity="0.8"/>');
-      parts.push('<circle cx="'+(100+bw/2+18)+'" cy="112" r="7" fill="none" stroke="'+c+'" stroke-width="2.4"/>');
-    }
-    if(focus === "spr"){
+    if(focus === "cha"){
       parts.push('<ellipse cx="100" cy="'+(66-stage*0.4)+'" rx="'+(headR+6)+'" ry="4" fill="none" stroke="'+c+'" stroke-width="2.4" opacity="0.9"/>');
       parts.push('<circle cx="'+(100-headR-14)+'" cy="72" r="2" fill="'+c+'"/><circle cx="'+(100+headR+12)+'" cy="80" r="1.6" fill="'+c+'"/>');
     }
@@ -852,7 +846,7 @@
   function mountStats(){
     var grid = document.getElementById("statGrid");
     if(!grid) return;
-    var keys = ["str","dex","int","wis","spr"];
+    var keys = ["str","dex","int","cha"];
     grid.innerHTML = keys.map(function(k){
       var s = STATS[k];
       return '<div class="card stat-card reveal" style="--c:'+s.color+'">'+
@@ -867,7 +861,7 @@
   }
 
   function mountSheetBars(){
-    var vals = {str:24,dex:18,int:31,wis:46,spr:67};
+    var vals = {str:24,dex:18,int:31,cha:67};
     document.querySelectorAll(".bar-row[data-stat]").forEach(function(row){
       var k = row.getAttribute("data-stat");
       var s = STATS[k];
@@ -883,11 +877,11 @@
 
   function mountHero(){
     var hero = document.getElementById("heroAvatar");
-    if(hero){ hero.innerHTML = buildAvatar("maya-awakened", 5, "spr"); }
+    if(hero){ hero.innerHTML = buildAvatar("maya-awakened", 5, "cha"); }
     var sheet = document.getElementById("sheetAvatar");
-    if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 4, "spr"); }
+    if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 4, "cha"); }
     var bm = document.getElementById("brandMark");
-    if(bm){ bm.innerHTML = statIcon("spr",18); }
+    if(bm){ bm.innerHTML = statIcon("cha",18); }
   }
 
   function mountExp(){
@@ -909,8 +903,8 @@
   function mountLadder(){
     var box = document.getElementById("levelLadder");
     if(!box) return;
-    var levels = ["1","5","10","15","20","30","50","75"];
-    var hs = [18,28,40,52,64,76,90,104];
+    var levels = ["1","3","5","8","10","12"];
+    var hs = [20,34,48,64,82,100];
     box.innerHTML = levels.map(function(l, i){
       return '<div class="rung" style="height:'+hs[i]+'px"><span>Lv '+l+'</span></div>';
     }).join("");
@@ -920,12 +914,12 @@
     var grid = document.getElementById("evoGrid");
     if(!grid) return;
     var stages = [
-      {name:"Novice", req:"Start", focus:"spr"},
-      {name:"Apprentice", req:"Lv 5", focus:"str"},
-      {name:"Adept", req:"Lv 15 · stat 20", focus:"int"},
-      {name:"Veteran", req:"Lv 30 · stat 40", focus:"wis"},
-      {name:"Champion", req:"Lv 50 · stat 60", focus:"dex"},
-      {name:"Awakened", req:"Lv 75 · multi", focus:"spr"}
+      {name:"Novice", req:"Start", focus:"cha"},
+      {name:"Apprentice", req:"Lv 3", focus:"str"},
+      {name:"Adept", req:"Lv 5 · stat 20", focus:"int"},
+      {name:"Veteran", req:"Lv 8 · stat 40", focus:"int"},
+      {name:"Champion", req:"Lv 10 · stat 60", focus:"dex"},
+      {name:"Awakened", req:"Lv 12 · two stats 40", focus:"cha"}
     ];
     grid.innerHTML = stages.map(function(st, i){
       return '<div class="evo'+(i===5?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+esc(st.req)+'</div></div>';
@@ -947,7 +941,7 @@
     var f1 = document.getElementById("feedIco1"), f2 = document.getElementById("feedIco2"), f3 = document.getElementById("feedIco3");
     if(f1) f1.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffd479" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
     if(f2) f2.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6cb8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v7H4zM13 11h7v7h-7zM7.5 13v4h5.5"/></svg>';
-    if(f3) f3.innerHTML = statIcon("spr",18);
+    if(f3) f3.innerHTML = statIcon("cha",18);
   }
 
   function mountFormats(){
@@ -1008,8 +1002,8 @@
       genSeeds = [];
       for(var i=0;i<8;i++){
         var seed = "q" + Math.floor(Math.random()*1e9).toString(36);
-        var focusKeys = ["str","dex","int","wis","spr"];
-        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*5)], stage:Math.floor(Math.random()*6)});
+        var focusKeys = ["str","dex","int","cha"];
+        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:Math.floor(Math.random()*6)});
       }
     }
     grid.innerHTML = genSeeds.map(function(g){
@@ -1019,7 +1013,7 @@
 
   function mountMode(){
     var av = document.getElementById("modeAvatar");
-    if(av){ av.innerHTML = buildAvatar("maya-mode", 4, "spr"); }
+    if(av){ av.innerHTML = buildAvatar("maya-mode", 4, "cha"); }
     var toggle = document.getElementById("modeToggle");
     var state = document.getElementById("modeState");
     var on = document.getElementById("modeOn");
