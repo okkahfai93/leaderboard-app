@@ -12,7 +12,7 @@ The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796
 - Tailwind CSS + shadcn-style Radix primitives
 - SWR for data fetching and focus/interval revalidation
 - Supabase Postgres, Auth (email magic link plus name-only guest sessions), and RLS
-- Cloudflare Pages for the static SPA
+- Cloudflare Workers (Static Assets) for the SPA
 
 ## Quick start
 
@@ -43,7 +43,7 @@ VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 ```
 
-Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. Cloudflare Pages should contain only the two public variables above.
+Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the two public variables above.
 
 ### Seeded organizer
 
@@ -62,7 +62,7 @@ The currently linked pilot project is configured for the project owner's account
 - Local email lands in Inbucket at http://localhost:54324.
 - Hosted projects use Supabase's built-in SMTP by default. It is rate-limited and sometimes spam-filtered; add custom SMTP (for example Resend) before the pilot if deliverability is a risk.
 - Add every deployed origin to **Authentication → URL Configuration** (`site_url` and redirect allow list). The callback is `/auth/callback`.
-- This repo's local config allows `http://localhost:5173/**` and `http://127.0.0.1:5173/**`. Add the Cloudflare Pages URL before deploying.
+- This repo's local config allows `http://localhost:5173/**` and `http://127.0.0.1:5173/**`. Add the Cloudflare Worker URL before deploying.
 
 ### Guest join
 
@@ -166,14 +166,16 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 | `/organizer/attendance/:eventId` | Roster, awards, custom titles, revocation |
 | `/organizer/close` | Preview and close season |
 
-## Deploying to Cloudflare Pages
+## Deploying to Cloudflare Workers
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`)
-- `public/_redirects` provides SPA fallback so `/join/:slug` and `/auth/callback` resolve.
-- Add `https://your-app.pages.dev/**` to Supabase Auth redirect URLs.
-- No WebSocket server and no Node runtime are required. If realtime is ever added, use Supabase Realtime directly from the client; Cloudflare Pages cannot host a WebSocket server.
+- Deploy command: `npx wrangler deploy` (or `npm run deploy`)
+- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`), set as build-time variables. Vite inlines them at build time, so changing them requires a rebuild.
+- `wrangler.jsonc` enables Workers Static Assets with `not_found_handling: "single-page-application"`, so `/join/:slug` and `/auth/callback` resolve to `index.html`.
+- Do not add a catch-all `_redirects` rule such as `/* /index.html 200`; Workers Static Assets rejects it as an infinite loop.
+- Add `https://your-worker.your-subdomain.workers.dev/**` to Supabase Auth redirect URLs.
+- No WebSocket server and no Node runtime are required. If realtime is ever added, use Supabase Realtime directly from the client; Workers cannot host a WebSocket server.
 
 ## Out of scope for this MVP
 

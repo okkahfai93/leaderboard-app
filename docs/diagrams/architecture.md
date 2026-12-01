@@ -1,6 +1,6 @@
 ```mermaid
 flowchart LR
-  U[Members, organizers, guests] -->|HTTPS| CDN[Cloudflare Pages]
+  U[Members, organizers, guests] -->|HTTPS| CDN[Cloudflare Workers Static Assets]
   CDN --> SPA[React + Vite SPA]
   SPA -->|Supabase JS client| GW[Supabase API gateway]
 
