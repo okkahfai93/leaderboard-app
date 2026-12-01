@@ -1,0 +1,21 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1017",
+  "provider": {
+    "openrouter": {
+      "options": {
+        "apiKey": "{env:OPENROUTER_API_KEY}"
+      }
+    }
+  },
+  "indexing": {
+    "enabled": true,
+    "provider": "openrouter",
+    "model": "openai/text-embedding-3-small",
+    "vectorStore": "lancedb",
+    "openrouter": {
+      "specificProvider": "openai",
+      "apiKey": "{env:OPENROUTER_API_KEY}"
+    }
+  }
+}

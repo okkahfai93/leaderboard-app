@@ -1,0 +1,786 @@
+# Product Requirements Document (PRD)
+
+## Community Leaderboard
+
+| Field | Value |
+| --- | --- |
+| Product | Community Leaderboard |
+| Document type | Product Requirements Document |
+| Version | 1.0 |
+| Status | Draft for review |
+| Date | 2026-12-01 |
+| Owners | Product + Community Operations |
+| Supporting document | [Project Proposal](../.kilo/plans/1796118362787-community-leaderboard-proposal.md) |
+
+---
+
+## 1. Purpose
+
+This PRD defines the product requirements for a community leaderboard web application that increases member engagement through seasonal points, events, tournaments, and recognition. It translates the project proposal into testable requirements, user journeys, release scopes, and acceptance criteria.
+
+The document is the source of truth for **what** the product must do. The supporting proposal covers **how** it will be built (React, Vite, SWR, Zustand, Supabase, PostgreSQL, RLS, Realtime) and the proposed data model.
+
+---
+
+## 2. Background and Problem Statement
+
+Community participation today is often invisible between events. Members who attend, volunteer, judge, or organize receive little durable recognition, while organizers rely on spreadsheets and chat threads to track attendance and results. This creates four problems:
+
+1. **Participation is hard to see.** Members cannot easily tell where they stand, what they have contributed, or what is happening next.
+2. **Recognition is inconsistent.** Volunteering and organizing are often invisible compared with winning, which discourages broader contribution.
+3. **Operations do not scale.** Manual spreadsheets create errors, disputes, and duplicated work for organizers.
+4. **Momentum decays.** Without seasons, early joiners dominate permanently and there is no recurring moment to re-engage lapsed members.
+
+The Community Leaderboard addresses these problems with a transparent points system, seasonal resets, organizer tooling, and a member-facing history of achievements.
+
+### 2.1 Product Vision
+
+> A community where every contribution is visible, every season is a fresh start, and competition strengthens relationships instead of excluding people.
+
+### 2.2 Product Principles
+
+- **Participation matters.** Showing up earns recognition, not only winning.
+- **Every point is explainable.** Awards trace back to a published rule and an auditable action.
+- **Seasons create rhythm.** Resets are archival, never destructive.
+- **Contribution is broad.** Volunteering, judging, and organizing are first-class scoring paths.
+- **Staff actions are accountable.** Organizers can act quickly, and every action is logged and reversible.
+- **Mobile-first and accessible.** Core flows must work on a phone and with assistive technology.
+
+---
+
+## 3. Goals, Success Metrics, and Non-Goals
+
+### 3.1 Goals
+
+| ID | Goal |
+| --- | --- |
+| G1 | Make participation and contribution visible through a seasonal leaderboard and member profiles. |
+| G2 | Increase event registration and attendance through points, standings, and seasonal goals. |
+| G3 | Reduce organizer manual work with structured events, scoring rules, and result entry. |
+| G4 | Build trust through transparent rules, auditable awards, and a dispute process. |
+| G5 | Preserve community history through archives, badges, and season recaps. |
+| G6 | Create a repeatable season cadence that re-engages lapsed members. |
+
+### 3.2 Success Metrics
+
+Metrics are measured per season and compared with the previous season unless noted.
+
+| Metric | Definition | Initial target |
+| --- | --- | --- |
+| Profile completion | New members who complete display name and avatar after sign-up | ≥ 80% |
+| Event participation | Registered members who attend at least one event in a season | ≥ 50% |
+| Weekly engagement | Registered members active in a week during an active season | ≥ 40% |
+| Consecutive-season retention | Members active in season N who are active in season N+1 | ≥ 60% |
+| Organizer efficiency | Results published through the console without spreadsheet reconciliation | 100% |
+| Dispute health | Disputes resolved within the published service window | ≥ 95% |
+| Belonging | Survey respondents who agree the leaderboard helped them feel connected | ≥ 70% |
+| Fairness perception | Survey respondents who agree scoring feels fair and transparent | ≥ 75% |
+
+Targets are hypotheses for the pilot season and will be recalibrated after baseline data is collected.
+
+### 3.3 Non-Goals
+
+The following are explicitly out of scope for the initial releases:
+
+- Skill ratings, matchmaking, or Elo/MMR systems.
+- Real-money prizes, payments, or paid entry.
+- Native mobile applications (a responsive PWA is the target).
+- Multi-community or multi-tenant hosting.
+- User-generated public posting and comments at launch.
+- Full tournament bracket automation for every format at launch.
+- Automated anti-cheat detection beyond rule limits and audit review.
+- Public anonymous leaderboards at launch (assumption; see Section 16).
+
+---
+
+## 4. Target Users and Personas
+
+### 4.1 General Member — "Priya"
+
+- **Context:** Attends events occasionally, follows the community chat, wants to contribute more.
+- **Needs:** Know what is happening, see how to earn points, track personal progress, feel recognized.
+- **Pains:** Unclear standings, missed announcements, effort feels unnoticed.
+- **Success:** Priya checks the leaderboard, registers for an event, sees her rank rise, and earns a first-event badge.
+
+### 4.2 Competitive Member — "Diego"
+
+- **Context:** Plays in every tournament and cares about placement.
+- **Needs:** Accurate standings, tournament brackets, tiebreaker transparency, season history.
+- **Pains:** Perceived favoritism, late result updates, ambiguous rules.
+- **Success:** Diego can explain exactly why he has a given rank and can see his past season results.
+
+### 4.3 Volunteer or Judge — "Amara"
+
+- **Context:** Contributes time rather than competing.
+- **Needs:** Recognition for non-playing roles, a profile that reflects contribution, badges for service.
+- **Pains:** Volunteer work is invisible compared with podium finishes.
+- **Success:** Amara earns role-bonus points and a volunteer badge that appears on her profile.
+
+### 4.4 Organizer — "Marcus"
+
+- **Context:** Runs events and tournaments, currently uses spreadsheets and chat messages.
+- **Needs:** Create seasons and events quickly, configure scoring, enter results in bulk, publish standings.
+- **Pains:** Duplicate data entry, calculation errors, disputes, repetitive announcements.
+- **Success:** Marcus runs a full event and publishes results from one console without manual reconciliation.
+
+### 4.5 Moderator — "Elena"
+
+- **Context:** Maintains community standards and handles complaints.
+- **Needs:** A dispute queue, award context, audit history, ability to hide inappropriate content.
+- **Pains:** Missing evidence, unclear ownership, no record of past decisions.
+- **Success:** Elena resolves a dispute with full context and the member receives a clear outcome.
+
+### 4.6 Administrator — "Sam"
+
+- **Context:** Owns the platform, roles, and integrations.
+- **Needs:** Role management, system configuration, season reopening, audit access, health visibility.
+- **Pains:** Accidental privilege escalation, unclear system state.
+- **Success:** Sam can grant organizer access and review an audit trail without touching the database directly.
+
+---
+
+## 5. Roles and Permissions
+
+| Capability | Member | Moderator | Organizer | Admin |
+| --- | --- | --- | --- | --- |
+| Sign in and manage own account | Yes | Yes | Yes | Yes |
+| View standings, events, profiles, archives | Yes | Yes | Yes | Yes |
+| Register for events and tournaments | Yes | Yes | Yes | Yes |
+| Edit own profile and privacy settings | Yes | Yes | Yes | Yes |
+| Submit a dispute | Yes | Yes | Yes | Yes |
+| Hide or remove inappropriate content | No | Yes | Yes | Yes |
+| View moderation queue and audit history | No | Yes | Yes | Yes |
+| Create and edit seasons | No | No | Yes | Yes |
+| Create and edit events and tournaments | No | No | Yes | Yes |
+| Configure scoring rules | No | No | Yes | Yes |
+| Enter results and award points | No | No | Yes | Yes |
+| Revoke an award | No | No | Yes | Yes |
+| Close or archive a season | No | No | Yes | Yes |
+| Reopen a completed season | No | No | No | Yes |
+| Manage user roles | No | No | No | Yes |
+| Configure integrations | No | No | No | Yes |
+
+Rules:
+
+- A user has exactly one primary role. A person may be granted organizer and moderator duties only by an admin.
+- Members cannot change their own role, active status, or staff flags.
+- Every staff action is recorded in the audit log with actor, target, and before/after context.
+- Organizers cannot award points to themselves through the standard result-entry flow; self-awards require an admin and are flagged.
+
+---
+
+## 6. User Journeys
+
+### 6.1 Member: Join a Season and Earn Recognition
+
+1. Priya opens the community link and signs in.
+2. She completes her profile: username, display name, avatar, timezone, visibility.
+3. The home page shows the active season, her current rank, upcoming events, and a short explanation of how points work.
+4. She opens an event, reviews the details, and registers.
+5. After the event, she is checked in and marked complete by an organizer.
+6. Points appear on her profile and the leaderboard; she receives an in-app notification.
+7. She unlocks a "First Event" badge, which appears on her profile.
+8. She checks the leaderboard, sees her rank, and registers for the next event.
+9. At season end, she reviews the final standings and her archived season history.
+
+### 6.2 Organizer: Run a Tournament and Publish Results
+
+1. Marcus opens the organizer console and creates a tournament event inside the active season.
+2. He selects the tournament format, registration window, capacity, and scoring rules.
+3. Members register; Marcus reviews the participant list and seeds the bracket.
+4. He records match results and final placements.
+5. The console previews points for each participant based on active rules.
+6. He submits results; the system writes the ledger, updates standings, and posts a feed item.
+7. Members see updated standings in near real time.
+8. A participant disputes a placement; the dispute appears in the moderation queue with event context.
+9. Marcus or Elena resolves the dispute, and a correction is audited.
+
+### 6.3 Moderator: Resolve a Dispute
+
+1. Elena opens the dispute queue and selects an open dispute.
+2. She reviews the event, participant status, rule, award, and audit history.
+3. She chooses to uphold, correct, or revoke the award, adding a required explanation.
+4. The member receives a notification with the outcome.
+5. The decision appears in the audit log.
+
+### 6.4 Organizer: Close a Season
+
+1. Marcus reviews final standings and unresolved disputes.
+2. He closes the season; the system freezes awards and snapshots final standings.
+3. The season becomes `completed`; a recap is posted to the feed.
+4. The next season can be prepared as a draft and activated later.
+5. Members browse the archive and compare seasons.
+
+---
+
+## 7. Functional Requirements
+
+Priority legend:
+
+- **P0** — Required for the first release (MVP).
+- **P1** — Required for the full launch.
+- **P2** — Post-launch enhancement.
+
+### 7.1 Authentication and Onboarding
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| AUTH-01 | Members can sign in with email magic link and at least one OAuth provider. | P0 | A new user can complete sign-in and lands on the home page with an active session. |
+| AUTH-02 | A profile is created automatically on first sign-in. | P0 | First sign-in creates exactly one profile linked to the auth user; no duplicate profiles on repeated sign-in. |
+| AUTH-03 | New members are prompted to complete username, display name, and timezone. | P0 | Profile is usable with defaults; onboarding prompt appears until required fields are confirmed. |
+| AUTH-04 | Sessions expire and refresh securely. | P0 | Expired sessions redirect to sign-in; refresh does not lose the intended destination. |
+| AUTH-05 | Sign-out clears the session on the device. | P0 | After sign-out, protected routes are inaccessible until sign-in again. |
+| AUTH-06 | The system supports at least one additional OAuth provider. | P1 | A user can sign in with the second provider and receive one profile. |
+
+### 7.2 Profiles and Privacy
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| PROF-01 | Members can view and edit display name, avatar, bio, and timezone. | P0 | Changes persist and appear on the profile after refresh. |
+| PROF-02 | Usernames are unique, URL-safe, and changeable only by the member or an admin. | P0 | Duplicate or invalid usernames are rejected with a clear error. |
+| PROF-03 | Profiles show current season rank, total points, events completed, and podiums. | P0 | Stats match the leaderboard and event history for the same season. |
+| PROF-04 | Members can set profile visibility to public, members-only, or private. | P1 | Unauthorized viewers cannot read hidden profile fields; stats visibility follows the setting. |
+| PROF-05 | Profiles display earned badges grouped by season and category. | P1 | Badges match the member's achievement records; manual badges show an award date. |
+| PROF-06 | Profiles show recent event history and awards with rule explanations. | P1 | Each award links to its event and rule; revoked awards are visually distinct. |
+| PROF-07 | Members can export their profile and participation data. | P2 | Export includes profile, awards, events, and badges in a machine-readable format. |
+
+Profile fields:
+
+- Required: username, display name, timezone.
+- Optional: avatar, bio (max 280 characters), notification preferences, visibility.
+- System-managed: role, active status, created/updated timestamps, achievements.
+
+### 7.3 Seasons
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| SEAS-01 | Organizers can create a season with name, description, theme, start/end, and timezone. | P0 | Season saves as draft and appears in the organizer console. |
+| SEAS-02 | Only one season may be active at a time. | P0 | Activating a second season is blocked with a clear error. |
+| SEAS-03 | Organizers can activate a draft season and publish it to members. | P0 | Active season appears on the home page and leaderboard; awards are enabled. |
+| SEAS-04 | Organizers can close a season, freezing awards and archiving final standings. | P0 | Closing writes final standings, sets status, and rejects new awards for that season. |
+| SEAS-05 | Season boundaries are stored in UTC and displayed in the season timezone. | P0 | Start/end times display consistently for members in different timezones. |
+| SEAS-06 | Organizers can prepare the next season as a draft. | P1 | Draft season can hold events and rules without appearing to members. |
+| SEAS-07 | Admins can reopen a completed season with an audited reason. | P2 | Reopen restores award eligibility and records the action in the audit log. |
+
+### 7.4 Events and Registration
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| EVT-01 | Organizers can create, edit, publish, and cancel events. | P0 | Draft events are staff-only; published events appear in the event list and feed. |
+| EVT-02 | Events support type, schedule, location or online link, capacity, and image. | P0 | All fields validate; capacity is enforced at registration. |
+| EVT-03 | Members can register for published events while registration is open. | P0 | Registration creates one participant record per member per event. |
+| EVT-04 | Members can cancel their registration before the event starts. | P0 | Cancellation updates status and frees capacity. |
+| EVT-05 | Organizers can check in participants and mark completion or no-show. | P0 | Status changes persist and drive scoring eligibility. |
+| EVT-06 | Events can be filtered by season, type, status, and date. | P1 | Filters update results without full page reload and preserve state on navigation. |
+| EVT-07 | Organizers can bulk import participants from CSV. | P1 | Valid rows are imported; invalid rows are reported with row-level errors. |
+| EVT-08 | Events expose a shareable public detail page for published events. | P2 | Link opens the event detail without requiring staff access; private events remain protected. |
+
+Event types: `activity`, `volunteer`, `tournament`, `social`, `challenge`.
+
+Participant statuses: `registered`, `checked_in`, `completed`, `no_show`, `cancelled`.
+
+Participant roles: `competitor`, `volunteer`, `judge`, `organizer`, `spectator`.
+
+### 7.5 Tournaments
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| TRN-01 | A tournament is a specialized event with format, registration window, capacity, and seeding. | P0 | Creating a tournament requires a parent event of type `tournament`; season matches the parent event. |
+| TRN-02 | Organizers can record placements for tournament participants. | P0 | Placement is unique per event where required; placement drives placement scoring. |
+| TRN-03 | Organizers can manually seed participants. | P0 | Seeds persist and can be edited before the tournament starts. |
+| TRN-04 | The system supports single elimination, double elimination, round robin, Swiss, and points formats for configuration. | P1 | Format selection is available; at minimum, placement entry works for every format. |
+| TRN-05 | The system generates and updates brackets for supported formats. | P1 | Generated bracket matches the participant list and seeding; organizers can override results. |
+| TRN-06 | Tournament standings and the champion are published on the tournament page and feed. | P1 | Champion and placements match recorded results; completed tournament becomes read-only. |
+| TRN-07 | Organizers can record match-level results in addition to final placements. | P2 | Match results recalculate standings and preserve an audit history. |
+
+### 7.6 Scoring Engine
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| SCR-01 | Organizers can create scoring rules scoped to a season, event type, or specific event. | P0 | Rule saves with scope and appears in the active rule list. |
+| SCR-02 | Rules support participation, placement, role bonus, bonus, and penalty categories. | P0 | Each category computes expected points for a sample participant. |
+| SCR-03 | Placement rules support configurable point tiers for 1st, 2nd, 3rd, and lower placements. | P0 | A 1st-place participant receives the configured 1st-place points, not the base points. |
+| SCR-04 | Role rules can award points for volunteer, judge, organizer, or competitor roles. | P0 | A volunteer with a completed status receives the role bonus once per event. |
+| SCR-05 | Rules can include a per-season cap and an effective window. | P1 | Awards stop at the cap; rules outside their window do not apply. |
+| SCR-06 | Awards are idempotent and cannot be duplicated by retries. | P0 | Submitting the same result twice creates one ledger entry. |
+| SCR-07 | Organizers can preview points before publishing results. | P0 | Preview matches the points written after submission for the same inputs. |
+| SCR-08 | Staff can revoke an award with a required reason. | P0 | Revocation updates standings, preserves the original award, and writes an audit entry. |
+| SCR-09 | Staff can make a manual adjustment with a required reason. | P1 | Manual awards are marked as manual, appear in the member's history, and are audited. |
+| SCR-10 | The system prevents awarding points to a completed or archived season. | P0 | Award attempt is rejected; no ledger or standings change occurs. |
+| SCR-11 | Organizers can define streak or multiplier bonuses. | P2 | Streak awards trigger only when the configured condition is met and are capped. |
+| SCR-12 | Scoring rules are visible to members in a plain-language explanation. | P1 | The member-facing rules page matches active rules and updates when rules change. |
+
+Default rule values (seeded and editable):
+
+| Rule | Points |
+| --- | --- |
+| Event participation | 10 |
+| Volunteer role | 15 |
+| Judge or organizer role | 25 |
+| Tournament 1st place | 50 |
+| Tournament 2nd place | 30 |
+| Tournament 3rd place | 20 |
+| No-show without notice | −5 |
+
+Rule precedence: event-specific rules override event-type rules, which override season-wide defaults. Higher `priority` wins when two rules of the same scope apply. A member receives a given rule's points once per event unless the rule explicitly allows repetition.
+
+### 7.7 Leaderboards
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| LDR-01 | Members can view the active season leaderboard ranked by total points. | P0 | Rows are ordered by the published tiebreakers; totals match the ledger. |
+| LDR-02 | The leaderboard highlights the top three and the current member's rank. | P0 | Personal rank card is visible even when the member is outside the top page. |
+| LDR-03 | Standings update in near real time after results are published. | P0 | Leaderboard reflects published results within 2 seconds under normal conditions. |
+| LDR-04 | The leaderboard supports search and pagination. | P1 | Search finds members by username or display name; pagination preserves filters. |
+| LDR-05 | Members can view the tiebreaker rules and how points are earned. | P0 | A help surface explains points and tiebreakers without leaving the leaderboard. |
+| LDR-06 | Category leaderboards can be enabled for volunteering, tournaments, or other categories. | P2 | Category standings reconcile with category-scoped awards. |
+| LDR-07 | The leaderboard handles ties deterministically. | P0 | Equal totals are ordered by podiums, events completed, earliest last award, then username. |
+| LDR-08 | The leaderboard has loading, empty, and error states. | P1 | No blank screen; retry is available on error. |
+
+### 7.8 Historical Archives
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ARC-01 | Members can browse completed seasons with dates, champion, and participation totals. | P1 | Archived seasons appear in reverse chronological order. |
+| ARC-02 | Each archived season has a detail page with final standings. | P1 | Final standings match the snapshot written at season close. |
+| ARC-03 | Members can view their personal rank, points, events, and badges for a past season. | P1 | Personal history matches the archived data for that member. |
+| ARC-04 | Season recap content can be shared as a link or image card. | P2 | Shared recap renders correctly on mobile and includes season and champion. |
+
+### 7.9 Achievements and Badges
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ACH-01 | The system supports data-driven achievement criteria. | P1 | Criteria evaluate against points, event count, podiums, role counts, or season placement. |
+| ACH-02 | Badges unlock automatically after qualifying actions. | P1 | Unlock happens once per member per badge per season and appears on the profile. |
+| ACH-03 | Organizers can award special badges manually with a reason. | P1 | Manual badge appears on the profile and is recorded in the audit log. |
+| ACH-04 | Members receive a notification when a badge unlocks. | P2 | In-app notification is delivered and links to the badge. |
+| ACH-05 | Badges are displayed on profiles, event context, and season recaps. | P1 | Badge display is consistent across surfaces. |
+
+### 7.10 Feed and Notifications
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| FEED-01 | The home page shows an activity feed for the active season. | P1 | Feed includes upcoming events, published results, season announcements, and badge unlocks. |
+| FEED-02 | Organizers can publish announcements to the feed. | P1 | Published announcement appears immediately and can be edited or archived by staff. |
+| FEED-03 | Feed items are filterable by type and season. | P2 | Filters update without full reload and preserve pagination state. |
+| FEED-04 | Members receive in-app notifications for registrations, schedule changes, results, disputes, and badges. | P1 | Notification center shows unread count and read state. |
+| FEED-05 | Members can control notification preferences. | P2 | Preferences persist and are respected for supported channels. |
+| FEED-06 | Results and announcements can be delivered to Discord or Slack. | P3 | Integration posts configured events to the selected channel. |
+
+### 7.11 Organizer Console
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ORG-01 | Organizers have a dashboard showing active season status, upcoming events, pending results, and open disputes. | P0 | Dashboard counts match underlying records. |
+| ORG-02 | Organizers can manage seasons, events, tournaments, rules, and participants in one console. | P0 | Each entity can be created, edited, and published from the console. |
+| ORG-03 | Organizers can enter results individually or in bulk and see a points preview. | P0 | Bulk entry validates all rows before submission and reports errors. |
+| ORG-04 | Organizers can view an audit history for awards and season actions. | P1 | Audit entries include actor, action, target, timestamp, and context. |
+| ORG-05 | Organizers have a season-close checklist. | P1 | Checklist surfaces unresolved disputes, missing results, and archive status. |
+| ORG-06 | Organizers can duplicate a prior season's rules and event templates. | P2 | Duplication creates drafts and does not modify the prior season. |
+
+### 7.12 Moderation and Disputes
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| MOD-01 | Members can submit a dispute for an event result or award. | P1 | Dispute requires a category and description; it appears in the staff queue. |
+| MOD-02 | Disputes have statuses: open, under review, resolved, rejected. | P1 | Status transitions are visible to the member and logged. |
+| MOD-03 | Staff can resolve a dispute by upholding, correcting, or revoking the award. | P1 | Resolution updates standings if needed and notifies the member. |
+| MOD-04 | Moderators can hide or remove inappropriate profile content or announcements. | P1 | Hidden content is not visible to members; the action is audited. |
+| MOD-05 | Staff can view the full context of an award or event in the dispute queue. | P1 | Queue links to participant status, rule, award, and audit history. |
+| MOD-06 | Members can see the outcome and explanation of their dispute. | P1 | Member-facing dispute detail shows status and resolution notes. |
+
+### 7.13 Administration and Audit
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ADM-01 | Admins can assign and remove member, moderator, organizer, and admin roles. | P0 | Role change takes effect on the next request and is audited. |
+| ADM-02 | Admins can deactivate a member without deleting history. | P1 | Deactivated member cannot sign in to protected surfaces; historical awards remain. |
+| ADM-03 | Admins can view and search the audit log. | P1 | Audit log filters by actor, action, entity, and date. |
+| ADM-04 | Admins can configure integrations and season defaults. | P2 | Settings persist and are applied to new seasons. |
+| ADM-05 | Only admins can reopen completed seasons and manage staff roles. | P0 | Non-admin attempts are rejected by the server, not only the UI. |
+
+### 7.14 Analytics and Reporting
+
+| ID | Requirement | Priority | Acceptance criteria |
+| --- | --- | --- | --- |
+| ANL-01 | Product analytics capture core member and organizer actions. | P1 | Event schema in Section 12 is emitted with season and role context. |
+| ANL-02 | Organizers can view per-event participation and points totals. | P2 | Totals reconcile with participant and ledger data. |
+| ANL-03 | Admins can export season participation and standings data. | P2 | Export is machine-readable and respects privacy settings. |
+
+---
+
+## 8. Information Architecture and Key Screens
+
+### 8.1 Navigation
+
+- **Home / Season hub** — active season summary, personal rank, upcoming events, feed.
+- **Leaderboard** — full standings, search, tiebreaker explanation.
+- **Events** — list and detail; registration and participants.
+- **Tournaments** — list, detail, standings, bracket.
+- **Archives** — completed seasons and personal history.
+- **Profile** — personal or member profile, badges, history.
+- **Notifications** — in-app notification center.
+- **Organizer** — dashboard, seasons, events, tournaments, scoring rules, results, disputes, audit.
+- **Admin** — roles, settings, integrations, audit.
+
+### 8.2 Key Screens
+
+| Screen | Primary users | Required content | Priority |
+| --- | --- | --- | --- |
+| Sign-in | All | Provider buttons, magic link, error states | P0 |
+| Onboarding | New members | Username, display name, timezone, avatar | P0 |
+| Season hub | Members | Season banner, personal rank, next events, feed | P0 |
+| Leaderboard | Members | Podium, full table, personal rank, search | P0 |
+| Event detail | Members | Schedule, location, capacity, registration, participants | P0 |
+| Tournament detail | Members | Format, bracket/standings, champion | P1 |
+| Profile | Members | Stats, badges, history, privacy controls | P0 |
+| Archives | Members | Season list and season detail | P1 |
+| Organizer dashboard | Staff | Season status, pending work, disputes | P0 |
+| Season manager | Organizers | Create/edit/activate/close season | P0 |
+| Event manager | Organizers | Create/edit/publish event, participants | P0 |
+| Rule builder | Organizers | Rule list, form, conditions, preview | P0 |
+| Results entry | Organizers | Participant rows, placements, points preview, publish | P0 |
+| Dispute queue | Staff | Filters, context, resolution actions | P1 |
+| Admin roles | Admins | Member search, role assignment, audit | P0 |
+
+### 8.3 Empty, Loading, and Error States
+
+Every data surface must define:
+
+- A skeleton or progress state while loading.
+- An empty state with a next action.
+- An error state with retry and support guidance.
+- A permission-denied state that does not leak protected data.
+
+---
+
+## 9. UX Requirements
+
+### 9.1 Usability
+
+- Core member tasks must be completable in three taps or fewer from the season hub: check rank, register for an event, view profile.
+- Organizer result entry must support keyboard-only operation and bulk paste/import.
+- Destructive or irreversible-looking actions (revoke, close season, reopen season) require confirmation and a reason where specified.
+- Points changes must be explained in plain language, not only numeric deltas.
+
+### 9.2 Accessibility
+
+- WCAG 2.1 AA for all core flows.
+- Visible focus rings, semantic headings, labeled form controls, and accessible error messages.
+- Color is not the only indicator of rank, status, or point changes.
+- Tables have proper headers and captions; leaderboard remains usable with a screen reader.
+- Motion respects `prefers-reduced-motion`.
+
+### 9.3 Responsive Design
+
+- Mobile-first breakpoints; leaderboard rows remain readable at 360 px.
+- Sticky personal-rank card on mobile leaderboard.
+- Organizer tables may use horizontal scroll on small screens with a clear affordance.
+- Touch targets at least 44 × 44 px.
+
+### 9.4 Design System
+
+- Tailwind CSS tokens for color, spacing, typography, and radius.
+- shadcn/ui and Radix primitives for accessible components.
+- Season theme tokens for accent color and banner art, with contrast validation.
+- Consistent badge, status, and podium components across surfaces.
+- Dark mode supported through semantic tokens.
+
+### 9.5 Content and Tone
+
+- Celebratory but inclusive; avoid language that shames low-ranked members.
+- Scoring copy is factual and links to the active rule.
+- Error messages state what happened and what the member can do next.
+- Season names and badge names are community-authored and moderated.
+
+---
+
+## 10. Data Requirements
+
+The detailed schema and RLS policies are defined in the supporting project proposal. The PRD requires the following capabilities:
+
+| Data domain | Requirement |
+| --- | --- |
+| Identity | Supabase Auth owns credentials; one profile per auth user. |
+| Profiles | Public identity, role, visibility, preferences, and account status. |
+| Seasons | Draft/active/completed/archived lifecycle; one active season at a time. |
+| Events | Season-scoped, typed, scheduled, and publishable. |
+| Tournaments | Specialized event with format, seeding, placements, and champion. |
+| Scoring rules | Season-scoped rules with category, points, conditions, caps, and priority. |
+| Participation | Member-event relationship with role, status, placement, and team. |
+| Point ledger | Immutable, idempotent award records with rule and actor attribution. |
+| Standings | Derived read model for fast leaderboard queries. |
+| Archives | Immutable final standings written at season close. |
+| Achievements | Badge catalog and member awards, optionally season-scoped. |
+| Audit | Append-only log of staff and system actions. |
+| Disputes | Member-raised issues with status, resolution, and audit context. |
+| Notifications | Per-member in-app notifications with read state. |
+| Feed | Season announcements and system-generated activity items. |
+
+Data rules:
+
+- The point ledger is the source of truth; standings are derived and reconcilable.
+- Awards are never hard-deleted; revocation is recorded.
+- Completed seasons and published events are never hard-deleted by normal operations.
+- Deactivated members retain historical competition records.
+- All public tables use Row-Level Security; clients cannot write to the ledger or audit log directly.
+- Profiles store minimal PII; email and credentials remain in Supabase Auth.
+
+---
+
+## 11. Non-Functional Requirements
+
+| Area | Requirement |
+| --- | --- |
+| Performance | Leaderboard p95 under 500 ms for 10,000 season participants; page interactions responsive on mid-range mobile devices. |
+| Realtime | Published results visible to connected members within 2 seconds under normal conditions; graceful fallback to polling. |
+| Scalability | 10,000 registered members, 100 concurrent users, 500,000 awards per season. |
+| Availability | 99.9% target for frontend hosting and managed backend services. |
+| Security | RLS on every public table; least-privilege grants; no service-role key in the browser; audited staff actions. |
+| Authorization | Role checks enforced server-side; UI hiding is not a security control. |
+| Privacy | Visibility controls, minimal PII, data export, and account deactivation/deletion process. |
+| Reliability | Idempotent scoring writes, retriable jobs, and ledger-to-standings reconciliation. |
+| Accessibility | WCAG 2.1 AA for core flows. |
+| Compatibility | Latest two versions of Chrome, Safari, Firefox, and Edge; iOS Safari and Android Chrome. |
+| Observability | Error tracking, slow-query visibility, failed job alerts, and audit log retention. |
+| Maintainability | Typed database schema, versioned migrations, automated tests, and documented runbooks. |
+| Localization | English-only at launch; copy externalized for future localization. |
+
+---
+
+## 12. Analytics Events
+
+| Event | Trigger | Key properties |
+| --- | --- | --- |
+| `sign_up_completed` | New auth user created | `provider` |
+| `profile_completed` | Required profile fields saved | `has_avatar`, `has_bio` |
+| `season_viewed` | Season hub or archive opened | `season_id`, `season_status` |
+| `leaderboard_viewed` | Leaderboard rendered | `season_id`, `surface`, `page` |
+| `event_viewed` | Event detail opened | `event_id`, `event_type`, `season_id` |
+| `event_registered` | Registration succeeds | `event_id`, `event_type`, `season_id` |
+| `event_checked_in` | Organizer marks check-in | `event_id`, `participant_role` |
+| `result_published` | Organizer publishes results | `event_id`, `award_count`, `season_id` |
+| `award_revoked` | Staff revokes an award | `award_id`, `rule_id`, `season_id` |
+| `badge_unlocked` | Achievement awarded | `achievement_id`, `season_id`, `source` |
+| `dispute_submitted` | Member submits dispute | `event_id`, `award_id`, `category` |
+| `dispute_resolved` | Staff resolves dispute | `dispute_id`, `resolution` |
+| `season_archived` | Season close completes | `season_id`, `participant_count` |
+| `notification_opened` | Notification opened | `notification_type`, `surface` |
+
+Analytics must not include email addresses, free-text dispute descriptions, or other unnecessary PII.
+
+---
+
+## 13. Release Plan
+
+### 13.1 Release 1 — MVP
+
+**Objective:** Run a real pilot season end to end with structured events, configurable basic scoring, and a live leaderboard.
+
+**Scope (P0):**
+
+- Auth and onboarding with one OAuth provider plus magic link.
+- Profiles with stats and edit controls.
+- Seasonal lifecycle: create, activate, close.
+- Event creation, publishing, registration, check-in, and completion.
+- Tournament as an event type with manual placements and placement scoring.
+- Basic scoring rules: participation, placement tiers, role bonuses, penalties.
+- Result entry with preview, idempotent awards, revocation, and audit.
+- Current-season leaderboard with personal rank and realtime updates.
+- Role-based access control for member, moderator, organizer, admin.
+- Organizer console for seasons, events, participants, rules, and results.
+- Audit log for awards and role changes.
+
+**Exit criteria:**
+
+- A pilot season with real members and events runs without spreadsheet reconciliation.
+- Every award is traceable to a rule and an audit entry.
+- Duplicate submissions are rejected.
+- RLS tests pass for all roles.
+- Leaderboard performance target is met under load.
+
+### 13.2 Release 2 — Full Launch
+
+**Objective:** Deliver the complete member experience and competition toolkit.
+
+**Scope (P1):**
+
+- Advanced rule conditions, caps, effective windows, and manual adjustments.
+- Tournament formats and bracket generation for supported formats.
+- Historical archives and season detail pages.
+- Achievement badges, automatic unlocks, and profile display.
+- Activity feed and in-app notifications.
+- Disputes and moderation queue.
+- Profile visibility and privacy controls.
+- Bulk CSV participant import.
+- Audit search and organizer season-close checklist.
+- Analytics instrumentation for core actions.
+
+**Exit criteria:**
+
+- Members can browse past seasons and badges.
+- Organizers can run a multi-format tournament with bracket support.
+- Disputes resolve with full context and notification.
+- Accessibility and performance checks pass.
+- Launch checklist is signed off.
+
+### 13.3 Release 3 — Post-Launch Enhancements
+
+**Scope (P2/P3):**
+
+- Discord and Slack integrations.
+- Category leaderboards.
+- Team competitions and team scoring.
+- Streak and multiplier bonuses.
+- Email digests and push notifications.
+- Season recap image generation.
+- Public read-only API and embeddable widgets.
+- Organizer analytics dashboard and data export.
+- PWA installation and offline event details.
+- Account data export.
+- Admin season reopening and integration settings.
+
+**Exit criteria:**
+
+- Integrations run reliably with retry and error reporting.
+- Usage data informs the next season roadmap.
+- No P0 regressions in core scoring or leaderboard accuracy.
+
+---
+
+## 14. Assumptions, Dependencies, and Constraints
+
+### 14.1 Assumptions
+
+- The community is a single tenant; multi-community hosting is out of scope.
+- Leaderboards are visible to authenticated members at launch; anonymous access is limited to a marketing page.
+- Points are the primary competitive metric; no matchmaking rating is needed.
+- A season contains multiple events, and tournaments are a specialized event type.
+- Organizers are trusted staff, and their actions are auditable and reversible.
+- The initial interface is English-only.
+- Expected initial scale is thousands of members.
+- Organizers will record tournament placements even if brackets are run externally.
+
+### 14.2 Dependencies
+
+- Supabase project for staging and production, including Auth, PostgreSQL, Realtime, and Storage.
+- At least one OAuth provider configured.
+- Frontend hosting with preview deployments.
+- Transactional email provider if email notifications are enabled.
+- Discord and/or Slack workspace access for later integrations.
+- Community operations owner to define season cadence, rules, and moderation policy.
+
+### 14.3 Constraints
+
+- Browser-only delivery at launch.
+- No service-role credentials in client code.
+- All privileged writes go through SQL functions or Edge Functions.
+- Historical competition data is retained.
+- Season rules must be published before events for penalties to apply.
+
+---
+
+## 15. Risks and Mitigations
+
+| Risk | Impact | Mitigation |
+| --- | --- | --- |
+| RLS gap exposes data | High | Deny-by-default policies, pgTAP coverage, security review gate. |
+| Scoring disputes erode trust | High | Immutable ledger, published rules, dispute flow, auditable revocations. |
+| Organizer errors during result entry | Medium | Preview before publish, bulk validation, revocation with reason. |
+| Duplicate awards from retries | Medium | Idempotency keys and unique constraints. |
+| Realtime overload during bulk results | Medium | Debounced revalidation and a single results-published signal. |
+| Low member adoption | Medium | Onboarding, personal rank visibility, organizer announcements, pilot feedback. |
+| Scope creep | Medium | Release gates and explicit non-goals. |
+| Season boundary confusion | Medium | UTC storage, season timezone display, idempotent close job, boundary tests. |
+| Privilege escalation | High | Column-level grants, trigger guards, server-side role checks, negative tests. |
+| Data loss | High | Soft deletes, backups, tested restore, no hard deletes of published data. |
+
+---
+
+## 16. Open Questions and Decisions Needed
+
+These decisions should be resolved before Release 1 build begins or before the affected release.
+
+1. **Community domain and tone.** Gaming, sports, professional, or general community? This affects event types, tournament formats, visuals, and copy.
+2. **Visibility model.** Should leaderboards, profiles, and archives be visible to anonymous visitors, or authenticated members only?
+3. **Tournament operations.** Will brackets be generated in-app, or will organizers run tournaments externally and record placements only?
+4. **Scoring complexity for season one.** Are fixed rules and placement tiers sufficient, or are streaks, multipliers, and team scoring required immediately?
+5. **Identity providers.** Confirm Discord, Google, email magic links, or another provider for launch.
+6. **Notification channels at launch.** In-app only, or also email, Discord, or Slack?
+7. **Season cadence and primary timezone.** Confirm the default season length, start/end day, and display timezone.
+8. **Dispute window and service level.** How long after an event can a member dispute a result, and what response time is promised?
+9. **Moderation scope.** Should members be able to post to the feed at launch, or are feed posts organizer-only until moderation capacity exists?
+10. **Badge catalog ownership.** Who defines badge names, art, and criteria, and what is the approval process?
+
+---
+
+## 17. Definition of Done and Launch Criteria
+
+A release is done when:
+
+- All requirements in its scope meet their acceptance criteria.
+- Unit, component, integration, end-to-end, and RLS tests pass in CI.
+- Role checks are enforced server-side and verified with negative tests.
+- Accessibility checks pass for core flows.
+- Performance targets are validated under representative load.
+- Analytics events are instrumented and verified.
+- Error states, empty states, and permission-denied states are implemented.
+- Documentation is updated: member scoring guide, organizer runbook, and admin guide.
+- Backups and restore procedures are verified.
+- Release notes and known limitations are published.
+
+### Launch Checklist
+
+- [ ] RLS enabled and tested on every public table.
+- [ ] Service-role key restricted to server-side secrets.
+- [ ] Role escalation blocked by grants and triggers.
+- [ ] Point awards are idempotent and audited.
+- [ ] Season close writes an immutable archive.
+- [ ] Leaderboard meets the performance target.
+- [ ] Dispute flow and notification work end to end.
+- [ ] Mobile and accessibility checks pass.
+- [ ] Backups and restore are verified.
+- [ ] Organizer and member guides are published.
+- [ ] Pilot feedback is triaged; no open launch blockers.
+
+---
+
+## Appendix A — User Stories
+
+| ID | Story | Requirements |
+| --- | --- | --- |
+| US-01 | As a new member, I want to sign in and create a profile so that I can participate. | AUTH-01, AUTH-02, AUTH-03, PROF-01 |
+| US-02 | As a member, I want to see the active season and my rank so that I know where I stand. | SEAS-03, LDR-01, LDR-02 |
+| US-03 | As a member, I want to find and register for an event so that I can earn points. | EVT-01, EVT-03, EVT-06 |
+| US-04 | As a member, I want to see why I earned points so that scoring feels fair. | PROF-06, SCR-12, LDR-05 |
+| US-05 | As a member, I want to collect badges so that my contribution is recognized. | ACH-01, ACH-02, PROF-05 |
+| US-06 | As a member, I want to browse past seasons so that I can see my history. | ARC-01, ARC-02, ARC-03 |
+| US-07 | As a member, I want to dispute an incorrect result so that mistakes can be corrected. | MOD-01, MOD-02, MOD-06 |
+| US-08 | As an organizer, I want to create a season and events so that the community has a schedule. | SEAS-01, SEAS-03, EVT-01, EVT-02 |
+| US-09 | As an organizer, I want to configure scoring rules so that contribution is rewarded consistently. | SCR-01–SCR-04, SCR-12 |
+| US-10 | As an organizer, I want to enter results in bulk and preview points so that publishing is fast and accurate. | ORG-03, SCR-07, SCR-06 |
+| US-11 | As an organizer, I want to run a tournament and publish placements so that competition is recognized. | TRN-01–TRN-03, TRN-06 |
+| US-12 | As an organizer, I want to close a season and archive results so that the next season starts cleanly. | SEAS-04, ARC-01, ARC-02 |
+| US-13 | As a moderator, I want a dispute queue with context so that I can resolve issues fairly. | MOD-02–MOD-05 |
+| US-14 | As an admin, I want to manage roles and review audit history so that access stays controlled. | ADM-01, ADM-03, ADM-05 |
+
+---
+
+## Appendix B — Glossary
+
+| Term | Definition |
+| --- | --- |
+| Season | A bounded competition period with its own events, rules, standings, and archive. |
+| Event | A scheduled community activity that members can attend or participate in. |
+| Tournament | A competitive event with seeding, placements, and optional bracket. |
+| Scoring rule | A configured condition that determines how many points an action earns. |
+| Point award | An immutable ledger entry granting or deducting points from a member. |
+| Standing | A member's aggregated points and tiebreakers for a season. |
+| Archive | The immutable final standings and recap of a completed season. |
+| Badge | A visible achievement awarded automatically or manually. |
+| Dispute | A member-raised request to review a result or award. |
+| RLS | Row-Level Security, PostgreSQL's per-row authorization mechanism used by Supabase. |
+
+---
+
+*End of PRD.*
