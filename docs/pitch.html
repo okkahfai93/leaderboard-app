@@ -406,7 +406,7 @@
       <a href="#roadmap">Roadmap</a>
       <a class="v2" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Live app ↗</a>
     </div>
-    <span class="tag v2">Pilot build · v0.2.0</span>
+    <span class="tag v2">Pilot build · v0.3.1</span>
   </div>
 </nav>
 
@@ -415,7 +415,7 @@
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Levels unlock titles and an avatar that visibly evolves at two pilot stages. The community scoreboard stays — and <strong>Standard Mode is now the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Levels unlock titles and an avatar that visibly evolves across six stages, from Novice to Awakened. The community scoreboard stays — and <strong>Standard Mode is now the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#stats">Explore what's built</a>
@@ -423,19 +423,19 @@
       </div>
       <div class="hero-meta">
         <div><b>4</b><span>Core stats</span></div>
-        <div><b>2</b><span>Visible stages</span></div>
+        <div><b>6</b><span>Visible stages</span></div>
         <div><b>1</b><span>Pilot season</span></div>
         <div><b>∞</b><span>Procedural looks</span></div>
       </div>
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Apprentice · Lv 5</span></div>
+        <div class="stage-label"><span class="stage-pill">Adept · Lv 5</span></div>
         <div id="heroAvatar"></div>
       </div>
-      <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Strength +10</div>
+      <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
       <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 5 reached</div>
-      <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: MVP</div>
+      <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: MVP · +2</div>
     </div>
   </section>
 
@@ -487,7 +487,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Default mode</span>
       <h2>Standard Mode is the default. Adventure Mode is opt-in.</h2>
-      <p>Standard Mode keeps points, attendance, and the leaderboard. Members who turn Adventure Mode on see stats, levels, stages, titles, and avatars. Gating is viewer-centric: a Standard viewer never sees another member's adventure surfaces.</p>
+      <p>Standard Mode keeps joins, RSVPs, points, and the leaderboard. Members who turn Adventure Mode on see stats, levels, stages, titles, and avatars. Gating is viewer-centric: a Standard viewer never sees another member's adventure surfaces.</p>
     </div>
     <div class="card mode-card reveal">
       <div class="mode-top">
@@ -507,21 +507,21 @@
             <div id="modeAvatar"></div>
             <div><b>Maya Chen</b><span>Lv 6 · Charisma build</span></div>
           </div>
-          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">CHA</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="mono">23</span></div>
-          <div class="mode-mini-row" style="--c:var(--blue)"><span class="mono" style="width:34px">INT</span><span class="track"><span class="fill" style="width:52%"></span></span><span class="mono">12</span></div>
+          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">CHA</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="mono">10</span></div>
+          <div class="mode-mini-row" style="--c:var(--blue)"><span class="mono" style="width:34px">INT</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="mono">5</span></div>
           <div class="mode-note">Progression is stored continuously. Turning the layer on never changes awards or rank.</div>
         </div>
         <div class="mode-panel" id="modeOff">
           <h3>Standard Mode · default</h3>
-          <p>Attendance, organizing, points, and the leaderboard. No stats or avatars on screen.</p>
+          <p>Joining, RSVP, organizing, points, and the leaderboard. No stats or avatars on screen.</p>
           <div class="mode-list" style="margin-top:14px">
-            <div><span>Sunday Hoops · attendance + MVP</span><b>+25 pts</b></div>
-            <div><span>Welcome desk · volunteer</span><b>+25 pts</b></div>
-            <div><span>Autumn Cup · attendance + title</span><b>+40 pts</b></div>
-            <div><span>Game night · attendance</span><b>+10 pts</b></div>
+            <div><span>Sunday Hoops · joined</span><b>+10 pts</b></div>
+            <div><span>Welcome desk · joined + 2-pt title</span><b>+12 pts</b></div>
+            <div><span>Autumn Cup · joined + two titles</span><b>+16 pts</b></div>
+            <div><span>Game night · RSVP only</span><b>+0 pts</b></div>
           </div>
           <div class="mode-person" style="margin-top:16px">
-            <div><b>Season total</b><span class="mono" style="color:var(--gold)">100 pts · Rank #4</span></div>
+            <div><b>Season total</b><span class="mono" style="color:var(--gold)">38 pts · Rank #4</span></div>
           </div>
           <div class="mode-note">The same awards are still growing points, stats, and evolution quietly behind the scenes.</div>
         </div>
@@ -549,22 +549,22 @@
             <div class="sheet-name">Maya Chen</div>
             <div class="muted" style="font-size:.8rem">Charisma build · Season 1</div>
           </div>
-          <div class="lvl">Lv 6 · 120 pts</div>
+          <div class="lvl">Lv 6 · 74 pts</div>
         </div>
-        <div class="bar-row" data-stat="str"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">7</span></div>
-        <div class="bar-row" data-stat="dex"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">8</span></div>
-        <div class="bar-row" data-stat="int"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">12</span></div>
-        <div class="bar-row" data-stat="cha"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">23</span></div>
+        <div class="bar-row" data-stat="str"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">3</span></div>
+        <div class="bar-row" data-stat="dex"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">4</span></div>
+        <div class="bar-row" data-stat="int"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">5</span></div>
+        <div class="bar-row" data-stat="cha"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">10</span></div>
         <div style="margin-top:20px">
           <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)">
-            <span>Progress to Level 7</span><span class="mono">120 / 135 pts</span>
+            <span>Progress to Level 7</span><span class="mono">74 / 80 pts</span>
           </div>
-          <div class="track xp-track"><span class="fill xp-fill" data-w="57"></span></div>
+          <div class="track xp-track"><span class="fill xp-fill" data-w="93"></span></div>
         </div>
         <div class="chips" style="margin-top:18px">
-          <span class="chip"><b>12</b> events</span>
-          <span class="chip"><b>3</b> titles</span>
-          <span class="chip"><b>Apprentice</b> stage</span>
+          <span class="chip"><b>8</b> events</span>
+          <span class="chip"><b>2</b> titles</span>
+          <span class="chip"><b>Adept</b> stage</span>
           <span class="chip">Build: <b>Charisma</b></span>
         </div>
       </div>
@@ -576,8 +576,8 @@
   <section id="exp">
     <div class="sec-head reveal">
       <span class="eyebrow">Progression</span>
-      <h2>One currency. Six ways to earn it.</h2>
-      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. Every award traces back to a published rule and an auditable action.</p>
+      <h2>One currency. A rulebook you can audit.</h2>
+      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. Joining is the only point-earning action in the pilot; RSVPs and automatic cosmetic titles are worth zero. Every award traces back to a published rule and an auditable action.</p>
     </div>
     <div class="grid g2">
       <div class="exp-list reveal" id="expList"></div>
@@ -587,9 +587,12 @@
         <p>Early levels arrive quickly for new members. The pilot curve tops out at Level 10, and the thresholds are published and tunable between seasons.</p>
         <div class="level-ladder" id="levelLadder"></div>
         <div class="chips">
-          <span class="chip">Lv 1–2 · <b>Novice</b></span>
-          <span class="chip">Lv 3+ · <b>Apprentice</b></span>
-          <span class="chip">Lv 10 · <b>pilot cap</b></span>
+          <span class="chip">Lv 1 · <b>Novice</b></span>
+          <span class="chip">Lv 3 · <b>Apprentice</b></span>
+          <span class="chip">Lv 5 · <b>Adept</b></span>
+          <span class="chip">Lv 7 · <b>Veteran</b></span>
+          <span class="chip">Lv 9 · <b>Champion</b></span>
+          <span class="chip">Lv 10 · <b>Awakened</b></span>
         </div>
       </div>
     </div>
@@ -600,9 +603,9 @@
   <section id="evolve">
     <div class="sec-head reveal">
       <span class="eyebrow">Visual growth</span>
-      <h2>Two visible stages in the pilot.</h2>
-      <p>Every member starts as a <strong>Novice</strong> and reaches <strong>Apprentice</strong> at Level 3. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build at the same level.</p>
-      <p class="muted" style="font-size:.82rem;margin-top:10px">Later stages are designed in <a href="AVATAR_ART.md" style="color:var(--teal)">Avatar and Visual Progression</a> but are parked until a future season. The forms below are procedural previews.</p>
+      <h2>Six stages, one shared ladder.</h2>
+      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Apprentice</strong> (Lv 3), <strong>Adept</strong> (Lv 5, 16 stats), <strong>Veteran</strong> (Lv 7, 24), <strong>Champion</strong> (Lv 9, 31), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build at the same level.</p>
+      <p class="muted" style="font-size:.82rem;margin-top:10px">The full ladder is live in the pilot. Later stages are designed in <a href="AVATAR_ART.md" style="color:var(--teal)">Avatar and Visual Progression</a>, and final artist-designed art can replace these procedural previews without changing progression.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
@@ -618,7 +621,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Event operations</span>
       <h2>Event operations, kept thin.</h2>
-      <p>The pilot keeps only what the loop needs: RSVP, joining events, awards, and automatically running seasons. Tournaments, feedback, and announcements are deferred.</p>
+      <p>The pilot keeps only what the loop needs: RSVP, joining events, optional titles, app-wide feedback, and automatically running seasons. Tournaments, per-event feedback, and announcements are deferred.</p>
     </div>
     <div class="grid ops-grid">
       <div class="card ops-card reveal" data-icon="rsvp">
@@ -627,7 +630,7 @@
           <h3>RSVP</h3>
           <p>Going or can't go, one response per member per event, visible to organizers.</p>
           <ul>
-            <li>One commitment per event</li>
+            <li>Shareable RSVP link at any time</li>
             <li>Organizer headcount at a glance</li>
             <li>RSVPs never award points by themselves</li>
           </ul>
@@ -636,23 +639,23 @@
       <div class="card ops-card reveal" data-icon="check">
         <div class="icon-tile"></div>
         <div>
-          <h3>Attendance &amp; awards</h3>
-          <p>Organizers mark attended or no-show; attendance triggers points and stat growth from the event profile.</p>
+          <h3>Join &amp; participation</h3>
+          <p>Joining is the point-earning action. Members join from a public event page with name, Google, or email.</p>
           <ul>
-            <li>Idempotent attendance awards</li>
-            <li>One optional title per attendee</li>
-            <li>No-shows are recorded, not punished</li>
+            <li>Base 10 points awarded immediately and idempotently</li>
+            <li>Join link and QR unlock when the event starts</li>
+            <li>No attendance roster or no-show UI</li>
           </ul>
         </div>
       </div>
-      <div class="card ops-card reveal" data-icon="feedback">
+      <div class="card ops-card reveal" data-icon="award">
         <div class="icon-tile"></div>
         <div>
           <h3>Titles &amp; corrections</h3>
-          <p>Common role titles and capped event titles add recognition on top of participation.</p>
+          <p>Up to two single-stat titles per event add recognition on top of participation.</p>
           <ul>
-            <li>Volunteer, Judge, Organizer, MVP</li>
-            <li>Custom event title · 0–30 pts</li>
+            <li>+1 to +3 points per title</li>
+            <li>Combined title cap of +6; 16 points per event</li>
             <li>Revoke with a reason; the ledger keeps history</li>
           </ul>
         </div>
@@ -661,20 +664,44 @@
         <div class="icon-tile"></div>
         <div>
           <h3>Auto season rollover</h3>
-          <p>Each season closes automatically and writes an immutable card for every member.</p>
+          <p><span class="mono">pg_cron</span> closes expired seasons every five minutes, retires characters, and starts the next 12-week season.</p>
           <ul>
             <li>Character Card in Adventure Mode</li>
             <li>Season Card in Standard Mode</li>
-            <li>Titles persist on the profile</li>
+            <li>Titles and retired cards persist</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card ops-card reveal" data-icon="inbox">
+        <div class="icon-tile"></div>
+        <div>
+          <h3>Feedback inbox</h3>
+          <p>Signed-in members and name-only guests can send app-wide feedback from any page.</p>
+          <ul>
+            <li>Captures the current page path</li>
+            <li>Admins read a read-only inbox</li>
+            <li>Per-event ratings stay deferred</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card ops-card reveal" data-icon="shield">
+        <div class="icon-tile"></div>
+        <div>
+          <h3>Admin controls</h3>
+          <p>A SQL-managed admin list sits above organizers and controls the active season dates.</p>
+          <ul>
+            <li><span class="mono">admin_emails</span> promotes and demotes profiles</li>
+            <li>Only admins edit season name, start, and end</li>
+            <li>Role changes take effect on the next request</li>
           </ul>
         </div>
       </div>
     </div>
     <div class="feed reveal" style="margin-top:18px">
       <div class="feed-head"><span>Pilot workflow</span><span class="tag">Built today</span></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season started</b><span>One season starts automatically with level thresholds and stat mappings.</span><div class="when">System · rollover</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events published</b><span>Two to three events, each tied to an event type and stat profile.</span><div class="when">Organizer · during season</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Attendance marked</b><span>Points, stats, and level update; the member sees the growth on their sheet.</span><div class="when">Organizer · after event</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season started</b><span><span class="mono">pg_cron</span> opens a 12-week season with level thresholds and stat mappings.</span><div class="when">System · auto rollover</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events published</b><span>Organizers publish events and share the RSVP link; the join link opens when the event starts.</span><div class="when">Organizer · during season</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Member joins</b><span>10 base points, stats, and level update immediately; up to two titles can follow.</span><div class="when">Member · at event start</div></div></div>
     </div>
   </section>
 
@@ -684,26 +711,27 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Season lifecycle</span>
       <h2>Run, roll over, preserve.</h2>
-      <p>The pilot supports one active season at a time: the system starts it, organizers publish events and collect RSVPs, and it closes into immutable cards before the next season begins.</p>
+      <p>The pilot supports one active season at a time: the database starts and closes it automatically, organizers publish events and collect RSVPs, and members join to earn points. Each season ends in immutable cards before the next one begins.</p>
     </div>
     <div class="format-grid reveal" id="formatGrid"></div>
     <div class="grid g2" style="margin-top:18px">
       <div class="card reveal">
         <div class="kicker">Organizer console</div>
         <h3>Run the season in one place</h3>
-        <p>Season settings, events, stat mappings, attendance, and corrections share one audited console.</p>
+        <p>Season date controls, events, stat mappings, joins, feedback, and corrections share one audited console.</p>
         <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
           <li>Publish events inside the auto-running season</li>
           <li>Edit event-type stat mappings</li>
-          <li>Mark attendance and assign one title</li>
+          <li>Review joins and assign up to two titles</li>
           <li>Revoke a mistaken award with a reason</li>
+          <li>Admins extend or rename the active season</li>
           <li>Every write is recorded in the audit log</li>
         </ul>
       </div>
       <div class="card reveal">
         <div class="kicker">Season rollover</div>
         <h3>Freeze, don't delete</h3>
-        <p>Rollover computes final standings and retires each character into a snapshot. History stays readable.</p>
+        <p><span class="mono">pg_cron</span> rollover computes final standings every five minutes and retires each character into a snapshot. History stays readable.</p>
         <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
           <li>Character Card for Adventure Mode</li>
           <li>Season Card for Standard Mode</li>
@@ -726,12 +754,12 @@
     <div class="proc">
       <div class="card reveal">
         <div class="kicker">Procedural generation</div>
-        <h3>Infinite variations, two visible stages.</h3>
+        <h3>Infinite variations, six stages.</h3>
         <p style="margin-top:8px">A seed derived from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence changes gear; Charisma changes presence and expression. The same member always gets the same result.</p>
         <div class="chips">
           <span class="chip"><b>Seed</b> stable</span>
           <span class="chip"><b>SVG</b> lightweight</span>
-          <span class="chip"><b>2</b> visible stages</span>
+          <span class="chip"><b>6</b> visible stages</span>
           <span class="chip"><b>Designer</b> overrides</span>
           <span class="chip"><b>Final art</b> drops in</span>
         </div>
@@ -758,15 +786,17 @@
         <div class="road-node">1</div>
         <div class="pnum">Phase 1 · Pilot essentials</div>
         <h3>Run a real season</h3>
-        <p>Profiles, four stats, points, levels, character sheet, Novice/Apprentice stages, seasonal ladder, RSVP, event joining, titles, and auto-running seasons.</p>
+        <p>Profiles, four stats, points, levels, six stages, character sheet, seasonal ladder, RSVP, join links, titles, feedback, admin roles, and auto-running seasons.</p>
         <ul class="phase-list">
           <li>Guest join, magic link, and Google sign-in</li>
-          <li>Admin season dates, events, and stat mappings</li>
-          <li>Attendance awards with audit and revocation</li>
+          <li>Admin season dates, events, stat mappings, and roles</li>
+          <li>Join-based awards with audit and revocation</li>
           <li>Standard Mode default with opt-in Adventure Mode</li>
-          <li>Character and Season Cards at rollover</li>
+          <li>Shareable RSVP and join links with QR codes</li>
+          <li>App-wide feedback with an admin inbox</li>
+          <li>Character and Season Cards at automatic rollover</li>
         </ul>
-        <div class="status shipped">Shipped · v0.2.0</div>
+        <div class="status shipped">Shipped · v0.3.1</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
       </article>
       <article class="phase next reveal">
@@ -774,14 +804,14 @@
         <div class="road-node">2</div>
         <div class="pnum">Phase 2 · Full event operations</div>
         <h3>Compete and operate</h3>
-        <p>Fill in the event layer around the progression core, then widen the evolution ladder and recognition catalog.</p>
+        <p>Fill in the event layer around the progression core, then widen recognition, legacy, and final art.</p>
         <ul class="phase-list">
           <li>Waitlists, capacity, reminders, and plus-ones</li>
           <li>Tournaments, brackets, and match scoring</li>
           <li>Casual game-night scoring</li>
-          <li>Feedback, announcements, and community feed</li>
-          <li>Permanent links, QR codes, live boards, manual season creation</li>
-          <li>Full evolution stages, badges, and final art</li>
+          <li>Per-event feedback, announcements, and community feed</li>
+          <li>Live boards, projector mode, and manual season creation</li>
+          <li>Full badge catalog, final avatar art, and legacy collection</li>
         </ul>
         <div class="status next">Deferred · next</div>
         <div class="ok">Success: tournaments run without spreadsheets and builds diverge.</div>
@@ -971,8 +1001,8 @@
   }
 
   function mountSheetBars(){
-    var vals = {str:7,dex:8,int:12,cha:23};
-    var max = 23;
+    var vals = {str:3,dex:4,int:5,cha:10};
+    var max = 10;
     document.querySelectorAll(".bar-row[data-stat]").forEach(function(row){
       var k = row.getAttribute("data-stat");
       var s = STATS[k];
@@ -999,12 +1029,12 @@
     var list = document.getElementById("expList");
     if(!list) return;
     var items = [
-      ["10","Attendance","The base award for every attended event, scaled by points only."],
-      ["15","Volunteer","Common role title; builds CHA and INT."],
-      ["25","Judge","Common role title; builds INT and CHA."],
-      ["25","Organizer","Common role title; builds INT and CHA."],
-      ["15","MVP","Common title; uses the event's stat profile."],
-      ["0–30","Event title","One custom title per member per event, capped at 30 points."]
+      ["+10","Join","Base participation points, awarded once when a member joins a published event."],
+      ["+1–3","Title","An optional manual title assigns exactly one stat and a visible budget."],
+      ["+6","Title cap","Up to two titles per event; title points cannot exceed +6."],
+      ["16","Event max","A join plus two 3-point titles is the most any event awards."],
+      ["0","RSVP","An RSVP records headcount only and never changes points."],
+      ["0","Cosmetic title","Automatic titles add recognition but no points or stats."]
     ];
     list.innerHTML = items.map(function(it){
       return '<div class="exp-item"><span class="num">'+it[0]+'</span><div><b>'+esc(it[1])+'</b><span>'+esc(it[2])+'</span></div></div>';
@@ -1014,8 +1044,8 @@
   function mountLadder(){
     var box = document.getElementById("levelLadder");
     if(!box) return;
-    var levels = ["1","2","3","5","7","10"];
-    var hs = [18,24,34,50,68,90];
+    var levels = ["1","2","3","5","7","9","10"];
+    var hs = [18,24,34,50,68,82,90];
     box.innerHTML = levels.map(function(l, i){
       return '<div class="rung" style="height:'+hs[i]+'px"><span>Lv '+l+'</span></div>';
     }).join("");
@@ -1026,10 +1056,14 @@
     if(!grid) return;
     var stages = [
       {name:"Novice", req:"Start · Lv 1", focus:"cha"},
-      {name:"Apprentice", req:"Lv 3+", focus:"str"}
+      {name:"Apprentice", req:"Lv 3", focus:"str"},
+      {name:"Adept", req:"Lv 5 · 16 stats", focus:"int"},
+      {name:"Veteran", req:"Lv 7 · 24 stats", focus:"dex"},
+      {name:"Champion", req:"Lv 9 · 31 stats", focus:"str"},
+      {name:"Awakened", req:"Lv 10 · 34 stats · 12 joins", focus:"cha"}
     ];
     grid.innerHTML = stages.map(function(st, i){
-      return '<div class="evo'+(i===1?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i*2, st.focus)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+esc(st.req)+'</div></div>';
+      return '<div class="evo'+(i>=4?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+esc(st.req)+'</div></div>';
     }).join("");
   }
 
@@ -1038,12 +1072,16 @@
       rsvp:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/>',
       check:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9"/>',
       feedback:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
+      award:'<circle cx="12" cy="9" r="5"/><path d="m8.5 13-2 7 5.5-3 5.5 3-2-7"/>',
+      inbox:'<path d="M4 5h16v14H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>',
+      shield:'<path d="M12 3 20 6v6c0 4-3.5 7-8 9-4.5-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
       news:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
     };
     document.querySelectorAll(".ops-card").forEach(function(card){
       var k = card.getAttribute("data-icon");
       var tile = card.querySelector(".icon-tile");
-      if(tile && icons[k]){ tile.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+ (k==="news"?"#ffd479":k==="feedback"?"#a78bfa":k==="check"?"#5ff0d0":"#6cb8ff") +'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'; }
+      var color = k==="news"?"#ffd479":k==="award"?"#ffd479":k==="feedback"||k==="inbox"?"#a78bfa":k==="check"?"#5ff0d0":k==="shield"?"#6cb8ff":"#6cb8ff";
+      if(tile && icons[k]){ tile.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+ color +'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'; }
     });
     var f1 = document.getElementById("feedIco1"), f2 = document.getElementById("feedIco2"), f3 = document.getElementById("feedIco3");
     if(f1) f1.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffd479" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
@@ -1055,10 +1093,10 @@
     var box = document.getElementById("formatGrid");
     if(!box) return;
     var steps = [
-      ["01 · Start","Season and thresholds","auto-running season"],
-      ["02 · Publish","Events and stat mappings","two to three events"],
-      ["03 · RSVP","Members commit","going or can't go"],
-      ["04 · Attend","Mark and award","points + stats"],
+      ["01 · Auto start","12-week season","pg_cron creates"],
+      ["02 · Publish","Events + stat mappings","share RSVP now"],
+      ["03 · RSVP","Headcount only","never scores"],
+      ["04 · Join","Base 10 points","link opens at start"],
       ["05 · Roll over","Freeze and retire","cards + final rank"]
     ];
     box.innerHTML = steps.map(function(f){
@@ -1075,7 +1113,7 @@
       for(var i=0;i<8;i++){
         var seed = "q" + Math.floor(Math.random()*1e9).toString(36);
         var focusKeys = ["str","dex","int","cha"];
-        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:[0,2][Math.floor(Math.random()*2)]});
+        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:Math.floor(Math.random()*6)});
       }
     }
     grid.innerHTML = genSeeds.map(function(g){
