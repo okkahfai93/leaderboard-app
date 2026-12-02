@@ -1,6 +1,7 @@
 import { Navigate, useLocation, Link } from "react-router-dom";
 import { ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { Logo } from "@/components/Logo";
 import { Card, CardContent } from "@/components/ui/card";
@@ -55,14 +56,20 @@ export function LoginPage() {
             <p className="eyebrow">Member sign in</p>
             <h2 className="font-display text-2xl font-semibold">Enter the quest</h2>
             <p className="text-sm text-muted-foreground">
-              Use the email you joined with. We will send a magic link. Guest profiles joined by name
+              Continue with Google, or use the email you joined with. Guest profiles joined by name
               stay on the device they were created on.
             </p>
+          </div>
+          <GoogleSignInButton />
+          <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            <span className="h-px flex-1 bg-white/10" />
+            or use email
+            <span className="h-px flex-1 bg-white/10" />
           </div>
           <MagicLinkForm />
           <div className="flex items-center justify-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-            No passwords. Email uses a magic link; guests enter from the QR join page with a name.
+            No passwords. Google or email magic link; guests enter from the QR join page with a name.
           </div>
           <Button asChild variant="ghost" size="sm" className="w-full">
             <Link to={`/join/${settings?.slug ?? config.communitySlug}`}>

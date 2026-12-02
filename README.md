@@ -11,7 +11,7 @@ The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796
 - React 19 + Vite + TypeScript
 - Tailwind CSS + shadcn-style Radix primitives
 - SWR for data fetching and focus/interval revalidation
-- Supabase Postgres, Auth (email magic link plus name-only guest sessions), and RLS
+- Supabase Postgres, Auth (Google, email magic link, and name-only guest sessions), and RLS
 - Cloudflare Workers (Static Assets) for the SPA
 
 ## Quick start
@@ -47,7 +47,7 @@ Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Clo
 
 ### Seeded organizer
 
-`supabase/seed.sql` inserts `organizer@example.com` as `community_settings.organizer_email`. The profile bootstrap trigger promotes that email to `organizer` the first time it signs in by magic link. Change the value before a real pilot:
+`supabase/seed.sql` inserts `organizer@example.com` as `community_settings.organizer_email`. The profile bootstrap trigger promotes that email to `organizer` the first time it signs in with a magic link or Google. Change the value before a real pilot:
 
 ```sql
 update public.community_settings
@@ -71,7 +71,14 @@ The public join QR opens a name-only guest option first. Guest entry uses Supaba
 - Local config enables `auth.enable_anonymous_sign_ins`.
 - Hosted projects must enable **Authentication → Providers → Anonymous sign-ins**.
 - Anonymous guests use the `authenticated` database role, so existing RLS and RPCs apply unchanged.
-- A guest session is stored on that device. OAuth/email claiming and merge are still out of scope, so guests who need a portable identity should use the email link instead.
+- A guest session is stored on that device. Guest claiming/merge is still out of scope, so guests who need a portable identity should use Google or the email link instead.
+
+### Google sign-in
+
+- The sign-in page offers "Continue with Google" and the join page has a Google tab. Both call `signInWithOAuth({ provider: 'google' })` and return through `/auth/callback`.
+- Hosted projects: enable **Authentication → Providers → Google**, store the OAuth client ID and secret there, and add every deployed origin plus `/auth/callback` to the redirect allow list.
+- Local projects: set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` in `.env`. Register `http://127.0.0.1:54321/auth/v1/callback` as an authorized redirect URI in Google Cloud.
+- Keep the nonce check and "allow users without an email" disabled for Google; Google returns an email for the requested scopes.
 
 ## Commands
 
@@ -179,7 +186,7 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 
 ## Out of scope for this MVP
 
-No guest claiming/merge, OAuth, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, permanent event URLs, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
+No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, permanent event URLs, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
 
 ## Project layout
 

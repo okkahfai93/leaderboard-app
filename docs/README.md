@@ -55,7 +55,7 @@ Update the PRD first when requirements change, then the design documents, then c
 The current codebase is deliberately narrower than the PRD's full product:
 
 - **Built today:** one community, name-only guest join plus magic-link auth, one active season, event types and stat mappings, events and RSVP, attendance awards, common and event titles, points, stats, derived level, Novice/Apprentice stages, procedural avatar, Adventure Mode toggle, leaderboard, and season close with Character and Season Cards.
-- **Deferred:** guest claiming/merge, OAuth providers, waitlists, tournaments and brackets, casual game scoring, feedback, announcements, permanent event URLs and slug redirects, personal QR codes, live boards and projector mode, realtime updates, the full badge catalog, new-season creation, multi-group support, diminishing returns, and stat caps.
+- **Deferred:** guest claiming/merge, OAuth providers other than Google, waitlists, tournaments and brackets, casual game scoring, feedback, announcements, permanent event URLs and slug redirects, personal QR codes, live boards and projector mode, realtime updates, the full badge catalog, new-season creation, multi-group support, diminishing returns, and stat caps.
 
 The PRD describes the full target product. The root README and the MVP plan describe the current build. Do not treat a PRD requirement as shipped unless the root README or the implementation confirms it.
 

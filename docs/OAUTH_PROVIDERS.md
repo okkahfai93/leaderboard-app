@@ -5,7 +5,7 @@
 | Product | Community Quest |
 | Document type | Integration prerequisites |
 | Version | 1.0 |
-| Status | Reference; OAuth is deferred in the pilot |
+| Status | Reference; Google is enabled, other providers are deferred |
 | Date | 2026-12-02 |
 | Related | [PRD](PRD.md), [Documentation index](README.md) |
 
@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document records what each sign-in provider requires before it can be added to the app as a new OAuth application. It does not change the current scope: the pilot uses Supabase email magic links only, and OAuth providers are deferred until guest claiming and account sign-in are scheduled.
+This document records what each sign-in provider requires before it can be added to the app as a new OAuth application. The pilot supports Google sign-in alongside email magic links and name-only guests; the other providers remain deferred until guest claiming and account sign-in are scheduled.
 
 ---
 

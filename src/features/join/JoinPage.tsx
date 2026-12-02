@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { CalendarDays, UserPlus } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { Logo } from "@/components/Logo";
@@ -109,9 +110,9 @@ export function JoinPage() {
           <div className="surface-muted flex gap-3 p-3.5">
             <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <div>
-              <p className="text-sm font-semibold">Name or email</p>
+              <p className="text-sm font-semibold">Name, Google, or email</p>
               <p className="text-xs text-muted-foreground">
-                Join the QR with just a name, or use an email magic link for other devices.
+                Join the QR with just a name, or use Google or an email magic link for other devices.
               </p>
             </div>
           </div>
@@ -127,16 +128,23 @@ export function JoinPage() {
             <p className="eyebrow">Join {settings.name}</p>
             <h2 className="font-display text-2xl font-semibold">Make your character</h2>
             <p className="text-sm text-muted-foreground">
-              Guest join takes a name only. Email is optional and keeps the profile portable.
+              Guest join takes a name only. Google or email keeps the profile portable.
             </p>
           </div>
           <Tabs defaultValue="guest">
-            <TabsList className="grid w-full grid-cols-2">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="guest">Name only</TabsTrigger>
-              <TabsTrigger value="email">Email link</TabsTrigger>
+              <TabsTrigger value="google">Google</TabsTrigger>
+              <TabsTrigger value="email">Email</TabsTrigger>
             </TabsList>
             <TabsContent value="guest" className="space-y-4">
               <GuestJoinForm submitLabel="Join with my name" />
+            </TabsContent>
+            <TabsContent value="google" className="space-y-4">
+              <p className="text-xs text-muted-foreground">
+                Use your Google account so the same character follows you to another device.
+              </p>
+              <GoogleSignInButton label="Join with Google" />
             </TabsContent>
             <TabsContent value="email" className="space-y-4">
               <MagicLinkForm submitLabel="Join and send link" />

@@ -51,13 +51,14 @@ export function CallbackPage() {
           <CardContent className="space-y-4 pt-6">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Sign-in link problem</AlertTitle>
+              <AlertTitle>Sign-in problem</AlertTitle>
               <AlertDescription>
-                {errorDescription ?? "The link may have expired or already been used. Request a fresh link."}
+                {errorDescription ??
+                  "The link may have expired, already been used, or the provider cancelled the sign-in. Try Google or request a fresh email link."}
               </AlertDescription>
             </Alert>
             <Button asChild variant="gold" className="w-full">
-              <Link to="/login">Request a new link</Link>
+              <Link to="/login">Back to sign in</Link>
             </Button>
           </CardContent>
         </Card>
