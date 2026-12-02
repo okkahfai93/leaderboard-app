@@ -55,7 +55,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
 }
 
 export function LeaderboardPage() {
-  const { session, profile } = useAuth();
+  const { session } = useAuth();
   const adventure = useAdventureMode();
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
@@ -81,7 +81,7 @@ export function LeaderboardPage() {
           adventure
             ? season
               ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-              : "Standings appear once the organizer publishes a season."
+              : "The first season starts automatically within five minutes."
             : "Members ranked by points."
         }
         actions={
@@ -230,24 +230,18 @@ export function LeaderboardPage() {
 
       {!isLoading && (!season || (entries && entries.length === 0)) && (
         <EmptyState
-          title={adventure ? (season ? "No characters yet" : "No season yet") : "No members ranked yet"}
+          title={adventure ? (season ? "No characters yet" : "Season starting") : "No members ranked yet"}
           description={
             adventure
               ? season
                 ? "The first join or award will create a Level 1 character. Share the join QR to bring people in."
-                : "The organizer needs to publish a season before standings can appear."
+                : "The first season starts automatically. Standings appear as soon as members join events."
               : "Join an event and your points appear here."
           }
           action={
-            profile?.role === "organizer" && !season ? (
-              <Button asChild variant="gold">
-                <Link to="/organizer/season">Set up the season</Link>
-              </Button>
-            ) : (
-              <Button asChild variant="gold">
-                <Link to="/events">See events</Link>
-              </Button>
-            )
+            <Button asChild variant="gold">
+              <Link to="/events">See events</Link>
+            </Button>
           }
         />
       )}

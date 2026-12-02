@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Single-community model: one implicit community, one global seasonal leaderboard, and no group selection or group-scoped data.
+- Auto-running seasons: `pg_cron` calls `private.ensure_active_season()` every five minutes to close expired seasons, retire characters, and start the next 12-week season.
+- Admin role above organizer, with a SQL-managed `community_settings.admin_emails` list that promotes and demotes existing profiles.
+- Admin-only editing of the current season name, start, and end; organizers see those fields read-only.
+- App-wide feedback: signed-in members and name-only guests can submit a message with the current page path, and admins read submissions in a read-only `/organizer/feedback` inbox.
 - Public event landing at `/e/:eventId` with QR/copy sharing and name, Google, or email join.
-- Separate event RSVP and join share links and QR codes at `/e/:eventId/rsvp` and `/e/:eventId/join`.
+- Separate event RSVP and join QR codes and links at `/e/:eventId/rsvp` and `/e/:eventId/join`; the RSVP page accepts name, Google, or email and records headcount only.
 - `join_event` RPC that awards the base 10 participation points immediately and idempotently, plus a safe anonymous `public_event_preview` read.
 - `assign_event_title`, `character_progression`, and stat-aware `create_event_title` RPCs.
 - Participant title management with remaining title slots and a visible +6 budget.
@@ -22,8 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Seasons are created by the database rollover function instead of an organizer setup form; the manual close UI is removed and `/organizer/close` redirects to season settings.
+- Season and community updates use column-level grants; only admins can change season dates, and `admin_emails` is server-only.
+- Joining an event and creating a character now reject an expired season, not just a completed one.
 - Joining an event is now the point-earning action; RSVP is informational only.
-- Organisers share RSVP at any time, while the join link and QR unlock at the event start (date or datetime).
+- Organisers can share the RSVP link at any time; the join link and QR remain locked until the event starts, using the event date or datetime when set.
 - Scoring is title-only: base 10 points plus up to two 1–3 point single-stat titles, capped at +6 and 16 points per event.
 - Event stat growth now splits 60/40 between primary and secondary; General events split evenly across all four stats.
 - Character stat baseline changed from 5 to 1.
@@ -34,6 +42,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Community-groups concept, group selection, group-scoped roles, and group-scoped leaderboards.
+- Manual season setup and the organizer season-create flow.
+- Human-readable event slugs and group/event slug-redirect history.
 - Attendance roster page and no-show UI.
 - Role, placement, achievement, and custom 0–30 point title bonuses.
 - The 40-point event cap and one-title-per-event rule.

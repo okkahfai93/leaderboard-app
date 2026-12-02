@@ -4,6 +4,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   ShieldCheck,
   Sparkles,
   Trophy,
@@ -104,6 +105,11 @@ export function AppLayout() {
                       <Trophy className="mr-2 h-4 w-4" /> Leaderboard
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/feedback">
+                      <MessageSquare className="mr-2 h-4 w-4" /> Send feedback
+                    </Link>
+                  </DropdownMenuItem>
                   {isOrganizer && (
                     <DropdownMenuItem asChild>
                       <Link to="/organizer">
@@ -125,9 +131,14 @@ export function AppLayout() {
       <main className="safe-bottom mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">
         <Outlet />
         <footer className="mt-10 border-t border-white/5 pt-4 text-center text-[11px] text-muted-foreground">
-          {adventure
-            ? "Community Quest · seasonal points and characters · Adventure Mode is presentation only"
-            : "Community Quest · community points, events, and standings"}
+          <p>
+            {adventure
+              ? "Community Quest · seasonal points and characters · Adventure Mode is presentation only"
+              : "Community Quest · community points, events, and standings"}
+          </p>
+          <Link to="/feedback" className="mt-1 inline-block transition-colors hover:text-foreground">
+            Send feedback
+          </Link>
         </footer>
       </main>
 

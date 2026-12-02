@@ -451,7 +451,14 @@ begin
   end if;
   execute 'reset role';
 
-  -- Close season as the organizer.
+  -- Close season as the admin. The SQL-managed list promotes the existing
+  -- organizer profile through the community_settings trigger.
+  update public.community_settings
+    set admin_emails = array['org-test@example.invalid'];
+  if (select role from public.profiles where id = v_org) <> 'admin' then
+    raise exception 'Admin email list did not promote the existing organizer';
+  end if;
+
   perform set_config(
     'request.jwt.claims',
     json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,

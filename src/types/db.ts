@@ -1,6 +1,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-export type AppRole = "member" | "organizer";
+export type AppRole = "member" | "organizer" | "admin";
 export type SeasonStatus = "active" | "completed";
 export type EventStatus = "published" | "completed";
 export type RsvpStatus = "going" | "not_going";
@@ -193,6 +193,23 @@ export interface AuditLog {
   created_at: string;
 }
 
+export interface AppFeedback {
+  id: string;
+  profile_id: string;
+  message: string;
+  page_path: string | null;
+  created_at: string;
+}
+
+export interface AdminAppFeedbackRow {
+  id: string;
+  message: string;
+  page_path: string | null;
+  created_at: string;
+  submitter_name: string;
+  submitter_email: string | null;
+}
+
 export interface AwardAttendanceResult {
   character: Character;
   participant: EventParticipant;
@@ -328,6 +345,7 @@ export type Database = {
       level_thresholds: Table<LevelThreshold>;
       stage_thresholds: Table<StageThreshold>;
       audit_logs: Table<AuditLog>;
+      app_feedback: Table<AppFeedback>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -378,6 +396,14 @@ export type Database = {
       character_progression: {
         Args: { p_character_id: string };
         Returns: CharacterProgression;
+      };
+      submit_app_feedback: {
+        Args: { p_message: string; p_page_path?: string | null };
+        Returns: AppFeedback;
+      };
+      admin_app_feedback: {
+        Args: Record<string, never>;
+        Returns: AdminAppFeedbackRow[];
       };
     };
     Enums: {

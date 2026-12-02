@@ -73,7 +73,7 @@ function quickWindow(dateValue: string): { start: string; end: string } {
 
 export function OrganizerEventsPage() {
   const adventure = useAdventureMode();
-  const { data: currentSeason, isLoading: seasonLoading } = useCurrentSeason();
+  const { data: currentSeason, isLoading: seasonLoading, mutate: refreshSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.find((item) => item.status === "active") ?? null;
   const { data: events, error, isLoading, mutate } = useEvents(season?.id);
@@ -87,14 +87,10 @@ export function OrganizerEventsPage() {
 
   if (!season) {
     return (
-      <EmptyState
-        title="No active season"
-        description="Create or restore the season before publishing events."
-        action={
-          <Button asChild variant="gold">
-            <Link to="/organizer/season">Season setup</Link>
-          </Button>
-        }
+      <ErrorState
+        title="Season is not ready"
+        message="No active season is available yet. Seasons start automatically within five minutes; retry shortly."
+        onRetry={() => void refreshSeason()}
       />
     );
   }

@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(13);
+select plan(29);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.point_awards'::regclass),
@@ -55,6 +55,38 @@ select ok(
   'anon cannot read the organizer email'
 );
 select ok(
+  not has_column_privilege('anon', 'public.community_settings', 'admin_emails', 'SELECT'),
+  'anon cannot read the admin email list'
+);
+select ok(
+  not has_column_privilege('authenticated', 'public.community_settings', 'admin_emails', 'SELECT'),
+  'authenticated cannot read the admin email list'
+);
+select ok(
+  not has_column_privilege('authenticated', 'public.community_settings', 'admin_emails', 'UPDATE'),
+  'authenticated cannot update the admin email list'
+);
+select ok(
+  has_column_privilege('authenticated', 'public.community_settings', 'name', 'UPDATE'),
+  'staff can update community identity columns'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.community_settings', 'INSERT'),
+  'authenticated cannot insert community settings'
+);
+select ok(
+  has_column_privilege('authenticated', 'public.seasons', 'name', 'UPDATE'),
+  'admins can update season name'
+);
+select ok(
+  not has_column_privilege('authenticated', 'public.seasons', 'status', 'UPDATE'),
+  'authenticated cannot update season status'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.seasons', 'INSERT'),
+  'authenticated cannot create seasons directly'
+);
+select ok(
   exists (
     select 1 from pg_policies
     where schemaname = 'public'
@@ -62,6 +94,39 @@ select ok(
       and policyname = 'members read their own awards or organizers read all'
   ),
   'point_awards has an ownership policy'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.app_feedback'::regclass),
+  'RLS is enabled on app_feedback'
+);
+select ok(
+  not has_table_privilege('anon', 'public.app_feedback', 'SELECT'),
+  'anon cannot read app feedback directly'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.app_feedback', 'SELECT'),
+  'authenticated cannot read app feedback directly'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.app_feedback', 'INSERT'),
+  'authenticated cannot insert app feedback directly'
+);
+select ok(
+  not has_function_privilege('anon', 'public.submit_app_feedback(text,text)', 'EXECUTE'),
+  'anon cannot execute submit_app_feedback'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.submit_app_feedback(text,text)', 'EXECUTE'),
+  'authenticated can execute submit_app_feedback'
+);
+select ok(
+  not has_function_privilege('anon', 'public.admin_app_feedback()', 'EXECUTE'),
+  'anon cannot execute admin_app_feedback'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.admin_app_feedback()', 'EXECUTE'),
+  'authenticated can execute admin_app_feedback'
 );
 
 select * from finish();

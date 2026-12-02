@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function EventsPage() {
-  const { profile } = useAuth();
+  const { isOrganizer } = useAuth();
   const adventure = useAdventureMode();
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
@@ -36,11 +36,11 @@ export function EventsPage() {
           adventure
             ? season
               ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. Joining an event awards 10 points immediately; RSVP is only a headcount.`
-              : "The organizer has not published a season yet."
+              : "The first season starts automatically within five minutes."
             : "Join an event to earn points. RSVP is only a headcount."
         }
         actions={
-          profile?.role === "organizer" ? (
+          isOrganizer ? (
             <Button asChild variant="outline">
               <Link to="/organizer/events">
                 <Plus className="h-4 w-4" /> Manage events
@@ -67,16 +67,16 @@ export function EventsPage() {
 
       {!isLoading && (!season || (events ?? []).length === 0) && (
         <EmptyState
-          title={adventure ? (season ? "No events published" : "No season yet") : "No events published"}
+          title={adventure ? (season ? "No events published" : "Season starting") : "No events published"}
           description={
             adventure
               ? season
                 ? "The organizer can add the season's weekly events from the organizer dashboard."
-                : "Publish a season before adding events."
+                : "The first season starts automatically. Events appear as soon as organizers publish them."
               : "The organizer can add events from the organizer dashboard."
           }
           action={
-            profile?.role === "organizer" ? (
+            isOrganizer ? (
               <Button asChild variant="gold">
                 <Link to="/organizer/events">Create an event</Link>
               </Button>

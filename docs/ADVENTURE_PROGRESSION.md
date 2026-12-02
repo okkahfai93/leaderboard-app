@@ -156,7 +156,7 @@ Every character starts at a **baseline of 1** in each stat, for a total baseline
 | **Character** | No | Each season | Season points, stats, level, stage, avatar, seasonal badges, final rank, retired title |
 | **Award ledger** | Yes | Never | Immutable source of truth: season, character, points, stat deltas, rule, actor |
 
-A member has one active character at a time. At season close, that character is retired and preserved. A new character begins at Level 1 in the next season.
+A member has one active character at a time. Seasons auto-create and roll over every 12 weeks. At season close, that character is retired and preserved. A new character begins at Level 1 in the next season.
 
 ### 5.2 Lifecycle
 
@@ -364,7 +364,7 @@ The data underneath is the same. Only the presentation differs.
 2. The same award ledger feeds both modes.
 3. No recognition is exclusive to Adventure Mode. Adventure-only cosmetics are acceptable; Adventure-only status is not.
 4. The toggle is instant and lossless. Stats are computed continuously.
-5. The group owner sets the default; each member can override it. Standard Mode is the default.
+5. The community default is set by an admin; each member can override it. Standard Mode is the default.
 6. Keep the Adventure Mode toggle available and explain that Standard hides stats, levels, titles, achievements, and avatars while points and rank still count.
 7. Retirement is identical in both modes. Standard Mode members still receive a final record; it shows only points, rank, and events.
 8. Keep level and stats personal. Do not publish a level leaderboard.
@@ -384,8 +384,8 @@ The data underneath is the same. Only the presentation differs.
 
 | Entity | Scope | Purpose | Key fields |
 | --- | --- | --- | --- |
-| `profiles` | Account | Persistent identity | `id`, `display_name`, `adventure_mode`, `group_default_mode` |
-| `seasons` | Account | Season lifecycle | `id`, `label`, `status`, `starts_at`, `ends_at` |
+| `profiles` | Account | Persistent identity | `id`, `display_name`, `adventure_mode` |
+| `seasons` | Community | Auto-running season lifecycle | `id`, `label`, `status`, `starts_at`, `ends_at` |
 | `characters` | Season | Active and retired characters | `id`, `profile_id`, `season_id`, `status`, `positive_points`, `level`, `stat_totals`, `total_stat_points`, `stage`, `avatar_seed`, `points_final`, `rank_final`, `season_label`, `retired_title`, `retired_at`, `snapshot` |
 | `character_badges` | Season | Seasonal achievements | `character_id`, `badge_id`, `awarded_at` |
 | `profile_badges` | Account | Persistent achievements | `profile_id`, `badge_id`, `awarded_at` |
@@ -437,7 +437,7 @@ characters
 | Diminishing returns | 5 full, 5 at 75%, rest at 50% | Adjust per event volume | Season owner |
 | Level 2 threshold | 10 positive points | 5-15 | Season owner |
 | Champion stage | Level 10 plus one stat at 60+ | Calibrate to calendar | Season owner |
-| Group default mode | Pilot: on. General communities: off by default; game-focused groups: on | Per group | Group owner |
+| Community default mode | Pilot: on. General communities: off by default; game-focused communities: on | Per community | Admin |
 | Retired titles on new character | Cosmetic only, equip allowed | Cosmetic only vs. locked to retired card | Product |
 | Career stats visibility | Private by default, members-only optional | Private, members, public | Product |
 | Season reopen snapshot behavior | New snapshot version | Versioned vs. append-only correction | Engineering |

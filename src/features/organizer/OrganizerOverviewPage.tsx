@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CalendarDays,
   CalendarRange,
-  DoorOpen,
   ListChecks,
   Settings2,
   ShieldCheck,
@@ -12,7 +11,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { JoinQrCard } from "@/features/join/JoinQr";
-import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
+import { ErrorState, LoadingBlock } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,10 +26,9 @@ import { formatDate, formatOrdinal } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
 const quickLinks = [
-  { to: "/organizer/season", label: "Season setup", icon: Settings2, body: "Dates, community identity, and display default." },
+  { to: "/organizer/season", label: "Season & community", icon: Settings2, body: "Community identity, display default, and the auto-running season window." },
   { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish roughly one event per week for the 12-week season." },
   { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 40% default share." },
-  { to: "/organizer/close", label: "Close season", icon: DoorOpen, body: "Freeze standings and write final records." },
 ];
 
 export function OrganizerOverviewPage() {
@@ -54,7 +52,7 @@ export function OrganizerOverviewPage() {
         description={
           season
             ? `${season.label} · ${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-            : "No season yet. Create the 12-week season to begin."
+            : "The first season starts automatically within five minutes."
         }
         actions={
           season && (
@@ -71,15 +69,11 @@ export function OrganizerOverviewPage() {
       {isLoading && !leaderboard && <LoadingBlock rows={3} />}
 
       {!season ? (
-        <EmptyState
-          title="Create the season"
-          description="A season holds the events and final standings. The seed normally creates one automatically."
-          action={
-            <Button asChild variant="gold">
-              <Link to="/organizer/season">Set up the season</Link>
-            </Button>
-          }
-        />
+        <Card>
+          <CardContent className="p-5 text-sm text-muted-foreground">
+            No active season yet. Seasons create and roll over automatically; retry in a few minutes.
+          </CardContent>
+        </Card>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -101,16 +95,9 @@ export function OrganizerOverviewPage() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <ChecklistItem done={Boolean(settings?.slug)} label="Community identity and join slug" to="/organizer/season" />
                   <ChecklistItem done={(events?.length ?? 0) >= 6} label="Events published across the 12-week season" to="/organizer/events" />
                   <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label="All events completed" to="/organizer/events" />
-                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to="/leaderboard" />
-                  <ChecklistItem
-                    done={false}
-                    label={adventure ? "Close season and write cards" : "Close season and write final standings"}
-                    to="/organizer/close"
-                    last
-                  />
+                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to="/leaderboard" last />
                 </CardContent>
               </Card>
 
@@ -142,6 +129,18 @@ export function OrganizerOverviewPage() {
 
             <div className="space-y-4">
               {settings && <JoinQrCard slug={settings.slug} name={settings.name} />}
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Next rollover</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-1 text-sm">
+                  <p className="font-medium">{formatDate(season.ends_at)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    The next 12-week season starts automatically when this one ends. Admins can extend
+                    the end date from Season &amp; community.
+                  </p>
+                </CardContent>
+              </Card>
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Quick access</CardTitle>

@@ -41,12 +41,20 @@ supabase db reset`}</code>
           <div className="surface-muted space-y-3 p-4">
             <div className="flex items-center gap-2 font-semibold">
               <Database className="h-4 w-4 text-amber-300" />
-              Sign in as the seeded organizer
+              Sign in and set the first admin
             </div>
             <p className="text-sm text-muted-foreground">
-              The seed promotes the address in <code>community_settings.organizer_email</code>{" "}
-              (default <code>organizer@example.com</code>) the first time it signs in by magic
-              link. Change that value before a real pilot.
+              Non-anonymous accounts are organizers. Admins are the emails in{" "}
+              <code>community_settings.admin_emails</code>, which is SQL-managed. Run this in the
+              Supabase SQL editor after signing in:
+            </p>
+            <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-xs text-emerald-200">
+              <code>{`update public.community_settings
+set admin_emails = array['owner@example.com'];`}</code>
+            </pre>
+            <p className="text-sm text-muted-foreground">
+              The trigger promotes matching profiles immediately and assigns future sign-ups. An
+              empty list means no account is an admin.
             </p>
           </div>
           <Button variant="outline" onClick={() => window.location.reload()}>

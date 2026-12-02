@@ -51,14 +51,14 @@ Update the PRD first when requirements change, then the design documents, then c
 | **Adventure Mode** | A member-level display layer over the same awards. Turning it off hides stats, level, stage, and avatar; it never changes awards or the leaderboard. |
 | **Standard Mode** | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete on its own, not a degraded Adventure Mode. |
 | **Original leaderboard proposal** | The earlier seasonal-leaderboard direction. It is archived and out of scope; do not link to or revive it. |
-| **Pilot MVP** | The current build: one community, a 12-week season, profile, events, RSVP, join-based participation awards and titles, points, stats, level, six stages, Standard/Adventure toggle, and retirement cards. |
+| **Pilot MVP** | The current build: one implicit community, an auto-running 12-week season, profile, events, RSVP, join-based participation awards and titles, points, stats, level, six stages, Standard/Adventure toggle, retirement cards, and an admin role. |
 
 ## Current pilot vs. full product
 
 The current codebase is deliberately narrower than the PRD's full product:
 
-- **Built today:** one community, name-only guest join plus magic-link and Google auth, one active 12-week season, event types and stat mappings, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, six evolution stages (Novice through Awakened), procedural avatar, Standard Mode default with Adventure Mode opt-in, leaderboard, and season close with Character and Season Cards.
-- **Deferred:** guest claiming/merge, OAuth providers other than Google, waitlists, tournaments and brackets, casual game scoring, feedback, announcements, permanent event URLs and slug redirects, personal QR codes, live boards and projector mode, realtime updates, the full badge catalog, new-season creation, multi-group support, diminishing returns, and stat caps.
+- **Built today:** one implicit community, name-only guest join plus magic-link and Google auth, an auto-running 12-week season that closes and rolls over via `pg_cron`, event types and stat mappings, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, six evolution stages (Novice through Awakened), procedural avatar, Standard Mode default with Adventure Mode opt-in, leaderboard, season close with Character and Season Cards, an admin role above organizer, and app-wide feedback with an admin-only inbox.
+- **Deferred:** guest claiming/merge, OAuth providers other than Google, waitlists, tournaments and brackets, casual game scoring, per-event feedback, announcements, slug redirects, personal QR codes, live boards and projector mode, realtime updates, the full badge catalog, manual season creation, multiple communities/groups, diminishing returns, and stat caps.
 
 The PRD describes the full target product. The root README describes the current build. Do not treat a PRD requirement as shipped unless the root README or the implementation confirms it.
 

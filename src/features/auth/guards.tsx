@@ -26,11 +26,36 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
   if (!session) {
     return <Navigate to="/login" replace />;
   }
-  if (profile?.role !== "organizer") {
+  if (profile?.role !== "organizer" && profile?.role !== "admin") {
     return (
       <EmptyState
         title="Organizer access only"
-        description="New email and Google accounts are organizers. Name-only guests can link an email or Google account to become an organizer."
+        description="New email and Google accounts are organizers. Admins are assigned by the community's SQL-managed admin email list. Name-only guests can link an email or Google account to become an organizer."
+        action={
+          <Button asChild variant="outline">
+            <Link to="/leaderboard">Back to the leaderboard</Link>
+          </Button>
+        }
+      />
+    );
+  }
+  return <>{children}</>;
+}
+
+export function RequireAdmin({ children }: { children: ReactNode }) {
+  const { session, profile, loading, profileLoading } = useAuth();
+
+  if (loading || (session && profileLoading && !profile)) {
+    return <FullPageSpinner label="Checking admin access" />;
+  }
+  if (!session) {
+    return <Navigate to="/login" replace />;
+  }
+  if (profile?.role !== "admin") {
+    return (
+      <EmptyState
+        title="Admin access only"
+        description="App feedback is readable only by admins. Admins are assigned through the community's SQL-managed admin email list."
         action={
           <Button asChild variant="outline">
             <Link to="/leaderboard">Back to the leaderboard</Link>

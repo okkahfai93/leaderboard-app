@@ -2,10 +2,11 @@ import useSWR, { mutate } from "swr";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
+  AdminAppFeedbackRow,
+  AppFeedback,
   AwardAttendanceResult,
   Character,
   CharacterProgression,
-  CloseSeasonResult,
   CommunitySettings,
   EventParticipant,
   EventRow,
@@ -42,6 +43,7 @@ export const swrKeys = {
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
+  adminFeedback: "admin-app-feedback",
 };
 
 export async function fetchSettings(): Promise<CommunitySettings> {
@@ -497,11 +499,6 @@ export async function revokeAward(awardId: string, reason: string): Promise<Char
   return unwrap(data, error);
 }
 
-export async function closeSeason(seasonId: string): Promise<CloseSeasonResult> {
-  const { data, error } = await supabase.rpc("close_season", { p_season_id: seasonId });
-  return unwrap(data, error);
-}
-
 export async function setAdventureMode(enabled: boolean): Promise<boolean> {
   const { data, error } = await supabase.rpc("set_adventure_mode", { p_enabled: enabled });
   return unwrap(data, error);
@@ -555,6 +552,22 @@ export async function fetchCharacterProgression(
   return unwrap(data, error);
 }
 
+export async function fetchAdminAppFeedback(): Promise<AdminAppFeedbackRow[]> {
+  const { data, error } = await supabase.rpc("admin_app_feedback");
+  return unwrap(data, error);
+}
+
+export async function submitAppFeedback(input: {
+  message: string;
+  pagePath?: string | null;
+}): Promise<AppFeedback> {
+  const { data, error } = await supabase.rpc("submit_app_feedback", {
+    p_message: input.message,
+    p_page_path: input.pagePath ?? null,
+  });
+  return unwrap(data, error);
+}
+
 export async function updateProfile(input: { displayName?: string }) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Authentication required");
@@ -565,39 +578,12 @@ export async function updateProfile(input: { displayName?: string }) {
   if (error) throw new Error(error.message);
 }
 
-export async function createSeason(input: {
-  label: string;
-  name: string;
-  startsAt: string;
-  endsAt: string;
-}): Promise<Season> {
-  const { data, error } = await supabase
-    .from("seasons")
-    .insert({
-      label: input.label,
-      name: input.name,
-      starts_at: input.startsAt,
-      ends_at: input.endsAt,
-      status: "active",
-    })
-    .select()
-    .single();
-  const season = unwrap(data, error);
-  const { error: settingsError } = await supabase
-    .from("community_settings")
-    .update({ current_season_id: season.id })
-    .eq("id", true);
-  if (settingsError) throw new Error(settingsError.message);
-  return season;
-}
-
 export async function updateSeason(
   seasonId: string,
-  input: { name?: string; label?: string; startsAt?: string; endsAt?: string },
+  input: { name?: string; startsAt?: string; endsAt?: string },
 ) {
   const payload: Record<string, string> = {};
   if (input.name !== undefined) payload.name = input.name;
-  if (input.label !== undefined) payload.label = input.label;
   if (input.startsAt !== undefined) payload.starts_at = input.startsAt;
   if (input.endsAt !== undefined) payload.ends_at = input.endsAt;
   const { data, error } = await supabase.from("seasons").update(payload).eq("id", seasonId).select().single();
@@ -804,5 +790,13 @@ export function useHistory(characterId: string | null | undefined) {
     isSupabaseConfigured && characterId ? swrKeys.history(characterId) : null,
     () => fetchHistory(characterId!),
     detailSwrOptions,
+  );
+}
+
+export function useAdminAppFeedback() {
+  return useSWR(
+    isSupabaseConfigured ? swrKeys.adminFeedback : null,
+    fetchAdminAppFeedback,
+    liveSwrOptions,
   );
 }

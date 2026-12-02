@@ -618,7 +618,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Event operations</span>
       <h2>Event operations, kept thin.</h2>
-      <p>The pilot keeps only what the loop needs: RSVP, attendance, awards, and a clean season close. Tournaments, feedback, and announcements are deferred.</p>
+      <p>The pilot keeps only what the loop needs: RSVP, joining events, awards, and automatically running seasons. Tournaments, feedback, and announcements are deferred.</p>
     </div>
     <div class="grid ops-grid">
       <div class="card ops-card reveal" data-icon="rsvp">
@@ -660,8 +660,8 @@
       <div class="card ops-card reveal" data-icon="news">
         <div class="icon-tile"></div>
         <div>
-          <h3>Season close</h3>
-          <p>Close freezes standings and writes an immutable card for every member.</p>
+          <h3>Auto season rollover</h3>
+          <p>Each season closes automatically and writes an immutable card for every member.</p>
           <ul>
             <li>Character Card in Adventure Mode</li>
             <li>Season Card in Standard Mode</li>
@@ -672,7 +672,7 @@
     </div>
     <div class="feed reveal" style="margin-top:18px">
       <div class="feed-head"><span>Pilot workflow</span><span class="tag">Built today</span></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season created</b><span>One active season with published level thresholds and stat mappings.</span><div class="when">Organizer · setup</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season started</b><span>One season starts automatically with level thresholds and stat mappings.</span><div class="when">System · rollover</div></div></div>
       <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events published</b><span>Two to three events, each tied to an event type and stat profile.</span><div class="when">Organizer · during season</div></div></div>
       <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Attendance marked</b><span>Points, stats, and level update; the member sees the growth on their sheet.</span><div class="when">Organizer · after event</div></div></div>
     </div>
@@ -683,17 +683,17 @@
   <section id="season">
     <div class="sec-head reveal">
       <span class="eyebrow">Season lifecycle</span>
-      <h2>Open, run, close, preserve.</h2>
-      <p>The pilot supports one active season at a time: create it, publish events, collect RSVPs, mark attendance, then close it into immutable cards.</p>
+      <h2>Run, roll over, preserve.</h2>
+      <p>The pilot supports one active season at a time: the system starts it, organizers publish events and collect RSVPs, and it closes into immutable cards before the next season begins.</p>
     </div>
     <div class="format-grid reveal" id="formatGrid"></div>
     <div class="grid g2" style="margin-top:18px">
       <div class="card reveal">
         <div class="kicker">Organizer console</div>
         <h3>Run the season in one place</h3>
-        <p>Season setup, events, stat mappings, attendance, and corrections share one audited console.</p>
+        <p>Season settings, events, stat mappings, attendance, and corrections share one audited console.</p>
         <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
-          <li>Create the season and publish events</li>
+          <li>Publish events inside the auto-running season</li>
           <li>Edit event-type stat mappings</li>
           <li>Mark attendance and assign one title</li>
           <li>Revoke a mistaken award with a reason</li>
@@ -701,15 +701,15 @@
         </ul>
       </div>
       <div class="card reveal">
-        <div class="kicker">Season close</div>
+        <div class="kicker">Season rollover</div>
         <h3>Freeze, don't delete</h3>
-        <p>Close computes final standings and retires each character into a snapshot. History stays readable.</p>
+        <p>Rollover computes final standings and retires each character into a snapshot. History stays readable.</p>
         <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
           <li>Character Card for Adventure Mode</li>
           <li>Season Card for Standard Mode</li>
           <li>Final rank, points, stats, and stage frozen</li>
           <li>Titles and retired cards persist</li>
-          <li>Close is idempotent and safe to retry</li>
+          <li>Rollover is idempotent and safe to retry</li>
         </ul>
       </div>
     </div>
@@ -758,13 +758,13 @@
         <div class="road-node">1</div>
         <div class="pnum">Phase 1 · Pilot essentials</div>
         <h3>Run a real season</h3>
-        <p>Profiles, four stats, points, levels, character sheet, Novice/Apprentice stages, seasonal ladder, RSVP, attendance, titles, and season close.</p>
+        <p>Profiles, four stats, points, levels, character sheet, Novice/Apprentice stages, seasonal ladder, RSVP, event joining, titles, and auto-running seasons.</p>
         <ul class="phase-list">
           <li>Guest join, magic link, and Google sign-in</li>
-          <li>Organizer season, events, and stat mappings</li>
+          <li>Admin season dates, events, and stat mappings</li>
           <li>Attendance awards with audit and revocation</li>
           <li>Standard Mode default with opt-in Adventure Mode</li>
-          <li>Character and Season Cards at close</li>
+          <li>Character and Season Cards at rollover</li>
         </ul>
         <div class="status shipped">Shipped · v0.2.0</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
@@ -780,7 +780,7 @@
           <li>Tournaments, brackets, and match scoring</li>
           <li>Casual game-night scoring</li>
           <li>Feedback, announcements, and community feed</li>
-          <li>Permanent links, QR codes, live boards, new-season creation</li>
+          <li>Permanent links, QR codes, live boards, manual season creation</li>
           <li>Full evolution stages, badges, and final art</li>
         </ul>
         <div class="status next">Deferred · next</div>
@@ -830,7 +830,7 @@
     <div class="closing reveal">
       <span class="eyebrow" style="justify-content:center">The ask</span>
       <h2>The pilot build is ready. Run one season.</h2>
-      <p>Does growing a character bring people back more reliably than chasing a rank? Run one focused pilot — including at least one group in Standard Mode — and review the results against these targets.</p>
+      <p>Does growing a character bring people back more reliably than chasing a rank? Run one focused pilot with some members in Standard Mode and review the results against these targets.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#top">Back to top</a>
@@ -1055,11 +1055,11 @@
     var box = document.getElementById("formatGrid");
     if(!box) return;
     var steps = [
-      ["01 · Create","Season and thresholds","one active season"],
+      ["01 · Start","Season and thresholds","auto-running season"],
       ["02 · Publish","Events and stat mappings","two to three events"],
       ["03 · RSVP","Members commit","going or can't go"],
       ["04 · Attend","Mark and award","points + stats"],
-      ["05 · Close","Freeze and retire","cards + final rank"]
+      ["05 · Roll over","Freeze and retire","cards + final rank"]
     ];
     box.innerHTML = steps.map(function(f){
       return '<div class="format"><b>'+f[0]+'</b><span>'+f[1]+'</span><div class="mini">'+f[2]+'</div></div>';

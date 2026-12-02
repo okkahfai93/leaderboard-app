@@ -5,12 +5,12 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { JoinQrCard } from "@/features/join/JoinQr";
 import { ErrorState, FullPageSpinner } from "@/components/States";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useCurrentSeason, useSeasons, useSettings, createSeason, updateCommunitySettings, updateSeason } from "@/lib/api";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { useCurrentSeason, useSeasons, useSettings, updateCommunitySettings, updateSeason } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
 function toLocalInput(value: string): string {
@@ -24,6 +24,7 @@ function fromLocalInput(value: string): string {
 }
 
 export function SeasonPage() {
+  const { isAdmin } = useAuth();
   const { data: settings, error: settingsError, isLoading: settingsLoading, mutate: refreshSettings } = useSettings();
   const { data: currentSeason, mutate: refreshCurrent } = useCurrentSeason();
   const { data: seasons, error: seasonsError, isLoading: seasonsLoading, mutate: refreshSeasons } = useSeasons();
@@ -32,12 +33,10 @@ export function SeasonPage() {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [adventureDefault, setAdventureDefault] = useState(false);
-  const [label, setLabel] = useState("S1");
-  const [seasonName, setSeasonName] = useState("Season One");
+  const [seasonName, setSeasonName] = useState("Season 1");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [saving, setSaving] = useState(false);
-  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -49,7 +48,6 @@ export function SeasonPage() {
 
   useEffect(() => {
     if (season) {
-      setLabel(season.label);
       setSeasonName(season.name);
       setStartsAt(toLocalInput(season.starts_at));
       setEndsAt(toLocalInput(season.ends_at));
@@ -66,24 +64,26 @@ export function SeasonPage() {
     return <ErrorState message={(settingsError ?? seasonsError)?.message} onRetry={() => void Promise.all([refreshSettings(), refreshSeasons()])} />;
   }
 
-  const completed = season?.status === "completed";
   const slugValid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+  const seasonEditable = Boolean(isAdmin && season && season.status === "active");
+  const completed = season?.status === "completed";
 
   async function save() {
     if (!settings) return;
     setSaving(true);
     try {
       if (!slugValid) throw new Error("Slug may use lowercase letters, numbers, and single hyphens.");
-      if (season && !completed) {
+      if (seasonEditable) {
         if (new Date(endsAt) <= new Date(startsAt)) throw new Error("The end date must be after the start date.");
         await Promise.all([
           updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault }),
-          updateSeason(season.id, {
-            label: label.trim(),
-            name: seasonName.trim(),
-            startsAt: fromLocalInput(startsAt),
-            endsAt: fromLocalInput(endsAt),
-          }),
+          season
+            ? updateSeason(season.id, {
+                name: seasonName.trim(),
+                startsAt: fromLocalInput(startsAt),
+                endsAt: fromLocalInput(endsAt),
+              })
+            : Promise.resolve(),
         ]);
       } else {
         await updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault });
@@ -99,52 +99,27 @@ export function SeasonPage() {
     }
   }
 
-  async function create() {
-    setCreating(true);
-    try {
-      if (!slugValid) throw new Error("Slug may use lowercase letters, numbers, and single hyphens.");
-      if (new Date(endsAt) <= new Date(startsAt)) throw new Error("The end date must be after the start date.");
-      await updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault });
-      await createSeason({
-        label: label.trim() || "S1",
-        name: seasonName.trim() || "Season One",
-        startsAt: fromLocalInput(startsAt),
-        endsAt: fromLocalInput(endsAt),
-      });
-      await Promise.all([refreshSettings(), refreshSeasons(), refreshCurrent()]);
-      toast.success("Season created");
-    } catch (cause) {
-      toast.error("Could not create the season", {
-        description: cause instanceof Error ? cause.message : undefined,
-      });
-    } finally {
-      setCreating(false);
-    }
-  }
-
   const joinPreview = `${window.location.origin}/join/${slug || "community-quest"}`;
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Season and community"
-        title="Season setup"
-        description="One implicit community, one active season. These values drive the join URL and the default display mode."
+        title="Season and community settings"
+        description="One implicit community, one active season. Seasons start and roll over automatically every 12 weeks; admins can adjust the current season window."
         actions={
           settings && <JoinQrCard slug={settings.slug} name={settings.name} />
         }
       />
 
-      {completed && (
-        <Alert variant="warning">
-          <CalendarClock className="h-4 w-4" />
-          <AlertTitle>This season is retired</AlertTitle>
-          <AlertDescription>
-            Standings and cards are frozen. New-season creation is intentionally out of scope for
-            this release.
-          </AlertDescription>
-        </Alert>
-      )}
+      <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-sm text-muted-foreground">
+        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+        <p>
+          {completed
+            ? "This season has ended. The next season starts automatically within five minutes."
+            : "The current season ends automatically, then the next 12-week season starts with no gap. Extend the end date to delay rollover."}
+        </p>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <Card>
@@ -193,22 +168,45 @@ export function SeasonPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-[90px_1fr] gap-3">
-              <Field label="Label" htmlFor="season-label">
-                <Input id="season-label" value={label} onChange={(event) => setLabel(event.target.value)} maxLength={12} disabled={completed} />
+              <Field label="Label" htmlFor="season-label" hint="Automatic">
+                <Input id="season-label" value={season?.label ?? ""} readOnly disabled />
               </Field>
               <Field label="Season name" htmlFor="season-name">
-                <Input id="season-name" value={seasonName} onChange={(event) => setSeasonName(event.target.value)} maxLength={80} disabled={completed} />
+                <Input
+                  id="season-name"
+                  value={seasonName}
+                  onChange={(event) => setSeasonName(event.target.value)}
+                  maxLength={80}
+                  disabled={!seasonEditable}
+                />
               </Field>
             </div>
             <Field label="Starts" htmlFor="season-start">
-              <Input id="season-start" type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} disabled={completed} />
+              <Input
+                id="season-start"
+                type="datetime-local"
+                value={startsAt}
+                onChange={(event) => setStartsAt(event.target.value)}
+                disabled={!seasonEditable}
+              />
             </Field>
             <Field label="Ends" htmlFor="season-end">
-              <Input id="season-end" type="datetime-local" value={endsAt} onChange={(event) => setEndsAt(event.target.value)} disabled={completed} />
+              <Input
+                id="season-end"
+                type="datetime-local"
+                value={endsAt}
+                onChange={(event) => setEndsAt(event.target.value)}
+                disabled={!seasonEditable}
+              />
             </Field>
-            {season && (
+            {season ? (
               <p className="text-xs text-muted-foreground">
                 Current window: {formatDateTime(season.starts_at)} – {formatDateTime(season.ends_at)}
+                {!isAdmin && " · only admins can edit the season window."}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                The first season starts automatically within five minutes.
               </p>
             )}
           </CardContent>
@@ -216,22 +214,15 @@ export function SeasonPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gold" onClick={() => void save()} disabled={saving || completed}>
+        <Button variant="gold" onClick={() => void save()} disabled={saving}>
           {saving ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
           {saving ? "Saving" : "Save settings"}
         </Button>
-        {!season && (
-          <Button variant="outline" onClick={() => void create()} disabled={creating}>
-            {creating ? "Creating" : "Create 12-week season"}
-          </Button>
-        )}
-        {season && (
-          <Button asChild variant="outline">
-            <Link to="/organizer/events">
-              Events <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
-          </Button>
-        )}
+        <Button asChild variant="outline">
+          <Link to="/organizer/events">
+            Events <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
       </div>
     </div>
   );

@@ -20,6 +20,7 @@ interface AuthContextValue {
   profileLoading: boolean;
   error: string | null;
   isOrganizer: boolean;
+  isAdmin: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -114,7 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       profileLoading,
       error,
-      isOrganizer: profile?.role === "organizer",
+      isOrganizer: profile?.role === "organizer" || profile?.role === "admin",
+      isAdmin: profile?.role === "admin",
       refreshProfile: loadProfile,
       signOut,
     }),

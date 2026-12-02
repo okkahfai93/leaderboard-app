@@ -45,11 +45,44 @@ VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 
 Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the two public variables above.
 
-### Organizer role
+### Organizer and admin roles
 
 Non-anonymous sign-ups (email magic link or Google) are `organizer` accounts. Name-only guest sessions are `member`. A guest is promoted to `organizer` after confirming an email or linking Google. Existing verified members are not retroactively promoted.
 
-`supabase/seed.sql` still sets `community_settings.organizer_email`, but it is now informational only; role assignment follows the anonymous/non-anonymous rule above.
+Admins sit above organizers. The authoritative admin list is `community_settings.admin_emails text[]`, managed directly by SQL. A non-anonymous sign-up whose email matches the list becomes `admin`; updating the list promotes and demotes existing profiles through a trigger. Organizers and admins both use the organizer console, but only admins can edit the current season name, start, and end.
+
+Bootstrap the first admin after signing up (SQL editor or service role):
+
+```sql
+update public.community_settings
+set admin_emails = array['owner@example.com', 'ops@example.com'];
+```
+
+An empty list means no account is an admin. `organizer_email` remains for compatibility only and is no longer used for role assignment. The seed sets `admin_emails` to `organizer@example.com` for local use.
+
+### Seasons and cron
+
+Seasons create and roll over automatically every 12 weeks. `private.ensure_active_season()` runs every five minutes through `pg_cron`; it closes an expired season, retires characters, writes snapshots, and creates the next season. There is no manual season-create or close UI.
+
+Enable Supabase Cron before deploying:
+
+- Hosted: **Dashboard → Integrations → Cron**.
+- Local: the migration runs `create extension if not exists pg_cron`.
+
+Verify the job and recent runs:
+
+```sql
+select jobname, schedule, command, active
+from cron.job
+where jobname = 'auto-season-rollover';
+
+select jobid, status, start_time, return_message
+from cron.job_run_details
+order by start_time desc
+limit 10;
+```
+
+To delay a rollover, an admin extends the current season's end date from **Season & community**. Changing the community slug invalidates previously shared join links until slug redirects are added later.
 
 ### Magic links
 
@@ -87,13 +120,14 @@ supabase db reset    # local schema + seed
 supabase test db     # pgTAP RLS tests (local)
 ```
 
-The integration SQL suite can run against the linked project inside a transaction that always rolls back:
+The integration SQL suites can run against the linked project inside transactions that always roll back:
 
 ```bash
 supabase db query --remote -f supabase/tests/progression_integration.sql
+supabase db query --remote -f supabase/tests/admin_season_integration.sql
 ```
 
-It verifies award composition, stat rounding, caps, idempotency, self-award rejection, revocation, season close, and member RLS.
+They verify award composition, stat rounding, caps, idempotency, self-award rejection, revocation, season close, admin role assignment, auto-season rollover, and member RLS.
 
 ## Scoring
 
@@ -148,8 +182,10 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
   - `character_progression`, `character_attended_events`
   - `set_adventure_mode`
 - `public_event_preview` is a security-definer read granted to anonymous visitors. It exposes event details and counts only, never attendee names, emails, or award ids.
+- App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`.
+- `community_settings.admin_emails` is never selectable or updatable by `anon` or `authenticated`; only SQL changes it. Season updates use column grants on `name`, `starts_at`, and `ends_at` plus an admin-only RLS policy.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
-- Organizers manage seasons, events, event types, and community settings through RLS-restricted writes.
+- Organizers manage events, event types, and community identity through RLS-restricted writes. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
 - Privileged helpers live in the `private` schema.
 - `audit_logs` records joins, revocations, season close, title creation, participation changes, and profile bootstrap.
 
@@ -166,12 +202,14 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/events`, `/events/:id` | Schedule, event detail, and joining |
 | `/me` | Own profile or character, toggle, award history |
 | `/profile/:id` | Member profile or character card |
+| `/feedback` | Submit app feedback; readable only by admins |
 | `/organizer` | Organizer overview |
-| `/organizer/season` | Community identity and season window |
+| `/organizer/season` | Community identity and the auto-running season window (admins edit dates) |
 | `/organizer/events` | Event CRUD, quick events, and type selection |
 | `/organizer/mappings` | Per-event-type stat mappings (Adventure Mode only) |
 | `/organizer/participants/:eventId` | Participants, titles, revoke/restore |
-| `/organizer/close` | Preview and close season |
+| `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
+| `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 
 ## Deploying to Cloudflare Workers
 
@@ -186,7 +224,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 
 ## Out of scope for this MVP
 
-No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
+No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, event feedback, announcements, waitlists, plus-ones, reminders, personal QR codes, projector mode, realtime standings, full badge catalog, manual season creation, group selection, group-scoped leaderboards, human-readable event slugs, multiple communities, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
 
 ## Project layout
 
@@ -199,12 +237,13 @@ src/
     join/         public join page and QR
     leaderboard/  seasonal standings
     events/       schedule, detail, public event landing, share
+    feedback/     member feedback form and admin-only inbox
     profile/      character sheet, cards, avatar, toggle
-    organizer/    season, events, mappings, participants, close
+    organizer/    season, events, mappings, participants
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
 supabase/
   migrations/     schema, helpers, RPCs, RLS
-  seed.sql        community, 12-week season, mappings, titles, events
+  seed.sql        community, auto-running season, mappings, titles, events
   tests/          pgTAP and integration SQL
 ```
