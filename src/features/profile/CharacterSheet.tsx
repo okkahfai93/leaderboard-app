@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import type { Character, LevelThreshold, Profile, Season, Title } from "@/types/db";
 import { Avatar } from "@/features/profile/Avatar";
-import { AdventureToggle, StandardModeHint } from "@/features/profile/AdventureToggle";
+import { AdventureToggle } from "@/features/profile/AdventureToggle";
 import { StatChip, StatMeter } from "@/components/StatChip";
 import { TitleChip } from "@/components/TitleChip";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +28,7 @@ import {
   statTotal,
 } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export interface CharacterSheetProps {
   profile: Profile;
@@ -38,6 +39,7 @@ export interface CharacterSheetProps {
   rank?: number | null;
   canToggle?: boolean;
   showHistoryLink?: boolean;
+  attendedEvents?: number;
 }
 
 function NextStageHint({ level }: { level: number }) {
@@ -101,29 +103,31 @@ export function CharacterSheet({
   rank,
   canToggle = false,
   showHistoryLink = false,
+  attendedEvents = 0,
 }: CharacterSheetProps) {
+  const viewerAdventure = useAdventureMode();
+
   if (character?.status === "retired") {
     return (
       <div className="space-y-4">
         {canToggle && <AdventureToggle className="sm:max-w-sm" compact />}
-        {profile.adventure_mode ? (
+        {viewerAdventure && profile.adventure_mode ? (
           <CharacterCard profile={profile} character={character} season={season} />
         ) : (
-          <SeasonCard profile={profile} character={character} season={season} />
+          <SeasonCard profile={profile} character={character} attendedEvents={attendedEvents} />
         )}
       </div>
     );
   }
 
-  if (!profile.adventure_mode) {
+  if (!viewerAdventure || !profile.adventure_mode) {
     return (
       <StandardPanel
         profile={profile}
         character={character}
-        season={season}
         rank={rank}
         canToggle={canToggle}
-        titles={titles}
+        attendedEvents={attendedEvents}
       />
     );
   }
@@ -237,45 +241,33 @@ export function CharacterSheet({
 function StandardPanel({
   profile,
   character,
-  season,
   rank,
   canToggle,
-  titles,
+  attendedEvents,
 }: {
   profile: Profile;
   character: Character | null;
-  season: Season;
   rank?: number | null;
   canToggle: boolean;
-  titles: Array<Title & { awarded_at: string }>;
+  attendedEvents: number;
 }) {
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="eyebrow">Standard Mode</p>
-            <CardTitle className="mt-1 text-xl">{profile.display_name || "Season member"}</CardTitle>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {season.label} · {season.name}
-            </p>
+            <p className="eyebrow">Profile</p>
+            <CardTitle className="mt-1 text-xl">{profile.display_name || "Member"}</CardTitle>
           </div>
           {canToggle && <AdventureToggle className="w-full sm:w-64" compact />}
         </div>
       </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <CardContent>
+        <div className="grid grid-cols-3 gap-3">
           <Metric label="Points" value={character?.positive_points ?? 0} icon={<Trophy className="h-3.5 w-3.5" />} />
           <Metric label="Rank" value={typeof rank === "number" ? formatOrdinal(rank) : "—"} />
-          <Metric
-            label="Events"
-            value={character?.snapshot?.attended_events ?? "—"}
-            icon={<CalendarCheck2 className="h-3.5 w-3.5" />}
-          />
-          <Metric label="Titles" value={titles.length} icon={<Crown className="h-3.5 w-3.5" />} />
+          <Metric label="Events" value={attendedEvents} icon={<CalendarCheck2 className="h-3.5 w-3.5" />} />
         </div>
-        <StandardModeHint />
-        {titles.length > 0 && <TitlesSection titles={titles} />}
       </CardContent>
     </Card>
   );
@@ -370,39 +362,30 @@ export function CharacterCard({
 export function SeasonCard({
   profile,
   character,
-  season,
+  attendedEvents,
 }: {
   profile: Profile;
   character: Character;
-  season: Season;
+  attendedEvents: number;
 }) {
   const snapshot = character.snapshot;
   const finalPoints = snapshot?.points_final ?? character.points_final ?? character.positive_points;
   const finalRank = snapshot?.rank_final ?? character.rank_final;
   const displayName = snapshot?.display_name ?? profile.display_name;
+  const events = snapshot?.attended_events ?? attendedEvents;
+
   return (
     <Card className="border-amber-300/20">
       <CardHeader>
-        <p className="eyebrow">Season card · Standard Mode</p>
+        <p className="eyebrow">Final standing</p>
         <CardTitle className="mt-1 text-xl">{displayName}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {season.label} · {season.name} · Retired
-        </p>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <CardContent>
+        <div className="grid grid-cols-3 gap-3">
           <Metric label="Final points" value={finalPoints} icon={<Trophy className="h-3.5 w-3.5" />} />
           <Metric label="Final rank" value={finalRank ? formatOrdinal(finalRank) : "—"} />
-          <Metric label="Events" value={snapshot?.attended_events ?? 0} />
-          <Metric label="Titles" value={snapshot?.titles?.length ?? 0} />
+          <Metric label="Events" value={events} />
         </div>
-        <div className="rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-100">
-          {snapshot?.retired_title ?? `${season.label} Adventurer`}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Standard Mode receives the same season artifact. Adventure Mode adds stats, level, and
-          the character portrait.
-        </p>
       </CardContent>
     </Card>
   );

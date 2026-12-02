@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { ensureCharacter, useCurrentSeason } from "@/lib/api";
+import { ensureCharacter, swrKeys, useCurrentSeason } from "@/lib/api";
 import { mutate } from "swr";
 
 export function CharacterBootstrap() {
@@ -14,7 +14,12 @@ export function CharacterBootstrap() {
     if (attempted.current === key) return;
     attempted.current = key;
     ensureCharacter(season.id)
-      .then(() => mutate(() => true, undefined, { revalidate: true }))
+      .then(() =>
+        Promise.all([
+          mutate(swrKeys.character(profile.id, season.id)),
+          mutate(swrKeys.leaderboard(season.id)),
+        ]),
+      )
       .catch(() => {
         // The character is also created lazily by the first award. A failed
         // bootstrap should not block the member from browsing.

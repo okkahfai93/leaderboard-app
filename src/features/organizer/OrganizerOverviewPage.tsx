@@ -24,15 +24,17 @@ import {
   useEvents,
 } from "@/lib/api";
 import { formatDate, formatOrdinal } from "@/lib/format";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 const quickLinks = [
   { to: "/organizer/season", label: "Season setup", icon: Settings2, body: "Dates, community identity, and display default." },
   { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish the pilot events and choose types." },
   { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 30% default share." },
-  { to: "/organizer/close", label: "Close season", icon: DoorOpen, body: "Freeze standings and write retired cards." },
+  { to: "/organizer/close", label: "Close season", icon: DoorOpen, body: "Freeze standings and write final records." },
 ];
 
 export function OrganizerOverviewPage() {
+  const adventure = useAdventureMode();
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -71,7 +73,7 @@ export function OrganizerOverviewPage() {
       {!season ? (
         <EmptyState
           title="Create the pilot season"
-          description="A season holds the events, characters, and final cards. The seed normally creates S1 automatically."
+          description="A season holds the events and final standings. The seed normally creates one automatically."
           action={
             <Button asChild variant="gold">
               <Link to="/organizer/season">Set up the season</Link>
@@ -81,7 +83,7 @@ export function OrganizerOverviewPage() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard icon={<Users className="h-4 w-4" />} label="Characters" value={participants} />
+            <StatCard icon={<Users className="h-4 w-4" />} label="Members" value={participants} />
             <StatCard icon={<CalendarRange className="h-4 w-4" />} label="Events" value={events?.length ?? 0} />
             <StatCard icon={<Trophy className="h-4 w-4" />} label="Points awarded" value={totalPoints} />
             <StatCard icon={<ShieldCheck className="h-4 w-4" />} label="Events completed" value={completedEvents} />
@@ -102,8 +104,13 @@ export function OrganizerOverviewPage() {
                   <ChecklistItem done={Boolean(settings?.slug)} label="Community identity and join slug" to="/organizer/season" />
                   <ChecklistItem done={(events?.length ?? 0) >= 2} label="At least two published events" to="/organizer/events" />
                   <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label="All events completed" to="/organizer/events" />
-                  <ChecklistItem done={participants > 0} label="Members have characters" to="/leaderboard" />
-                  <ChecklistItem done={false} label="Close season and write cards" to="/organizer/close" last />
+                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to="/leaderboard" />
+                  <ChecklistItem
+                    done={false}
+                    label={adventure ? "Close season and write cards" : "Close season and write final standings"}
+                    to="/organizer/close"
+                    last
+                  />
                 </CardContent>
               </Card>
 
@@ -140,7 +147,7 @@ export function OrganizerOverviewPage() {
                   <CardTitle className="text-base">Quick access</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  {quickLinks.map((link) => (
+                  {(adventure ? quickLinks : quickLinks.filter((link) => link.to !== "/organizer/mappings")).map((link) => (
                     <Link
                       key={link.to}
                       to={link.to}

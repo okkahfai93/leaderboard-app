@@ -6,8 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/StatChip";
 import { formatRange } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function EventCard({ event }: { event: EventWithType }) {
+  const adventure = useAdventureMode();
   const participation = event.participation;
   const attended = participation?.attendance_status === "attended";
   const rsvp = participation?.rsvp_status;
@@ -46,10 +48,12 @@ export function EventCard({ event }: { event: EventWithType }) {
               </p>
             )}
           </div>
-          <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-            <StatChip stat={event.event_type.primary_stat} showName />
-            {event.event_type.secondary_stat && <StatChip stat={event.event_type.secondary_stat} showName />}
-          </div>
+          {adventure && (
+            <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+              <StatChip stat={event.event_type.primary_stat} showName />
+              {event.event_type.secondary_stat && <StatChip stat={event.event_type.secondary_stat} showName />}
+            </div>
+          )}
         </div>
         {event.description && (
           <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{event.description}</p>

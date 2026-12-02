@@ -22,18 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-
-const mainLinks = [
-  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { to: "/events", label: "Events", icon: CalendarDays },
-  { to: "/me", label: "Character", icon: Sparkles },
-];
-
-const mobileLinks = [
-  { to: "/leaderboard", label: "Board", icon: Trophy },
-  { to: "/events", label: "Events", icon: CalendarDays },
-  { to: "/me", label: "Character", icon: Sparkles },
-];
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 function navClass(active: boolean) {
   return cn(
@@ -44,7 +33,20 @@ function navClass(active: boolean) {
 
 export function AppLayout() {
   const { session, profile, isOrganizer, signOut } = useAuth();
+  const adventure = useAdventureMode();
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
+  const profileLabel = adventure ? "Character" : "Profile";
+  const ProfileIcon = adventure ? Sparkles : UserRound;
+  const mainLinks = [
+    { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    { to: "/events", label: "Events", icon: CalendarDays },
+    { to: "/me", label: profileLabel, icon: ProfileIcon },
+  ];
+  const mobileLinks = [
+    { to: "/leaderboard", label: "Board", icon: Trophy },
+    { to: "/events", label: "Events", icon: CalendarDays },
+    { to: "/me", label: profileLabel, icon: ProfileIcon },
+  ];
 
   return (
     <div className="min-h-screen">
@@ -94,7 +96,7 @@ export function AppLayout() {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/me">
-                      <UserRound className="mr-2 h-4 w-4" /> My character
+                      <UserRound className="mr-2 h-4 w-4" /> {adventure ? "My character" : "My profile"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -123,7 +125,9 @@ export function AppLayout() {
       <main className="safe-bottom mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">
         <Outlet />
         <footer className="mt-10 border-t border-white/5 pt-4 text-center text-[11px] text-muted-foreground">
-          Community Quest · seasonal points and characters · Adventure Mode is presentation only
+          {adventure
+            ? "Community Quest · seasonal points and characters · Adventure Mode is presentation only"
+            : "Community Quest · community points, events, and standings"}
         </footer>
       </main>
 

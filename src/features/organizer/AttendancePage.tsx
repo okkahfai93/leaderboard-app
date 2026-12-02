@@ -44,12 +44,14 @@ import {
   useEventDetail,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { AttendeeRow } from "@/types/domain";
 import type { Title } from "@/types/db";
 
 export function AttendancePage() {
   const { eventId } = useParams();
   const { session } = useAuth();
+  const adventure = useAdventureMode();
   const {
     data: detail,
     error,
@@ -65,7 +67,7 @@ export function AttendancePage() {
 
   async function refreshAll() {
     await Promise.all([refreshDetail(), refreshAwards()]);
-    if (detail) invalidateSeason(detail.event.season_id, detail.event.id);
+    if (detail) invalidateSeason(detail.event.season_id);
   }
 
   if (isLoading) return <FullPageSpinner label="Loading attendance roster" />;
@@ -91,22 +93,32 @@ export function AttendancePage() {
       <PageHeader
         eyebrow={`${event.event_type_id ? type.name : "Event"} · ${formatDateTime(event.starts_at)}`}
         title="Attendance roster"
-        description="Mark attendance, optionally attach one title, and award. One attendance award and one title award are created per member; duplicate submissions update rather than double-award."
+        description={
+          adventure
+            ? "Mark attendance, optionally attach one title, and award. One attendance award and one title award are created per member; duplicate submissions update rather than double-award."
+            : "Mark attendance or no-show and award points. Duplicate submissions update rather than double-award."
+        }
         actions={
-          <Button variant="outline" onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" /> Custom title
-          </Button>
+          adventure ? (
+            <Button variant="outline" onClick={() => setCreateOpen(true)}>
+              <Plus className="h-4 w-4" /> Custom title
+            </Button>
+          ) : undefined
         }
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <StatChip stat={type.primary_stat} showName />
-        {type.secondary_stat && <StatChip stat={type.secondary_stat} showName />}
-        <Badge variant="muted">Base 10 · cap 40 · one title</Badge>
+        {adventure && (
+          <>
+            <StatChip stat={type.primary_stat} showName />
+            {type.secondary_stat && <StatChip stat={type.secondary_stat} showName />}
+          </>
+        )}
+        <Badge variant="muted">{adventure ? "Base 10 · cap 40 · one title" : "Base 10 points"}</Badge>
         <Badge variant={event.status === "completed" ? "muted" : "success"}>{event.status}</Badge>
       </div>
 
-      <TitleLegend />
+      {adventure && <TitleLegend />}
 
       <div className="grid gap-3">
         {attendees.length === 0 && (
@@ -144,10 +156,12 @@ export function AttendancePage() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {row.profile?.display_name ?? "Unknown member"}
-                    {row.title ? ` · ${row.title.name}` : ""}
+                    {adventure && row.title ? ` · ${row.title.name}` : ""}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {row.award.source} · {row.award.points} pts · {formatDateTime(row.award.created_at)}
+                    {adventure
+                      ? `${row.award.source} · ${row.award.points} pts · ${formatDateTime(row.award.created_at)}`
+                      : `${row.award.source === "attendance" ? "Attendance" : "Points award"} · ${row.award.points} pts · ${formatDateTime(row.award.created_at)}`}
                   </p>
                 </div>
                 <span className="font-mono text-sm text-amber-200">+{row.award.points}</span>
@@ -174,7 +188,9 @@ export function AttendancePage() {
               {revokedAwards.map((row) => (
                 <div key={row.award.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
                   <span className="truncate">
-                    {row.profile?.display_name ?? "Unknown"} · {row.award.source} · {row.award.points} pts
+                    {row.profile?.display_name ?? "Unknown"} ·{" "}
+                    {adventure ? row.award.source : row.award.source === "attendance" ? "Attendance" : "Points award"} ·{" "}
+                    {row.award.points} pts
                   </span>
                   <span className="shrink-0 italic">{row.award.revoked_reason ?? "revoked"}</span>
                 </div>
@@ -184,12 +200,14 @@ export function AttendancePage() {
         </CardContent>
       </Card>
 
-      <CreateTitleDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        eventId={event.id}
-        onCreated={refreshAll}
-      />
+      {adventure && (
+        <CreateTitleDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          eventId={event.id}
+          onCreated={refreshAll}
+        />
+      )}
 
       <RevokeDialog
         target={revoking}
@@ -215,6 +233,7 @@ function AttendeeCard({
 }) {
   const [titleId, setTitleId] = useState<string>(row.participant.title_id ?? "none");
   const [busy, setBusy] = useState<"award" | "no_show" | null>(null);
+  const adventure = useAdventureMode();
 
   useEffect(() => {
     setTitleId(row.participant.title_id ?? "none");
@@ -235,7 +254,7 @@ function AttendeeCard({
       });
       await onRefresh();
       toast.success(attended ? "Attendance award updated" : "Attendance awarded", {
-        description: `${row.profile.display_name} · +${total} points${selectedTitle ? ` · ${selectedTitle.name}` : ""}`,
+        description: `${row.profile.display_name} · +${total} points${adventure && selectedTitle ? ` · ${selectedTitle.name}` : ""}`,
       });
     } catch (cause) {
       toast.error("Could not award attendance", {
@@ -266,7 +285,13 @@ function AttendeeCard({
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
-            <Avatar seed={row.character?.avatar_seed} stage={row.character?.stage} stats={row.character?.stat_totals} />
+            {adventure ? (
+              <Avatar seed={row.character?.avatar_seed} stage={row.character?.stage} stats={row.character?.stat_totals} />
+            ) : (
+              <div className="grid h-full w-full place-items-center text-xs font-semibold text-muted-foreground">
+                {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
+              </div>
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -276,39 +301,45 @@ function AttendeeCard({
               {row.participant.rsvp_status === "going" && !attended && <Badge variant="success">Going</Badge>}
             </div>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {row.character
-                ? `Level ${row.character.level} · ${row.character.positive_points} pts · ${row.character.stage}`
-                : "No character yet"}
+              {adventure
+                ? row.character
+                  ? `Level ${row.character.level} · ${row.character.positive_points} pts · ${row.character.stage}`
+                  : "No character yet"
+                : row.character
+                  ? `${row.character.positive_points} pts`
+                  : "No points yet"}
               {activeAward ? ` · award active (+${activeAward.award.points})` : ""}
             </p>
           </div>
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-          <div className="space-y-1.5">
-            <Label className="text-xs">Optional title (one per event)</Label>
-            <Select
-              value={titleId}
-              onValueChange={setTitleId}
-              disabled={isSelf}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="No title" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">No title · +0</SelectItem>
-                {titles.map((title) => (
-                  <SelectItem key={title.id} value={title.id}>
-                    {title.name} · +{title.bonus_points}
-                    {title.kind === "event" ? " · event" : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {isSelf && (
-              <p className="text-[11px] text-amber-300/90">Organizers can attend without a title; self-awarded bonuses are blocked.</p>
-            )}
-          </div>
+        <div className={adventure ? "grid gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-end" : "flex flex-wrap justify-end gap-2"}>
+          {adventure && (
+            <div className="space-y-1.5">
+              <Label className="text-xs">Optional title (one per event)</Label>
+              <Select
+                value={titleId}
+                onValueChange={setTitleId}
+                disabled={isSelf}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="No title" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No title · +0</SelectItem>
+                  {titles.map((title) => (
+                    <SelectItem key={title.id} value={title.id}>
+                      {title.name} · +{title.bonus_points}
+                      {title.kind === "event" ? " · event" : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isSelf && (
+                <p className="text-[11px] text-amber-300/90">Organizers can attend without a title; self-awarded bonuses are blocked.</p>
+              )}
+            </div>
+          )}
 
           <Button
             variant={overCap ? "destructive" : "gold"}
@@ -331,7 +362,11 @@ function AttendeeCard({
         <div className="flex items-center justify-between text-xs text-muted-foreground">
           <span>
             Award total: <span className={overCap ? "text-red-300" : "text-foreground"}>{total} points</span>
-            {selectedTitle ? ` · ${selectedTitle.name} uses its ${selectedTitle.stat_mode} profile` : " · event profile"}
+            {adventure
+              ? selectedTitle
+                ? ` · ${selectedTitle.name} uses its ${selectedTitle.stat_mode} profile`
+                : " · event profile"
+              : ""}
           </span>
           {overCap && <span className="text-red-300">Exceeds the 40-point event cap</span>}
         </div>
@@ -437,6 +472,7 @@ function RevokeDialog({
   const [reason, setReason] = useState("Correction");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const adventure = useAdventureMode();
 
   async function submit() {
     if (!target) return;
@@ -447,7 +483,11 @@ function RevokeDialog({
       await revokeAward(target.awardId, reason.trim());
       await onRevoked();
       onClose();
-      toast.success("Award revoked", { description: "Points, stats, level, and stage were recomputed from the ledger." });
+      toast.success("Award revoked", {
+        description: adventure
+          ? "Points, stats, level, and stage were recomputed from the ledger."
+          : "Points were recomputed from the ledger.",
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not revoke the award.");
     } finally {
@@ -463,8 +503,9 @@ function RevokeDialog({
             <RotateCcw className="h-4 w-4 text-red-300" /> Revoke award
           </DialogTitle>
           <DialogDescription>
-            This reverses {target?.name}'s award and recomputes the character from active ledger rows.
-            Rows are never deleted; the revoked record stays in the audit trail.
+            This reverses {target?.name}'s award and recomputes{" "}
+            {adventure ? "the character" : "points"} from active ledger rows. Rows are never
+            deleted; the revoked record stays in the audit trail.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">

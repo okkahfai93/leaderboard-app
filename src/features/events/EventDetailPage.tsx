@@ -27,11 +27,13 @@ import { Separator } from "@/components/ui/separator";
 import { rsvpEvent, swrKeys, useEventDetail } from "@/lib/api";
 import { formatRange } from "@/lib/format";
 import { computeStatDelta } from "@/lib/scoring";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { RsvpStatus } from "@/types/db";
 
 export function EventDetailPage() {
   const { id } = useParams();
   const { profile, isOrganizer } = useAuth();
+  const adventure = useAdventureMode();
   const { data, error, isLoading, mutate: refresh } = useEventDetail(id, isOrganizer);
   const [busy, setBusy] = useState<RsvpStatus | null>(null);
 
@@ -77,7 +79,11 @@ export function EventDetailPage() {
       </Button>
 
       <PageHeader
-        eyebrow={`${type.name} · ${type.primary_stat.toUpperCase()}${type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}`}
+        eyebrow={
+          adventure
+            ? `${type.name} · ${type.primary_stat.toUpperCase()}${type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}`
+            : type.name
+        }
         title={event.title}
         description={
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -130,32 +136,34 @@ export function EventDetailPage() {
 
               <Separator />
 
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="eyebrow">Stat growth preview</p>
-                  <span className="text-xs text-muted-foreground">10 base points · 25% conversion</span>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <div className="surface-muted flex items-center justify-between p-3">
-                    <StatChip stat={type.primary_stat} showName />
-                    <span className="font-mono text-sm text-amber-200">
-                      +{(statPreview[type.primary_stat] ?? 0).toFixed(2)}
-                    </span>
+              {adventure && (
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="eyebrow">Stat growth preview</p>
+                    <span className="text-xs text-muted-foreground">10 base points · 25% conversion</span>
                   </div>
-                  {type.secondary_stat && (
+                  <div className="grid gap-2 sm:grid-cols-2">
                     <div className="surface-muted flex items-center justify-between p-3">
-                      <StatChip stat={type.secondary_stat} showName />
-                      <span className="font-mono text-sm text-cyan-200">
-                        +{(statPreview[type.secondary_stat] ?? 0).toFixed(2)}
+                      <StatChip stat={type.primary_stat} showName />
+                      <span className="font-mono text-sm text-amber-200">
+                        +{(statPreview[type.primary_stat] ?? 0).toFixed(2)}
                       </span>
                     </div>
-                  )}
+                    {type.secondary_stat && (
+                      <div className="surface-muted flex items-center justify-between p-3">
+                        <StatChip stat={type.secondary_stat} showName />
+                        <span className="font-mono text-sm text-cyan-200">
+                          +{(statPreview[type.secondary_stat] ?? 0).toFixed(2)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Primary {100 - type.secondary_share}% · secondary {type.secondary_share}%. Role
+                    titles use their own role profile.
+                  </p>
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Primary {100 - type.secondary_share}% · secondary {type.secondary_share}%. Role
-                  titles use their own role profile.
-                </p>
-              </div>
+              )}
 
               {!attended && (
                 <>
@@ -197,7 +205,11 @@ export function EventDetailPage() {
               {attended && (
                 <div className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-100">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
-                  <p>Attendance is recorded. Points, stats, and any title appear on your character.</p>
+                  <p>
+                    {adventure
+                      ? "Attendance is recorded. Points, stats, and any title appear on your character."
+                      : "Attendance is recorded. Points appear on your profile and the leaderboard."}
+                  </p>
                 </div>
               )}
             </CardContent>
@@ -218,11 +230,17 @@ export function EventDetailPage() {
                   attendees.map((row) => (
                     <div key={row.participant.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-2.5">
                       <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/10">
-                        <Avatar
-                          seed={row.character?.avatar_seed}
-                          stage={row.character?.stage}
-                          stats={row.character?.stat_totals}
-                        />
+                        {adventure ? (
+                          <Avatar
+                            seed={row.character?.avatar_seed}
+                            stage={row.character?.stage}
+                            stats={row.character?.stat_totals}
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center bg-white/[0.03] text-xs font-semibold text-muted-foreground">
+                            {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{row.profile.display_name}</p>
@@ -249,28 +267,30 @@ export function EventDetailPage() {
         </div>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Award options</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                Base attendance is +10. One optional title can be added, never more than 40 points
-                total.
-              </p>
-              <div className="space-y-1.5">
-                {titles.map((title) => (
-                  <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-xs">
-                    <span className="truncate">{title.name}</span>
-                    <span className="font-mono text-muted-foreground">
-                      {title.bonus_points > 0 ? `+${title.bonus_points}` : "cosmetic"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <TitleLegend />
-            </CardContent>
-          </Card>
+          {adventure && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Award options</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Base attendance is +10. One optional title can be added, never more than 40 points
+                  total.
+                </p>
+                <div className="space-y-1.5">
+                  {titles.map((title) => (
+                    <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-xs">
+                      <span className="truncate">{title.name}</span>
+                      <span className="font-mono text-muted-foreground">
+                        {title.bonus_points > 0 ? `+${title.bonus_points}` : "cosmetic"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <TitleLegend />
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardContent className="space-y-2 p-4 text-xs text-muted-foreground">
@@ -282,7 +302,7 @@ export function EventDetailPage() {
             </CardContent>
           </Card>
 
-          {profile?.adventure_mode && (
+          {adventure && profile?.adventure_mode && (
             <Card className="border-amber-300/20 bg-amber-400/[0.04]">
               <CardContent className="space-y-2 p-4 text-xs text-amber-100/90">
                 <p className="flex items-center gap-1.5 font-semibold text-amber-200">

@@ -49,6 +49,7 @@ export interface CharacterBundle {
   season: Season;
   titles: Array<Title & { awarded_at: string }>;
   thresholds: Array<{ level: number; min_points: number }>;
+  attendedEvents: number;
 }
 
 export interface SeasonWithSettings {

@@ -2,7 +2,7 @@
 -- The organizer is promoted on first magic-link sign-in for this address.
 
 insert into public.community_settings (id, name, slug, adventure_mode_default, organizer_email)
-values (true, 'Community Quest', 'community-quest', true, 'organizer@example.com');
+values (true, 'Community Quest', 'community-quest', false, 'organizer@example.com');
 
 insert into public.seasons (label, name, starts_at, ends_at, status)
 values ('S1', 'Pilot Season', now() - interval '1 day', now() + interval '6 days', 'active');

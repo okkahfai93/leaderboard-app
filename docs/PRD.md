@@ -30,7 +30,7 @@ The original leaderboard answers "where do I stand?" Community Quest keeps the s
 
 The primary loop is personal: *"I showed up, I grew, and I can see it."* That loop works even for members who will never top the table. The leaderboard remains one view among several. Underneath the game layer, the same app handles permanent shareable links and QR codes, guest access with later account claiming, live standings, event RSVP, attendance check-in, post-event feedback, announcements, tournament brackets and match scoring, and casual game-night scoring.
 
-Gamification is optional. **Adventure Mode** can be switched off for a plain experience — attendance, organizing, points, and the leaderboard still work without stats, levels, or avatars. Progression keeps tracking behind the scenes, so turning it back on reveals current growth.
+Gamification is optional. **Adventure Mode** can be switched off for a plain experience — attendance, organizing, points, and the leaderboard still work without stats, levels, or avatars. Progression keeps tracking behind the scenes, so turning it back on reveals current growth. **Standard Mode is the default for new members and the community default**; members opt into Adventure Mode.
 
 ### 1.2 Why character progression
 
@@ -153,7 +153,7 @@ The following are explicitly out of scope for the initial releases:
 **Organizers**
 
 - A participation model that is easy to explain: "Every event gives points; different events grow different stats."
-- A choice of modes, with Adventure Mode off per member or as a group default without pausing progression.
+- A choice of modes, with Standard Mode as the default and Adventure Mode opt-in per member without pausing progression.
 - Permanent shareable links and QR codes with rename-safe redirects.
 - Guest onboarding that converts: magic-link entry now, OAuth claim later, without losing scores or history.
 - Event operations in one place: RSVP, waitlists, check-in, attendance, and feedback.
@@ -306,7 +306,7 @@ Rules:
 
 1. Priya opens her profile settings and sees the active mode.
 2. She turns Adventure Mode off.
-3. Stats, level, stage, and avatar surfaces are hidden, while points, rank, event history, and a Season Card remain visible.
+3. Stats, level, stage, and avatar surfaces are hidden, while points, rank, event history, and a simplified final record remain visible.
 4. She turns Adventure Mode back on at any time and sees her current progression immediately, with no backfill step.
 
 ---
@@ -558,7 +558,7 @@ Announcements are informational and do not award points. A single feed combines 
 
 ### 7.15 Adventure Mode and Progression
 
-Adventure Mode is an optional display layer over the same award ledger. It never changes points, standings, eligibility, or season rewards. The detailed design is in [Adventure Progression Design](ADVENTURE_PROGRESSION.md).
+Adventure Mode is an optional display layer over the same award ledger. It never changes points, standings, eligibility, or season rewards. Standard Mode is the default and gating is viewer-centric: a Standard viewer sees no gamified surfaces for any member. The detailed design is in [Adventure Progression Design](ADVENTURE_PROGRESSION.md).
 
 | ID | Requirement | Priority | Acceptance criteria |
 | --- | --- | --- | --- |
@@ -569,8 +569,8 @@ Adventure Mode is an optional display layer over the same award ledger. It never
 | ADV-05 | Stat conversion uses a published rate and weights. | P1 | Preview matches stored deltas for the same inputs; the rate used is stored on the award. |
 | ADV-06 | Level is derived from positive season points and is not a separate currency. | P1 | Level is recomputable from the ledger and never gates event access or Standard Mode recognition. |
 | ADV-07 | Evolution stages require configured level and stat thresholds. | P1 | A character enters a stage only when both conditions are met; the stage is frozen at retirement. |
-| ADV-08 | Adventure Mode is a member-level toggle with a group default. | P1 | Toggling changes visible surfaces only; awards, stats, and history are unchanged, and member overrides win. |
-| ADV-09 | Standard Mode receives a Season Card. | P1 | The Season Card shows season label, points, rank, events, badges, and retired status, matching the character snapshot. |
+| ADV-08 | Adventure Mode is a member-level toggle with a group default. | P1 | Standard Mode is the default for the group and new members; toggling changes visible surfaces only, awards, stats, and history stay unchanged, and member overrides win. |
+| ADV-09 | Standard Mode receives a simplified season record. | P1 | The season record shows only final points, final rank, and attended events. Titles, achievements, levels, stats, and season labels stay hidden. |
 | ADV-10 | Season close retires the active character with an immutable snapshot. | P1 | Retiring twice does not duplicate snapshots; the new season starts a new character at Level 1. |
 | ADV-11 | Retired characters display a season label and earned retired title. | P1 | Every participant receives at least an `S1 Adventurer`-style title; higher titles follow published rules. |
 | ADV-12 | Persistent account badges and titles survive character retirement. | P1 | Retiring a character does not delete account-level unlocks. |
@@ -1051,7 +1051,7 @@ These decisions are reflected in the requirements and should not be reopened wit
 | **Season cadence** | The current pilot is one week with two or three events. Production cadence is set by the season owner. | Section 13, [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
 | **Moderation scope** | Feed posts are organizer-authored at launch. Member comments and reactions are opt-in and moderated. | Sections 7.10, 7.16, 3.3 |
 | **Adventure Mode release** | The progression core ships in the pilot and Release 1. Advanced evolution, full badges, and titles ship in Release 2. | Section 13 |
-| **Group default mode** | Adventure Mode defaults on for the pilot group. The member-level toggle always overrides the group default. | Sections 4.6, 7.15 |
+| **Group default mode** | Standard Mode defaults on for new members and for the community. The member-level toggle always overrides the group default. | Sections 4.6, 7.15 |
 | **Retired titles** | Retired titles are cosmetic and attached to the retired character card. Equipping a cosmetic account title on the active character is optional. | Sections 7.15, 7.18 |
 | **Career stats visibility** | Derived career stats are private by default, with members-only visibility as an option. | Section 7.15 |
 | **Level and stat tuning** | Pilot defaults are in the design document; the season owner tunes the level curve, conversion rate, and stat cap between seasons. | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
@@ -1068,7 +1068,7 @@ These need an owner and a decision before the affected release.
 4. **Custom domain and vanity URLs.** Which domain should public boards and QR codes use, and when is it available?
 5. **Career stats exposure.** Should members be able to publish derived career stats beyond the members-only option?
 6. **Announcement comments.** Do comments and reactions launch in Release 2 or Release 3, and who moderates them?
-7. **Group default policy.** Should Adventure Mode default on or off for groups beyond the pilot, and who changes it?
+7. **Group default policy.** Standard Mode is the default for new members and the community. Future groups can still choose a different default, and members always override it.
 8. **Season reopen snapshots.** Confirm whether a reopened season creates a new snapshot version or an append-only correction. Engineering owns the final choice.
 9. **Post-pilot calibration.** Use real pilot data to recalibrate the level curve, conversion rate, stat caps, and diminishing-returns thresholds.
 10. **Guest delivery channels.** Confirm whether magic links are delivered by email only or also by WhatsApp in the first release.
@@ -1147,12 +1147,12 @@ A release is done when:
 | Point award | An immutable ledger entry granting or deducting points from a member. |
 | Standing | A member's aggregated points and tiebreakers for a season. |
 | Archive | The immutable final standings and recap of a completed season. |
-| Adventure Mode | Optional display layer that shows character stats, level, stage, and avatar; it never changes awards or standings. |
-| Standard Mode | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete without progression surfaces. |
+| Adventure Mode | Optional display layer that shows character stats, level, stage, titles, achievements, and avatar; it never changes awards or standings. |
+| Standard Mode | The default operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is viewer-centric: it hides stats, levels, titles, achievements, and avatars for every member and is complete without progression surfaces. |
 | EXP | The Adventure Mode display label for points in narrative and member-facing copy. It is not a separate ledger and never changes rank independently of points. |
 | Character | A member's season-scoped progression record, including stats, level, stage, and seasonal achievements. |
 | Retired character | An immutable character snapshot preserved at season close with a season label and retired title. |
-| Season Card | Standard Mode summary of a season's points, rank, events, badges, and retired status. |
+| Season Card | Standard Mode final record of a season's points, rank, and attended events. |
 | Stat | A progression value (STR, DEX, INT, CHA) derived from the award ledger. |
 | Level | A derived, cosmetic summary of a character's positive season points. |
 | Stage | The character's evolution state, gated by configured level and stat thresholds. |
@@ -1175,7 +1175,7 @@ A release is done when:
 No. Stats appear automatically from participation. A member can ignore them and still see their level and badges, or lean into them and chase a build.
 
 **Can we turn the game layer off entirely?**
-Yes. Adventure Mode can be turned off per member, with a group default set by the organizer. With it off, the app runs in Standard Mode: RSVP, attendance, organizing, points, and the leaderboard still work, while stats, levels, and evolution are hidden. The group can still be fully operational without the role-playing layer.
+Yes. Standard Mode is the default for new members and the community default, and members can opt into Adventure Mode. With Standard Mode active, the app runs with RSVP, attendance, organizing, points, and the leaderboard while stats, levels, titles, achievements, and evolution are hidden. A Standard viewer does not see those gamified surfaces for other members either. The group can still be fully operational without the role-playing layer.
 
 **What happens to what we already earned if the mode changes?**
 Nothing is lost. Progression keeps tracking behind the scenes while Adventure Mode is off, so turning it back on simply reveals the current points, stats, level, and evolution. There is no backfill wait and no loss of participation.

@@ -41,7 +41,7 @@ The [PRD](PRD.md) is the source of truth for product requirements. This document
 | D7 | Stats never affect points, tiebreakers, seeding, or eligibility. | Adventure Mode must not create a competitive advantage. |
 | D8 | Retirement is automatic, idempotent, and immutable. | Season close must be retriable without duplicating snapshots. |
 | D9 | No account-wide mechanical power. | Legacy is collection, history, and cosmetics, not a permanent stat advantage. |
-| D10 | Standard Mode receives a Season Card. | Both modes get a retirement artifact, so neither feels like a lesser experience. |
+| D10 | Standard Mode receives a simplified final record. | Both modes get a retirement artifact, so neither feels like a lesser experience. |
 
 ---
 
@@ -348,25 +348,27 @@ Both modes receive the same awards, the same points, the same season close, and 
 
 | Surface | Standard Mode | Adventure Mode |
 | --- | --- | --- |
-| Leaderboard and rank | Yes | Yes |
+| Leaderboard and rank | Yes, flat rank/name/points | Yes, with podium and character detail |
 | Points and event history | Yes | Yes |
-| Season record | Yes, as a Season Card | Yes, as a Character Card |
+| Season record | Yes, final points, rank, and events | Yes, as a full Character Card |
 | Retired season history | Yes, basic | Yes, full |
-| Badges | Yes, optional | Yes |
+| Badges and achievements | Hidden | Yes |
 | Stats | Hidden | Visible |
 | Level | Hidden | Visible |
 | Stage and avatar | Hidden | Visible |
-| Titles | Optional or basic | Visible |
+| Titles | Hidden | Visible |
 | Mechanical advantage | None | None |
+
+Standard Mode is the default for new members and the community default. Gating is viewer-centric: choosing Standard hides gamified surfaces for every member the viewer sees, not only for the viewer's own record.
 
 ### 7.3 Season Card and Character Card
 
 Both modes get a persistent artifact at season end.
 
-Standard Mode Season Card:
+Standard Mode season record:
 
 ```text
-S1 - 340 pts - Rank 12 - 8 events - 2 badges - Retired
+Final standing - 340 pts - Rank 12 - 8 events
 ```
 
 Adventure Mode Character Card:
@@ -385,9 +387,9 @@ The data underneath is the same. Only the presentation differs.
 2. The same award ledger feeds both modes.
 3. No recognition is exclusive to Adventure Mode. Adventure-only cosmetics are acceptable; Adventure-only status is not.
 4. The toggle is instant and lossless. Stats are computed continuously.
-5. The group owner sets the default; each member can override it.
-6. Show a quiet "progress is still tracking" hint in Standard Mode.
-7. Retirement is identical in both modes. Standard Mode members still receive a Season Card.
+5. The group owner sets the default; each member can override it. Standard Mode is the default.
+6. Keep the Adventure Mode toggle available and explain that Standard hides stats, levels, titles, achievements, and avatars while points and rank still count.
+7. Retirement is identical in both modes. Standard Mode members still receive a final record; it shows only points, rank, and events.
 8. Keep level and stats personal. Do not publish a level leaderboard.
 
 ### 7.5 What to avoid

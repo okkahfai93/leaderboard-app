@@ -135,10 +135,12 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 
 ## Characters and Adventure Mode
 
+- Standard Mode is the default for new members and the community default. Existing profiles keep their current `adventure_mode` value.
+- Gating is **viewer-centric**: a Standard viewer does not see stats, levels, stages, titles, achievements, or avatars for any member, including Adventure Mode members.
 - Stats, level, and stage are seasonal and derive from positive active awards.
 - A character retires at season close into an immutable snapshot. The account keeps titles and the retired card.
 - Adventure Mode is a **member-level display toggle**. It changes rendered surfaces only. Points, stats, levels, awards, and retirement compute for everyone.
-- Standard Mode shows a Season Card at close. Adventure Mode shows a Character Card.
+- In Standard Mode the leaderboard is a flat rank/name/points list, and the season artifact shows only points, rank, and events. Adventure Mode shows the full leaderboard and Character Card.
 - The member-level toggle is stored in `profiles.adventure_mode`; `set_adventure_mode` never touches progression tables.
 
 ## Security model
@@ -162,14 +164,14 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 | --- | --- |
 | `/join/:slug` | Public join page: name-only guest join or magic-link request |
 | `/login`, `/auth/callback` | Magic-link sign-in and callback |
-| `/leaderboard` | Seasonal standings |
+| `/leaderboard` | Ranked standings; flat rank/name/points list in Standard Mode |
 | `/events`, `/events/:id` | Schedule and RSVP |
-| `/me` | Own character, toggle, award history |
-| `/profile/:id` | Public character or season card |
+| `/me` | Own profile or character, toggle, award history |
+| `/profile/:id` | Member profile or character card |
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Community identity and season window |
 | `/organizer/events` | Event CRUD and type selection |
-| `/organizer/mappings` | Per-event-type stat mappings |
+| `/organizer/mappings` | Per-event-type stat mappings (Adventure Mode only) |
 | `/organizer/attendance/:eventId` | Roster, awards, custom titles, revocation |
 | `/organizer/close` | Preview and close season |
 

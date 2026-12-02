@@ -16,8 +16,9 @@ export function JoinPage() {
   const { slug } = useParams();
   const { session } = useAuth();
   const { data: settings, error, isLoading } = useSettings();
+  const adventure = settings?.adventure_mode_default ?? false;
 
-  if (isLoading) return <FullPageSpinner label="Loading the quest" />;
+  if (isLoading) return <FullPageSpinner label="Loading the community" />;
 
   if (error || !settings) {
     return (
@@ -69,14 +70,16 @@ export function JoinPage() {
             <div>
               <h1 className="font-display text-xl font-semibold">You are already in</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Your character is waiting in {settings.name}.
+                {adventure
+                  ? `Your character is waiting in ${settings.name}.`
+                  : `Your profile is ready in ${settings.name}.`}
               </p>
             </div>
             <Button asChild variant="gold" className="w-full">
               <Link to="/leaderboard">Open the leaderboard</Link>
             </Button>
             <Button asChild variant="ghost" className="w-full">
-              <Link to="/me">Go to my character</Link>
+              <Link to="/me">{adventure ? "Go to my character" : "Go to my profile"}</Link>
             </Button>
           </CardContent>
         </Card>
@@ -94,9 +97,9 @@ export function JoinPage() {
             Join <span className="gradient-text">{settings.name}</span>
           </h1>
           <p className="max-w-md text-muted-foreground">
-            A one-week community season starts you at Level 1. Attend events, earn capped points,
-            and watch a character take shape. Adventure Mode is a display choice, never a scoring
-            advantage.
+            {adventure
+              ? "A one-week community season starts you at Level 1. Attend events, earn capped points, and watch a character take shape. Adventure Mode is a display choice, never a scoring advantage."
+              : "Join the community, RSVP to events, earn points, and climb the leaderboard. Adventure Mode is optional and never changes scoring."}
           </p>
         </div>
         <div className="grid max-w-md gap-3 sm:grid-cols-2">
@@ -112,13 +115,15 @@ export function JoinPage() {
             <div>
               <p className="text-sm font-semibold">Name, Google, or email</p>
               <p className="text-xs text-muted-foreground">
-                Join the QR with just a name, or use Google or an email magic link for other devices.
+                Join with just a name, or use Google or an email magic link for other devices.
               </p>
             </div>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Your points and level reset when this season retires. Your account keeps the story card.
+          {adventure
+            ? "Your points and level reset when this season retires. Your account keeps the story card."
+            : "Points and rank are tracked for the current season."}
         </p>
       </div>
 
@@ -126,7 +131,9 @@ export function JoinPage() {
         <CardContent className="space-y-5 pt-6">
           <div className="space-y-1.5">
             <p className="eyebrow">Join {settings.name}</p>
-            <h2 className="font-display text-2xl font-semibold">Make your character</h2>
+            <h2 className="font-display text-2xl font-semibold">
+              {adventure ? "Make your character" : "Make your profile"}
+            </h2>
             <p className="text-sm text-muted-foreground">
               Guest join takes a name only. Google or email keeps the profile portable.
             </p>
@@ -142,7 +149,8 @@ export function JoinPage() {
             </TabsContent>
             <TabsContent value="google" className="space-y-4">
               <p className="text-xs text-muted-foreground">
-                Use your Google account so the same character follows you to another device.
+                Use your Google account so the same {adventure ? "character" : "profile"} follows you
+                to another device.
               </p>
               <GoogleSignInButton label="Join with Google" />
             </TabsContent>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { EyeOff, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { invalidateAll, setAdventureMode } from "@/lib/api";
@@ -85,17 +85,5 @@ export function AdventureToggle({ className, compact = false }: { className?: st
       </span>
       {!compact && <span className="sr-only">Toggle Adventure Mode</span>}
     </button>
-  );
-}
-
-export function StandardModeHint() {
-  return (
-    <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-muted-foreground">
-      <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
-      <p>
-        Standard Mode hides stats, level, and the avatar. Your points and rank are unchanged, and
-        progress is still tracking.
-      </p>
-    </div>
   );
 }

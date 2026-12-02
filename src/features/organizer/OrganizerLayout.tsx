@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { CalendarCog, CalendarRange, DoorOpen, ListChecks, Settings2, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 const links = [
   { to: "/organizer", label: "Overview", icon: ShieldCheck, end: true },
@@ -11,6 +12,9 @@ const links = [
 ];
 
 export function OrganizerLayout() {
+  const adventure = useAdventureMode();
+  const visibleLinks = adventure ? links : links.filter((link) => link.to !== "/organizer/mappings");
+
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -18,7 +22,7 @@ export function OrganizerLayout() {
         Organizer console · one community, one active season
       </div>
       <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}

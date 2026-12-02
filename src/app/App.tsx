@@ -5,7 +5,7 @@ import { NotFoundPage } from "@/app/NotFoundPage";
 import { SetupPage } from "@/features/auth/SetupPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { CallbackPage } from "@/features/auth/CallbackPage";
-import { RequireAuth, RequireOrganizer } from "@/features/auth/guards";
+import { RequireAuth, RequireOrganizer, RequireAdventureMode } from "@/features/auth/guards";
 import { JoinPage } from "@/features/join/JoinPage";
 import { LeaderboardPage } from "@/features/leaderboard/LeaderboardPage";
 import { EventsPage } from "@/features/events/EventsPage";
@@ -88,7 +88,14 @@ export function App() {
           <Route index element={<OrganizerOverviewPage />} />
           <Route path="season" element={<SeasonPage />} />
           <Route path="events" element={<OrganizerEventsPage />} />
-          <Route path="mappings" element={<MappingsPage />} />
+          <Route
+            path="mappings"
+            element={
+              <RequireAdventureMode>
+                <MappingsPage />
+              </RequireAdventureMode>
+            }
+          />
           <Route path="attendance/:eventId" element={<AttendancePage />} />
           <Route path="close" element={<ClosePage />} />
         </Route>

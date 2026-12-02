@@ -23,9 +23,11 @@ import {
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { stageLabel } from "@/lib/scoring";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function MePage() {
   const { profile, session, refreshProfile } = useAuth();
+  const adventure = useAdventureMode();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.[0] ?? null;
@@ -34,15 +36,19 @@ export function MePage() {
   const rank = leaderboard?.find((entry) => entry.profile.id === profile?.id)?.rank ?? null;
   const { data: history } = useHistory(bundle?.character?.id);
 
-  if (!profile || !session) return <FullPageSpinner label="Loading your character" />;
-  if (isLoading) return <FullPageSpinner label="Loading your character" />;
+  if (!profile || !session) return <FullPageSpinner label="Loading your profile" />;
+  if (isLoading) return <FullPageSpinner label="Loading your profile" />;
   if (error) return <ErrorState message={error.message} onRetry={() => void mutate()} />;
 
   if (!season) {
     return (
       <EmptyState
-        title="No season available"
-        description="The organizer needs to publish a season before a character can exist."
+        title="Nothing to show yet"
+        description={
+          adventure
+            ? "The organizer needs to publish a season before a character can exist."
+            : "The organizer needs to open a season before points and rank appear here."
+        }
       />
     );
   }
@@ -50,13 +56,17 @@ export function MePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={`${season.label} · ${season.status === "completed" ? "Retired" : "Active"}`}
-        title="My character"
-        description="This is your seasonal record. The account keeps titles and the retired card; stats and level reset next season."
+        eyebrow={adventure ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}` : undefined}
+        title={adventure ? "My character" : "My profile"}
+        description={
+          adventure
+            ? "This is your seasonal record. The account keeps titles and the retired card; stats and level reset next season."
+            : "Your points, rank, attended events, and award history."
+        }
         actions={
           <Button asChild variant="outline">
             <Link to={`/profile/${profile.id}`}>
-              <ExternalLink className="h-4 w-4" /> Public card
+              <ExternalLink className="h-4 w-4" /> {adventure ? "Public card" : "Public profile"}
             </Link>
           </Button>
         }
@@ -66,8 +76,12 @@ export function MePage() {
 
       {!bundle ? (
         <EmptyState
-          title="Your character has not been created"
-          description="Visit the events page or ask the organizer to record attendance. A Level 1 character is created lazily."
+          title={adventure ? "Your character has not been created" : "No record yet"}
+          description={
+            adventure
+              ? "Visit the events page or ask the organizer to record attendance. A Level 1 character is created lazily."
+              : "Attend an event or ask the organizer to record attendance to start earning points."
+          }
           action={
             <Button asChild variant="gold">
               <Link to="/events">See events</Link>
@@ -84,6 +98,7 @@ export function MePage() {
             thresholds={bundle.thresholds}
             rank={rank}
             canToggle
+            attendedEvents={bundle.attendedEvents}
           />
 
           <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
@@ -96,8 +111,8 @@ export function MePage() {
               <CardContent>
                 {!history || history.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No awards yet. Attendance and titles will appear here with the reason and the
-                    organizer who recorded them.
+                    No awards yet. Attendance will appear here with the event and the organizer who
+                    recorded it.
                   </p>
                 ) : (
                   <ol className="space-y-2">
@@ -107,13 +122,22 @@ export function MePage() {
                         className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3"
                       >
                         <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/5 text-xs font-semibold text-muted-foreground">
-                          {award.source === "attendance" ? "A" : award.source === "title" ? "T" : "★"}
+                          {adventure
+                            ? award.source === "attendance"
+                              ? "A"
+                              : award.source === "title"
+                                ? "T"
+                                : "★"
+                            : award.source === "attendance"
+                              ? "A"
+                              : "P"}
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <p className={award.revoked_at ? "text-sm font-medium line-through opacity-60" : "text-sm font-medium"}>
-                              {award.event_title ?? (award.source === "auto" ? "Achievement" : "Season award")}
-                              {award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}
+                              {adventure
+                                ? `${award.event_title ?? (award.source === "auto" ? "Achievement" : "Season award")}${award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}`
+                                : (award.event_title ?? (award.source === "attendance" ? "Attendance" : "Points award"))}
                             </p>
                             {award.revoked_at && <Badge variant="destructive">Revoked</Badge>}
                           </div>
@@ -137,11 +161,15 @@ export function MePage() {
 
           <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-muted-foreground">
             <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
-            <p>
-              Character: <span className="text-foreground">{bundle.character?.status === "retired" ? "Retired" : stageLabel(bundle.character?.stage)}</span>
-              {bundle.character?.avatar_seed ? ` · seed ${bundle.character.avatar_seed.slice(0, 8)}` : ""}. Adventure Mode is a
-              display setting only; every member earns the same points.
-            </p>
+            {adventure ? (
+              <p>
+                Character: <span className="text-foreground">{bundle.character?.status === "retired" ? "Retired" : stageLabel(bundle.character?.stage)}</span>
+                {bundle.character?.avatar_seed ? ` · seed ${bundle.character.avatar_seed.slice(0, 8)}` : ""}. Adventure Mode is a
+                display setting only; every member earns the same points.
+              </p>
+            ) : (
+              <p>Points come from recorded attendance. Adventure Mode only changes presentation, never points or rank.</p>
+            )}
           </div>
         </>
       )}
@@ -192,8 +220,8 @@ function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved:
           <Save className="h-4 w-4" /> {saving ? "Saving" : "Save name"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Visible on the leaderboard and cards. Only you can see your email and linked sign-in
-          methods.
+          Visible on the leaderboard and your profile. Only you can see your email and linked
+          sign-in methods.
         </p>
       </CardContent>
     </Card>

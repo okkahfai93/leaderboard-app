@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useCurrentSeason, useLeaderboard, useSeasons, useSettings } from "@/lib/api";
 import { formatDate, formatOrdinal } from "@/lib/format";
 import { stageLabel } from "@/lib/scoring";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { LeaderboardEntry } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -55,6 +56,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
 
 export function LeaderboardPage() {
   const { session, profile } = useAuth();
+  const adventure = useAdventureMode();
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -67,12 +69,20 @@ export function LeaderboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={season ? `${season.label} · ${completed ? "Season retired" : "Active season"}` : "Season"}
-        title="Season leaderboard"
+        eyebrow={
+          adventure
+            ? season
+              ? `${season.label} · ${completed ? "Season retired" : "Active season"}`
+              : "Season"
+            : undefined
+        }
+        title={adventure ? "Season leaderboard" : "Leaderboard"}
         description={
-          season
-            ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-            : "Standings appear once the organizer publishes a season."
+          adventure
+            ? season
+              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
+              : "Standings appear once the organizer publishes a season."
+            : "Members ranked by points."
         }
         actions={
           <>
@@ -86,7 +96,7 @@ export function LeaderboardPage() {
         }
       />
 
-      {completed && (
+      {adventure && completed && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
           <p>
@@ -100,7 +110,7 @@ export function LeaderboardPage() {
 
       {isLoading && !entries && <LoadingBlock rows={5} />}
 
-      {!isLoading && season && !docs && entries && entries.length > 0 && (
+      {!isLoading && season && !docs && entries && entries.length > 0 && adventure && (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
             {entries.slice(0, 3).map((entry) => (
@@ -184,16 +194,52 @@ export function LeaderboardPage() {
         </>
       )}
 
+      {!isLoading && !adventure && entries && entries.length > 0 && (
+        <Card>
+          <div className="flex items-center justify-between border-b border-white/5 px-4 py-3 sm:px-5">
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-muted-foreground" />
+              <p className="text-sm font-semibold">Members</p>
+            </div>
+            <Badge variant="muted">{entries.length} ranked</Badge>
+          </div>
+          <CardContent className="p-0">
+            <ol className="divide-y divide-white/5">
+              {entries.map((entry) => (
+                <li key={entry.character.id}>
+                  <Link
+                    to={`/profile/${entry.profile.id}`}
+                    className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03] sm:px-5"
+                  >
+                    <span className="w-8 shrink-0 text-center font-mono text-sm font-semibold text-muted-foreground">
+                      {formatOrdinal(entry.rank)}
+                    </span>
+                    <p className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {entry.profile.display_name}
+                    </p>
+                    <p className="font-mono text-sm font-semibold text-amber-200">
+                      {entry.character.positive_points}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+      )}
+
       {!isLoading && (!season || (entries && entries.length === 0)) && (
         <EmptyState
-          title={season ? "No characters yet" : "No season yet"}
+          title={adventure ? (season ? "No characters yet" : "No season yet") : "No members ranked yet"}
           description={
-            season
-              ? "The first RSVP or award will create a Level 1 character. Share the join QR to bring people in."
-              : "The organizer needs to publish a season before standings can appear."
+            adventure
+              ? season
+                ? "The first RSVP or award will create a Level 1 character. Share the join QR to bring people in."
+                : "The organizer needs to publish a season before standings can appear."
+              : "Attendance awards appear here once the organizer records them."
           }
           action={
-            profile?.role === "organizer" ? (
+            profile?.role === "organizer" && !season ? (
               <Button asChild variant="gold">
                 <Link to="/organizer/season">Set up the season</Link>
               </Button>

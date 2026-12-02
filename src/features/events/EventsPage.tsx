@@ -7,9 +7,11 @@ import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { useCurrentSeason, useEvents, useSeasons, useSettings } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function EventsPage() {
   const { profile } = useAuth();
+  const adventure = useAdventureMode();
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -22,12 +24,20 @@ export function EventsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={season ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}` : "Schedule"}
-        title="Season events"
+        eyebrow={
+          adventure
+            ? season
+              ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}`
+              : "Schedule"
+            : undefined
+        }
+        title={adventure ? "Season events" : "Events"}
         description={
-          season
-            ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. RSVP does not award points; attendance does.`
-            : "The organizer has not published a season yet."
+          adventure
+            ? season
+              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. RSVP does not award points; attendance does.`
+              : "The organizer has not published a season yet."
+            : "RSVP to events and earn points by attending."
         }
         actions={
           profile?.role === "organizer" ? (
@@ -56,11 +66,13 @@ export function EventsPage() {
 
       {!isLoading && (!season || (events ?? []).length === 0) && (
         <EmptyState
-          title={season ? "No events published" : "No season yet"}
+          title={adventure ? (season ? "No events published" : "No season yet") : "No events published"}
           description={
-            season
-              ? "The organizer can add the pilot events from the organizer dashboard."
-              : "Publish a season before adding events."
+            adventure
+              ? season
+                ? "The organizer can add the pilot events from the organizer dashboard."
+                : "Publish a season before adding events."
+              : "The organizer can add events from the organizer dashboard."
           }
           action={
             profile?.role === "organizer" ? (

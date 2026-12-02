@@ -41,3 +41,25 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
   }
   return <>{children}</>;
 }
+
+export function RequireAdventureMode({ children }: { children: ReactNode }) {
+  const { session, profile, profileLoading } = useAuth();
+
+  if (session && profileLoading && !profile) {
+    return <FullPageSpinner label="Checking display mode" />;
+  }
+  if (!profile?.adventure_mode) {
+    return (
+      <EmptyState
+        title="Adventure Mode only"
+        description="Stat mappings are part of Adventure Mode. Turn Adventure Mode on in your profile to manage them."
+        action={
+          <Button asChild variant="outline">
+            <Link to="/organizer">Back to organizer</Link>
+          </Button>
+        }
+      />
+    );
+  }
+  return <>{children}</>;
+}

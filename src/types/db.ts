@@ -253,6 +253,10 @@ export type Database = {
       revoke_award: { Args: { p_award_id: string; p_reason: string }; Returns: Character };
       close_season: { Args: { p_season_id: string }; Returns: CloseSeasonResult };
       set_adventure_mode: { Args: { p_enabled: boolean }; Returns: boolean };
+      character_attended_events: {
+        Args: { p_character_id: string; p_season_id: string };
+        Returns: number;
+      };
       create_event_title: {
         Args: { p_event_id: string; p_name: string; p_bonus_points: number };
         Returns: Title;

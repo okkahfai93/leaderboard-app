@@ -37,6 +37,7 @@ import {
   useSeasons,
 } from "@/lib/api";
 import { formatRange } from "@/lib/format";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { EventRow } from "@/types/db";
 
 function toLocalInput(value: string | Date): string {
@@ -54,6 +55,7 @@ function defaultWindow(): { start: string; end: string } {
 }
 
 export function OrganizerEventsPage() {
+  const adventure = useAdventureMode();
   const { data: currentSeason, isLoading: seasonLoading } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.find((item) => item.status === "active") ?? null;
@@ -84,7 +86,11 @@ export function OrganizerEventsPage() {
       <PageHeader
         eyebrow={`${season.label} · ${season.name}`}
         title="Events"
-        description="2–3 events are enough for the pilot. Choose the event type that best describes the stat profile, then record attendance after the event."
+        description={
+          adventure
+            ? "2–3 events are enough for the pilot. Choose the event type that best describes the stat profile, then record attendance after the event."
+            : "2–3 events are enough for the pilot. Choose the event type that best describes the activity, then record attendance after the event."
+        }
         actions={
           <Button variant="gold" onClick={() => setCreateOpen(true)} disabled={season.status !== "active"}>
             <CalendarPlus className="h-4 w-4" /> New event
@@ -131,12 +137,14 @@ export function OrganizerEventsPage() {
                       </span>
                     )}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    <StatChip stat={event.event_type.primary_stat} showName />
-                    {event.event_type.secondary_stat && (
-                      <StatChip stat={event.event_type.secondary_stat} showName />
-                    )}
-                  </div>
+                  {adventure && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      <StatChip stat={event.event_type.primary_stat} showName />
+                      {event.event_type.secondary_stat && (
+                        <StatChip stat={event.event_type.secondary_stat} showName />
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <Button asChild size="sm" variant="outline">
@@ -159,7 +167,9 @@ export function OrganizerEventsPage() {
           <DialogHeader>
             <DialogTitle>Create an event</DialogTitle>
             <DialogDescription>
-              The event type sets the stat profile. The base award is always 10 points.
+              {adventure
+                ? "The event type sets the stat profile. The base award is always 10 points."
+                : "The event type describes the activity. The base award is always 10 points."}
             </DialogDescription>
           </DialogHeader>
           <EventForm
@@ -197,8 +207,9 @@ export function OrganizerEventsPage() {
           <DialogHeader>
             <DialogTitle>Edit event</DialogTitle>
             <DialogDescription>
-              Changing the type changes future attendance awards. Existing awards keep the profile
-              they were recorded with until corrected.
+              {adventure
+                ? "Changing the type changes future attendance awards. Existing awards keep the profile they were recorded with until corrected."
+                : "Changing the type changes future attendance awards. Existing awards keep their recorded values until corrected."}
             </DialogDescription>
           </DialogHeader>
           {editing && (
@@ -259,6 +270,7 @@ function EventForm({
   submitLabel: string;
   onSubmit: (values: EventFormValues) => Promise<void>;
 }) {
+  const adventure = useAdventureMode();
   const [values, setValues] = useState<EventFormValues>({
     ...initial,
     status: initial.status ?? "published",
@@ -303,8 +315,9 @@ function EventForm({
           <SelectContent>
             {types.map((type) => (
               <SelectItem key={type.id} value={type.id}>
-                {type.name} · {type.primary_stat.toUpperCase()}
-                {type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}
+                {adventure
+                  ? `${type.name} · ${type.primary_stat.toUpperCase()}${type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}`
+                  : type.name}
               </SelectItem>
             ))}
           </SelectContent>

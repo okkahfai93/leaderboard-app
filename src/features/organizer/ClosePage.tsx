@@ -28,9 +28,11 @@ import {
   useSeasons,
 } from "@/lib/api";
 import { formatDate, formatOrdinal } from "@/lib/format";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { CloseSeasonResult } from "@/types/db";
 
 export function ClosePage() {
+  const adventure = useAdventureMode();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.[0] ?? null;
@@ -47,7 +49,7 @@ export function ClosePage() {
       setResult(outcome);
       await Promise.all([mutate(), invalidateAll()]);
       toast.success(outcome.already_closed ? "Season was already closed" : "Season closed", {
-        description: `${outcome.retired_characters} character cards written.`,
+        description: `${outcome.retired_characters} ${adventure ? "character cards" : "final standings"} written.`,
       });
     } catch (cause) {
       toast.error("Could not close the season", {
@@ -83,7 +85,11 @@ export function ClosePage() {
       <PageHeader
         eyebrow={`${season.label} · ${season.name}`}
         title="Close season"
-        description="Freeze standings, assign final ranks, and write an immutable character snapshot for every active character."
+        description={
+          adventure
+            ? "Freeze standings, assign final ranks, and write an immutable character snapshot for every active character."
+            : "Freeze standings, assign final ranks, and record the final result for every active member."
+        }
       />
 
       {completed ? (
@@ -94,15 +100,16 @@ export function ClosePage() {
               <p className="font-display text-lg font-semibold">This season is retired</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Standings are frozen and cards are written for both Adventure and Standard Mode.
-              Closing again is idempotent.
+              {adventure
+                ? "Standings are frozen and cards are written for both Adventure and Standard Mode. Closing again is idempotent."
+                : "Standings are frozen and final results are recorded for every member. Closing again is idempotent."}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="gold">
                 <Link to="/leaderboard">View final standings</Link>
               </Button>
               <Button asChild variant="outline">
-                <Link to="/me">My card</Link>
+                <Link to="/me">{adventure ? "My card" : "My profile"}</Link>
               </Button>
             </div>
           </CardContent>
@@ -119,7 +126,7 @@ export function ClosePage() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Summary icon={<Users className="h-4 w-4" />} label="Characters" value={leaderboard?.length ?? 0} />
+        <Summary icon={<Users className="h-4 w-4" />} label="Members" value={leaderboard?.length ?? 0} />
         <Summary icon={<Trophy className="h-4 w-4" />} label="Points awarded" value={totalPoints} />
         <Summary icon={<DoorOpen className="h-4 w-4" />} label="Events still open" value={activeEvents.length} />
       </div>
@@ -133,16 +140,18 @@ export function ClosePage() {
         </CardHeader>
         <CardContent className="space-y-2">
           {(leaderboard?.length ?? 0) === 0 ? (
-            <p className="text-sm text-muted-foreground">No characters have been created this season.</p>
+            <p className="text-sm text-muted-foreground">No members have been recorded this season.</p>
           ) : (
             leaderboard?.map((entry) => (
               <div key={entry.character.id} className="flex items-center justify-between gap-3 border-b border-white/5 py-2 last:border-0">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="w-8 font-mono text-xs text-muted-foreground">{formatOrdinal(entry.rank)}</span>
                   <span className="truncate text-sm">{entry.profile.display_name}</span>
-                  <Badge variant="outline" className="hidden sm:inline-flex">
-                    Lv {entry.character.level} · {entry.character.stage}
-                  </Badge>
+                  {adventure && (
+                    <Badge variant="outline" className="hidden sm:inline-flex">
+                      Lv {entry.character.level} · {entry.character.stage}
+                    </Badge>
+                  )}
                 </div>
                 <span className="font-mono text-sm text-amber-200">{entry.character.positive_points} pts</span>
               </div>
@@ -157,8 +166,8 @@ export function ClosePage() {
             <div className="space-y-1">
               <p className="font-display text-lg font-semibold">Ready to retire {season.label}?</p>
               <p className="text-sm text-muted-foreground">
-                {leaderboard?.length ?? 0} cards will be written. This action closes the season
-                immediately.
+                {leaderboard?.length ?? 0} {adventure ? "cards" : "members"} will be finalized. This
+                action closes the season immediately.
               </p>
             </div>
             <AlertDialog>
@@ -172,8 +181,9 @@ export function ClosePage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Close {season.label} permanently?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Standings and character snapshots become immutable. Members still see their
-                    Season Card and Character Card, but no further awards can be recorded.
+                    {adventure
+                      ? "Standings and character snapshots become immutable. Members still see their Season Card and Character Card, but no further awards can be recorded."
+                      : "Standings become immutable. Members still see their final points and rank, but no further awards can be recorded."}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>

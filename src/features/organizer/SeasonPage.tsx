@@ -31,7 +31,7 @@ export function SeasonPage() {
 
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
-  const [adventureDefault, setAdventureDefault] = useState(true);
+  const [adventureDefault, setAdventureDefault] = useState(false);
   const [label, setLabel] = useState("S1");
   const [seasonName, setSeasonName] = useState("Pilot Season");
   const [startsAt, setStartsAt] = useState("");
@@ -177,7 +177,8 @@ export function SeasonPage() {
               <span>
                 <span className="block text-sm font-medium">Adventure Mode default for new members</span>
                 <span className="block text-xs text-muted-foreground">
-                  On for this pilot. Every member can override it, and progression computes either way.
+                  Off by default, so new members start in Standard Mode. Every member can opt in,
+                  and progression computes either way.
                 </span>
               </span>
             </label>

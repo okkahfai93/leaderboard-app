@@ -32,11 +32,10 @@ export const swrKeys = {
   eventTypes: "event-types",
   leaderboard: (seasonId: string) => `leaderboard:${seasonId}`,
   events: (seasonId: string) => `events:${seasonId}`,
-  event: (eventId: string) => `event:${eventId}`,
+  event: (eventId: string, isStaff = false) => `event:${eventId}:${isStaff ? "staff" : "member"}`,
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
-  myTitles: (profileId: string, seasonId: string) => `titles:${profileId}:${seasonId}`,
 };
 
 export async function fetchSettings(): Promise<CommunitySettings> {
@@ -189,13 +188,18 @@ export async function fetchEvents(seasonId: string): Promise<EventWithType[]> {
     }));
 }
 
-export async function fetchEventDetail(eventId: string, isStaff: boolean): Promise<EventDetail> {
+export async function fetchEventDetail(
+  eventId: string,
+  isStaff: boolean,
+): Promise<EventDetail | null> {
   const { data: event, error } = await supabase
     .from("events")
     .select("*")
     .eq("id", eventId)
     .maybeSingle();
-  const eventRow = unwrap(event, error);
+  if (error) throw new Error(error.message);
+  if (!event) return null;
+  const eventRow = event;
 
   const [{ data: type, error: typeError }, { data: auth }] = await Promise.all([
     supabase.from("event_types").select("*").eq("id", eventRow.event_type_id).maybeSingle(),
@@ -274,6 +278,7 @@ export async function fetchCharacterBundle(
   season: Season;
   titles: Array<Title & { awarded_at: string }>;
   thresholds: LevelThreshold[];
+  attendedEvents: number;
 } | null> {
   const [{ data: profile, error: profileError }, { data: season, error: seasonError }] =
     await Promise.all([
@@ -309,6 +314,19 @@ export async function fetchCharacterBundle(
       : { data: [] as Title[] };
   const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
 
+  let attendedEvents = 0;
+  if (character) {
+    const { data: attendedCount, error: attendanceError } = await supabase.rpc(
+      "character_attended_events",
+      {
+        p_character_id: character.id,
+        p_season_id: seasonId,
+      },
+    );
+    if (attendanceError) throw new Error(attendanceError.message);
+    attendedEvents = attendedCount ?? 0;
+  }
+
   return {
     profile,
     character,
@@ -320,6 +338,7 @@ export async function fetchCharacterBundle(
       })
       .filter((title): title is Title & { awarded_at: string } => title !== null),
     thresholds: thresholds ?? [],
+    attendedEvents,
   };
 }
 
@@ -399,14 +418,6 @@ export async function markAttendance(
     p_status: status,
   });
   return unwrap(data, error);
-}
-
-export function fetchEventAwardsForHook(eventId: string) {
-  return fetchEventAwards(eventId);
-}
-
-export async function fetchMyTitles(profileId: string, seasonId: string) {
-  return fetchCharacterBundle(profileId, seasonId);
 }
 
 // Mutations -----------------------------------------------------------------
@@ -626,42 +637,48 @@ export function invalidateAll() {
   return mutate(() => true, undefined, { revalidate: true });
 }
 
-export function invalidateSeason(seasonId: string, eventId?: string) {
+export function invalidateSeason(seasonId: string) {
   void mutate(swrKeys.leaderboard(seasonId));
   void mutate(swrKeys.events(seasonId));
-  if (eventId) void mutate(swrKeys.event(eventId));
-  void mutate(() => true, undefined, { revalidate: true });
 }
 
 // SWR hooks -----------------------------------------------------------------
 
-const swrOptions = {
-  revalidateOnFocus: true,
+const staticSwrOptions = {
+  keepPreviousData: true,
+};
+
+const liveSwrOptions = {
   refreshInterval: config.refreshIntervalMs,
   keepPreviousData: true,
 };
 
+const detailSwrOptions = {
+  refreshInterval: config.refreshIntervalMs,
+  keepPreviousData: false,
+};
+
 export function useSettings() {
-  return useSWR(isSupabaseConfigured ? swrKeys.settings : null, fetchSettings, swrOptions);
+  return useSWR(isSupabaseConfigured ? swrKeys.settings : null, fetchSettings, staticSwrOptions);
 }
 
 export function useCurrentSeason() {
-  return useSWR(isSupabaseConfigured ? swrKeys.currentSeason : null, fetchCurrentSeason, swrOptions);
+  return useSWR(isSupabaseConfigured ? swrKeys.currentSeason : null, fetchCurrentSeason, staticSwrOptions);
 }
 
 export function useSeasons() {
-  return useSWR(isSupabaseConfigured ? swrKeys.seasons : null, fetchSeasons, swrOptions);
+  return useSWR(isSupabaseConfigured ? swrKeys.seasons : null, fetchSeasons, staticSwrOptions);
 }
 
 export function useEventTypes() {
-  return useSWR(isSupabaseConfigured ? swrKeys.eventTypes : null, fetchEventTypes, swrOptions);
+  return useSWR(isSupabaseConfigured ? swrKeys.eventTypes : null, fetchEventTypes, staticSwrOptions);
 }
 
 export function useLeaderboard(seasonId: string | null | undefined) {
   return useSWR(
     isSupabaseConfigured && seasonId ? swrKeys.leaderboard(seasonId) : null,
     () => fetchLeaderboard(seasonId!),
-    swrOptions,
+    liveSwrOptions,
   );
 }
 
@@ -669,15 +686,15 @@ export function useEvents(seasonId: string | null | undefined) {
   return useSWR(
     isSupabaseConfigured && seasonId ? swrKeys.events(seasonId) : null,
     () => fetchEvents(seasonId!),
-    swrOptions,
+    liveSwrOptions,
   );
 }
 
 export function useEventDetail(eventId: string | null | undefined, isStaff: boolean) {
   return useSWR(
-    isSupabaseConfigured && eventId ? swrKeys.event(eventId) : null,
+    isSupabaseConfigured && eventId ? swrKeys.event(eventId, isStaff) : null,
     () => fetchEventDetail(eventId!, isStaff),
-    swrOptions,
+    detailSwrOptions,
   );
 }
 
@@ -687,7 +704,7 @@ export function useCharacterBundle(profileId: string | null | undefined, seasonI
       ? swrKeys.character(profileId, seasonId)
       : null,
     () => fetchCharacterBundle(profileId!, seasonId!),
-    swrOptions,
+    detailSwrOptions,
   );
 }
 
@@ -695,7 +712,7 @@ export function useEventAwards(eventId: string | null | undefined) {
   return useSWR(
     isSupabaseConfigured && eventId ? swrKeys.eventAwards(eventId) : null,
     () => fetchEventAwards(eventId!),
-    swrOptions,
+    detailSwrOptions,
   );
 }
 
@@ -703,6 +720,6 @@ export function useHistory(characterId: string | null | undefined) {
   return useSWR(
     isSupabaseConfigured && characterId ? swrKeys.history(characterId) : null,
     () => fetchHistory(characterId!),
-    swrOptions,
+    detailSwrOptions,
   );
 }
