@@ -19,6 +19,7 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@marsidev/react-turnstile": "^1.6.4",
     "@radix-ui/react-alert-dialog": "1.1.4",
     "@radix-ui/react-dialog": "1.1.4",
     "@radix-ui/react-dropdown-menu": "2.1.4",

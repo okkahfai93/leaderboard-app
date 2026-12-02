@@ -5,6 +5,7 @@ export const config = {
   supabaseAnonKey: String(env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY || "").trim(),
   communityName: String(env.VITE_COMMUNITY_NAME || "Community Quest").trim(),
   communitySlug: String(env.VITE_COMMUNITY_SLUG || "community-quest").trim(),
+  turnstileSiteKey: String(env.VITE_TURNSTILE_SITE_KEY || "").trim(),
   refreshIntervalMs: 30_000,
 };
 

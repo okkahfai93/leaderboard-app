@@ -1,16 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
+import { config } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
 export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?: string }) {
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
+  const captchaRequired = config.turnstileSiteKey.length > 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,11 +25,18 @@ export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?:
       setError("Enter the name the organizer should see.");
       return;
     }
+    if (captchaRequired && !captchaToken) {
+      setError("Complete the bot check before joining.");
+      return;
+    }
 
     setSubmitting(true);
     try {
       const { error: authError } = await supabase.auth.signInAnonymously({
-        options: { data: { display_name: trimmed.slice(0, 60) } },
+        options: {
+          captchaToken: captchaToken ?? undefined,
+          data: { display_name: trimmed.slice(0, 60) },
+        },
       });
       if (authError) throw authError;
     } catch (cause) {
@@ -36,6 +48,8 @@ export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?:
       );
     } finally {
       setSubmitting(false);
+      setCaptchaToken(null);
+      captchaRef.current?.reset();
     }
   }
 
@@ -57,6 +71,19 @@ export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?:
           No email needed. This guest session is saved on this device.
         </p>
       </div>
+
+      {captchaRequired && (
+        <div className="flex justify-center">
+          <Turnstile
+            ref={captchaRef}
+            siteKey={config.turnstileSiteKey}
+            options={{ theme: "dark" }}
+            onSuccess={setCaptchaToken}
+            onExpire={() => setCaptchaToken(null)}
+            onError={() => setCaptchaToken(null)}
+          />
+        </div>
+      )}
 
       {error && (
         <Alert variant="destructive">

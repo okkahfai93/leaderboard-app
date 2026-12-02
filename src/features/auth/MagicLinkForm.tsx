@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { MailCheck, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
-import { authCallbackUrl } from "@/lib/config";
+import { authCallbackUrl, config } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
 export function MagicLinkForm({
@@ -22,6 +23,9 @@ export function MagicLinkForm({
   const [submitting, setSubmitting] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<TurnstileInstance>(null);
+  const captchaRequired = config.turnstileSiteKey.length > 0;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,6 +35,10 @@ export function MagicLinkForm({
       setError("Enter a valid email address.");
       return;
     }
+    if (captchaRequired && !captchaToken) {
+      setError("Complete the bot check before sending the link.");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -38,6 +46,7 @@ export function MagicLinkForm({
         email: trimmed,
         options: {
           emailRedirectTo: authCallbackUrl(),
+          captchaToken: captchaToken ?? undefined,
           data: displayName.trim() ? { display_name: displayName.trim() } : undefined,
         },
       });
@@ -47,6 +56,8 @@ export function MagicLinkForm({
       setError(cause instanceof Error ? cause.message : "Could not send the magic link.");
     } finally {
       setSubmitting(false);
+      setCaptchaToken(null);
+      captchaRef.current?.reset();
     }
   }
 
@@ -102,6 +113,19 @@ export function MagicLinkForm({
           required
         />
       </div>
+
+      {captchaRequired && (
+        <div className="flex justify-center">
+          <Turnstile
+            ref={captchaRef}
+            siteKey={config.turnstileSiteKey}
+            options={{ theme: "dark" }}
+            onSuccess={setCaptchaToken}
+            onExpire={() => setCaptchaToken(null)}
+            onError={() => setCaptchaToken(null)}
+          />
+        </div>
+      )}
 
       {error && (
         <Alert variant="destructive">
