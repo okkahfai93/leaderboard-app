@@ -94,3 +94,14 @@
     text-wrap: balance;
   }
 }
+
+[data-sonner-toast] [data-close-button] {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  transform: none;
+}
+
+[data-sonner-toast][data-styled="true"] {
+  padding-right: 2.5rem;
+}
