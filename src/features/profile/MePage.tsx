@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ExternalLink, History, IdCard, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { LinkEmailForm } from "@/features/auth/LinkEmailForm";
+import { AccountCard } from "@/features/auth/AccountCard";
 import { CharacterSheet } from "@/features/profile/CharacterSheet";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
@@ -62,7 +62,7 @@ export function MePage() {
         }
       />
 
-      <LinkEmailForm />
+      <AccountCard />
 
       {!bundle ? (
         <EmptyState
@@ -192,7 +192,8 @@ function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved:
           <Save className="h-4 w-4" /> {saving ? "Saving" : "Save name"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Visible on the leaderboard and cards. Email is private and never shown.
+          Visible on the leaderboard and cards. Only you can see your email and linked sign-in
+          methods.
         </p>
       </CardContent>
     </Card>
