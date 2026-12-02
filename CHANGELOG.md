@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-02
 
 ### Changed
 
@@ -41,3 +41,4 @@ First tagged release: the Community Quest pilot MVP.
 - Minor build and documentation corrections found during the initial pilot setup.
 
 [0.1.0]: https://github.com/okkahfai93/leaderboard-app/releases/tag/v0.1.0
+[0.2.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.1.0...v0.2.0
