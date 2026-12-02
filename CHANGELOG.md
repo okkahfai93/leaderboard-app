@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- App feedback is now a primary navigation destination on desktop and mobile, with a dismissible prompt on member pages.
+- The seed now uses `admin@example.com` for the local admin list instead of `organizer@example.com`.
+
+### Removed
+
+- The legacy `community_settings.organizer_email` column; `admin_emails` is the only admin-email setting.
+
 ## [0.3.0] - 2026-12-02
 
 ### Added

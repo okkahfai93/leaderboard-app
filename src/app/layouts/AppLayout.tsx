@@ -1,14 +1,17 @@
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import {
   CalendarDays,
   ChevronDown,
   LayoutDashboard,
   LogOut,
   MessageSquare,
+  Send,
   ShieldCheck,
   Sparkles,
   Trophy,
   UserRound,
+  X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Logo } from "@/components/Logo";
@@ -35,6 +38,24 @@ function navClass(active: boolean) {
 export function AppLayout() {
   const { session, profile, isOrganizer, signOut } = useAuth();
   const adventure = useAdventureMode();
+  const location = useLocation();
+  const [feedbackPromptDismissed, setFeedbackPromptDismissed] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("community-quest-feedback-prompt-dismissed") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  function dismissFeedbackPrompt() {
+    setFeedbackPromptDismissed(true);
+    try {
+      window.sessionStorage.setItem("community-quest-feedback-prompt-dismissed", "1");
+    } catch {
+      // Ignore storage failures; the prompt still dismisses for this page view.
+    }
+  }
+
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
   const profileLabel = adventure ? "Character" : "Profile";
   const ProfileIcon = adventure ? Sparkles : UserRound;
@@ -42,12 +63,19 @@ export function AppLayout() {
     { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
     { to: "/events", label: "Events", icon: CalendarDays },
     { to: "/me", label: profileLabel, icon: ProfileIcon },
+    { to: "/feedback", label: "Feedback", icon: MessageSquare },
   ];
   const mobileLinks = [
     { to: "/leaderboard", label: "Board", icon: Trophy },
     { to: "/events", label: "Events", icon: CalendarDays },
     { to: "/me", label: profileLabel, icon: ProfileIcon },
+    { to: "/feedback", label: "Feedback", icon: MessageSquare },
   ];
+  const showFeedbackPrompt =
+    Boolean(session) &&
+    !feedbackPromptDismissed &&
+    location.pathname !== "/feedback" &&
+    !location.pathname.startsWith("/organizer");
 
   return (
     <div className="min-h-screen">
@@ -130,6 +158,37 @@ export function AppLayout() {
 
       <main className="safe-bottom mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">
         <Outlet />
+        {showFeedbackPrompt && (
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200">
+                <MessageSquare className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-sm font-medium">Help shape Community Quest</p>
+                <p className="text-xs text-muted-foreground">
+                  Found a bug or have an idea? Admins read every note.
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              <Button asChild variant="gold" size="sm">
+                <Link to="/feedback">
+                  <Send className="h-3.5 w-3.5" /> Share feedback
+                </Link>
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={dismissFeedbackPrompt}
+                aria-label="Dismiss feedback prompt"
+                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        )}
         <footer className="mt-10 border-t border-white/5 pt-4 text-center text-[11px] text-muted-foreground">
           <p>
             {adventure
@@ -144,7 +203,7 @@ export function AppLayout() {
 
       {session && (
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 backdrop-blur-xl md:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
+          <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
             {mobileLinks.map((link) => (
               <NavLink
                 key={link.to}

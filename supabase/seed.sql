@@ -1,24 +1,20 @@
 -- Pilot seed. One implicit community and one auto-running 12-week season.
--- `organizer_email` is deprecated; `admin_emails` is the authoritative,
--- SQL-managed admin list. Seasons create and roll over automatically, so the
--- seed reuses the season created by `private.ensure_active_season()`.
+-- `admin_emails` is the authoritative, SQL-managed admin list. Seasons create
+-- and roll over automatically, so the seed reuses the season created by
+-- `private.ensure_active_season()`.
 
 insert into public.community_settings (
-  id, name, slug, adventure_mode_default, organizer_email, admin_emails
+  id, name, slug, adventure_mode_default, admin_emails
 ) values (
-  true, 'Community Quest', 'community-quest', false, 'organizer@example.com',
-  array['organizer@example.com']
+  true, 'Community Quest', 'community-quest', false,
+  array['admin@example.com']
 )
 on conflict (id) do nothing;
 
 update public.community_settings
-  set admin_emails = array['organizer@example.com']
+  set admin_emails = array['admin@example.com']
   where id = true
     and coalesce(cardinality(admin_emails), 0) = 0;
-
-update public.community_settings
-  set organizer_email = coalesce(organizer_email, 'organizer@example.com')
-  where id = true;
 
 -- Creates S1 on a fresh database and is a no-op when the cron job already did.
 select private.ensure_active_season();

@@ -51,8 +51,14 @@ select ok(
   'anon can read the join settings'
 );
 select ok(
-  not has_column_privilege('anon', 'public.community_settings', 'organizer_email', 'SELECT'),
-  'anon cannot read the organizer email'
+  not exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'community_settings'
+      and column_name = 'organizer_email'
+  ),
+  'legacy organizer_email column is removed'
 );
 select ok(
   not has_column_privilege('anon', 'public.community_settings', 'admin_emails', 'SELECT'),

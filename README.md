@@ -58,7 +58,7 @@ update public.community_settings
 set admin_emails = array['owner@example.com', 'ops@example.com'];
 ```
 
-An empty list means no account is an admin. `organizer_email` remains for compatibility only and is no longer used for role assignment. The seed sets `admin_emails` to `organizer@example.com` for local use.
+An empty list means no account is an admin. The legacy `organizer_email` column has been removed, so `admin_emails` is the only admin-email setting. The seed sets `admin_emails` to `admin@example.com` for local use.
 
 ### Seasons and cron
 
