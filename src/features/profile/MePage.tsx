@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ExternalLink, History, IdCard, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { LinkEmailForm } from "@/features/auth/LinkEmailForm";
 import { CharacterSheet } from "@/features/profile/CharacterSheet";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
@@ -60,6 +61,8 @@ export function MePage() {
           </Button>
         }
       />
+
+      <LinkEmailForm />
 
       {!bundle ? (
         <EmptyState
