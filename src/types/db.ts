@@ -205,70 +205,31 @@ export interface CloseSeasonResult {
 
 type Insert<T> = Partial<T> & Record<string, unknown>;
 type Update<T> = Partial<T> & Record<string, unknown>;
+type Table<T> = {
+  Row: T & Record<string, unknown>;
+  Insert: Insert<T>;
+  Update: Update<T>;
+  Relationships: [];
+};
 
 export type Database = {
   public: {
     Tables: {
-      profiles: { Row: Profile; Insert: Insert<Profile>; Update: Update<Profile>; Relationships: [] };
-      community_settings: {
-        Row: CommunitySettings;
-        Insert: Insert<CommunitySettings>;
-        Update: Update<CommunitySettings>;
-        Relationships: [];
-      };
-      seasons: { Row: Season; Insert: Insert<Season>; Update: Update<Season>; Relationships: [] };
-      event_types: {
-        Row: EventType;
-        Insert: Insert<EventType>;
-        Update: Update<EventType>;
-        Relationships: [];
-      };
-      events: { Row: EventRow; Insert: Insert<EventRow>; Update: Update<EventRow>; Relationships: [] };
-      titles: { Row: Title; Insert: Insert<Title>; Update: Update<Title>; Relationships: [] };
-      event_participants: {
-        Row: EventParticipant;
-        Insert: Insert<EventParticipant>;
-        Update: Update<EventParticipant>;
-        Relationships: [];
-      };
-      profile_titles: {
-        Row: ProfileTitle;
-        Insert: Insert<ProfileTitle>;
-        Update: Update<ProfileTitle>;
-        Relationships: [];
-      };
-      characters: {
-        Row: Character;
-        Insert: Insert<Character>;
-        Update: Update<Character>;
-        Relationships: [];
-      };
-      point_awards: {
-        Row: PointAward;
-        Insert: Insert<PointAward>;
-        Update: Update<PointAward>;
-        Relationships: [];
-      };
-      level_thresholds: {
-        Row: LevelThreshold;
-        Insert: Insert<LevelThreshold>;
-        Update: Update<LevelThreshold>;
-        Relationships: [];
-      };
-      stage_thresholds: {
-        Row: StageThreshold;
-        Insert: Insert<StageThreshold>;
-        Update: Update<StageThreshold>;
-        Relationships: [];
-      };
-      audit_logs: {
-        Row: AuditLog;
-        Insert: Insert<AuditLog>;
-        Update: Update<AuditLog>;
-        Relationships: [];
-      };
+      profiles: Table<Profile>;
+      community_settings: Table<CommunitySettings>;
+      seasons: Table<Season>;
+      event_types: Table<EventType>;
+      events: Table<EventRow>;
+      titles: Table<Title>;
+      event_participants: Table<EventParticipant>;
+      profile_titles: Table<ProfileTitle>;
+      characters: Table<Character>;
+      point_awards: Table<PointAward>;
+      level_thresholds: Table<LevelThreshold>;
+      stage_thresholds: Table<StageThreshold>;
+      audit_logs: Table<AuditLog>;
     };
-    Views: Record<string, never>;
+    Views: { [_ in never]: never };
     Functions: {
       ensure_profile: { Args: Record<string, never>; Returns: Profile };
       ensure_character: { Args: { p_season_id?: string | null }; Returns: Character };
@@ -309,7 +270,7 @@ export type Database = {
       award_source: AwardSource;
       stat_code: StatCode;
     };
-    CompositeTypes: Record<string, never>;
+    CompositeTypes: { [_ in never]: never };
   };
 };
 
