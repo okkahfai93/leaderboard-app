@@ -66,3 +66,6 @@ supabase/.env
 .wrangler
 .dev.vars*
 !.dev.vars.example
+
+# Local agent config (may contain secrets)
+/kilo.json
