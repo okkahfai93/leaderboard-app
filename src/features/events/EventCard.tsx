@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, CheckCircle2, Clock3, MapPin, Users, XCircle } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock3, MapPin, Plus, Users } from "lucide-react";
 import type { EventWithType } from "@/types/domain";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +11,8 @@ import { useAdventureMode } from "@/lib/useAdventureMode";
 export function EventCard({ event }: { event: EventWithType }) {
   const adventure = useAdventureMode();
   const participation = event.participation;
-  const attended = participation?.attendance_status === "attended";
-  const rsvp = participation?.rsvp_status;
+  const joined = participation?.attendance_status === "attended";
+  const type = event.event_type;
 
   return (
     <Link to={`/events/${event.id}`} className="block">
@@ -20,22 +20,15 @@ export function EventCard({ event }: { event: EventWithType }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{event.event_type.name}</Badge>
+              <Badge variant="outline">{type?.name ?? "General"}</Badge>
               {event.status === "completed" && <Badge variant="muted">Completed</Badge>}
-              {attended && (
+              {joined && (
                 <Badge variant="success">
-                  <CheckCircle2 className="mr-1 h-3 w-3" /> Attended
+                  <CheckCircle2 className="mr-1 h-3 w-3" /> Joined
                 </Badge>
               )}
-              {!attended && rsvp === "going" && (
-                <Badge variant="success">
-                  <CheckCircle2 className="mr-1 h-3 w-3" /> Going
-                </Badge>
-              )}
-              {!attended && rsvp === "not_going" && (
-                <Badge variant="muted">
-                  <XCircle className="mr-1 h-3 w-3" /> Can't go
-                </Badge>
+              {!joined && participation?.rsvp_status === "going" && (
+                <Badge variant="muted">Going · not joined</Badge>
               )}
             </div>
             <h3 className="font-display text-lg font-semibold leading-tight">{event.title}</h3>
@@ -50,8 +43,14 @@ export function EventCard({ event }: { event: EventWithType }) {
           </div>
           {adventure && (
             <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-              <StatChip stat={event.event_type.primary_stat} showName />
-              {event.event_type.secondary_stat && <StatChip stat={event.event_type.secondary_stat} showName />}
+              {type ? (
+                <>
+                  <StatChip stat={type.primary_stat} showName />
+                  {type.secondary_stat && <StatChip stat={type.secondary_stat} showName />}
+                </>
+              ) : (
+                <span className="text-[11px] text-muted-foreground">All-round stats</span>
+              )}
             </div>
           )}
         </div>
@@ -60,11 +59,23 @@ export function EventCard({ event }: { event: EventWithType }) {
         )}
         <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5" /> Attendance +10 points
+            {joined ? (
+              <>
+                <Users className="h-3.5 w-3.5" /> Participation recorded
+              </>
+            ) : event.status === "completed" ? (
+              <>
+                <Clock3 className="h-3.5 w-3.5" /> Event closed
+              </>
+            ) : (
+              <>
+                <Plus className="h-3.5 w-3.5" /> Join event · +10 points
+              </>
+            )}
           </span>
           <span className="flex items-center gap-1.5">
             <Clock3 className="h-3.5 w-3.5" />
-            {attended ? "Points recorded" : rsvp ? "RSVP saved" : "RSVP open"}
+            {joined ? "Joined" : participation?.rsvp_status === "going" ? "RSVP saved" : "RSVP open"}
           </span>
         </div>
       </Card>
@@ -73,6 +84,7 @@ export function EventCard({ event }: { event: EventWithType }) {
 }
 
 export function EventStatusPill({ status }: { status: string }) {
+  const label = status === "attended" ? "joined" : status === "registered" ? "not joined" : status;
   return (
     <span
       className={cn(
@@ -82,7 +94,7 @@ export function EventStatusPill({ status }: { status: string }) {
         status === "registered" && "bg-white/5 text-muted-foreground",
       )}
     >
-      {status.replace("_", " ")}
+      {label.replace("_", " ")}
     </span>
   );
 }

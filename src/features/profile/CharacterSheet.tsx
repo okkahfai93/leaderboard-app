@@ -42,19 +42,19 @@ export interface CharacterSheetProps {
   attendedEvents?: number;
 }
 
-function NextStageHint({ level }: { level: number }) {
-  if (level >= 3) {
+function NextStageHint({ stage }: { stage: string }) {
+  if (stage === "awakened") {
     return (
       <div className="flex items-start gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/[0.06] px-3 py-2.5 text-xs text-cyan-100/90">
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
-        Apprentice stage reached. The next visible evolution is parked for a future season.
+        Awakened is the final tier. Titles can add stats but cannot bypass the 12-event gate.
       </div>
     );
   }
   return (
     <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-xs text-amber-100/90">
       <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-      Reach Level 3 to unlock the Apprentice stage and its visible avatar evolution.
+      Later stages require a level and total stats; Awakened also needs 12 joined events.
     </div>
   );
 }
@@ -69,7 +69,7 @@ function TitlesSection({ titles }: { titles: Array<Title & { awarded_at?: string
   }
 
   const groups: Array<{ key: Title["kind"]; label: string; items: typeof titles }> = [
-    { key: "common", label: "Role titles", items: titles.filter((title) => title.kind === "common") },
+    { key: "common", label: "Titles", items: titles.filter((title) => title.kind === "common") },
     { key: "event", label: "Event titles", items: titles.filter((title) => title.kind === "event") },
     { key: "auto", label: "Achievements", items: titles.filter((title) => title.kind === "auto") },
   ];
@@ -139,7 +139,7 @@ export function CharacterSheet({
           <Sparkles className="mx-auto h-8 w-8 text-amber-300" />
           <h3 className="font-display text-lg font-semibold">No character for this season yet</h3>
           <p className="text-sm text-muted-foreground">
-            A character is created lazily on your first visit or first award. RSVP to an event to
+            A character is created lazily on your first visit or first award. Join an event to
             get started.
           </p>
           <Button asChild variant="gold">
@@ -198,7 +198,7 @@ export function CharacterSheet({
               <span className="font-semibold text-foreground">Level {progress.level}</span>
               <span className="text-muted-foreground">
                 {progress.nextMin === null
-                  ? "Top of the pilot curve"
+                  ? "Top of the season curve"
                   : `${progress.pointsNeeded} pts to Level ${progress.level + 1}`}
               </span>
             </div>
@@ -215,7 +215,7 @@ export function CharacterSheet({
             ))}
           </div>
 
-          <NextStageHint level={character.level} />
+          <NextStageHint stage={character.stage} />
 
           <div>
             <div className="mb-2 flex items-center justify-between">

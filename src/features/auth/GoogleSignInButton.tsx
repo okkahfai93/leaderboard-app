@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GoogleMark } from "@/components/GoogleMark";
 import { Spinner } from "@/components/States";
+import { setPostAuthRedirect } from "@/features/auth/postAuthRedirect";
 import { authCallbackUrl } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -10,9 +11,11 @@ import { cn } from "@/lib/utils";
 export function GoogleSignInButton({
   label = "Continue with Google",
   className,
+  postAuthRedirect,
 }: {
   label?: string;
   className?: string;
+  postAuthRedirect?: string;
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,6 +23,7 @@ export function GoogleSignInButton({
   async function handleClick() {
     setError(null);
     setSubmitting(true);
+    if (postAuthRedirect) setPostAuthRedirect(postAuthRedirect);
     try {
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",

@@ -68,8 +68,8 @@ export function ProfilePage() {
           title={adventure ? "No character yet" : "No points yet"}
           description={
             adventure
-              ? "This member has not participated in the active season."
-              : "This member has not attended an event this season."
+              ? "This member has not joined an event in the active season."
+              : "This member has not joined an event this season."
           }
           icon={<EyeOff className="h-6 w-6" />}
         />

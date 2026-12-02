@@ -51,45 +51,33 @@ Points are awarded once per qualifying action. The same award produces season po
 
 ### 3.1 Event base points
 
-Every event type awards **10 base participation points**. Event type changes stat mapping, not the base award.
+Joining an event awards **10 base participation points** immediately and idempotently while the event is published and its season is active. RSVP is informational only and never changes points.
 
-Participation is the primary score. Winning, MVP, role, and achievement bonuses are secondary and cannot replace or dominate the participation award.
+Joining auto-joins the community. Organizers do not award base participation; they only correct mistakes (revoke/restore) and optionally assign titles.
 
-### 3.2 Bonuses and penalties
+### 3.2 Titles are the only bonus
 
 | Award | Points | Notes |
 | --- | ---: | --- |
-| Volunteer role | +15 | Secondary; additive to participation |
-| Judge role | +25 | Secondary; additive to participation |
-| Organizer role | +25 | Secondary; additive to participation |
-| Game win | +5 | Secondary; per game, within the 30-point cap |
-| Game MVP | +15 | Secondary; uses the event profile |
-| Tournament 1st place | +30 | Secondary; capped at 30 |
-| Tournament 2nd place | +20 | |
-| Tournament 3rd place | +10 | |
-| Tournament 4th-8th place | +5 | Optional; keeps deeper fields engaged |
-| Three-event streak | +20 | Achievement bonus |
-| Post-event feedback | +2 | Achievement bonus; once per event, optional |
-| First event ever | +10 | Achievement bonus; one-time onboarding |
-| No-show without notice | -5 | Penalty only |
+| Base participation (join) | +10 | Once per event |
+| Manual title | +1 to +3 | Optional; exactly one stat |
+| Automatic cosmetic title | 0 | No stat; outside the event cap |
 
-Participation is primary. Each secondary award is capped at **30 points**, and the total secondary bonus for a single event is capped at **30 points**. A single event award therefore cannot exceed **40 points** (10 base participation + 30 secondary). For example, a tournament winner who is also a judge receives 40 points, not 65.
+A member may receive up to **two titles per event**, with a combined title cap of **+6**. One event therefore awards at most **16 points**. Titles are optional; an event with zero titles still awards 10 base points.
+
+Roles and achievements are no longer separate scoring systems. Common role titles are ordinary titles. There are no role, placement, or achievement point bonuses. Cosmetic auto titles stay 0 points and add no stats.
 
 ### 3.3 Resulting examples
 
 | Action | Points |
 | --- | ---: |
-| Social attendance | 10 |
-| Activity attendance | 10 |
-| Volunteer shift (volunteer event plus volunteer role) | 25 |
-| Judge at an activity | 35 |
-| Judge at a tournament | 35 |
-| Organizer at an activity | 35 |
-| Organizer at a tournament | 35 |
-| Tournament winner | 40 |
-| No-show | -5 |
+| Join a social event | 10 |
+| Join plus one 2-point title | 12 |
+| Join plus a 3-point and a 2-point title | 15 |
+| Join plus the maximum two 3-point titles | 16 |
+| Automatic cosmetic title | 0 |
 
-Participation is the primary award. Role, game-win, MVP, placement, and achievement bonuses are secondary and additive only up to the 30-point secondary cap.
+Revoked participation stays revoked. A member cannot rejoin to undo an organizer correction; only an organizer restore re-awards the base points. Restoring base points does not restore titles revoked with them.
 
 ---
 
@@ -103,69 +91,58 @@ Event type is a fallback. Each event or event template may override its stat pro
 | --- | --- | --- |
 | `social` | Charisma (CHA) | Intelligence (INT) |
 | `activity` | Dexterity (DEX) | Strength (STR) |
+| `board_game` | Charisma (CHA) | Intelligence (INT) |
+| `bible_study` | Intelligence (INT) | Charisma (CHA) |
 | `volunteer` | Charisma (CHA) | Intelligence (INT) |
+| `sports` | Strength (STR) | Dexterity (DEX) |
 | `challenge` | Intelligence (INT) | Dexterity (DEX) |
-| `tournament` | Strength (STR) | Dexterity (DEX) |
+| General (no type) | All-round | All-round |
 
-### 4.2 Role and placement mapping
+### 4.2 Title mapping
 
-Role bonuses use role weights, not the event's stat profile. This prevents a judge at a sports tournament from gaining Strength for judging.
+Each manual title assigns exactly **one stat**. The title's points convert at the same 25% rate as event points.
 
-| Award source | Primary stat | Secondary stat |
-| --- | --- | --- |
-| Volunteer role | CHA | INT |
-| Judge role | INT | CHA |
-| Organizer role | INT | CHA |
-| Game win | Event primary | Event secondary |
-| MVP bonus | Event primary | Event secondary |
-| Placement bonus | Event primary | Event secondary |
-| Base participation | Event primary | Event secondary |
+| Title | Points | Stat |
+| --- | ---: | --- |
+| Volunteer | 2 | CHA |
+| Judge | 3 | INT |
+| Organizer | 3 | INT |
+| MVP | 2 | CHA |
+| Custom event title | 1–3 | Chosen when created |
 
 ### 4.3 Conversion formula
 
 ```text
-stat_delta = points * 0.25 * weight
+event_delta = points * 0.25 * event_share
+title_delta = title_points * 0.25
 ```
 
-| Weight | Value |
+| Share | Value |
 | --- | ---: |
-| Primary stat | 1.0 |
-| Secondary stat | 0.4 |
-| All other stats | 0 |
+| Event primary stat | 60% by default (`100 - secondary_share`) |
+| Event secondary stat | 40% by default |
+| Single-stat title | 100% to its stat |
+| General event (no type) | 25% split evenly: 0.63 per stat for 10 points |
 
-Recommended pilot rate: **0.25**. Tuning range:
-
-| Rate | Effect |
-| ---: | --- |
-| 0.20 | Slower, more prestige per milestone |
-| 0.25 | Recommended pilot default |
-| 0.33 | Faster visible growth |
-| 0.50 | Very fast; needs tighter caps |
+Every character starts at a **baseline of 1** in each stat, for a total baseline of 4. Displayed stat totals include that baseline. Twelve base events produce 30 stat growth, so displayed totals become 34.
 
 ### 4.4 Worked examples
 
-| Action | Points | Primary stat | Secondary stat |
-| --- | ---: | ---: | ---: |
-| Social attendance (CHA/INT) | 10 | +2.50 CHA | +1.00 INT |
-| Activity attendance (DEX/STR) | 10 | +2.50 DEX | +1.00 STR |
-| Volunteer shift (CHA/INT) | 25 | +6.25 CHA | +2.50 INT |
-| Judge at a tournament (base STR/DEX, role INT/CHA) | 35 | +2.50 STR, +6.25 INT | +1.00 DEX, +2.50 CHA |
-| Tournament 1st place (STR/DEX) | 40 | +10.00 STR | +4.00 DEX |
-
-The judge example shows the split: base participation uses the event profile, and the role bonus uses the role profile.
+| Action | Points | Stat delta |
+| --- | ---: | --- |
+| Social join (CHA/INT, 60/40) | 10 | +1.50 CHA, +1.00 INT |
+| General join (all-round) | 10 | +0.63 each |
+| 2-point Volunteer title | 2 | +0.50 CHA |
+| 3-point Judge title | 3 | +0.75 INT |
+| Join plus 3-point and 2-point titles | 15 | Base event delta plus +0.75 INT and +0.50 CHA |
 
 ### 4.5 Stat guardrails
 
-- Only verified completion awards stats. Registration or RSVP alone awards nothing.
-- Penalties reduce season points only. They never reduce career or character stats.
-- Streaks, feedback, and announcements award points but no stats.
-- Apply diminishing returns per event type per season:
-  - 100% for the first 5 occurrences.
-  - 75% for occurrences 6-10.
-  - 50% for further occurrences.
-- Apply a hard cap as a backstop: **80-120 total stat points per event type per season** (recommended default: 90). After the cap, the member still earns points from that event type but no further stat growth from it.
-- Store stat deltas as `numeric(10,2)` or scaled integers to avoid rounding drift.
+- Only joining an event awards the base points and stats. RSVP alone awards nothing.
+- Titles require an active participation award and a stat code.
+- Store stat deltas as `numeric(10,2)` to avoid rounding drift.
 - Revocations reverse the corresponding stat delta, clamped at zero.
+- All point and stat rules must be calculable from `point_awards`, `level_thresholds`, `stage_thresholds`, and the published scoring constants. No hidden adjustments.
 
 ---
 
@@ -292,39 +269,39 @@ Using positive cumulative points keeps level monotonic when penalties or revocat
 | ---: | ---: |
 | 1 | 0 |
 | 2 | 10 |
-| 3 | 25 |
-| 4 | 45 |
-| 5 | 70 |
-| 6 | 100 |
-| 7 | 135 |
-| 8 | 175 |
-| 9 | 220 |
-| 10 | 270 |
-| 11 | 325 |
-| 12 | 385 |
+| 3 | 20 |
+| 4 | 35 |
+| 5 | 50 |
+| 6 | 65 |
+| 7 | 80 |
+| 8 | 95 |
+| 9 | 110 |
+| 10 | 120 |
 
-At 10 points per activity, that is approximately:
+The season target is 12 weeks with roughly one event per week. At 10 base points per event, a member who joins every event reaches exactly 120 points and Level 10.
 
 - Level 2 after one event.
-- Level 3 after three events.
-- Level 5 after seven events.
-- Level 8 after about seventeen events.
-- Level 10 after about twenty-seven events.
+- Level 3 after two events.
+- Level 5 after five events.
+- Level 9 after eleven events.
+- Level 10 after twelve events.
 
-These are pilot defaults for a season of roughly 30 events. Scale the curve if the calendar is much smaller or larger.
+Titles can accelerate level, but the stage gate below still requires the attended-event count.
 
 ### 6.5 Evolution stages
 
-Stage uses level plus stats. Both are season-scoped and reset with the new character.
+Stage uses level, displayed total stats (including the 4-point baseline), and attended events. All are season-scoped and reset with the new character.
 
-| Stage | Level requirement | Stat requirement |
-| --- | ---: | --- |
-| Novice | 1 | None |
-| Apprentice | 3 | None |
-| Adept | 5 | One stat at 20+ |
-| Veteran | 8 | One stat at 40+ |
-| Champion | 10 | One stat at 60+ |
-| Awakened | 12 | Two stats at 40+ |
+| Stage | Level requirement | Total stat requirement | Events |
+| --- | ---: | ---: | ---: |
+| Novice | 1 | None | 0 |
+| Apprentice | 3 | None | 0 |
+| Adept | 5 | 16 | 0 |
+| Veteran | 7 | 24 | 0 |
+| Champion | 9 | 31 | 0 |
+| Awakened | 10 | 34 | 12 |
+
+Awakened is the final tier. Perfect base attendance just qualifies: twelve events produce 120 points and 34 displayed total stats. Titles can accelerate level and add stats but cannot bypass the 12-event gate, so one missed event leaves the member at Champion.
 
 The stage is frozen on the retired character. The new character starts at Novice. A legacy frame or visual accent may be equipped based on prior seasons, but it grants no mechanical benefit.
 

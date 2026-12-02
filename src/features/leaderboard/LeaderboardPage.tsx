@@ -234,9 +234,9 @@ export function LeaderboardPage() {
           description={
             adventure
               ? season
-                ? "The first RSVP or award will create a Level 1 character. Share the join QR to bring people in."
+                ? "The first join or award will create a Level 1 character. Share the join QR to bring people in."
                 : "The organizer needs to publish a season before standings can appear."
-              : "Attendance awards appear here once the organizer records them."
+              : "Join an event and your points appear here."
           }
           action={
             profile?.role === "organizer" && !season ? (

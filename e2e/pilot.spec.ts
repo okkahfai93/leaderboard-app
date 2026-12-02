@@ -6,7 +6,7 @@ test.describe("public shell", () => {
     await expect(page.getByRole("heading", { name: /Join Community Quest/i })).toBeVisible();
     await expect(page.getByLabel("Your name")).toBeVisible();
     await expect(page.getByRole("button", { name: /Join with my name/i })).toBeVisible();
-    await page.getByRole("tab", { name: /Email link/i }).click();
+    await page.getByRole("tab", { name: /^Email$/i }).click();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByRole("button", { name: /Join and send link/i })).toBeVisible();
   });

@@ -1,4 +1,5 @@
--- End-to-end progression and RLS checks, run inside a transaction and rolled back.
+-- End-to-end participation, title, progression, and RLS checks.
+-- Runs inside a transaction and always rolls back.
 begin;
 
 do $$
@@ -6,18 +7,28 @@ declare
   v_org uuid := gen_random_uuid();
   v_member uuid := gen_random_uuid();
   v_member2 uuid := gen_random_uuid();
+  v_member3 uuid := gen_random_uuid();
+  v_member4 uuid := gen_random_uuid();
+  v_member5 uuid := gen_random_uuid();
+  v_viewer uuid := gen_random_uuid();
+  v_guest uuid := gen_random_uuid();
   v_season uuid;
   v_event uuid;
+  v_completed_event uuid;
   v_volunteer uuid;
+  v_judge uuid;
+  v_mvp uuid;
+  v_social uuid;
   v_result jsonb;
   v_char public.characters;
   v_event_award uuid;
-  v_title_award uuid;
-  v_custom public.titles;
+  v_judge_award uuid;
   v_points integer;
   v_active integer;
   v_count integer;
-  v_err text;
+  v_curve_events uuid[];
+  v_curve uuid;
+  i integer;
 begin
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -34,113 +45,361 @@ begin
      now(), now(), '', '', '', ''),
     (v_member2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
      'member2-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
-     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Test Member Two"}'::jsonb,
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Twelve Events"}'::jsonb,
+     now(), now(), '', '', '', ''),
+    (v_member3, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'member3-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Eleven Events"}'::jsonb,
+     now(), now(), '', '', '', ''),
+    (v_member4, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'member4-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Five Events"}'::jsonb,
+     now(), now(), '', '', '', ''),
+    (v_member5, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'member5-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Eight Events"}'::jsonb,
+     now(), now(), '', '', '', ''),
+    (v_viewer, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'viewer-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"RLS Viewer"}'::jsonb,
      now(), now(), '', '', '', '');
 
-  if (select count(*) from public.profiles where id in (v_org, v_member, v_member2)) <> 3 then
+  insert into auth.users (
+    id, instance_id, aud, role, is_anonymous, raw_app_meta_data, raw_user_meta_data,
+    created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change
+  ) values (
+    v_guest, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', true,
+    '{"provider":"anonymous","providers":["anonymous"]}'::jsonb, '{"display_name":"Guest"}'::jsonb,
+    now(), now(), '', '', '', ''
+  );
+
+  if (select count(*) from public.profiles where id in (v_org, v_member, v_member2, v_member3, v_member4, v_member5, v_viewer, v_guest)) <> 8 then
     raise exception 'Profile bootstrap trigger failed';
   end if;
 
-  update public.profiles set role = 'organizer' where id = v_org;
+  if (select role from public.profiles where id = v_org) <> 'organizer' then
+    raise exception 'Non-anonymous sign-up did not become organizer';
+  end if;
+  if (select role from public.profiles where id = v_guest) <> 'member'
+    or (select joined_as_guest from public.profiles where id = v_guest) <> true
+  then
+    raise exception 'Anonymous guest was not created as a member';
+  end if;
+
+  -- Test users are organizers by default now; explicitly demote the members.
+  update public.profiles
+    set role = 'member'
+    where id in (v_member, v_member2, v_member3, v_member4, v_member5, v_viewer);
+
   select id into v_season from public.seasons where status = 'active' limit 1;
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
   select id into v_volunteer from public.titles where code = 'volunteer';
+  select id into v_judge from public.titles where code = 'judge';
+  select id into v_mvp from public.titles where code = 'mvp';
+  select id into v_social from public.event_types where code = 'social';
 
-  if v_season is null or v_event is null or v_volunteer is null then
+  if v_season is null or v_event is null or v_volunteer is null or v_judge is null or v_social is null then
     raise exception 'Seed data missing';
   end if;
 
+  -- Twelve extra events for the level/stage curve checks.
+  for i in 1..12 loop
+    insert into public.events (season_id, event_type_id, title, starts_at, ends_at)
+    values (
+      v_season, v_social, 'Curve ' || i,
+      now() + interval '14 days' + (i || ' hours')::interval,
+      now() + interval '17 days' + (i || ' hours')::interval
+    );
+  end loop;
+
+  select array_agg(id order by starts_at) into v_curve_events
+    from public.events
+    where season_id = v_season and title like 'Curve %';
+
+  insert into public.events (season_id, event_type_id, title, starts_at, ends_at, status)
+  values (
+    v_season, v_social, 'Already completed',
+    now() - interval '2 days', now() - interval '2 days' + interval '3 hours', 'completed'
+  )
+  returning id into v_completed_event;
+
+  -- Member joins the event: 10 points, attended + going, idempotent.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member, 'role', 'authenticated', 'email', 'member-test@example.invalid')::text,
+    true
+  );
+  execute 'set local role authenticated';
+
+  v_result := public.join_event(v_event);
+  if (v_result ->> 'already_joined')::boolean then
+    raise exception 'First join reported already joined';
+  end if;
+  if (v_result ->> 'points')::integer <> 10 then
+    raise exception 'Join did not award 10 points';
+  end if;
+  if not exists (
+    select 1 from public.event_participants
+    where event_id = v_event and profile_id = v_member
+      and attendance_status = 'attended' and rsvp_status = 'going'
+  ) then
+    raise exception 'Join did not set attended/going';
+  end if;
+
+  v_result := public.join_event(v_event);
+  if not (v_result ->> 'already_joined')::boolean then
+    raise exception 'Second join was not idempotent';
+  end if;
+  select count(*) into v_count
+    from public.point_awards a
+    join public.characters c on c.id = a.character_id
+    where c.profile_id = v_member and a.event_id = v_event and a.source = 'attendance';
+  if v_count <> 1 then
+    raise exception 'Join created % attendance awards', v_count;
+  end if;
+
+  begin
+    perform public.join_event(v_completed_event);
+    raise exception 'Expected completed-event join rejection';
+  exception when others then
+    if sqlerrm = 'Expected completed-event join rejection' then raise; end if;
+  end;
+
+  -- Auto titles stay 0 points and add no stats.
+  select count(*) into v_count
+    from public.point_awards a
+    join public.characters c on c.id = a.character_id
+    where c.profile_id = v_member and a.source = 'auto';
+  if v_count <> 1 then
+    raise exception 'Expected one auto title, got %', v_count;
+  end if;
+  if exists (
+    select 1 from public.point_awards a
+    join public.characters c on c.id = a.character_id
+    where c.profile_id = v_member and a.source = 'auto'
+      and (a.points <> 0 or a.stat_delta <> '{}'::jsonb)
+  ) then
+    raise exception 'Auto title carried points or stats';
+  end if;
+
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 10 or v_char.level <> 2 then
+    raise exception 'Expected 10 points / L2, got % / L%', v_char.positive_points, v_char.level;
+  end if;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 2.5 or (v_char.stat_totals ->> 'int')::numeric <> 2 then
+    raise exception 'Unexpected base stats %', v_char.stat_totals;
+  end if;
+
+  -- Title assignment is staff-only and title-scoped.
   perform set_config(
     'request.jwt.claims',
     json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
     true
   );
-  execute 'set local role authenticated';
 
-  v_result := public.award_attendance(v_event, v_member, v_volunteer, 'test-key-1');
-  v_event_award := (v_result ->> 'base_award_id')::uuid;
-  v_title_award := (v_result ->> 'title_award_id')::uuid;
+  begin
+    perform public.assign_event_title(v_event, v_org, v_volunteer);
+    raise exception 'Expected self-assignment rejection';
+  exception when others then
+    if sqlerrm = 'Expected self-assignment rejection' then raise; end if;
+  end;
+
+  begin
+    perform public.award_attendance(v_event, v_member2);
+    raise exception 'Expected manual base-award rejection';
+  exception when others then
+    if sqlerrm = 'Expected manual base-award rejection' then raise; end if;
+  end;
+
+  begin
+    perform public.assign_event_title(v_event, v_member2, v_volunteer);
+    raise exception 'Expected missing participation rejection';
+  exception when others then
+    if sqlerrm = 'Expected missing participation rejection' then raise; end if;
+  end;
+
+  v_result := public.assign_event_title(v_event, v_member, v_volunteer);
+  v_result := public.assign_event_title(v_event, v_member, v_judge);
 
   select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 25 then
-    raise exception 'Expected 25 points, got %', v_char.positive_points;
+  if v_char.positive_points <> 15 then
+    raise exception 'Expected 15 points after two titles, got %', v_char.positive_points;
   end if;
-  if v_char.level <> 3 or v_char.stage <> 'apprentice' then
-    raise exception 'Expected Level 3 apprentice, got level % stage %', v_char.level, v_char.stage;
-  end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 9.38 or (v_char.stat_totals ->> 'int')::numeric <> 6.88 then
-    raise exception 'Unexpected stats %', v_char.stat_totals;
-  end if;
-
-  select count(*) into v_count
-    from public.profile_titles pt
-    join public.titles t on t.id = pt.title_id
-    where pt.profile_id = v_member and t.code in ('first_step', 'apprentice');
-  if v_count <> 2 then
-    raise exception 'Expected two auto titles, got %', v_count;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 3
+    or (v_char.stat_totals ->> 'int')::numeric <> 2.75
+    or (v_char.stat_totals ->> 'str')::numeric <> 1
+  then
+    raise exception 'One-stat title deltas were wrong: %', v_char.stat_totals;
   end if;
 
-  perform public.award_attendance(v_event, v_member, v_volunteer, 'test-key-1');
-  select count(*) into v_active
+  begin
+    perform public.assign_event_title(v_event, v_member, v_mvp);
+    raise exception 'Expected third-title rejection';
+  exception when others then
+    if sqlerrm = 'Expected third-title rejection' then raise; end if;
+  end;
+
+  -- Title removal and base revocation recompute from the ledger.
+  select a.id into v_judge_award
     from public.point_awards a
     join public.characters c on c.id = a.character_id
-    where c.profile_id = v_member and a.revoked_at is null;
-  if v_active <> 4 then
-    raise exception 'Idempotency failed: expected 4 active awards, got %', v_active;
+    where c.profile_id = v_member and a.event_id = v_event
+      and a.title_id = v_judge and a.revoked_at is null;
+
+  perform public.revoke_award(v_judge_award, 'Test title correction');
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 12 then
+    raise exception 'Title revocation left % points', v_char.positive_points;
   end if;
 
-  v_custom := public.create_event_title(v_event, 'Best newcomer', 30);
-  perform public.award_attendance(v_event, v_member, v_custom.id, 'test-key-2');
+  select a.id into v_event_award
+    from public.point_awards a
+    join public.characters c on c.id = a.character_id
+    where c.profile_id = v_member and a.event_id = v_event
+      and a.source = 'attendance' and a.revoked_at is null;
+
+  perform public.revoke_award(v_event_award, 'Test participation correction');
   select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 40 then
-    raise exception 'Expected cap value 40, got %', v_char.positive_points;
+  if v_char.positive_points <> 0 or v_char.level <> 1 then
+    raise exception 'Base revocation did not reset points/level';
   end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 12.00 or (v_char.stat_totals ->> 'int')::numeric <> 8.00 then
-    raise exception 'Custom title did not inherit event profile: %', v_char.stat_totals;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 1 or (v_char.stat_totals ->> 'int')::numeric <> 1 then
+    raise exception 'Base revocation did not reset stats to baseline 1: %', v_char.stat_totals;
+  end if;
+  if not exists (
+    select 1 from public.event_participants
+    where event_id = v_event and profile_id = v_member
+      and attendance_status = 'registered' and title_id is null
+  ) then
+    raise exception 'Revocation did not reset the participant row';
+  end if;
+
+  -- Joining again after revocation must not revive the award.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member, 'role', 'authenticated', 'email', 'member-test@example.invalid')::text,
+    true
+  );
+  v_result := public.join_event(v_event);
+  if not (v_result ->> 'already_joined')::boolean or not (v_result ->> 'revoked')::boolean then
+    raise exception 'Re-join revived a revoked participation award';
+  end if;
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 0 then
+    raise exception 'Re-join awarded points after revocation';
+  end if;
+
+  -- Staff restore is base only; titles are not restored.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
+    true
+  );
+  perform public.award_attendance(v_event, v_member);
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 10 then
+    raise exception 'Restore should award base 10 only, got %', v_char.positive_points;
   end if;
 
   begin
-    perform public.create_event_title(v_event, 'Too much', 31);
-    raise exception 'Expected custom title cap rejection';
+    perform public.award_attendance(v_event, v_member, v_volunteer, 'legacy-title');
+    raise exception 'Expected legacy title path rejection';
   exception when others then
-    if sqlerrm = 'Expected custom title cap rejection' then raise; end if;
+    if sqlerrm = 'Expected legacy title path rejection' then raise; end if;
   end;
 
-  begin
-    perform public.award_attendance(v_event, v_org, v_volunteer, 'self-award');
-    raise exception 'Expected self-award rejection';
-  exception when others then
-    if sqlerrm = 'Expected self-award rejection' then raise; end if;
-  end;
-
-  update public.profiles set adventure_mode = false where id = v_member;
-  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 40 then
-    raise exception 'Adventure Mode toggle changed points';
+  -- Progression read matches cached values and ledger sums.
+  v_result := public.character_progression(v_char.id);
+  if (v_result #>> '{points,total}')::integer <> v_char.positive_points then
+    raise exception 'character_progression points do not match cache';
   end if;
-  update public.profiles set adventure_mode = true where id = v_member;
+  if (v_result #>> '{stats,displayed,cha}')::numeric <> (v_char.stat_totals ->> 'cha')::numeric then
+    raise exception 'character_progression stats do not match cache';
+  end if;
+  if (v_result #>> '{constants,base_points}')::integer <> 10
+    or (v_result #>> '{constants,baseline_stat}')::integer <> 1
+  then
+    raise exception 'character_progression constants were wrong';
+  end if;
 
+  -- Level and stage curve: 12 events -> L10 Awakened; 11 -> L9 Champion; 5 -> L5 Adept.
   perform set_config(
     'request.jwt.claims',
     json_build_object('sub', v_member2, 'role', 'authenticated', 'email', 'member2-test@example.invalid')::text,
     true
   );
-  perform public.rsvp_event(v_event, 'going');
-  if not exists (
-    select 1 from public.event_participants
-    where event_id = v_event and profile_id = v_member2 and rsvp_status = 'going'
-  ) then
-    raise exception 'RSVP was not saved';
+  for i in 1..12 loop
+    perform public.join_event(v_curve_events[i]);
+  end loop;
+  select * into v_char from public.characters where profile_id = v_member2 and season_id = v_season;
+  if v_char.positive_points <> 120 or v_char.level <> 10 then
+    raise exception '12 events should be 120 points / L10, got % / L%', v_char.positive_points, v_char.level;
+  end if;
+  if v_char.total_stat_points <> 34 or v_char.stage <> 'awakened' then
+    raise exception '12 events should be 34 total stats / Awakened, got % / %', v_char.total_stat_points, v_char.stage;
   end if;
 
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member3, 'role', 'authenticated', 'email', 'member3-test@example.invalid')::text,
+    true
+  );
+  for i in 1..11 loop
+    perform public.join_event(v_curve_events[i]);
+  end loop;
+  select * into v_char from public.characters where profile_id = v_member3 and season_id = v_season;
+  if v_char.positive_points <> 110 or v_char.level <> 9 then
+    raise exception '11 events should be 110 points / L9, got % / L%', v_char.positive_points, v_char.level;
+  end if;
+  if v_char.total_stat_points <> 31.5 or v_char.stage <> 'champion' then
+    raise exception '11 events should be 31.5 total stats / Champion, got % / %', v_char.total_stat_points, v_char.stage;
+  end if;
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member4, 'role', 'authenticated', 'email', 'member4-test@example.invalid')::text,
+    true
+  );
+  for i in 1..5 loop
+    perform public.join_event(v_curve_events[i]);
+  end loop;
+  select * into v_char from public.characters where profile_id = v_member4 and season_id = v_season;
+  if v_char.positive_points <> 50 or v_char.level <> 5 then
+    raise exception '5 events should be 50 points / L5, got % / L%', v_char.positive_points, v_char.level;
+  end if;
+  if v_char.total_stat_points <> 16.5 or v_char.stage <> 'adept' then
+    raise exception '5 events should be 16.5 total stats / Adept, got % / %', v_char.total_stat_points, v_char.stage;
+  end if;
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member5, 'role', 'authenticated', 'email', 'member5-test@example.invalid')::text,
+    true
+  );
+  for i in 1..8 loop
+    perform public.join_event(v_curve_events[i]);
+  end loop;
+  select * into v_char from public.characters where profile_id = v_member5 and season_id = v_season;
+  if v_char.positive_points <> 80 or v_char.level <> 7 then
+    raise exception '8 events should be 80 points / L7, got % / L%', v_char.positive_points, v_char.level;
+  end if;
+  if v_char.total_stat_points <> 24 or v_char.stage <> 'veteran' then
+    raise exception '8 events should be 24 total stats / Veteran, got % / %', v_char.total_stat_points, v_char.stage;
+  end if;
+
+  -- RLS: a member with no awards sees none and cannot write scoring tables.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_viewer, 'role', 'authenticated', 'email', 'viewer-test@example.invalid')::text,
+    true
+  );
   select count(*) into v_count from public.point_awards;
   if v_count <> 0 then
-    raise exception 'RLS leak: member2 saw % point awards', v_count;
+    raise exception 'RLS leak: viewer saw % point awards', v_count;
   end if;
-
   select count(*) into v_count from public.audit_logs;
   if v_count <> 0 then
-    raise exception 'RLS leak: member2 saw % audit logs', v_count;
+    raise exception 'RLS leak: viewer saw % audit logs', v_count;
   end if;
 
   begin
@@ -152,51 +411,79 @@ begin
   end;
 
   begin
-    update public.profiles set role = 'organizer' where id = v_member2;
+    update public.profiles set role = 'organizer' where id = v_viewer;
     raise exception 'Expected role column update to fail';
   exception when insufficient_privilege then
     null;
   end;
 
+  -- Guest promotion happens when a permanent identity exists.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_guest, 'role', 'authenticated', 'email', 'guest-test@example.invalid')::text,
+    true
+  );
+  if (public.ensure_profile()).role <> 'member' then
+    raise exception 'Guest was promoted before confirming an identity';
+  end if;
+
+  execute 'reset role';
+  update auth.users
+    set email = 'guest-test@example.invalid',
+        email_confirmed_at = now(),
+        is_anonymous = false
+    where id = v_guest;
+  execute 'set local role authenticated';
+  if (public.ensure_profile()).role <> 'organizer' then
+    raise exception 'Confirmed guest was not promoted to organizer';
+  end if;
+
+  -- Public preview works for anon and exposes no member identity.
+  perform set_config('request.jwt.claims', '{}', true);
+  execute 'reset role';
+  execute 'set local role anon';
+  v_result := public.public_event_preview(v_event);
+  if v_result ->> 'title' is null then
+    raise exception 'Public preview is missing the event title';
+  end if;
+  if v_result::text like '%display_name%' or v_result::text like '%@%' then
+    raise exception 'Public preview leaked member identity: %', v_result;
+  end if;
+  execute 'reset role';
+
+  -- Close season as the organizer.
   perform set_config(
     'request.jwt.claims',
     json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
     true
   );
-
-  perform public.revoke_award(v_event_award, 'Test correction');
-  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 0 or v_char.level <> 1 or v_char.stage <> 'novice' then
-    raise exception 'Revocation recompute failed: % points / level % / %', v_char.positive_points, v_char.level, v_char.stage;
-  end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 5 or (v_char.stat_totals ->> 'int')::numeric <> 5 then
-    raise exception 'Revocation did not reset stats to the baseline: %', v_char.stat_totals;
-  end if;
-  if not exists (
-    select 1 from public.event_participants
-    where event_id = v_event and profile_id = v_member and attendance_status = 'registered' and title_id is null
-  ) then
-    raise exception 'Revocation did not reset the participant row';
-  end if;
-
+  execute 'set local role authenticated';
   v_result := public.close_season(v_season);
   if (v_result ->> 'already_closed')::boolean then
     raise exception 'Season close reported already closed on first call';
   end if;
-  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.status <> 'retired' or v_char.points_final <> 0 or v_char.snapshot is null then
+  select * into v_char from public.characters where profile_id = v_member2 and season_id = v_season;
+  if v_char.status <> 'retired' or v_char.snapshot is null then
     raise exception 'Season close did not write a retired snapshot';
   end if;
-  if (select status from public.seasons where id = v_season) <> 'completed' then
-    raise exception 'Season status was not completed';
-  end if;
-
   v_result := public.close_season(v_season);
   if not (v_result ->> 'already_closed')::boolean then
     raise exception 'Season close was not idempotent';
   end if;
 
-  raise notice 'Progression and RLS checks passed';
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member2, 'role', 'authenticated', 'email', 'member2-test@example.invalid')::text,
+    true
+  );
+  begin
+    perform public.join_event(v_curve_events[12]);
+    raise exception 'Expected closed-season join rejection';
+  exception when others then
+    if sqlerrm = 'Expected closed-season join rejection' then raise; end if;
+  end;
+
+  raise notice 'Progression, participation, and RLS checks passed';
 end;
 $$;
 

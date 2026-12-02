@@ -3,7 +3,7 @@ import type { Title } from "@/types/db";
 import { cn } from "@/lib/utils";
 
 const KIND_LABEL: Record<Title["kind"], string> = {
-  common: "Role title",
+  common: "Title",
   event: "Event title",
   auto: "Achievement",
 };
@@ -45,10 +45,10 @@ export function TitleLegend({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-wrap gap-2 text-xs", className)}>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/10 px-2.5 py-1 text-amber-100">
-        <Award className="h-3.5 w-3.5" /> Role title · fixed bonus
+        <Award className="h-3.5 w-3.5" /> Title · 1–3 bonus
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-1 text-cyan-100">
-        <Crown className="h-3.5 w-3.5" /> Event title · 0–30 bonus
+        <Crown className="h-3.5 w-3.5" /> Event title · 1–3 bonus
       </span>
       <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-muted-foreground">
         <Star className="h-3.5 w-3.5" /> Achievement · cosmetic

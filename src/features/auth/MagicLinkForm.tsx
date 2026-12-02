@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
+import { setPostAuthRedirect } from "@/features/auth/postAuthRedirect";
 import { authCallbackUrl, config } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
@@ -13,10 +14,12 @@ export function MagicLinkForm({
   showDisplayName = true,
   submitLabel = "Send magic link",
   compact = false,
+  postAuthRedirect,
 }: {
   showDisplayName?: boolean;
   submitLabel?: string;
   compact?: boolean;
+  postAuthRedirect?: string;
 }) {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -42,6 +45,7 @@ export function MagicLinkForm({
 
     setSubmitting(true);
     try {
+      if (postAuthRedirect) setPostAuthRedirect(postAuthRedirect);
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: trimmed,
         options: {

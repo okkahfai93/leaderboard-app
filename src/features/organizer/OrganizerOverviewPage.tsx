@@ -28,8 +28,8 @@ import { useAdventureMode } from "@/lib/useAdventureMode";
 
 const quickLinks = [
   { to: "/organizer/season", label: "Season setup", icon: Settings2, body: "Dates, community identity, and display default." },
-  { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish the pilot events and choose types." },
-  { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 30% default share." },
+  { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish roughly one event per week for the 12-week season." },
+  { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 40% default share." },
   { to: "/organizer/close", label: "Close season", icon: DoorOpen, body: "Freeze standings and write final records." },
 ];
 
@@ -54,7 +54,7 @@ export function OrganizerOverviewPage() {
         description={
           season
             ? `${season.label} · ${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-            : "No season yet. Create the pilot season to begin."
+            : "No season yet. Create the 12-week season to begin."
         }
         actions={
           season && (
@@ -72,7 +72,7 @@ export function OrganizerOverviewPage() {
 
       {!season ? (
         <EmptyState
-          title="Create the pilot season"
+          title="Create the season"
           description="A season holds the events and final standings. The seed normally creates one automatically."
           action={
             <Button asChild variant="gold">
@@ -94,7 +94,7 @@ export function OrganizerOverviewPage() {
               <Card>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">Pilot checklist</CardTitle>
+                    <CardTitle className="text-base">Season checklist</CardTitle>
                     <Badge variant={season.status === "active" ? "success" : "muted"}>
                       {season.status === "active" ? "Active" : "Completed"}
                     </Badge>
@@ -102,7 +102,7 @@ export function OrganizerOverviewPage() {
                 </CardHeader>
                 <CardContent className="space-y-2">
                   <ChecklistItem done={Boolean(settings?.slug)} label="Community identity and join slug" to="/organizer/season" />
-                  <ChecklistItem done={(events?.length ?? 0) >= 2} label="At least two published events" to="/organizer/events" />
+                  <ChecklistItem done={(events?.length ?? 0) >= 6} label="Events published across the 12-week season" to="/organizer/events" />
                   <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label="All events completed" to="/organizer/events" />
                   <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to="/leaderboard" />
                   <ChecklistItem
@@ -127,11 +127,11 @@ export function OrganizerOverviewPage() {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{event.title}</p>
                           <p className="text-[11px] text-muted-foreground">
-                            {event.event_type.name} · {formatDate(event.starts_at)} · {event.status}
+                            {event.event_type?.name ?? "General"} · {formatDate(event.starts_at)} · {event.status}
                           </p>
                         </div>
                         <Button asChild size="sm" variant="outline">
-                          <Link to={`/organizer/attendance/${event.id}`}>Roster</Link>
+                          <Link to={`/organizer/participants/${event.id}`}>Participants</Link>
                         </Button>
                       </div>
                     ))

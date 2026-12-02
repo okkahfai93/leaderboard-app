@@ -1,10 +1,10 @@
 # Community Quest
 
-A one-group, one-week pilot that tests whether visible character growth increases participation beyond a points-only leaderboard. The complete loop is:
+A 12-week community season that tests whether visible character growth increases participation beyond a points-only leaderboard. The complete loop is:
 
-**Join → RSVP → attend → earn points → grow stats/level → see a character → retire it into a card.**
+**Join → earn base points → grow stats/level → receive optional titles → retire into a card.**
 
-The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796120241516-community-quest-mvp.md`. The full documentation map is in `docs/README.md`; product scope and requirements are in `docs/PRD.md`.
+The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796217844735-event-join-participation-plan.md`. The full documentation map is in `docs/README.md`; product scope and requirements are in `docs/PRD.md`.
 
 ## Stack
 
@@ -45,22 +45,16 @@ VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
 
 Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the two public variables above.
 
-### Seeded organizer
+### Organizer role
 
-`supabase/seed.sql` inserts `organizer@example.com` as `community_settings.organizer_email`. The profile bootstrap trigger promotes that email to `organizer` the first time it signs in with a magic link or Google. Change the value before a real pilot:
+Non-anonymous sign-ups (email magic link or Google) are `organizer` accounts. Name-only guest sessions are `member`. A guest is promoted to `organizer` after confirming an email or linking Google. Existing verified members are not retroactively promoted.
 
-```sql
-update public.community_settings
-set organizer_email = 'you@example.com'
-where id = true;
-```
-
-The currently linked pilot project is configured for the project owner's account. There is no role-management UI by design.
+`supabase/seed.sql` still sets `community_settings.organizer_email`, but it is now informational only; role assignment follows the anonymous/non-anonymous rule above.
 
 ### Magic links
 
 - Local email lands in Inbucket at http://localhost:54324.
-- Hosted projects use Supabase's built-in SMTP by default. It is rate-limited and sometimes spam-filtered; add custom SMTP (for example Resend) before the pilot if deliverability is a risk.
+- Hosted projects use Supabase's built-in SMTP by default. It is rate-limited and sometimes spam-filtered; add custom SMTP (for example Resend) before launch if deliverability is a risk.
 - Add every deployed origin to **Authentication → URL Configuration** (`site_url` and redirect allow list). The callback is `/auth/callback`.
 - This repo's local config allows `http://localhost:5173/**` and `http://127.0.0.1:5173/**`. Add the Cloudflare Worker URL before deploying.
 
@@ -105,40 +99,38 @@ It verifies award composition, stat rounding, caps, idempotency, self-award reje
 
 | Award | Points |
 | --- | ---: |
-| Attendance | +10 |
-| Volunteer | +15 |
-| Judge | +25 |
-| Organizer | +25 |
-| MVP | +15 |
-| Custom event title | 0–30 |
-| No-show | 0 (recorded, no subtraction) |
+| Joining an event | +10 |
+| Optional title | +1 to +3 |
+| Automatic cosmetic title | 0 |
 
 Rules enforced in the database:
 
-- One title per member per event.
-- Base + title ≤ 40 points per event.
-- Custom title bonus ≤ 30.
+- Each event awards the base 10 points once when a member joins.
+- A member may receive up to two titles per event, with a combined title cap of +6, so one event awards at most 16 points.
+- Each manual title assigns exactly one stat and converts at 25%, so 1/2/3 title points add 0.25/0.50/0.75 to that stat.
+- Auto titles remain 0 points and add no stats.
 - Organizers cannot assign a bonus title to themselves.
-- Attendance is idempotent through `dedupe_key`.
+- RSVP is informational only and never changes points.
+- Joining is idempotent through `dedupe_key`; a revoked participation is not revived by joining again.
 - Revocation updates the ledger row and recomputes the character from active rows.
 
-Stat growth uses the event-type profile:
+Stat growth uses the event-type profile, or an even all-round split for a General event:
 
 ```text
 primary_share = 100 - secondary_share
 stat_delta    = points × 0.25 × share / 100
 ```
 
-Default secondary share is 30%. Values are stored as `numeric(10,2)` and recomputed from the ledger.
+Default secondary share is 40%, so a typed 10-point event allocates 6 points to the primary and 4 to the secondary (+1.50 / +1.00 after 25% conversion). A General event splits 10 points into 0.63 per stat. Values are stored as `numeric(10,2)` and recomputed from the ledger.
 
-Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 175`. Only Novice and Apprentice are visible stages in the MVP.
+Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 95, L9 110, L10 120`. Stages are Novice, Apprentice, Adept, Veteran, Champion, and Awakened. Awakened requires Level 10, 34 displayed total stats, and 12 joined events.
 
 ## Characters and Adventure Mode
 
 - Standard Mode is the default for new members and the community default. Existing profiles keep their current `adventure_mode` value.
 - Gating is **viewer-centric**: a Standard viewer does not see stats, levels, stages, titles, achievements, or avatars for any member, including Adventure Mode members.
-- Stats, level, and stage are seasonal and derive from positive active awards.
-- A character retires at season close into an immutable snapshot. The account keeps titles and the retired card.
+- Stats, level, and stage are seasonal and derive from positive active awards. Every character starts at 1 in each stat (4 total baseline).
+- A character retires at season close into an immutable snapshot. The account keeps titles and the retired card. Retired characters and snapshots keep the baseline they retired with.
 - Adventure Mode is a **member-level display toggle**. It changes rendered surfaces only. Points, stats, levels, awards, and retirement compute for everyone.
 - In Standard Mode the leaderboard is a flat rank/name/points list, and the season artifact shows only points, rank, and events. Adventure Mode shows the full leaderboard and Character Card.
 - The member-level toggle is stored in `profiles.adventure_mode`; `set_adventure_mode` never touches progression tables.
@@ -150,29 +142,33 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 - Members insert/update RSVPs only through `rsvp_event`.
 - All scoring writes go through `SECURITY DEFINER` RPCs:
   - `ensure_profile`, `ensure_character`
-  - `rsvp_event`, `award_attendance`, `mark_attendance`
+  - `join_event`, `rsvp_event`, `award_attendance`, `mark_attendance`
+  - `assign_event_title`, `create_event_title`
   - `revoke_award`, `close_season`
-  - `set_adventure_mode`, `create_event_title`
+  - `character_progression`, `character_attended_events`
+  - `set_adventure_mode`
+- `public_event_preview` is a security-definer read granted to anonymous visitors. It exposes event details and counts only, never attendee names, emails, or award ids.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
 - Organizers manage seasons, events, event types, and community settings through RLS-restricted writes.
 - Privileged helpers live in the `private` schema.
-- `audit_logs` records awards, revocations, season close, title creation, attendance changes, and profile bootstrap.
+- `audit_logs` records joins, revocations, season close, title creation, participation changes, and profile bootstrap.
 
 ## Routes
 
 | Route | Purpose |
 | --- | --- |
 | `/join/:slug` | Public join page: name-only guest join or magic-link request |
+| `/e/:eventId` | Public event landing: event details, join, and QR sharing |
 | `/login`, `/auth/callback` | Magic-link sign-in and callback |
 | `/leaderboard` | Ranked standings; flat rank/name/points list in Standard Mode |
-| `/events`, `/events/:id` | Schedule and RSVP |
+| `/events`, `/events/:id` | Schedule, event detail, and joining |
 | `/me` | Own profile or character, toggle, award history |
 | `/profile/:id` | Member profile or character card |
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Community identity and season window |
-| `/organizer/events` | Event CRUD and type selection |
+| `/organizer/events` | Event CRUD, quick events, and type selection |
 | `/organizer/mappings` | Per-event-type stat mappings (Adventure Mode only) |
-| `/organizer/attendance/:eventId` | Roster, awards, custom titles, revocation |
+| `/organizer/participants/:eventId` | Participants, titles, revoke/restore |
 | `/organizer/close` | Preview and close season |
 
 ## Deploying to Cloudflare Workers
@@ -188,7 +184,7 @@ Levels use the pilot thresholds `L2 10, L3 25, L4 45, L5 70, L6 100, L7 135, L8 
 
 ## Out of scope for this MVP
 
-No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, permanent event URLs, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
+No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, feedback, announcements, waitlists, plus-ones, reminders, personal QR codes, projector mode, realtime standings, full badge catalog, new-season creation, multi-group support, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
 
 ## Project layout
 
@@ -200,13 +196,13 @@ src/
     auth/         magic link, guest join, callback, guards, bootstrap
     join/         public join page and QR
     leaderboard/  seasonal standings
-    events/       schedule, detail, RSVP
+    events/       schedule, detail, public event landing, share
     profile/      character sheet, cards, avatar, toggle
-    organizer/    season, events, mappings, attendance, close
+    organizer/    season, events, mappings, participants, close
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
 supabase/
   migrations/     schema, helpers, RPCs, RLS
-  seed.sql        pilot community, season, mappings, titles, events
+  seed.sql        community, 12-week season, mappings, titles, events
   tests/          pgTAP and integration SQL
 ```

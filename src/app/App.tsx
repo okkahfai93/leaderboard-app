@@ -10,6 +10,7 @@ import { JoinPage } from "@/features/join/JoinPage";
 import { LeaderboardPage } from "@/features/leaderboard/LeaderboardPage";
 import { EventsPage } from "@/features/events/EventsPage";
 import { EventDetailPage } from "@/features/events/EventDetailPage";
+import { PublicEventPage } from "@/features/events/PublicEventPage";
 import { MePage } from "@/features/profile/MePage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
 import { OrganizerLayout } from "@/features/organizer/OrganizerLayout";
@@ -17,9 +18,8 @@ import { OrganizerOverviewPage } from "@/features/organizer/OrganizerOverviewPag
 import { SeasonPage } from "@/features/organizer/SeasonPage";
 import { OrganizerEventsPage } from "@/features/organizer/OrganizerEventsPage";
 import { MappingsPage } from "@/features/organizer/MappingsPage";
-import { AttendancePage } from "@/features/organizer/AttendancePage";
+import { ParticipantsPage } from "@/features/organizer/ParticipantsPage";
 import { ClosePage } from "@/features/organizer/ClosePage";
-
 export function App() {
   if (!isSupabaseConfigured) {
     return (
@@ -32,6 +32,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/join/:slug" element={<JoinPage />} />
+      <Route path="/e/:eventId" element={<PublicEventPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/auth/callback" element={<CallbackPage />} />
 
@@ -96,7 +97,7 @@ export function App() {
               </RequireAdventureMode>
             }
           />
-          <Route path="attendance/:eventId" element={<AttendancePage />} />
+          <Route path="participants/:eventId" element={<ParticipantsPage />} />
           <Route path="close" element={<ClosePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />

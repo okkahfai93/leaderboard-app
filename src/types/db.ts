@@ -17,6 +17,7 @@ export interface StatProfile {
   primary?: StatCode;
   secondary?: StatCode | null;
   secondary_share?: number;
+  mode?: "all";
 }
 
 export interface Profile {
@@ -24,6 +25,7 @@ export interface Profile {
   display_name: string;
   role: AppRole;
   adventure_mode: boolean;
+  joined_as_guest: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -63,7 +65,7 @@ export interface EventType {
 export interface EventRow {
   id: string;
   season_id: string;
-  event_type_id: string;
+  event_type_id: string | null;
   title: string;
   description: string | null;
   location: string | null;
@@ -82,6 +84,7 @@ export interface Title {
   kind: TitleKind;
   bonus_points: number;
   stat_mode: TitleStatMode;
+  stat_code: StatCode | null;
   event_id: string | null;
   is_cosmetic: boolean;
   created_by: string | null;
@@ -175,6 +178,8 @@ export interface StageThreshold {
   min_level: number;
   min_stat: number | null;
   stat_count: number;
+  min_total_stat: number | null;
+  min_events: number;
   sort_order: number;
 }
 
@@ -195,6 +200,101 @@ export interface AwardAttendanceResult {
   title_award_id: string | null;
   auto_titles_added: number;
   level_up: boolean;
+}
+
+export interface JoinEventResult {
+  already_joined: boolean;
+  revoked: boolean;
+  revoked_reason: string | null;
+  points: number;
+  level_up: boolean;
+  award_id: string;
+  participant: EventParticipant;
+  character: Character;
+}
+
+export interface EventTitleAssignment {
+  character: Character;
+  participant: EventParticipant | null;
+  titles: Array<{
+    id: string;
+    name: string;
+    points: number;
+    stat_code: StatCode | null;
+    award_id: string;
+  }>;
+  level_up: boolean;
+}
+
+export interface ProgressionStageRequirement {
+  stage: string;
+  min_level: number;
+  min_total_stat: number | null;
+  min_events: number;
+  met: boolean;
+}
+
+export interface CharacterProgression {
+  character: Character;
+  points: {
+    base: number;
+    titles: number;
+    total: number;
+  };
+  stats: {
+    growth: Partial<StatTotals>;
+    baseline: StatTotals;
+    displayed: StatTotals;
+  };
+  attended_events: number;
+  level: number;
+  next_level_threshold: number | null;
+  stage: string;
+  stage_requirements: ProgressionStageRequirement[];
+  unmet_stages: string[];
+  constants: {
+    base_points: number;
+    title_points_min: number;
+    title_points_max: number;
+    titles_per_event_max: number;
+    title_points_per_event_max: number;
+    conversion_rate: number;
+    baseline_stat: number;
+  };
+}
+
+export interface PublicEventPreview {
+  id: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  starts_at: string;
+  ends_at: string;
+  status: EventStatus;
+  event_type: {
+    id: string;
+    name: string;
+    primary_stat: StatCode;
+    secondary_stat: StatCode | null;
+    secondary_share: number;
+  } | null;
+  season_status: SeasonStatus;
+  community: {
+    name: string;
+    slug: string;
+  };
+  going_count: number;
+  joined_count: number;
+  joinable: boolean;
+  viewer: {
+    rsvp_status: RsvpStatus | null;
+    attendance_status: AttendanceStatus | null;
+    attendance_award: {
+      points: number;
+      revoked_at: string | null;
+      revoked_reason: string | null;
+    } | null;
+  } | null;
 }
 
 export interface CloseSeasonResult {
@@ -258,8 +358,26 @@ export type Database = {
         Returns: number;
       };
       create_event_title: {
-        Args: { p_event_id: string; p_name: string; p_bonus_points: number };
+        Args: {
+          p_event_id: string;
+          p_name: string;
+          p_bonus_points: number;
+          p_stat_code: StatCode;
+        };
         Returns: Title;
+      };
+      join_event: { Args: { p_event_id: string }; Returns: JoinEventResult };
+      public_event_preview: {
+        Args: { p_event_id: string };
+        Returns: PublicEventPreview | null;
+      };
+      assign_event_title: {
+        Args: { p_event_id: string; p_profile_id: string; p_title_id: string };
+        Returns: EventTitleAssignment;
+      };
+      character_progression: {
+        Args: { p_character_id: string };
+        Returns: CharacterProgression;
       };
     };
     Enums: {

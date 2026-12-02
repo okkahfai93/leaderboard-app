@@ -35,9 +35,9 @@ export function EventsPage() {
         description={
           adventure
             ? season
-              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. RSVP does not award points; attendance does.`
+              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. Joining an event awards 10 points immediately; RSVP is only a headcount.`
               : "The organizer has not published a season yet."
-            : "RSVP to events and earn points by attending."
+            : "Join an event to earn points. RSVP is only a headcount."
         }
         actions={
           profile?.role === "organizer" ? (
@@ -70,7 +70,7 @@ export function EventsPage() {
           description={
             adventure
               ? season
-                ? "The organizer can add the pilot events from the organizer dashboard."
+                ? "The organizer can add the season's weekly events from the organizer dashboard."
                 : "Publish a season before adding events."
               : "The organizer can add events from the organizer dashboard."
           }

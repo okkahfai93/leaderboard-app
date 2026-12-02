@@ -98,16 +98,16 @@ export function JoinPage() {
           </h1>
           <p className="max-w-md text-muted-foreground">
             {adventure
-              ? "A one-week community season starts you at Level 1. Attend events, earn capped points, and watch a character take shape. Adventure Mode is a display choice, never a scoring advantage."
-              : "Join the community, RSVP to events, earn points, and climb the leaderboard. Adventure Mode is optional and never changes scoring."}
+              ? "A 12-week community season starts you at Level 1. Join events, earn points, and watch a character take shape. Adventure Mode is a display choice, never a scoring advantage."
+              : "Join the community, join events, earn points, and climb the leaderboard. Adventure Mode is optional and never changes scoring."}
           </p>
         </div>
         <div className="grid max-w-md gap-3 sm:grid-cols-2">
           <div className="surface-muted flex gap-3 p-3.5">
             <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <div>
-              <p className="text-sm font-semibold">RSVP to the season</p>
-              <p className="text-xs text-muted-foreground">Two or three events. No waitlists or plus-ones.</p>
+              <p className="text-sm font-semibold">Join the season</p>
+              <p className="text-xs text-muted-foreground">About one event a week for 12 weeks. No waitlists or plus-ones.</p>
             </div>
           </div>
           <div className="surface-muted flex gap-3 p-3.5">

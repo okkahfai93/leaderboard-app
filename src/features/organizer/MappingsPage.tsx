@@ -22,7 +22,7 @@ export function MappingsPage() {
       <PageHeader
         eyebrow="Stat profiles"
         title="Event-type mappings"
-        description="A primary stat is required. The secondary is optional and defaults to a 30% share. Role titles use their own profile, not the event profile."
+        description="A primary stat is required. The secondary is optional and defaults to a 40% share. Titles each assign exactly one stat and convert at 25%."
       />
 
       <Card className="border-amber-300/15 bg-amber-400/[0.03]">
@@ -33,9 +33,9 @@ export function MappingsPage() {
               <span className="font-mono text-foreground">stat_delta = points × 0.25 × (share / 100)</span>
             </p>
             <p>
-              With the default 30% secondary share, 10 points gives{" "}
-              <span className="text-foreground">+1.75 primary</span> and{" "}
-              <span className="text-foreground">+0.75 secondary</span>.
+              With the default 40% secondary share, 10 points gives{" "}
+              <span className="text-foreground">+1.50 primary</span> and{" "}
+              <span className="text-foreground">+1.00 secondary</span>.
             </p>
             <p>Event type is a fallback, not a straitjacket. Pick the type that best fits the activity.</p>
           </div>
@@ -53,12 +53,13 @@ export function MappingsPage() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Role title profiles</CardTitle>
+          <CardTitle className="text-base">Title stat mapping</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-3">
-          <RoleProfile label="Volunteer" primary="cha" secondary="int" bonus={15} />
-          <RoleProfile label="Judge" primary="int" secondary="cha" bonus={25} />
-          <RoleProfile label="Organizer" primary="int" secondary="cha" bonus={25} />
+        <CardContent className="grid gap-2 sm:grid-cols-4">
+          <TitleProfile label="Volunteer" stat="cha" bonus={2} />
+          <TitleProfile label="Judge" stat="int" bonus={3} />
+          <TitleProfile label="Organizer" stat="int" bonus={3} />
+          <TitleProfile label="MVP" stat="cha" bonus={2} />
         </CardContent>
       </Card>
     </div>
@@ -202,29 +203,16 @@ function MappingRow({ type, onSaved }: { type: EventType; onSaved: () => void })
   );
 }
 
-function RoleProfile({
-  label,
-  primary,
-  secondary,
-  bonus,
-}: {
-  label: string;
-  primary: StatCode;
-  secondary: StatCode;
-  bonus: number;
-}) {
+function TitleProfile({ label, stat, bonus }: { label: string; stat: StatCode; bonus: number }) {
   return (
     <div className="surface-muted flex items-center justify-between gap-2 p-3">
       <div>
         <p className="text-sm font-medium">{label}</p>
         <p className="text-[11px] text-muted-foreground">
-          {STAT_META[primary].short} / {STAT_META[secondary].short} · +{bonus} points
+          {STAT_META[stat].short} · +{bonus} points
         </p>
       </div>
-      <div className="flex gap-1">
-        <StatChip stat={primary} />
-        <StatChip stat={secondary} />
-      </div>
+      <StatChip stat={stat} />
     </div>
   );
 }

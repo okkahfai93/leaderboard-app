@@ -5,6 +5,42 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Public event landing at `/e/:eventId` with QR/copy sharing and name, Google, or email join.
+- `join_event` RPC that awards the base 10 participation points immediately and idempotently, plus a safe anonymous `public_event_preview` read.
+- `assign_event_title`, `character_progression`, and stat-aware `create_event_title` RPCs.
+- Participant title management with remaining title slots and a visible +6 budget.
+- `profiles.joined_as_guest`, organizer-by-default non-anonymous accounts, and guest promotion after email confirmation or Google linking.
+- Quick event creation with title and date only; event type is now optional and defaults to General all-round stats.
+- 12-week seed season, ten-level curve, and the Awakened stage with a 12-event gate.
+- Progression breakdown panel backed by `character_progression`.
+- SQL coverage for join idempotency, title caps, baseline recompute, level/stage curves, guest promotion, public preview safety, and RLS.
+
+### Changed
+
+- Joining an event is now the point-earning action; RSVP is informational only.
+- Scoring is title-only: base 10 points plus up to two 1–3 point single-stat titles, capped at +6 and 16 points per event.
+- Event stat growth now splits 60/40 between primary and secondary; General events split evenly across all four stats.
+- Character stat baseline changed from 5 to 1.
+- Titles now use single-stat `stat_code` mappings instead of role/placement profiles.
+- Level and stage thresholds rebalanced for roughly 12 weekly events per season.
+- User-facing wording moved from attendance to Join, Joined, Participation, and Participants.
+- Standard Mode surfaces updated to include join actions while still hiding stats, titles, and avatars.
+
+### Removed
+
+- Attendance roster page and no-show UI.
+- Role, placement, achievement, and custom 0–30 point title bonuses.
+- The 40-point event cap and one-title-per-event rule.
+
+### Fixed
+
+- Profile refresh now reruns when the auth user’s `updated_at` or `is_anonymous` changes, so linked guests see organizer access without a manual reload.
+- Typeless General events no longer disappear from event lists.
+
 ## [0.2.0] - 2026-12-02
 
 ### Changed
@@ -42,3 +78,4 @@ First tagged release: the Community Quest pilot MVP.
 
 [0.1.0]: https://github.com/okkahfai93/leaderboard-app/releases/tag/v0.1.0
 [0.2.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.1.0...v0.2.0
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.2.0...HEAD

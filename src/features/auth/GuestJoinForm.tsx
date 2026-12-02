@@ -9,7 +9,13 @@ import { Spinner } from "@/components/States";
 import { config } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
-export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?: string }) {
+export function GuestJoinForm({
+  submitLabel = "Join as guest",
+  onAuthenticated,
+}: {
+  submitLabel?: string;
+  onAuthenticated?: () => void | Promise<void>;
+}) {
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +45,7 @@ export function GuestJoinForm({ submitLabel = "Join as guest" }: { submitLabel?:
         },
       });
       if (authError) throw authError;
+      if (onAuthenticated) await onAuthenticated();
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : "Could not create a guest profile.";
       setError(

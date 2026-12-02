@@ -66,7 +66,7 @@ export function ClosePage() {
     return (
       <EmptyState
         title="No season to close"
-        description="Create the pilot season first."
+        description="Create the season first."
         action={
           <Button asChild variant="gold">
             <Link to="/organizer/season">Season setup</Link>

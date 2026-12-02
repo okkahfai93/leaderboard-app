@@ -33,7 +33,7 @@ export function SeasonPage() {
   const [slug, setSlug] = useState("");
   const [adventureDefault, setAdventureDefault] = useState(false);
   const [label, setLabel] = useState("S1");
-  const [seasonName, setSeasonName] = useState("Pilot Season");
+  const [seasonName, setSeasonName] = useState("Season One");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [saving, setSaving] = useState(false);
@@ -55,7 +55,7 @@ export function SeasonPage() {
       setEndsAt(toLocalInput(season.ends_at));
     } else {
       const now = new Date();
-      const end = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      const end = new Date(now.getTime() + 12 * 7 * 24 * 60 * 60 * 1000);
       setStartsAt(toLocalInput(now.toISOString()));
       setEndsAt(toLocalInput(end.toISOString()));
     }
@@ -107,7 +107,7 @@ export function SeasonPage() {
       await updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault });
       await createSeason({
         label: label.trim() || "S1",
-        name: seasonName.trim() || "Pilot Season",
+        name: seasonName.trim() || "Season One",
         startsAt: fromLocalInput(startsAt),
         endsAt: fromLocalInput(endsAt),
       });
@@ -141,7 +141,7 @@ export function SeasonPage() {
           <AlertTitle>This season is retired</AlertTitle>
           <AlertDescription>
             Standings and cards are frozen. New-season creation is intentionally out of scope for
-            the pilot.
+            this release.
           </AlertDescription>
         </Alert>
       )}
@@ -222,7 +222,7 @@ export function SeasonPage() {
         </Button>
         {!season && (
           <Button variant="outline" onClick={() => void create()} disabled={creating}>
-            {creating ? "Creating" : "Create pilot season"}
+            {creating ? "Creating" : "Create 12-week season"}
           </Button>
         )}
         {season && (

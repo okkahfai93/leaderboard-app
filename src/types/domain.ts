@@ -21,7 +21,7 @@ export interface LeaderboardEntry {
 }
 
 export interface EventWithType extends EventRow {
-  event_type: EventType;
+  event_type: EventType | null;
   participation: EventParticipant | null;
 }
 
@@ -33,8 +33,13 @@ export interface AttendeeRow {
 
 export interface EventDetail {
   event: EventRow;
-  event_type: EventType;
+  event_type: EventType | null;
   participation: EventParticipant | null;
+  attendance_award: {
+    points: number;
+    revoked_at: string | null;
+    revoked_reason: string | null;
+  } | null;
   attendees: AttendeeRow[];
   titles: Title[];
 }

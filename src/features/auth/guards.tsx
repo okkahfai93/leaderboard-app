@@ -30,7 +30,7 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
     return (
       <EmptyState
         title="Organizer access only"
-        description="This area is limited to the pilot organizer account. Ask the organizer to update the seeded organizer email if this is unexpected."
+        description="New email and Google accounts are organizers. Name-only guests can link an email or Google account to become an organizer."
         action={
           <Button asChild variant="outline">
             <Link to="/leaderboard">Back to the leaderboard</Link>

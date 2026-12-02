@@ -8,9 +8,11 @@ import {
   MapPin,
   Pencil,
   Users,
+  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
+import { EventShare } from "@/features/events/EventShare";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
 import { StatChip } from "@/components/StatChip";
 import { Badge } from "@/components/ui/badge";
@@ -40,6 +42,8 @@ import { formatRange } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { EventRow } from "@/types/db";
 
+const GENERAL_VALUE = "general";
+
 function toLocalInput(value: string | Date): string {
   const date = new Date(value);
   const offset = date.getTimezoneOffset();
@@ -54,6 +58,19 @@ function defaultWindow(): { start: string; end: string } {
   return { start: toLocalInput(start), end: toLocalInput(end) };
 }
 
+function defaultQuickDate(): string {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
+}
+
+function quickWindow(dateValue: string): { start: string; end: string } {
+  const start = new Date(`${dateValue}T18:00:00`);
+  const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
+  return { start: start.toISOString(), end: end.toISOString() };
+}
+
 export function OrganizerEventsPage() {
   const adventure = useAdventureMode();
   const { data: currentSeason, isLoading: seasonLoading } = useCurrentSeason();
@@ -63,6 +80,7 @@ export function OrganizerEventsPage() {
   const { data: types } = useEventTypes();
   const initialWindow = useMemo(defaultWindow, []);
   const [createOpen, setCreateOpen] = useState(false);
+  const [quickOpen, setQuickOpen] = useState(false);
   const [editing, setEditing] = useState<EventRow | null>(null);
 
   if (seasonLoading) return <FullPageSpinner label="Loading events" />;
@@ -71,7 +89,7 @@ export function OrganizerEventsPage() {
     return (
       <EmptyState
         title="No active season"
-        description="Create or restore the pilot season before publishing events."
+        description="Create or restore the season before publishing events."
         action={
           <Button asChild variant="gold">
             <Link to="/organizer/season">Season setup</Link>
@@ -86,15 +104,16 @@ export function OrganizerEventsPage() {
       <PageHeader
         eyebrow={`${season.label} · ${season.name}`}
         title="Events"
-        description={
-          adventure
-            ? "2–3 events are enough for the pilot. Choose the event type that best describes the stat profile, then record attendance after the event."
-            : "2–3 events are enough for the pilot. Choose the event type that best describes the activity, then record attendance after the event."
-        }
+        description="A 12-week season works best with roughly one event per week. Choose a type for a stat profile, or leave it General for all-round stats."
         actions={
-          <Button variant="gold" onClick={() => setCreateOpen(true)} disabled={season.status !== "active"}>
-            <CalendarPlus className="h-4 w-4" /> New event
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setQuickOpen(true)} disabled={season.status !== "active"}>
+              <Zap className="h-4 w-4" /> Quick event
+            </Button>
+            <Button variant="gold" onClick={() => setCreateOpen(true)} disabled={season.status !== "active"}>
+              <CalendarPlus className="h-4 w-4" /> New event
+            </Button>
+          </div>
         }
       />
 
@@ -104,10 +123,10 @@ export function OrganizerEventsPage() {
       {events && events.length === 0 && (
         <EmptyState
           title="No events yet"
-          description="Add the opening social and one or two more events to give the season shape."
+          description="Quickly add a title and date, then fill in details later. Aim for one event per week across the 12-week season."
           action={
-            <Button variant="gold" onClick={() => setCreateOpen(true)}>
-              <CalendarPlus className="h-4 w-4" /> Create the first event
+            <Button variant="gold" onClick={() => setQuickOpen(true)}>
+              <Zap className="h-4 w-4" /> Create a quick event
             </Button>
           }
           icon={<CalendarRange className="h-6 w-6" />}
@@ -121,7 +140,7 @@ export function OrganizerEventsPage() {
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{event.event_type.name}</Badge>
+                    <Badge variant="outline">{event.event_type?.name ?? "General"}</Badge>
                     <Badge variant={event.status === "completed" ? "muted" : "success"}>
                       {event.status === "completed" ? "Completed" : "Published"}
                     </Badge>
@@ -139,17 +158,24 @@ export function OrganizerEventsPage() {
                   </p>
                   {adventure && (
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      <StatChip stat={event.event_type.primary_stat} showName />
-                      {event.event_type.secondary_stat && (
-                        <StatChip stat={event.event_type.secondary_stat} showName />
+                      {event.event_type ? (
+                        <>
+                          <StatChip stat={event.event_type.primary_stat} showName />
+                          {event.event_type.secondary_stat && (
+                            <StatChip stat={event.event_type.secondary_stat} showName />
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">General · all-round stats</span>
                       )}
                     </div>
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
+                  <EventShare eventId={event.id} title={event.title} />
                   <Button asChild size="sm" variant="outline">
-                    <Link to={`/organizer/attendance/${event.id}`}>
-                      <Users className="h-3.5 w-3.5" /> Attendance
+                    <Link to={`/organizer/participants/${event.id}`}>
+                      <Users className="h-3.5 w-3.5" /> Participants
                     </Link>
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditing(event)}>
@@ -162,24 +188,32 @@ export function OrganizerEventsPage() {
         </div>
       )}
 
+      <QuickEventDialog
+        open={quickOpen}
+        onOpenChange={setQuickOpen}
+        seasonId={season.id}
+        onCreated={async () => {
+          await mutate();
+          setQuickOpen(false);
+        }}
+      />
+
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Create an event</DialogTitle>
             <DialogDescription>
-              {adventure
-                ? "The event type sets the stat profile. The base award is always 10 points."
-                : "The event type describes the activity. The base award is always 10 points."}
+              A type sets the stat profile. Leave it General for all-round stats. The base award is
+              always 10 points.
             </DialogDescription>
           </DialogHeader>
           <EventForm
-            seasonId={season.id}
             types={types ?? []}
             initial={{
               title: "",
               description: "",
               location: "",
-              eventTypeId: types?.[0]?.id ?? "",
+              eventTypeId: GENERAL_VALUE,
               start: initialWindow.start,
               end: initialWindow.end,
             }}
@@ -187,7 +221,7 @@ export function OrganizerEventsPage() {
             onSubmit={async (values) => {
               await createEvent({
                 seasonId: season.id,
-                eventTypeId: values.eventTypeId,
+                eventTypeId: values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId,
                 title: values.title,
                 description: values.description,
                 location: values.location,
@@ -207,20 +241,18 @@ export function OrganizerEventsPage() {
           <DialogHeader>
             <DialogTitle>Edit event</DialogTitle>
             <DialogDescription>
-              {adventure
-                ? "Changing the type changes future attendance awards. Existing awards keep the profile they were recorded with until corrected."
-                : "Changing the type changes future attendance awards. Existing awards keep their recorded values until corrected."}
+              Changing the type changes future joins. Existing awards keep the profile they were
+              recorded with until corrected.
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <EventForm
-              seasonId={season.id}
               types={types ?? []}
               initial={{
                 title: editing.title,
                 description: editing.description ?? "",
                 location: editing.location ?? "",
-                eventTypeId: editing.event_type_id,
+                eventTypeId: editing.event_type_id ?? GENERAL_VALUE,
                 start: toLocalInput(editing.starts_at),
                 end: toLocalInput(editing.ends_at),
                 status: editing.status,
@@ -231,7 +263,7 @@ export function OrganizerEventsPage() {
                   title: values.title,
                   description: values.description || null,
                   location: values.location || null,
-                  eventTypeId: values.eventTypeId,
+                  eventTypeId: values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId,
                   startsAt: new Date(values.start).toISOString(),
                   endsAt: new Date(values.end).toISOString(),
                   status: values.status,
@@ -245,6 +277,92 @@ export function OrganizerEventsPage() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+function QuickEventDialog({
+  open,
+  onOpenChange,
+  seasonId,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  seasonId: string;
+  onCreated: () => Promise<void>;
+}) {
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(defaultQuickDate);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit() {
+    setError(null);
+    if (!title.trim()) return setError("Give the event a title.");
+    if (!date) return setError("Choose a date.");
+    setSaving(true);
+    try {
+      const window = quickWindow(date);
+      await createEvent({
+        seasonId,
+        eventTypeId: null,
+        title: title.trim(),
+        startsAt: window.start,
+        endsAt: window.end,
+      });
+      await onCreated();
+      setTitle("");
+      toast.success("Quick event created", {
+        description: "Starts at 6:00 PM for 3 hours. Add a type or edit details later.",
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not create the event.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Zap className="h-4 w-4 text-amber-300" /> Quick event
+          </DialogTitle>
+          <DialogDescription>
+            Title and date are all you need. Starts at 6:00 PM for 3 hours; add a type or edit
+            details later.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="quick-title">Title</Label>
+            <Input
+              id="quick-title"
+              value={title}
+              maxLength={100}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Weeknight meetup"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="quick-date">Date</Label>
+            <Input
+              id="quick-date"
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </div>
+          {error && <p className="text-sm text-red-300">{error}</p>}
+        </div>
+        <DialogFooter>
+          <Button variant="gold" onClick={() => void submit()} disabled={saving}>
+            <CheckCircle2 className="h-4 w-4" /> {saving ? "Creating" : "Create quick event"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -264,7 +382,7 @@ function EventForm({
   submitLabel,
   onSubmit,
 }: {
-  seasonId: string;
+  seasonId?: string;
   types: Array<{ id: string; name: string; primary_stat: string; secondary_stat: string | null }>;
   initial: Omit<EventFormValues, "status"> & { status?: "published" | "completed" };
   submitLabel: string;
@@ -282,7 +400,6 @@ function EventForm({
     event.preventDefault();
     setError(null);
     if (!values.title.trim()) return setError("Give the event a title.");
-    if (!values.eventTypeId) return setError("Choose an event type.");
     if (new Date(values.end) <= new Date(values.start)) return setError("The end time must be after the start.");
     setSaving(true);
     try {
@@ -310,9 +427,10 @@ function EventForm({
         <Label>Event type</Label>
         <Select value={values.eventTypeId} onValueChange={(value) => setValues({ ...values, eventTypeId: value })}>
           <SelectTrigger>
-            <SelectValue placeholder="Choose a type" />
+            <SelectValue placeholder="General · all-round stats" />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value={GENERAL_VALUE}>General · all-round stats</SelectItem>
             {types.map((type) => (
               <SelectItem key={type.id} value={type.id}>
                 {adventure

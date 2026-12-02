@@ -16,14 +16,16 @@ import {
   invalidateAll,
   updateProfile,
   useCharacterBundle,
+  useCharacterProgression,
   useCurrentSeason,
   useHistory,
   useLeaderboard,
   useSeasons,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { stageLabel } from "@/lib/scoring";
+import { STAT_KEYS, stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import type { CharacterProgression } from "@/types/db";
 
 export function MePage() {
   const { profile, session, refreshProfile } = useAuth();
@@ -35,6 +37,7 @@ export function MePage() {
   const { data: leaderboard } = useLeaderboard(season?.id);
   const rank = leaderboard?.find((entry) => entry.profile.id === profile?.id)?.rank ?? null;
   const { data: history } = useHistory(bundle?.character?.id);
+  const { data: progression } = useCharacterProgression(bundle?.character?.id);
 
   if (!profile || !session) return <FullPageSpinner label="Loading your profile" />;
   if (isLoading) return <FullPageSpinner label="Loading your profile" />;
@@ -61,7 +64,7 @@ export function MePage() {
         description={
           adventure
             ? "This is your seasonal record. The account keeps titles and the retired card; stats and level reset next season."
-            : "Your points, rank, attended events, and award history."
+            : "Your points, rank, joined events, and award history."
         }
         actions={
           <Button asChild variant="outline">
@@ -79,8 +82,8 @@ export function MePage() {
           title={adventure ? "Your character has not been created" : "No record yet"}
           description={
             adventure
-              ? "Visit the events page or ask the organizer to record attendance. A Level 1 character is created lazily."
-              : "Attend an event or ask the organizer to record attendance to start earning points."
+              ? "Visit the events page and join an event. A Level 1 character is created lazily."
+              : "Join an event to start earning points."
           }
           action={
             <Button asChild variant="gold">
@@ -101,6 +104,8 @@ export function MePage() {
             attendedEvents={bundle.attendedEvents}
           />
 
+          {adventure && progression && <ProgressionBreakdown progression={progression} />}
+
           <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
             <Card>
               <CardHeader className="pb-3">
@@ -111,7 +116,7 @@ export function MePage() {
               <CardContent>
                 {!history || history.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No awards yet. Attendance will appear here with the event and the organizer who
+                    No awards yet. Joining an event will appear here with the event and the organizer who
                     recorded it.
                   </p>
                 ) : (
@@ -137,7 +142,7 @@ export function MePage() {
                             <p className={award.revoked_at ? "text-sm font-medium line-through opacity-60" : "text-sm font-medium"}>
                               {adventure
                                 ? `${award.event_title ?? (award.source === "auto" ? "Achievement" : "Season award")}${award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}`
-                                : (award.event_title ?? (award.source === "attendance" ? "Attendance" : "Points award"))}
+                                : (award.event_title ?? (award.source === "attendance" ? "Participation" : "Points award"))}
                             </p>
                             {award.revoked_at && <Badge variant="destructive">Revoked</Badge>}
                           </div>
@@ -168,11 +173,67 @@ export function MePage() {
                 display setting only; every member earns the same points.
               </p>
             ) : (
-              <p>Points come from recorded attendance. Adventure Mode only changes presentation, never points or rank.</p>
+              <p>Points come from joining events. Adventure Mode only changes presentation, never points or rank.</p>
             )}
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+function ProgressionBreakdown({ progression }: { progression: CharacterProgression }) {
+  const { points, stats, attended_events: attended, stage, next_level_threshold: next } = progression;
+  const unmet = progression.unmet_stages;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Sparkles className="h-4 w-4 text-amber-300" /> How this adds up
+          </CardTitle>
+          <Badge variant="muted">{stageLabel(stage)}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <BreakdownMetric label="Base points" value={points.base} />
+          <BreakdownMetric label="Title points" value={points.titles} />
+          <BreakdownMetric label="Total points" value={points.total} />
+          <BreakdownMetric label="Events" value={attended} />
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {STAT_KEYS.map((stat) => (
+            <div key={stat} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm">
+              <span className="text-muted-foreground">{stat.toUpperCase()}</span>
+              <span className="font-mono text-amber-200">
+                {Number(stats.displayed[stat] ?? 0).toFixed(2)}
+                <span className="ml-1 text-[11px] text-muted-foreground">
+                  ({Number(stats.baseline[stat] ?? 1).toFixed(0)} base +{Number(stats.growth[stat] ?? 0).toFixed(2)})
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {next === null
+            ? "Top of the season curve."
+            : `${Math.max(0, next - points.total)} points to the next level.`}{" "}
+          {unmet.length > 0
+            ? `Unmet stages: ${unmet.map(stageLabel).join(", ")}.`
+            : "All stage requirements are met."}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BreakdownMetric({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="surface-muted p-3">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="mt-1 font-display text-lg font-semibold">{value}</p>
     </div>
   );
 }

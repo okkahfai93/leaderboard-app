@@ -24,7 +24,7 @@ export function LoginPage() {
       <div className="hidden space-y-8 lg:block">
         <Logo />
         <div className="space-y-4">
-          <p className="eyebrow">One week · one community · one character</p>
+          <p className="eyebrow">Twelve weeks · one community · one character</p>
           <h1 className="text-balance font-display text-4xl font-semibold leading-tight tracking-wide">
             Show up. Grow your character. <span className="gradient-text">Leave with a story.</span>
           </h1>
@@ -36,7 +36,7 @@ export function LoginPage() {
         <div className="grid max-w-md gap-3">
           {[
             ["Seasonal and fair", "Points and levels reset with the new season. Nothing carries a competitive advantage."],
-            ["Role titles matter", "Volunteer, judge, organizer, and MVP awards add a capped bonus and visible recognition."],
+            ["Titles are optional", "Organizers can add up to two 1–3 point titles per event, each boosting one stat."],
             ["Your choice of display", "Adventure Mode shows stats and a growing avatar. Standard Mode keeps the same race."],
           ].map(([title, body]) => (
             <div key={title} className="surface-muted flex gap-3 p-3.5">

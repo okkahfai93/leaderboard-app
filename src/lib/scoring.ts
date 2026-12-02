@@ -36,38 +36,58 @@ export const STAT_META: Record<
   },
 };
 
-export const DEFAULT_STAT_VALUE = 5;
+export const DEFAULT_STAT_VALUE = 1;
 export const BASE_ATTENDANCE_POINTS = 10;
-export const EVENT_POINT_CAP = 40;
-export const TITLE_POINT_CAP = 30;
+export const EVENT_POINT_CAP = 16;
+export const TITLE_POINT_MIN = 1;
+export const TITLE_POINT_MAX = 3;
+export const TITLES_PER_EVENT_MAX = 2;
+export const TITLE_POINTS_PER_EVENT_MAX = 6;
+export const TITLE_POINT_CAP = TITLE_POINTS_PER_EVENT_MAX;
 export const CONVERSION_RATE = 0.25;
-export const DEFAULT_SECONDARY_SHARE = 30;
+export const DEFAULT_SECONDARY_SHARE = 40;
+
+export const GENERAL_STAT_PROFILE: StatProfile = { mode: "all" };
 
 export const DEFAULT_LEVEL_THRESHOLDS: LevelThreshold[] = [
   { level: 1, min_points: 0 },
   { level: 2, min_points: 10 },
-  { level: 3, min_points: 25 },
-  { level: 4, min_points: 45 },
-  { level: 5, min_points: 70 },
-  { level: 6, min_points: 100 },
-  { level: 7, min_points: 135 },
-  { level: 8, min_points: 175 },
-  { level: 9, min_points: 220 },
-  { level: 10, min_points: 270 },
+  { level: 3, min_points: 20 },
+  { level: 4, min_points: 35 },
+  { level: 5, min_points: 50 },
+  { level: 6, min_points: 65 },
+  { level: 7, min_points: 80 },
+  { level: 8, min_points: 95 },
+  { level: 9, min_points: 110 },
+  { level: 10, min_points: 120 },
+];
+
+export const STAGE_THRESHOLDS: Array<{
+  stage: string;
+  minLevel: number;
+  minTotalStat: number | null;
+  minEvents: number;
+}> = [
+  { stage: "novice", minLevel: 1, minTotalStat: null, minEvents: 0 },
+  { stage: "apprentice", minLevel: 3, minTotalStat: null, minEvents: 0 },
+  { stage: "adept", minLevel: 5, minTotalStat: 16, minEvents: 0 },
+  { stage: "veteran", minLevel: 7, minTotalStat: 24, minEvents: 0 },
+  { stage: "champion", minLevel: 9, minTotalStat: 31, minEvents: 0 },
+  { stage: "awakened", minLevel: 10, minTotalStat: 34, minEvents: 12 },
 ];
 
 export const COMMON_TITLE_BONUSES: Record<string, number> = {
-  volunteer: 15,
-  judge: 25,
-  organizer: 25,
-  mvp: 15,
+  volunteer: 2,
+  judge: 3,
+  organizer: 3,
+  mvp: 2,
 };
 
-export const ROLE_PROFILES: Record<string, StatProfile> = {
-  volunteer: { primary: "cha", secondary: "int", secondary_share: 30 },
-  judge: { primary: "int", secondary: "cha", secondary_share: 30 },
-  organizer: { primary: "int", secondary: "cha", secondary_share: 30 },
-  mvp: { primary: "cha", secondary: "int", secondary_share: 30 },
+export const COMMON_TITLE_STATS: Record<string, StatCode> = {
+  volunteer: "cha",
+  judge: "int",
+  organizer: "int",
+  mvp: "cha",
 };
 
 export function statTotal(stats: Partial<StatTotals> | null | undefined, stat: StatCode): number {
@@ -93,7 +113,15 @@ export function computeStatDelta(
   points: number,
   profile: StatProfile | null | undefined,
 ): Partial<StatTotals> {
-  if (!profile?.primary || points <= 0) return {};
+  if (!profile || points <= 0) return {};
+
+  if (profile.mode === "all") {
+    const even = round2((points * CONVERSION_RATE) / STAT_KEYS.length);
+    if (even === 0) return {};
+    return { str: even, dex: even, int: even, cha: even };
+  }
+
+  if (!profile.primary) return {};
 
   const primary = profile.primary;
   let secondary: StatCode | null =
@@ -134,8 +162,20 @@ export function levelForPoints(
   return level;
 }
 
-export function stageForLevel(level: number): "novice" | "apprentice" {
-  return level >= 3 ? "apprentice" : "novice";
+export function stageFor(
+  level: number,
+  stats: Partial<StatTotals> | null | undefined,
+  attendedEvents: number,
+): string {
+  const total = STAT_KEYS.reduce((sum, stat) => sum + statTotal(stats, stat), 0);
+  let stage = "novice";
+  for (const threshold of STAGE_THRESHOLDS) {
+    const meetsLevel = level >= threshold.minLevel;
+    const meetsTotal = threshold.minTotalStat === null || total >= threshold.minTotalStat;
+    const meetsEvents = attendedEvents >= threshold.minEvents;
+    if (meetsLevel && meetsTotal && meetsEvents) stage = threshold.stage;
+  }
+  return stage;
 }
 
 export function stageLabel(stage: string | null | undefined): string {
@@ -186,6 +226,25 @@ export function levelProgress(
 
 export function canCombineAward(basePoints: number, titleBonus: number): boolean {
   return basePoints + titleBonus <= EVENT_POINT_CAP && titleBonus <= TITLE_POINT_CAP;
+}
+
+export function canAddTitle(
+  existingTitles: Array<{ bonus_points: number }>,
+  newTitle: { bonus_points: number },
+): boolean {
+  if (newTitle.bonus_points < TITLE_POINT_MIN || newTitle.bonus_points > TITLE_POINT_MAX) {
+    return false;
+  }
+  if (
+    existingTitles.some(
+      (title) => title.bonus_points < TITLE_POINT_MIN || title.bonus_points > TITLE_POINT_MAX,
+    )
+  ) {
+    return false;
+  }
+  if (existingTitles.length >= TITLES_PER_EVENT_MAX) return false;
+  const total = existingTitles.reduce((sum, title) => sum + title.bonus_points, newTitle.bonus_points);
+  return total <= TITLE_POINTS_PER_EVENT_MAX;
 }
 
 export function titleCarriesPoints(bonusPoints: number): boolean {

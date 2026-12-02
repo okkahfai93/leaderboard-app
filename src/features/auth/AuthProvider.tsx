@@ -70,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const userId = session?.user?.id;
+  const userUpdatedAt = session?.user?.updated_at;
+  const isAnonymous = session?.user?.is_anonymous;
 
   const loadProfile = useCallback(async () => {
     if (!userId) {
@@ -94,7 +96,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void loadProfile();
-  }, [loadProfile]);
+    // Reload when the auth user is updated (for example after linking an
+    // identity) even though the loader itself only needs the user id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, userUpdatedAt, isAnonymous]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
