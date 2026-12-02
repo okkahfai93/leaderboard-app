@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
 ### Added
 
 - Single-community model: one implicit community, one global seasonal leaderboard, and no group selection or group-scoped data.
@@ -53,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Profile refresh now reruns when the auth user’s `updated_at` or `is_anonymous` changes, so linked guests see organizer access without a manual reload.
 - Typeless General events no longer disappear from event lists.
+- Toast close button now sits inside the top-right corner instead of overlapping and clipping the toast edge.
 
 ## [0.2.0] - 2026-12-02
 
@@ -91,4 +94,5 @@ First tagged release: the Community Quest pilot MVP.
 
 [0.1.0]: https://github.com/okkahfai93/leaderboard-app/releases/tag/v0.1.0
 [0.2.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.1.0...v0.2.0
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.2.0...HEAD
+[0.3.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.2.0...v0.3.0
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.3.0...HEAD
