@@ -8,7 +8,7 @@ The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796
 
 ## Stack
 
-- React 18 + Vite + TypeScript
+- React 19 + Vite + TypeScript
 - Tailwind CSS + shadcn-style Radix primitives
 - SWR for data fetching and focus/interval revalidation
 - Supabase Postgres, Auth (email magic link plus name-only guest sessions), and RLS
