@@ -106,7 +106,7 @@ export function ParticipantsPage() {
         {attendees.length === 0 && (
           <EmptyState
             title="No participants yet"
-            description="Share the event link or QR so people can join. Joining awards points immediately."
+            description="Share the RSVP link before the event and the join link once it starts. Joining awards points immediately."
             icon={<Users className="h-6 w-6" />}
           />
         )}

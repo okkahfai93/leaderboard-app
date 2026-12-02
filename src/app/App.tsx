@@ -33,6 +33,7 @@ export function App() {
     <Routes>
       <Route path="/join/:slug" element={<JoinPage />} />
       <Route path="/e/:eventId" element={<PublicEventPage />} />
+      <Route path="/e/:eventId/:mode" element={<PublicEventPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/auth/callback" element={<CallbackPage />} />
 

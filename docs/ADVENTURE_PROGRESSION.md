@@ -7,7 +7,7 @@
 | Version | 1.1 |
 | Status | Draft for review |
 | Date | 2026-12-02 |
-| Related | [PRD](PRD.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| Related | [PRD](PRD.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md) |
 
 ---
 

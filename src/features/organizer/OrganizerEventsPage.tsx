@@ -172,7 +172,7 @@ export function OrganizerEventsPage() {
                   )}
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  <EventShare eventId={event.id} title={event.title} />
+                  <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
                   <Button asChild size="sm" variant="outline">
                     <Link to={`/organizer/participants/${event.id}`}>
                       <Users className="h-3.5 w-3.5" /> Participants

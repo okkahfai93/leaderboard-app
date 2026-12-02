@@ -57,7 +57,8 @@ export function EventsPage() {
       {settings?.name && (
         <div className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
           <CalendarDays className="h-3.5 w-3.5 text-amber-300" />
-          Registration is open through the public join link for {settings.name}.
+          Registration is open through the public RSVP link for {settings.name}; join links unlock
+          when each event starts.
         </div>
       )}
 

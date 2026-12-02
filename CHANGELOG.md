@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Public event landing at `/e/:eventId` with QR/copy sharing and name, Google, or email join.
+- Separate event RSVP and join share links and QR codes at `/e/:eventId/rsvp` and `/e/:eventId/join`.
 - `join_event` RPC that awards the base 10 participation points immediately and idempotently, plus a safe anonymous `public_event_preview` read.
 - `assign_event_title`, `character_progression`, and stat-aware `create_event_title` RPCs.
 - Participant title management with remaining title slots and a visible +6 budget.
@@ -22,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Joining an event is now the point-earning action; RSVP is informational only.
+- Organisers share RSVP at any time, while the join link and QR unlock at the event start (date or datetime).
 - Scoring is title-only: base 10 points plus up to two 1–3 point single-stat titles, capped at +6 and 16 points per event.
 - Event stat growth now splits 60/40 between primary and secondary; General events split evenly across all four stats.
 - Character stat baseline changed from 5 to 1.

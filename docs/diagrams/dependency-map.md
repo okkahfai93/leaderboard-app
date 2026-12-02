@@ -12,7 +12,7 @@ flowchart LR
   R2 --> R3[Release 3<br/>Post-launch]
 ```
 
-The pilot path is fixed in the [Pilot MVP plan](../../.kilo/plans/1796120241516-community-quest-mvp.md). The release path is defined in the [PRD](../PRD.md).
+The release path is defined in the [PRD](../PRD.md); as-built behavior is tracked in the [root README](../../README.md).
 
 Dependency notes:
 

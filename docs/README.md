@@ -11,9 +11,12 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 3 | [Avatar and Visual Progression](AVATAR_ART.md) | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together. | Design specification; final art pending |
 | 4 | [Pilot implementation](../README.md) | What is built and runnable today. | As-built reference |
 | 5 | [Diagrams](diagrams/) | Architecture, data model, award flow, and delivery shape. | Supporting reference |
-| 6 | [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) | The fixed decisions and tasks for the current pilot build. | Delivery plan |
-| 7 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
-| 8 | [Product pitch](pitch.html) | A visual overview of the product story for presentations. | Supporting presentation |
+| 6 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
+| 7 | [Product pitch](pitch.html) | A visual overview of the product story for presentations. | Supporting presentation |
+
+## Plans
+
+Implementation plans live in `.kilo/plans/` and are working documents. They are intentionally not linked from the documentation set because each plan is superseded as its work lands; use the [root README](../README.md) for as-built behavior.
 
 ## Source of truth
 
@@ -22,7 +25,7 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | What are we building, and why? | [PRD](PRD.md) |
 | How does progression behave? | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
 | How do avatars and visual progression work? | [Avatar and Visual Progression](AVATAR_ART.md) |
-| What is implemented today? | [Root README](../README.md) and [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| What is implemented today? | [Root README](../README.md) |
 | What does adding a sign-in provider require? | [OAuth Provider Setup](OAUTH_PROVIDERS.md) |
 | How is the system shaped? | [Diagrams](diagrams/) |
 
@@ -31,7 +34,7 @@ When documents disagree, use this precedence:
 1. **PRD** for required behavior and scope.
 2. **Adventure Progression Design** for progression rules.
 3. **Avatar and Visual Progression** for art and avatar behavior.
-4. **Root README** and the MVP plan for as-built behavior.
+4. **Root README** for as-built behavior.
 
 Update the PRD first when requirements change, then the design documents, then code. The PRD is the only place where product scope is decided.
 
@@ -48,16 +51,16 @@ Update the PRD first when requirements change, then the design documents, then c
 | **Adventure Mode** | A member-level display layer over the same awards. Turning it off hides stats, level, stage, and avatar; it never changes awards or the leaderboard. |
 | **Standard Mode** | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete on its own, not a degraded Adventure Mode. |
 | **Original leaderboard proposal** | The earlier seasonal-leaderboard direction. It is archived and out of scope; do not link to or revive it. |
-| **Pilot MVP** | The current one-group, one-week build: profile, season, events, RSVP, attendance, points, stats, level, two stages, toggle, and retirement cards. |
+| **Pilot MVP** | The current build: one community, a 12-week season, profile, events, RSVP, join-based participation awards and titles, points, stats, level, six stages, Standard/Adventure toggle, and retirement cards. |
 
 ## Current pilot vs. full product
 
 The current codebase is deliberately narrower than the PRD's full product:
 
-- **Built today:** one community, name-only guest join plus magic-link auth, one active season, event types and stat mappings, events and RSVP, attendance awards, common and event titles, points, stats, derived level, Novice/Apprentice stages, procedural avatar, Adventure Mode toggle, leaderboard, and season close with Character and Season Cards.
+- **Built today:** one community, name-only guest join plus magic-link and Google auth, one active 12-week season, event types and stat mappings, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, six evolution stages (Novice through Awakened), procedural avatar, Standard Mode default with Adventure Mode opt-in, leaderboard, and season close with Character and Season Cards.
 - **Deferred:** guest claiming/merge, OAuth providers other than Google, waitlists, tournaments and brackets, casual game scoring, feedback, announcements, permanent event URLs and slug redirects, personal QR codes, live boards and projector mode, realtime updates, the full badge catalog, new-season creation, multi-group support, diminishing returns, and stat caps.
 
-The PRD describes the full target product. The root README and the MVP plan describe the current build. Do not treat a PRD requirement as shipped unless the root README or the implementation confirms it.
+The PRD describes the full target product. The root README describes the current build. Do not treat a PRD requirement as shipped unless the root README or the implementation confirms it.
 
 ## Archived material
 

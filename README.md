@@ -4,7 +4,7 @@ A 12-week community season that tests whether visible character growth increases
 
 **Join → earn base points → grow stats/level → receive optional titles → retire into a card.**
 
-The implementation follows `docs/ADVENTURE_PROGRESSION.md` and `.kilo/plans/1796217844735-event-join-participation-plan.md`. The full documentation map is in `docs/README.md`; product scope and requirements are in `docs/PRD.md`.
+The implementation follows `docs/ADVENTURE_PROGRESSION.md`. The full documentation map is in `docs/README.md`; product scope and requirements are in `docs/PRD.md`.
 
 ## Stack
 
@@ -158,7 +158,9 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | Route | Purpose |
 | --- | --- |
 | `/join/:slug` | Public join page: name-only guest join or magic-link request |
-| `/e/:eventId` | Public event landing: event details, join, and QR sharing |
+| `/e/:eventId` | Public event landing: event details and organiser share entry |
+| `/e/:eventId/rsvp` | Public RSVP-only landing for the event headcount link |
+| `/e/:eventId/join` | Public join landing for the event points link; shared once the event starts |
 | `/login`, `/auth/callback` | Magic-link sign-in and callback |
 | `/leaderboard` | Ranked standings; flat rank/name/points list in Standard Mode |
 | `/events`, `/events/:id` | Schedule, event detail, and joining |

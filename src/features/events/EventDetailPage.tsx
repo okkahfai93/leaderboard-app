@@ -142,7 +142,7 @@ export function EventDetailPage() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            <EventShare eventId={event.id} title={event.title} />
+            <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
             {isOrganizer && (
               <Button asChild variant="gold">
                 <Link to={`/organizer/participants/${event.id}`}>

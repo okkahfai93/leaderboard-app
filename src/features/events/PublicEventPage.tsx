@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { CalendarDays, CheckCircle2, MapPin, Plus, Sparkles, Users, X } from "lucide-react";
+import { CalendarDays, Check, CheckCircle2, MapPin, Plus, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
@@ -13,19 +13,22 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { invalidateAll, joinEvent, usePublicEvent, useSettings } from "@/lib/api";
+import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from "@/lib/api";
 import { formatRange } from "@/lib/format";
 import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import type { RsvpStatus } from "@/types/db";
 
 export function PublicEventPage() {
-  const { eventId } = useParams();
+  const { eventId, mode: rawMode } = useParams();
   const { session, profile } = useAuth();
   const { data: settings } = useSettings();
   const { data, error, isLoading, mutate: refresh } = usePublicEvent(eventId);
   const [params, setParams] = useSearchParams();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"join" | RsvpStatus | null>(null);
   const autoJoinRef = useRef(false);
+  const autoRsvpRef = useRef(false);
   const adventure = profile ? profile.adventure_mode : (settings?.adventure_mode_default ?? false);
+  const isRsvpMode = rawMode === "rsvp";
 
   const viewer = data?.viewer ?? null;
   const joined = viewer?.attendance_status === "attended" && !viewer?.attendance_award?.revoked_at;
@@ -34,7 +37,7 @@ export function PublicEventPage() {
 
   async function joinNow(showToast = true) {
     if (!eventId) return;
-    setBusy(true);
+    setBusy("join");
     try {
       const result = await joinEvent(eventId);
       if (result.revoked) {
@@ -52,12 +55,28 @@ export function PublicEventPage() {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
-      setBusy(false);
+      setBusy(null);
+    }
+  }
+
+  async function saveRsvp(status: RsvpStatus) {
+    if (!eventId) return;
+    setBusy(status);
+    try {
+      await rsvpEvent(eventId, status);
+      toast.success(status === "going" ? "RSVP saved: going" : "RSVP saved: can't go");
+      await refresh();
+    } catch (cause) {
+      toast.error("Could not save RSVP", {
+        description: cause instanceof Error ? cause.message : undefined,
+      });
+    } finally {
+      setBusy(null);
     }
   }
 
   useEffect(() => {
-    if (!session || !data || !eventId) return;
+    if (!session || !data || !eventId || isRsvpMode) return;
     if (params.get("join") !== "1") return;
     if (autoJoinRef.current) return;
     if (closed || joined || revoked) {
@@ -72,7 +91,21 @@ export function PublicEventPage() {
     setParams(next, { replace: true });
     void joinNow(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, data, eventId, joined, revoked, closed]);
+  }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
+
+  useEffect(() => {
+    if (!session || !data || !eventId || !isRsvpMode) return;
+    const requested = params.get("rsvp");
+    if (requested !== "going" && requested !== "not_going") return;
+    if (autoRsvpRef.current) return;
+    autoRsvpRef.current = true;
+    const next = new URLSearchParams(params);
+    next.delete("rsvp");
+    setParams(next, { replace: true });
+    if (closed || joined || revoked) return;
+    void saveRsvp(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
 
   if (isLoading) return <FullPageSpinner label="Loading event" />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
@@ -89,7 +122,8 @@ export function PublicEventPage() {
     ? { primary: type.primary_stat, secondary: type.secondary_stat, secondary_share: type.secondary_share }
     : GENERAL_STAT_PROFILE;
   const statPreview = computeStatDelta(10, statProfile);
-  const redirect = `/e/${eventId}?join=1`;
+  const joinRedirect = `/e/${eventId}/join?join=1`;
+  const rsvpRedirect = `/e/${eventId}/rsvp?rsvp=going`;
 
   return (
     <div className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-10">
@@ -105,10 +139,17 @@ export function PublicEventPage() {
         <h1 className="font-display text-3xl font-semibold tracking-wide">{data.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{type?.name ?? "General"}</Badge>
+          {rawMode === "rsvp" && <Badge variant="outline">RSVP</Badge>}
+          {rawMode === "join" && <Badge variant="outline">Join</Badge>}
           <Badge variant={closed ? "muted" : "success"}>{closed ? "Closed" : "Open"}</Badge>
           <Badge variant="muted">
             <Users className="mr-1 h-3 w-3" /> {data.joined_count} joined · {data.going_count} going
           </Badge>
+          {data.viewer?.rsvp_status && (
+            <Badge variant="muted">
+              RSVP: {data.viewer.rsvp_status === "going" ? "Going" : "Can't go"}
+            </Badge>
+          )}
         </div>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
@@ -128,11 +169,12 @@ export function PublicEventPage() {
             {data.description && <p className="text-sm leading-relaxed text-muted-foreground">{data.description}</p>}
             <div className="rounded-xl border border-amber-300/20 bg-amber-400/[0.05] p-4">
               <p className="font-display text-lg font-semibold text-amber-100">
-                Join event · +10 points
+                {isRsvpMode ? "RSVP · headcount only" : "Join event · +10 points"}
               </p>
               <p className="mt-1 text-sm text-amber-100/80">
-                Base participation is 10 points. Organizers may add up to two optional titles worth
-                1–3 points each.
+                {isRsvpMode
+                  ? "RSVP tells the organizer who is coming. It never changes points; the join link unlocks when the event starts."
+                  : "Base participation is 10 points. Organizers may add up to two optional titles worth 1–3 points each."}
               </p>
             </div>
 
@@ -196,14 +238,77 @@ export function PublicEventPage() {
                     : ""}
                 </p>
                 <Button disabled className="w-full">
-                  Joining disabled
+                  {isRsvpMode ? "RSVP unavailable" : "Joining disabled"}
                 </Button>
               </div>
             ) : closed ? (
               <div className="space-y-3 text-center">
-                <h2 className="font-display text-lg font-semibold">This event is closed</h2>
-                <p className="text-sm text-muted-foreground">Joining is no longer available.</p>
+                <h2 className="font-display text-lg font-semibold">
+                  {isRsvpMode ? "RSVP is closed" : "This event is closed"}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {isRsvpMode ? "RSVP is no longer available." : "Joining is no longer available."}
+                </p>
               </div>
+            ) : isRsvpMode ? (
+              session ? (
+                <div className="space-y-3">
+                  <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
+                  <p className="text-sm text-muted-foreground">
+                    This records a headcount only. The join link unlocks when the event starts.
+                  </p>
+                  <div className="grid gap-2">
+                    <Button
+                      variant={data.viewer?.rsvp_status === "going" ? "secondary" : "outline"}
+                      disabled={busy !== null}
+                      onClick={() => void saveRsvp("going")}
+                    >
+                      {busy === "going" ? <Spinner /> : <Check className="h-4 w-4" />}
+                      Going
+                    </Button>
+                    <Button
+                      variant={data.viewer?.rsvp_status === "not_going" ? "secondary" : "outline"}
+                      disabled={busy !== null}
+                      onClick={() => void saveRsvp("not_going")}
+                    >
+                      {busy === "not_going" ? <Spinner /> : <X className="h-4 w-4" />}
+                      Can&apos;t go
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    RSVPs never change points. Only joining the event awards the base 10 points.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
+                    <p className="text-sm text-muted-foreground">
+                      Use a name, Google, or an email link. RSVP is a headcount only and never
+                      awards points.
+                    </p>
+                  </div>
+                  <Tabs defaultValue="guest">
+                    <TabsList className="grid w-full grid-cols-3">
+                      <TabsTrigger value="guest">Name</TabsTrigger>
+                      <TabsTrigger value="google">Google</TabsTrigger>
+                      <TabsTrigger value="email">Email</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="guest" className="pt-3">
+                      <GuestJoinForm
+                        submitLabel="RSVP going"
+                        onAuthenticated={() => saveRsvp("going")}
+                      />
+                    </TabsContent>
+                    <TabsContent value="google" className="space-y-3 pt-3">
+                      <GoogleSignInButton label="RSVP with Google" postAuthRedirect={rsvpRedirect} />
+                    </TabsContent>
+                    <TabsContent value="email" className="space-y-3 pt-3">
+                      <MagicLinkForm submitLabel="RSVP and send link" postAuthRedirect={rsvpRedirect} />
+                    </TabsContent>
+                  </Tabs>
+                </div>
+              )
             ) : session ? (
               <div className="space-y-3">
                 <h2 className="font-display text-lg font-semibold">Join this event</h2>
@@ -213,10 +318,10 @@ export function PublicEventPage() {
                 <Button
                   variant="gold"
                   className="w-full"
-                  disabled={busy}
+                  disabled={busy !== null}
                   onClick={() => void joinNow()}
                 >
-                  {busy ? <Spinner /> : <Plus className="h-4 w-4" />}
+                  {busy === "join" ? <Spinner /> : <Plus className="h-4 w-4" />}
                   Join event · +10 points
                 </Button>
               </div>
@@ -241,10 +346,10 @@ export function PublicEventPage() {
                     />
                   </TabsContent>
                   <TabsContent value="google" className="space-y-3 pt-3">
-                    <GoogleSignInButton label="Join with Google" postAuthRedirect={redirect} />
+                    <GoogleSignInButton label="Join with Google" postAuthRedirect={joinRedirect} />
                   </TabsContent>
                   <TabsContent value="email" className="space-y-3 pt-3">
-                    <MagicLinkForm submitLabel="Join and send link" postAuthRedirect={redirect} />
+                    <MagicLinkForm submitLabel="Join and send link" postAuthRedirect={joinRedirect} />
                   </TabsContent>
                 </Tabs>
               </div>

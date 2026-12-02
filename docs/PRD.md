@@ -10,7 +10,7 @@
 | Status | Draft for review |
 | Date | 2026-12-02 |
 | Owners | Product + Community Operations |
-| Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot implementation](../README.md), [Pilot MVP plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot implementation](../README.md) |
 
 ---
 
@@ -18,7 +18,7 @@
 
 This PRD defines the product requirements for a community progression web application that increases member engagement through seasonal points, events, tournaments, and recognition. It translates the product narrative into testable requirements, user journeys, release scopes, and acceptance criteria.
 
-The document is the source of truth for **what** the product must do. The [Adventure Progression Design](ADVENTURE_PROGRESSION.md) covers progression rules; the [Avatar and Visual Progression](AVATAR_ART.md) covers the visual system; the [root README](../README.md) and [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) cover what is built today.
+The document is the source of truth for **what** the product must do. The [Adventure Progression Design](ADVENTURE_PROGRESSION.md) covers progression rules; the [Avatar and Visual Progression](AVATAR_ART.md) covers the visual system; the [root README](../README.md) covers what is built today.
 
 **Document precedence:** PRD for required behavior and scope, Adventure Progression Design for progression mechanics, Avatar and Visual Progression for art and avatar behavior, root README for as-built behavior. The PRD's full product scope is broader than the current pilot; see the [documentation index](README.md) for the current build status.
 
@@ -866,7 +866,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 
 ## 13. Release Plan
 
-The current codebase implements the focused pilot MVP defined in the [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) and the [root README](../README.md): one community, one-week season, magic-link auth, event types and stat mappings, events and RSVP, attendance awards, points, stats, derived level, Novice/Apprentice stages, the Adventure Mode toggle, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
+The current codebase implements the focused pilot described in the [root README](../README.md): one community, a 12-week season, magic-link, Google, and name-only guest auth, event types and stat mappings, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, the six evolution stages, Standard Mode default with Adventure Mode opt-in, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
 
 ### 13.1 Release 1 — MVP
 
@@ -885,7 +885,7 @@ The current codebase implements the focused pilot MVP defined in the [pilot plan
 - Role-based access control for member, moderator, organizer, admin.
 - Organizer console for seasons, events, participants, rules, and results.
 - Audit log for awards and role changes.
-- Progression core: seasonal character, points-derived stats and level, Novice/Apprentice stages, Adventure Mode toggle, and retirement into Character and Season Cards.
+- Progression core: seasonal character, points-derived stats and level, six evolution stages, Standard Mode default with Adventure Mode opt-in, and retirement into Character and Season Cards.
 
 **Exit criteria:**
 
@@ -974,7 +974,7 @@ The current codebase implements the focused pilot MVP defined in the [pilot plan
 - Level is derived from positive season points, not a separate EXP ledger, and is not a second leaderboard.
 - Retired characters do not grant mechanical power to the new character.
 - Guests are first-class, claimable profiles; claiming is optional and preserves history.
-- The current pilot is one group and a one-week season. The full product scope in this PRD is the roadmap, not the as-built scope.
+- The current pilot is one community and a 12-week season. The full product scope in this PRD is the roadmap, not the as-built scope.
 
 ### 14.2 Dependencies
 
@@ -1048,7 +1048,7 @@ These decisions are reflected in the requirements and should not be reopened wit
 | **Scoring complexity** | Fixed participation, placement, role, and capped secondary bonuses for the pilot. Streaks, multipliers, and team scoring are later releases. | Section 7.6 |
 | **Identity providers** | Magic link is the launch sign-in. At least one OAuth provider supports account sign-in and guest claiming. | Sections 7.1, 7.16 |
 | **Notification channels** | In-app notifications and feed are the core. Email, Discord, and Slack delivery are later phases. | Section 7.10 |
-| **Season cadence** | The current pilot is one week with two or three events. Production cadence is set by the season owner. | Section 13, [pilot plan](../.kilo/plans/1796120241516-community-quest-mvp.md) |
+| **Season cadence** | The current pilot runs a 12-week season with roughly one event per week. Production cadence is set by the season owner. | Section 13 |
 | **Moderation scope** | Feed posts are organizer-authored at launch. Member comments and reactions are opt-in and moderated. | Sections 7.10, 7.16, 3.3 |
 | **Adventure Mode release** | The progression core ships in the pilot and Release 1. Advanced evolution, full badges, and titles ship in Release 2. | Section 13 |
 | **Group default mode** | Standard Mode defaults on for new members and for the community. The member-level toggle always overrides the group default. | Sections 4.6, 7.15 |
