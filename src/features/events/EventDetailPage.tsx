@@ -37,6 +37,7 @@ import {
 import { formatRange } from "@/lib/format";
 import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
 export function EventDetailPage() {
@@ -73,8 +74,11 @@ export function EventDetailPage() {
       } else if (result.already_joined) {
         toast.info("You already joined this event");
       } else {
-        toast.success("Joined event", {
-          description: `+${result.points} points${result.level_up ? " · level up!" : ""}`,
+        celebrateAchievement({
+          eventTitle: data.event.title,
+          points: result.points,
+          levelUp: result.level_up,
+          level: result.character.level,
         });
       }
       await Promise.all([

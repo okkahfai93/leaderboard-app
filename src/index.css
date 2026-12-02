@@ -105,3 +105,93 @@
 [data-sonner-toast][data-styled="true"] {
   padding-right: 2.5rem;
 }
+
+/* Achievement celebration */
+.achievement-card {
+  transform: translate(-50%, -50%);
+  animation: achievement-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.achievement-ring {
+  animation: achievement-ring-pulse 2.4s ease-in-out infinite;
+}
+
+.achievement-confetti {
+  position: absolute;
+  top: -8vh;
+  border-radius: 1px;
+  animation-name: achievement-confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.achievement-progress {
+  transform-origin: left;
+  animation-name: achievement-progress-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes achievement-card-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes achievement-ring-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes achievement-confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate3d(var(--confetti-drift, 0px), 112vh, 0)
+      rotate(var(--confetti-rotation, 180deg));
+  }
+}
+
+@keyframes achievement-progress-fill {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .achievement-card,
+  .achievement-ring,
+  .achievement-progress {
+    animation: none;
+  }
+
+  .achievement-confetti {
+    display: none;
+  }
+}

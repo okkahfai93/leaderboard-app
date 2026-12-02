@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from "@/lib/api";
 import { formatRange } from "@/lib/format";
 import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
 export function PublicEventPage() {
@@ -44,9 +45,12 @@ export function PublicEventPage() {
         toast.error("An organizer removed your points for this event");
       } else if (result.already_joined) {
         if (showToast) toast.info("You already joined this event");
-      } else if (showToast) {
-        toast.success("Joined event", {
-          description: `+${result.points} points${result.level_up ? " · level up!" : ""}`,
+      } else {
+        celebrateAchievement({
+          eventTitle: data?.title ?? "this event",
+          points: result.points,
+          levelUp: result.level_up,
+          level: result.character.level,
         });
       }
       await Promise.all([refresh(), invalidateAll()]);
