@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,12 +27,13 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cn("h-4 w-4 animate-spin", className)} />;
 }
 
-export function FullPageSpinner({ label = "Loading" }: { label?: string }) {
+export function FullPageSpinner({ label }: { label?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="grid min-h-[55vh] place-items-center">
       <div className="flex flex-col items-center gap-3 text-muted-foreground">
         <Loader2 className="h-7 w-7 animate-spin text-amber-300" />
-        <p className="text-sm">{label}</p>
+        <p className="text-sm">{label ?? t("states.loading")}</p>
       </div>
     </div>
   );
@@ -61,7 +63,7 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  title = "Something went wrong",
+  title,
   message,
   onRetry,
 }: {
@@ -69,16 +71,17 @@ export function ErrorState({
   message?: string;
   onRetry?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <Alert variant="destructive">
       <AlertTriangle className="h-4 w-4" />
-      <AlertTitle>{title}</AlertTitle>
+      <AlertTitle>{title ?? t("states.errorTitle")}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3">
-        <span>{message ?? "The request could not be completed. Try again."}</span>
+        <span>{message ?? t("states.errorBody")}</span>
         {onRetry && (
           <Button variant="outline" size="sm" onClick={onRetry} className="w-fit">
             <RefreshCw className="h-3.5 w-3.5" />
-            Retry
+            {t("common.retry")}
           </Button>
         )}
       </AlertDescription>

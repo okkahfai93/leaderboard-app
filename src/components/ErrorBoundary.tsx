@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
+import i18n from "@/i18n";
 import { Button } from "@/components/ui/button";
 
 interface Props {
@@ -27,10 +28,10 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="grid min-h-screen place-items-center px-4">
           <div className="surface max-w-md space-y-3 p-6 text-center">
             <AlertTriangle className="mx-auto h-8 w-8 text-red-300" />
-            <h1 className="font-display text-xl font-semibold">The page could not render</h1>
+            <h1 className="font-display text-xl font-semibold">{i18n.t("errorBoundary.title")}</h1>
             <p className="text-sm text-muted-foreground">{this.state.error.message}</p>
             <Button onClick={() => window.location.reload()} variant="outline">
-              Reload
+              {i18n.t("errorBoundary.reload")}
             </Button>
           </div>
         </div>

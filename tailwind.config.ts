@@ -58,8 +58,24 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        display: ["Cinzel", "Georgia", "serif"],
-        sans: ["Inter", "system-ui", "sans-serif"],
+        display: [
+          "Cinzel",
+          "Noto Serif CJK SC",
+          "Noto Serif SC",
+          "Songti SC",
+          "SimSun",
+          "Georgia",
+          "serif",
+        ],
+        sans: [
+          "Inter",
+          "Noto Sans CJK SC",
+          "Noto Sans SC",
+          "PingFang SC",
+          "Microsoft YaHei",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       keyframes: {
         "accordion-down": {

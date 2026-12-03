@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { STAT_META, statTotal } from "@/lib/scoring";
+import { statName, statShort } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
 import { cn } from "@/lib/utils";
 
@@ -31,16 +33,17 @@ export function StatChip({
       style={{ borderColor: `${meta.color}55`, color: meta.color, backgroundColor: `${meta.color}12` }}
     >
       <StatDot stat={stat} />
-      {showName ? meta.name : meta.short}
+      {showName ? statName(stat) : statShort(stat)}
       {typeof value === "number" && <span className="font-mono text-foreground/90">{value.toFixed(2)}</span>}
     </span>
   );
 }
 
 export function StatSummary({ stats, className }: { stats: Partial<StatTotals> | null; className?: string }) {
+  const { t } = useTranslation();
   const entries = (["str", "dex", "int", "cha"] as StatCode[]).filter((stat) => statTotal(stats, stat) > 0);
   if (entries.length === 0) {
-    return <span className={cn("text-xs text-muted-foreground", className)}>No stat growth yet</span>;
+    return <span className={cn("text-xs text-muted-foreground", className)}>{t("stats.noGrowth")}</span>;
   }
   return (
     <span className={cn("flex flex-wrap gap-1.5", className)}>
@@ -69,8 +72,8 @@ export function StatMeter({
       <div className="flex items-center justify-between text-xs">
         <span className="flex items-center gap-1.5 font-semibold" style={{ color: meta.color }}>
           <StatDot stat={stat} />
-          {meta.short}
-          <span className="font-normal text-muted-foreground">{meta.name}</span>
+          {statShort(stat)}
+          <span className="font-normal text-muted-foreground">{statName(stat)}</span>
         </span>
         <span className="font-mono text-foreground/90">{value.toFixed(2)}</span>
       </div>

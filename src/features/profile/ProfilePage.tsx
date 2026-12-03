@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, EyeOff, Sparkles } from "lucide-react";
 import { CharacterSheet } from "@/features/profile/CharacterSheet";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,6 +11,7 @@ import { useAdventureMode } from "@/lib/useAdventureMode";
 import { homeLabel, homePath } from "@/lib/modeHome";
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const adventure = useAdventureMode();
   const { data: currentSeason } = useCurrentSeason();
@@ -19,14 +21,27 @@ export function ProfilePage() {
   const { data: leaderboard } = useLeaderboard(season?.id);
   const rank = leaderboard?.find((entry) => entry.profile.id === id)?.rank ?? null;
 
-  if (isLoading) return <FullPageSpinner label={adventure ? "Loading character" : "Loading profile"} />;
+  if (isLoading) {
+    return (
+      <FullPageSpinner
+        label={adventure ? t("profile.loadingCharacter") : t("profile.loadingProfile")}
+      />
+    );
+  }
   if (error) return <ErrorState message={error.message} onRetry={() => void mutate()} />;
-  if (!bundle) return <EmptyState title="Member not found" description="This profile is unavailable." />;
+  if (!bundle) {
+    return (
+      <EmptyState
+        title={t("profile.memberNotFound")}
+        description={t("profile.profileUnavailable")}
+      />
+    );
+  }
   if (!season)
     return (
       <EmptyState
-        title="No standings yet"
-        description="The organizer has not opened the community standings."
+        title={t("profile.noStandings")}
+        description={t("profile.noStandingsBody")}
       />
     );
 
@@ -41,22 +56,25 @@ export function ProfilePage() {
       <PageHeader
         eyebrow={
           adventure
-            ? `${season.label} · ${season.status === "completed" ? "Retired card" : "Season character"}`
+            ? `${season.label} · ${season.status === "completed" ? t("profile.retiredCard") : t("profile.seasonCharacter")}`
             : undefined
         }
-        title={bundle.profile.display_name || (adventure ? "Season member" : "Member")}
+        title={
+          bundle.profile.display_name ||
+          (adventure ? t("profile.seasonMember") : t("common.member"))
+        }
         description={
           adventure
             ? bundle.profile.adventure_mode
-              ? "Adventure Mode member. Stats, level, and avatar are visible."
-              : "Standard Mode member. Points and rank are visible; stats and avatar are private."
-            : "Member profile. Points and rank."
+              ? t("profile.adventureMember")
+              : t("profile.standardMember")
+            : t("profile.memberProfile")
         }
         actions={
           rank && (
             <div className="surface px-4 py-2 text-right">
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                {adventure ? "Season rank" : "Rank"}
+                {adventure ? t("profile.seasonRank") : t("profile.rank")}
               </p>
               <p className="font-display text-xl font-semibold">{formatOrdinal(rank)}</p>
             </div>
@@ -66,11 +84,9 @@ export function ProfilePage() {
 
       {!bundle.character ? (
         <EmptyState
-          title={adventure ? "No character yet" : "No points yet"}
+          title={adventure ? t("profile.noCharacterYet") : t("profile.noPointsYet")}
           description={
-            adventure
-              ? "This member has not joined an event in the active season."
-              : "This member has not joined an event this season."
+            adventure ? t("profile.noCharacterBody") : t("profile.noPointsBody")
           }
           icon={<EyeOff className="h-6 w-6" />}
         />
@@ -89,12 +105,9 @@ export function ProfilePage() {
       <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-muted-foreground">
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
         {adventure ? (
-          <p>
-            Adventure Mode changes presentation only. The leaderboard, points, awards, and season
-            close are identical in both modes.
-          </p>
+          <p>{t("profile.presentationNote")}</p>
         ) : (
-          <p>Points and rank are shared. Adventure Mode only changes presentation.</p>
+          <p>{t("profile.presentationNoteStandard")}</p>
         )}
       </div>
     </div>

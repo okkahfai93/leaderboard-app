@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CalendarDays, Plus } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,6 +11,7 @@ import { formatDate } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function EventsPage() {
+  const { t } = useTranslation();
   const { isOrganizer } = useAuth();
   const adventure = useAdventureMode();
   const { data: settings } = useSettings();
@@ -27,28 +29,32 @@ export function EventsPage() {
         eyebrow={
           adventure
             ? season
-              ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}`
-              : "Schedule"
-            : "Community schedule"
+              ? `${season.label} · ${season.status === "completed" ? t("events.retired") : t("events.active")}`
+              : t("events.schedule")
+            : t("events.communitySchedule")
         }
-        title={adventure ? "Season events" : "Events"}
+        title={adventure ? t("events.seasonEvents") : t("events.title")}
         description={
           adventure
             ? season
-              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. Joining an event awards 10 points immediately; RSVP is only a headcount.`
-              : "The first season starts automatically within five minutes."
-            : "Browse upcoming events, RSVP for a headcount, and join when an event starts."
+              ? t("events.seasonDescription", {
+                  name: season.name,
+                  start: formatDate(season.starts_at),
+                  end: formatDate(season.ends_at),
+                })
+              : t("events.firstSeasonSoon")
+            : t("events.browseDescription")
         }
         actions={
           isOrganizer ? (
             <Button asChild variant="outline">
               <Link to="/organizer/events">
-                <Plus className="h-4 w-4" /> Manage events
+                <Plus className="h-4 w-4" /> {t("events.manageEvents")}
               </Link>
             </Button>
           ) : (
             <Button asChild variant="outline">
-              <Link to="/leaderboard">Leaderboard</Link>
+              <Link to="/leaderboard">{t("nav.leaderboard")}</Link>
             </Button>
           )
         }
@@ -57,8 +63,7 @@ export function EventsPage() {
       {settings?.name && (
         <div className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
           <CalendarDays className="h-3.5 w-3.5 text-amber-300" />
-          Registration is open through the public RSVP link for {settings.name}; join links unlock
-          when each event starts.
+          {t("events.registrationOpen", { name: settings.name })}
         </div>
       )}
 
@@ -67,18 +72,24 @@ export function EventsPage() {
 
       {!isLoading && (!season || (events ?? []).length === 0) && (
         <EmptyState
-          title={adventure ? (season ? "No events published" : "Season starting") : "No events published"}
+          title={
+            adventure
+              ? season
+                ? t("events.noEventsPublished")
+                : t("events.seasonStarting")
+              : t("events.noEventsPublished")
+          }
           description={
             adventure
               ? season
-                ? "The organizer can add the season's weekly events from the organizer dashboard."
-                : "The first season starts automatically. Events appear as soon as organizers publish them."
-              : "The organizer can add events from the organizer dashboard."
+                ? t("events.noEventsSeasonBody")
+                : t("events.noEventsStartingBody")
+              : t("events.noEventsBody")
           }
           action={
             isOrganizer ? (
               <Button asChild variant="gold">
-                <Link to="/organizer/events">Create an event</Link>
+                <Link to="/organizer/events">{t("events.createEvent")}</Link>
               </Button>
             ) : undefined
           }
@@ -88,8 +99,10 @@ export function EventsPage() {
       {upcoming.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Upcoming</h2>
-            <span className="text-xs text-muted-foreground">{upcoming.length} events</span>
+            <h2 className="font-display text-lg font-semibold">{t("events.upcoming")}</h2>
+            <span className="text-xs text-muted-foreground">
+              {t("events.eventCount", { count: upcoming.length })}
+            </span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {upcoming.map((event) => (
@@ -102,8 +115,10 @@ export function EventsPage() {
       {past.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold">Past</h2>
-            <span className="text-xs text-muted-foreground">{past.length} events</span>
+            <h2 className="font-display text-lg font-semibold">{t("events.past")}</h2>
+            <span className="text-xs text-muted-foreground">
+              {t("events.eventCount", { count: past.length })}
+            </span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             {past.map((event) => (

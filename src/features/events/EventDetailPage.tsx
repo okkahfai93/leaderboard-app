@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   CalendarDays,
@@ -36,13 +37,15 @@ import {
   useSeasons,
 } from "@/lib/api";
 import { formatRange } from "@/lib/format";
-import { describeRecurrence } from "@/lib/recurrence";
+import { describeRecurrence, hasRepeatPattern } from "@/lib/recurrence";
+import { localizedTitleName, statShort } from "@/i18n/catalog";
 import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
 export function EventDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const { profile, isOrganizer } = useAuth();
   const adventure = useAdventureMode();
@@ -55,10 +58,12 @@ export function EventDetailPage() {
     setBusy(status);
     try {
       await rsvpEvent(data.event.id, status);
-      toast.success(status === "going" ? "RSVP saved: going" : "RSVP saved: can't go");
+      toast.success(
+        status === "going" ? t("events.rsvpSavedGoing") : t("events.rsvpSavedCantGo"),
+      );
       await Promise.all([refresh(), mutate(swrKeys.events(data.event.season_id))]);
     } catch (cause) {
-      toast.error("Could not save RSVP", {
+      toast.error(t("events.rsvpSaveFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -72,9 +77,9 @@ export function EventDetailPage() {
     try {
       const result = await joinEvent(data.event.id);
       if (result.revoked) {
-        toast.error("An organizer removed your points for this event");
+        toast.error(t("events.pointsRemovedByOrganizer"));
       } else if (result.already_joined) {
-        toast.info("You already joined this event");
+        toast.info(t("events.alreadyJoined"));
       } else {
         celebrateAchievement({
           eventTitle: data.event.title,
@@ -89,7 +94,7 @@ export function EventDetailPage() {
         invalidateAll(),
       ]);
     } catch (cause) {
-      toast.error("Could not join the event", {
+      toast.error(t("events.joinFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -97,9 +102,16 @@ export function EventDetailPage() {
     }
   }
 
-  if (isLoading) return <FullPageSpinner label="Loading event" />;
+  if (isLoading) return <FullPageSpinner label={t("events.loadingEvent")} />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
-  if (!data) return <EmptyState title="Event not found" description="This event may have been removed." />;
+  if (!data) {
+    return (
+      <EmptyState
+        title={t("events.notFound")}
+        description={t("events.removed")}
+      />
+    );
+  }
 
   const { event, series, participation, attendees, titles, attendance_award } = data;
   const joined = participation?.attendance_status === "attended" && !attendance_award?.revoked_at;
@@ -115,16 +127,16 @@ export function EventDetailPage() {
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
   const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
   const recurrence = series ? describeRecurrence(series.rrule) : null;
-  const showRecurrence = Boolean(recurrence) && recurrence !== "Does not repeat";
+  const showRecurrence = Boolean(series) && hasRepeatPattern(series!.rrule);
   const statEyebrow = event.primary_stat
-    ? `${event.primary_stat.toUpperCase()}${event.secondary_stat ? ` / ${event.secondary_stat.toUpperCase()}` : ""}`
-    : "General · all-round stats";
+    ? `${statShort(event.primary_stat)}${event.secondary_stat ? ` / ${statShort(event.secondary_stat)}` : ""}`
+    : t("events.generalAllRound");
 
   return (
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit text-muted-foreground">
         <Link to="/events">
-          <ArrowLeft className="h-4 w-4" /> All events
+          <ArrowLeft className="h-4 w-4" /> {t("events.allEvents")}
         </Link>
       </Button>
 
@@ -134,7 +146,7 @@ export function EventDetailPage() {
             ? statEyebrow
             : event.primary_stat
               ? undefined
-              : "General"
+              : t("events.general")
         }
         title={event.title}
         description={
@@ -155,7 +167,7 @@ export function EventDetailPage() {
             {isOrganizer && (
               <Button asChild variant="gold">
                 <Link to={`/organizer/participants/${event.id}`}>
-                  <Users className="h-4 w-4" /> Participants
+                  <Users className="h-4 w-4" /> {t("events.participants")}
                 </Link>
               </Button>
             )}
@@ -168,27 +180,27 @@ export function EventDetailPage() {
           <Card>
             <CardContent className="space-y-5 p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2">
-                {!event.primary_stat && <Badge variant="outline">General</Badge>}
+                {!event.primary_stat && <Badge variant="outline">{t("events.general")}</Badge>}
                 {showRecurrence && recurrence && (
                   <Badge variant="muted" className="gap-1">
                     <Repeat className="h-3 w-3" /> {recurrence}
                   </Badge>
                 )}
-                {closed && <Badge variant="muted">Completed</Badge>}
+                {closed && <Badge variant="muted">{t("events.completed")}</Badge>}
                 {joined ? (
                   <Badge variant="success">
-                    <CheckCircle2 className="mr-1 h-3 w-3" /> Joined · +10 points
+                    <CheckCircle2 className="mr-1 h-3 w-3" /> {t("events.joinedPoints")}
                   </Badge>
                 ) : revoked ? (
-                  <Badge variant="destructive">Points removed</Badge>
+                  <Badge variant="destructive">{t("events.pointsRemoved")}</Badge>
                 ) : rsvp === "going" ? (
-                  <Badge variant="muted">Going · not joined</Badge>
+                  <Badge variant="muted">{t("events.goingNotJoined")}</Badge>
                 ) : rsvp === "not_going" ? (
                   <Badge variant="muted">
-                    <X className="mr-1 h-3 w-3" /> Can't go
+                    <X className="mr-1 h-3 w-3" /> {t("events.cantGo")}
                   </Badge>
                 ) : (
-                  <Badge variant="muted">Not joined</Badge>
+                  <Badge variant="muted">{t("events.notJoined")}</Badge>
                 )}
               </div>
 
@@ -199,7 +211,7 @@ export function EventDetailPage() {
               {canJoin && (
                 <Button variant="gold" size="lg" className="w-full" disabled={busy !== null} onClick={() => void join()}>
                   {busy === "join" ? <Spinner /> : <Plus className="h-4 w-4" />}
-                  Join event · +10 points
+                  {t("events.joinEventPoints")}
                 </Button>
               )}
 
@@ -208,8 +220,8 @@ export function EventDetailPage() {
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
                   <p>
                     {adventure
-                      ? "You joined this event. Base points and stats are recorded; organizer titles appear on your character."
-                      : "You joined this event. 10 points are recorded on your profile and the leaderboard."}
+                      ? t("events.joinedAdventureBody")
+                      : t("events.joinedStandardBody")}
                   </p>
                 </div>
               )}
@@ -218,8 +230,10 @@ export function EventDetailPage() {
                 <div className="flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-100">
                   <X className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
                   <p>
-                    An organizer removed your points for this event.
-                    {attendance_award?.revoked_reason ? ` Reason: ${attendance_award.revoked_reason}` : ""}
+                    {t("events.revokedBody")}
+                    {attendance_award?.revoked_reason
+                      ? ` ${t("events.reason", { reason: attendance_award.revoked_reason })}`
+                      : ""}
                   </p>
                 </div>
               )}
@@ -227,8 +241,8 @@ export function EventDetailPage() {
               {adventure && (
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="eyebrow">Stat growth preview</p>
-                    <span className="text-xs text-muted-foreground">10 base points · 25% conversion</span>
+                    <p className="eyebrow">{t("events.statGrowthPreview")}</p>
+                    <span className="text-xs text-muted-foreground">{t("events.baseConversion")}</span>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(event.primary_stat
@@ -248,9 +262,9 @@ export function EventDetailPage() {
                   <p className="mt-2 text-xs text-muted-foreground">
                     {event.primary_stat
                       ? event.secondary_stat
-                        ? "Primary 60% · secondary 40%."
-                        : "Primary 100%."
-                      : "General events split growth evenly across all four stats."}
+                        ? t("events.primarySecondary")
+                        : t("events.primaryOnly")
+                      : t("events.generalSplit")}
                   </p>
                 </div>
               )}
@@ -259,7 +273,7 @@ export function EventDetailPage() {
                 <>
                   <Separator />
                   <div>
-                    <p className="eyebrow mb-2">RSVP · headcount only</p>
+                    <p className="eyebrow mb-2">{t("events.rsvpHeadcount")}</p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Button
                         variant={rsvp === "going" ? "secondary" : "outline"}
@@ -267,7 +281,7 @@ export function EventDetailPage() {
                         onClick={() => void updateRsvp("going")}
                       >
                         {busy === "going" ? <Spinner /> : <Check className="h-4 w-4" />}
-                        Going
+                        {t("events.going")}
                       </Button>
                       <Button
                         variant={rsvp === "not_going" ? "secondary" : "outline"}
@@ -275,11 +289,11 @@ export function EventDetailPage() {
                         onClick={() => void updateRsvp("not_going")}
                       >
                         {busy === "not_going" ? <Spinner /> : <X className="h-4 w-4" />}
-                        Can't go
+                        {t("events.cantGo")}
                       </Button>
                     </div>
                     <p className="mt-2 text-xs text-muted-foreground">
-                      RSVPs never change points. Only joining the event awards the base 10 points.
+                      {t("events.rsvpNoPoints")}
                     </p>
                   </div>
                 </>
@@ -291,16 +305,16 @@ export function EventDetailPage() {
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-base">Participants</CardTitle>
+                  <CardTitle className="text-base">{t("events.participants")}</CardTitle>
                   <div className="flex gap-1.5">
-                    <Badge variant="muted">{goingCount} going</Badge>
-                    <Badge variant="success">{joinedCount} joined</Badge>
+                    <Badge variant="muted">{t("events.goingCount", { count: goingCount })}</Badge>
+                    <Badge variant="success">{t("events.joinedCount", { count: joinedCount })}</Badge>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
                 {attendees.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">No one has joined or RSVPed yet.</p>
+                  <p className="text-sm text-muted-foreground">{t("events.noAttendees")}</p>
                 ) : (
                   attendees.map((row) => (
                     <div key={row.participant.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-2.5">
@@ -321,12 +335,12 @@ export function EventDetailPage() {
                         <p className="truncate text-sm font-medium">{row.profile.display_name}</p>
                         <p className="text-[11px] text-muted-foreground">
                           {row.participant.attendance_status === "attended"
-                            ? "Joined"
+                            ? t("events.joined")
                             : row.participant.rsvp_status === "going"
-                              ? "Going · not joined"
+                              ? t("events.goingNotJoined")
                               : row.participant.rsvp_status === "not_going"
-                                ? "Can't go"
-                                : "No RSVP"}
+                                ? t("events.cantGo")
+                                : t("events.noRsvp")}
                         </p>
                       </div>
                       <EventStatusPill status={row.participant.attendance_status} />
@@ -334,7 +348,7 @@ export function EventDetailPage() {
                   ))
                 )}
                 <Button asChild variant="outline" size="sm" className="w-full">
-                  <Link to={`/organizer/participants/${event.id}`}>Open participants</Link>
+                  <Link to={`/organizer/participants/${event.id}`}>{t("events.openParticipants")}</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -345,19 +359,23 @@ export function EventDetailPage() {
           {adventure && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Title options</CardTitle>
+                <CardTitle className="text-base">{t("events.titleOptions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Base participation is +10. Organizers may add up to two titles worth 1–3 points each,
-                  for at most +6.
+                  {t("events.titleOptionsBody")}
                 </p>
                 <div className="space-y-1.5">
                   {titles.map((title) => (
                     <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-xs">
-                      <span className="truncate">{title.name}</span>
+                      <span className="truncate">{localizedTitleName(title)}</span>
                       <span className="font-mono text-muted-foreground">
-                        +{title.bonus_points} {title.stat_mode === "all" ? "ALL" : title.stat_code?.toUpperCase()}
+                        +{title.bonus_points}{" "}
+                        {title.stat_mode === "all"
+                          ? t("catalog.allStats")
+                          : title.stat_code
+                            ? statShort(title.stat_code)
+                            : ""}
                       </span>
                     </div>
                   ))}
@@ -370,10 +388,10 @@ export function EventDetailPage() {
           <Card>
             <CardContent className="space-y-2 p-4 text-xs text-muted-foreground">
               <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Clock3 className="h-3.5 w-3.5 text-amber-300" /> How scoring works
+                <Clock3 className="h-3.5 w-3.5 text-amber-300" /> {t("events.howScoringWorks")}
               </p>
-              <p>Joining awards the base 10 points once. RSVP alone never changes the leaderboard.</p>
-              <p>Organizers can revoke points for a correction; only they can restore them.</p>
+              <p>{t("events.scoringBase")}</p>
+              <p>{t("events.scoringRevoke")}</p>
             </CardContent>
           </Card>
 
@@ -381,9 +399,9 @@ export function EventDetailPage() {
             <Card className="border-amber-300/20 bg-amber-400/[0.04]">
               <CardContent className="space-y-2 p-4 text-xs text-amber-100/90">
                 <p className="flex items-center gap-1.5 font-semibold text-amber-200">
-                  <Sparkles className="h-3.5 w-3.5" /> Adventure Mode
+                  <Sparkles className="h-3.5 w-3.5" /> {t("events.adventureMode")}
                 </p>
-                <p>Joining grows the stats shown above. Titles add a small single-stat bonus.</p>
+                <p>{t("events.adventureBody")}</p>
               </CardContent>
             </Card>
           )}

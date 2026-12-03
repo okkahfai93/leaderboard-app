@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +10,7 @@ import type { CaptchaControls } from "@/features/auth/useCaptcha";
 import { supabase } from "@/lib/supabase";
 
 export function GuestJoinForm({
-  submitLabel = "Join as guest",
+  submitLabel,
   onAuthenticated,
   captcha,
 }: {
@@ -17,6 +18,7 @@ export function GuestJoinForm({
   onAuthenticated?: () => void | Promise<void>;
   captcha: CaptchaControls;
 }) {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,11 +29,11 @@ export function GuestJoinForm({
     setError(null);
     const trimmed = name.trim();
     if (!trimmed) {
-      setError("Enter the name the organizer should see.");
+      setError(t("auth.guestNameRequired"));
       return;
     }
     if (captchaRequired && !captchaToken) {
-      setError("Complete the bot check before joining.");
+      setError(t("auth.guestCaptchaRequired"));
       return;
     }
 
@@ -46,10 +48,10 @@ export function GuestJoinForm({
       if (authError) throw authError;
       if (onAuthenticated) await onAuthenticated();
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Could not create a guest profile.";
+      const message = cause instanceof Error ? cause.message : t("auth.guestCreateFailed");
       setError(
         message.toLowerCase().includes("anonymous sign-ins are disabled")
-          ? "Guest join is not enabled for this community yet. Use the email option or ask the organizer."
+          ? t("auth.guestDisabled")
           : message,
       );
     } finally {
@@ -61,11 +63,11 @@ export function GuestJoinForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="guest-name">Your name</Label>
+        <Label htmlFor="guest-name">{t("auth.guestNameLabel")}</Label>
         <Input
           id="guest-name"
           name="name"
-          placeholder="Name the organizer will recognize"
+          placeholder={t("auth.guestNamePlaceholder")}
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={60}
@@ -73,20 +75,20 @@ export function GuestJoinForm({
           required
         />
         <p className="text-xs text-muted-foreground">
-          No email needed. This guest session is saved on this device.
+          {t("auth.guestNameHelp")}
         </p>
       </div>
 
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Guest join failed</AlertTitle>
+          <AlertTitle>{t("auth.guestFailedTitle")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       <Button type="submit" variant="gold" className="w-full" disabled={submitting}>
         {submitting ? <Spinner /> : <UserRound className="h-4 w-4" />}
-        {submitting ? "Creating guest profile" : submitLabel}
+        {submitting ? t("auth.creatingGuest") : (submitLabel ?? t("auth.joinAsGuest"))}
       </Button>
     </form>
   );

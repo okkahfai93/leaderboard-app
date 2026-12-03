@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ExternalLink, History, IdCard, Save, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -23,11 +24,13 @@ import {
   useSeasons,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { statShort } from "@/i18n/catalog";
 import { STAT_KEYS, stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { CharacterProgression } from "@/types/db";
 
 export function MePage() {
+  const { t } = useTranslation();
   const { profile, session, refreshProfile } = useAuth();
   const adventure = useAdventureMode();
   const { data: currentSeason } = useCurrentSeason();
@@ -39,18 +42,16 @@ export function MePage() {
   const { data: history } = useHistory(bundle?.character?.id);
   const { data: progression } = useCharacterProgression(bundle?.character?.id);
 
-  if (!profile || !session) return <FullPageSpinner label="Loading your profile" />;
-  if (isLoading) return <FullPageSpinner label="Loading your profile" />;
+  if (!profile || !session) return <FullPageSpinner label={t("profile.loading")} />;
+  if (isLoading) return <FullPageSpinner label={t("profile.loading")} />;
   if (error) return <ErrorState message={error.message} onRetry={() => void mutate()} />;
 
   if (!season) {
     return (
       <EmptyState
-        title="Nothing to show yet"
+        title={t("profile.nothingYet")}
         description={
-          adventure
-            ? "The organizer needs to publish a season before a character can exist."
-            : "The organizer needs to open a season before points and rank appear here."
+          adventure ? t("profile.nothingAdventure") : t("profile.nothingStandard")
         }
       />
     );
@@ -59,17 +60,20 @@ export function MePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={adventure ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}` : undefined}
-        title={adventure ? "My character" : "My profile"}
-        description={
+        eyebrow={
           adventure
-            ? "This is your seasonal record. The account keeps titles and the retired card; stats and level reset next season."
-            : "Your points, rank, joined events, and award history."
+            ? `${season.label} · ${season.status === "completed" ? t("events.retired") : t("events.active")}`
+            : undefined
+        }
+        title={adventure ? t("profile.myCharacter") : t("profile.myProfile")}
+        description={
+          adventure ? t("profile.characterDescription") : t("profile.profileDescription")
         }
         actions={
           <Button asChild variant="outline">
             <Link to={`/profile/${profile.id}`}>
-              <ExternalLink className="h-4 w-4" /> {adventure ? "Public card" : "Public profile"}
+              <ExternalLink className="h-4 w-4" />{" "}
+              {adventure ? t("profile.publicCard") : t("profile.publicProfile")}
             </Link>
           </Button>
         }
@@ -79,15 +83,13 @@ export function MePage() {
 
       {!bundle ? (
         <EmptyState
-          title={adventure ? "Your character has not been created" : "No record yet"}
+          title={adventure ? t("profile.characterNotCreated") : t("profile.noRecordYet")}
           description={
-            adventure
-              ? "Visit the events page and join an event. A Level 1 character is created lazily."
-              : "Join an event to start earning points."
+            adventure ? t("profile.characterNotCreatedBody") : t("profile.noRecordBody")
           }
           action={
             <Button asChild variant="gold">
-              <Link to="/events">See events</Link>
+              <Link to="/events">{t("events.title")}</Link>
             </Button>
           }
         />
@@ -110,14 +112,13 @@ export function MePage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <History className="h-4 w-4 text-amber-300" /> Award history
+                  <History className="h-4 w-4 text-amber-300" /> {t("profile.awardHistory")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 {!history || history.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
-                    No awards yet. Joining an event will appear here with the event and the organizer who
-                    recorded it.
+                    {t("profile.noAwards")}
                   </p>
                 ) : (
                   <ol className="space-y-2">
@@ -141,14 +142,14 @@ export function MePage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <p className={award.revoked_at ? "text-sm font-medium line-through opacity-60" : "text-sm font-medium"}>
                               {adventure
-                                ? `${award.event_title ?? (award.source === "auto" ? "Achievement" : "Season award")}${award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}`
-                                : (award.event_title ?? (award.source === "attendance" ? "Participation" : "Points award"))}
+                                ? `${award.event_title ?? (award.source === "auto" ? t("profile.achievement") : t("profile.seasonAward"))}${award.title_name && award.source === "title" ? ` · ${award.title_name}` : ""}`
+                                : (award.event_title ?? (award.source === "attendance" ? t("profile.participation") : t("profile.pointsAward")))}
                             </p>
-                            {award.revoked_at && <Badge variant="destructive">Revoked</Badge>}
+                            {award.revoked_at && <Badge variant="destructive">{t("profile.revoked")}</Badge>}
                           </div>
                           <p className="text-[11px] text-muted-foreground">
                             {formatDateTime(award.created_at)}
-                            {award.revoked_at ? " · reversed" : ""}
+                            {award.revoked_at ? ` · ${t("profile.reversed")}` : ""}
                           </p>
                         </div>
                         <span className={award.revoked_at ? "font-mono text-sm text-muted-foreground line-through" : "font-mono text-sm text-amber-200"}>
@@ -168,12 +169,20 @@ export function MePage() {
             <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
             {adventure ? (
               <p>
-                Character: <span className="text-foreground">{bundle.character?.status === "retired" ? "Retired" : stageLabel(bundle.character?.stage)}</span>
-                {bundle.character?.avatar_seed ? ` · seed ${bundle.character.avatar_seed.slice(0, 8)}` : ""}. Adventure Mode is a
-                display setting only; every member earns the same points.
+                {t("profile.characterStatus", {
+                  status:
+                    bundle.character?.status === "retired"
+                      ? t("profile.retiredLabel")
+                      : stageLabel(bundle.character?.stage),
+                  seed: bundle.character?.avatar_seed
+                    ? t("profile.characterSeed", {
+                        seed: bundle.character.avatar_seed.slice(0, 8),
+                      })
+                    : "",
+                })}
               </p>
             ) : (
-              <p>Points come from joining events. Adventure Mode only changes presentation, never points or rank.</p>
+              <p>{t("profile.pointsNote")}</p>
             )}
           </div>
         </>
@@ -183,6 +192,7 @@ export function MePage() {
 }
 
 function ProgressionBreakdown({ progression }: { progression: CharacterProgression }) {
+  const { t } = useTranslation();
   const { points, stats, attended_events: attended, stage, next_level_threshold: next } = progression;
   const unmet = progression.unmet_stages;
 
@@ -191,22 +201,22 @@ function ProgressionBreakdown({ progression }: { progression: CharacterProgressi
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4 text-amber-300" /> How this adds up
+            <Sparkles className="h-4 w-4 text-amber-300" /> {t("profile.howAddsUp")}
           </CardTitle>
           <Badge variant="muted">{stageLabel(stage)}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <BreakdownMetric label="Base points" value={points.base} />
-          <BreakdownMetric label="Title points" value={points.titles} />
-          <BreakdownMetric label="Total points" value={points.total} />
-          <BreakdownMetric label="Events" value={attended} />
+          <BreakdownMetric label={t("profile.basePoints")} value={points.base} />
+          <BreakdownMetric label={t("profile.titlePoints")} value={points.titles} />
+          <BreakdownMetric label={t("profile.totalPoints")} value={points.total} />
+          <BreakdownMetric label={t("profile.events")} value={attended} />
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           {STAT_KEYS.map((stat) => (
             <div key={stat} className="flex items-center justify-between rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-sm">
-              <span className="text-muted-foreground">{stat.toUpperCase()}</span>
+              <span className="text-muted-foreground">{statShort(stat)}</span>
               <span className="font-mono text-amber-200">
                 {Number(stats.displayed[stat] ?? 0).toFixed(2)}
                 <span className="ml-1 text-[11px] text-muted-foreground">
@@ -218,11 +228,11 @@ function ProgressionBreakdown({ progression }: { progression: CharacterProgressi
         </div>
         <p className="text-xs text-muted-foreground">
           {next === null
-            ? "Top of the season curve."
-            : `${Math.max(0, next - points.total)} points to the next level.`}{" "}
+            ? t("profile.topOfCurve")
+            : t("profile.pointsToNext", { count: Math.max(0, next - points.total) })}{" "}
           {unmet.length > 0
-            ? `Unmet stages: ${unmet.map(stageLabel).join(", ")}.`
-            : "All stage requirements are met."}
+            ? t("profile.unmetStages", { stages: unmet.map(stageLabel).join(", ") })
+            : t("profile.allStagesMet")}
         </p>
       </CardContent>
     </Card>
@@ -239,6 +249,7 @@ function BreakdownMetric({ label, value }: { label: string; value: number }) {
 }
 
 function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved: () => Promise<void> | void }) {
+  const { t } = useTranslation();
   const [name, setName] = useState(currentName);
   const [saving, setSaving] = useState(false);
 
@@ -248,11 +259,11 @@ function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved:
     setSaving(true);
     try {
       await updateProfile({ displayName: name.trim() });
-      toast.success("Display name updated");
+      toast.success(t("profile.displayNameUpdated"));
       await onSaved();
       await invalidateAll();
     } catch (cause) {
-      toast.error("Could not update your name", {
+      toast.error(t("profile.displayNameFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -264,12 +275,12 @@ function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved:
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <IdCard className="h-4 w-4 text-amber-300" /> Profile
+          <IdCard className="h-4 w-4 text-amber-300" /> {t("profile.profile")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-2">
-          <Label htmlFor="profile-name">Display name</Label>
+          <Label htmlFor="profile-name">{t("profile.displayName")}</Label>
           <Input
             id="profile-name"
             value={name}
@@ -278,11 +289,10 @@ function ProfileEditor({ currentName, onSaved }: { currentName: string; onSaved:
           />
         </div>
         <Button onClick={() => void save()} disabled={saving || name.trim() === currentName || name.trim().length === 0} className="w-full" variant="outline">
-          <Save className="h-4 w-4" /> {saving ? "Saving" : "Save name"}
+          <Save className="h-4 w-4" /> {saving ? t("profile.saving") : t("profile.saveName")}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Visible on the leaderboard and your profile. Only you can see your email and linked
-          sign-in methods.
+          {t("profile.nameHelp")}
         </p>
       </CardContent>
     </Card>

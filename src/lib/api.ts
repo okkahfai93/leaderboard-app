@@ -1,4 +1,5 @@
 import useSWR, { mutate } from "swr";
+import i18n from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
@@ -26,7 +27,7 @@ import type { AttendeeRow, EventAwardRow, EventDetail, EventWithRelations, Leade
 
 function unwrap<T>(data: T | null, error: { message: string } | null): T {
   if (error) throw new Error(error.message);
-  if (data === null || data === undefined) throw new Error("No data returned");
+  if (data === null || data === undefined) throw new Error(i18n.t("common.noData"));
   return data;
 }
 
@@ -559,7 +560,7 @@ export async function submitAppFeedback(input: {
 
 export async function updateProfile(input: { displayName?: string }) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Authentication required");
+  if (!auth.user) throw new Error(i18n.t("common.authenticationRequired"));
   const { error } = await supabase
     .from("profiles")
     .update({ display_name: input.displayName?.slice(0, 60) })

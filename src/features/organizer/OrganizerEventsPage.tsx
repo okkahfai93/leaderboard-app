@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CalendarPlus,
   CalendarRange,
@@ -55,15 +56,17 @@ import {
   useSettings,
 } from "@/lib/api";
 import { formatDateTime, formatRange } from "@/lib/format";
-import { STAT_KEYS, STAT_META, computeStatDelta, eventStatProfile } from "@/lib/scoring";
+import { statName, statShort } from "@/i18n/catalog";
+import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import {
   COMMUNITY_TIME_ZONE_FALLBACK,
-  WEEKDAY_LABELS,
-  WEEKDAY_LONG_LABELS,
+  WEEKDAY_KEYS,
+  WEEKDAY_LONG_KEYS,
   buildRRule,
   defaultRecurrence,
   describeRecurrence,
   expandRecurrence,
+  hasRepeatPattern,
   parseRecurrence,
   type RecurrenceSettings,
 } from "@/lib/recurrence";
@@ -101,12 +104,8 @@ function quickWindow(dateValue: string): { start: string; end: string } {
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
-function recurrenceLabel(series: EventSeries | null | undefined): string {
-  if (!series) return "Recurring";
-  return describeRecurrence(series.rrule);
-}
-
 export function OrganizerEventsPage() {
+  const { t } = useTranslation();
   const adventure = useAdventureMode();
   const { data: currentSeason, isLoading: seasonLoading, mutate: refreshSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -122,13 +121,13 @@ export function OrganizerEventsPage() {
   const [deleteSaving, setDeleteSaving] = useState(false);
   const editingTimeZone = editing?.series?.time_zone ?? timeZone;
 
-  if (seasonLoading) return <FullPageSpinner label="Loading events" />;
+  if (seasonLoading) return <FullPageSpinner label={t("organizer.eventsLoading")} />;
 
   if (!season) {
     return (
       <ErrorState
-        title="Season is not ready"
-        message="No active season is available yet. Seasons start automatically within five minutes; retry shortly."
+        title={t("organizer.seasonNotReadyTitle")}
+        message={t("organizer.seasonNotReadyBody")}
         onRetry={() => void refreshSeason()}
       />
     );
@@ -140,12 +139,12 @@ export function OrganizerEventsPage() {
     try {
       const count = await deleteEventOccurrences(deleting.id, deleting.series_id ? scope : "this");
       await mutate();
-      toast.success(count === 1 ? "Event deleted" : `${count} events deleted`, {
-        description: "Past events and their points are kept.",
+      toast.success(count === 1 ? t("organizer.eventDeleted") : t("organizer.eventsDeleted", { count }), {
+        description: t("organizer.deleteKeepsPast"),
       });
       setDeleting(null);
     } catch (cause) {
-      toast.error("Could not delete the event", {
+      toast.error(t("organizer.deleteFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -157,30 +156,30 @@ export function OrganizerEventsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow={`${season.label} · ${season.name}`}
-        title="Events"
-        description="A 12-week season works best with roughly one event per week. Set primary and secondary stats for a focused profile, or leave both unset for General all-round stats."
+        title={t("organizer.eventsTitle")}
+        description={t("organizer.eventsDescription")}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setQuickOpen(true)} disabled={season.status !== "active"}>
-              <Zap className="h-4 w-4" /> Quick event
+              <Zap className="h-4 w-4" /> {t("organizer.quickEvent")}
             </Button>
             <Button variant="gold" onClick={() => setCreateOpen(true)} disabled={season.status !== "active"}>
-              <CalendarPlus className="h-4 w-4" /> New event
+              <CalendarPlus className="h-4 w-4" /> {t("organizer.newEvent")}
             </Button>
           </div>
         }
       />
 
       {error && <ErrorState message={error.message} onRetry={() => void mutate()} />}
-      {isLoading && !events && <FullPageSpinner label="Loading events" />}
+      {isLoading && !events && <FullPageSpinner label={t("organizer.eventsLoading")} />}
 
       {events && events.length === 0 && (
         <EmptyState
-          title="No events yet"
-          description="Quickly add a title and date, then fill in details later. Aim for one event per week across the 12-week season."
+          title={t("organizer.noEventsTitle")}
+          description={t("organizer.noEventsDescription")}
           action={
             <Button variant="gold" onClick={() => setQuickOpen(true)}>
-              <Zap className="h-4 w-4" /> Create a quick event
+              <Zap className="h-4 w-4" /> {t("organizer.createQuickEvent")}
             </Button>
           }
           icon={<CalendarRange className="h-6 w-6" />}
@@ -194,13 +193,13 @@ export function OrganizerEventsPage() {
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    {!event.primary_stat && <Badge variant="outline">General</Badge>}
+                    {!event.primary_stat && <Badge variant="outline">{t("organizer.general")}</Badge>}
                     <Badge variant={event.status === "completed" ? "muted" : "success"}>
-                      {event.status === "completed" ? "Completed" : "Published"}
+                      {event.status === "completed" ? t("events.completed") : t("organizer.published")}
                     </Badge>
-                    {event.series_id && recurrenceLabel(event.series) !== "Does not repeat" && (
+                    {event.series && hasRepeatPattern(event.series.rrule) && (
                       <Badge variant="muted" className="gap-1">
-                        <Repeat className="h-3 w-3" /> {recurrenceLabel(event.series)}
+                        <Repeat className="h-3 w-3" /> {describeRecurrence(event.series.rrule)}
                       </Badge>
                     )}
                   </div>
@@ -223,7 +222,7 @@ export function OrganizerEventsPage() {
                           {event.secondary_stat && <StatChip stat={event.secondary_stat} showName />}
                         </>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground">General · all-round stats</span>
+                        <span className="text-[11px] text-muted-foreground">{t("organizer.allRoundStats")}</span>
                       )}
                     </div>
                   )}
@@ -232,15 +231,15 @@ export function OrganizerEventsPage() {
                   <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
                   <Button asChild size="sm" variant="outline">
                     <Link to={`/organizer/participants/${event.id}`}>
-                      <Users className="h-3.5 w-3.5" /> Participants
+                      <Users className="h-3.5 w-3.5" /> {t("organizer.participants")}
                     </Link>
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setEditing(event)}>
-                    <Pencil className="h-3.5 w-3.5" /> Edit
+                    <Pencil className="h-3.5 w-3.5" /> {t("organizer.edit")}
                   </Button>
                   {new Date(event.starts_at).getTime() > Date.now() && (
                     <Button size="sm" variant="ghost" onClick={() => setDeleting(event)}>
-                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                      <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
                     </Button>
                   )}
                 </div>
@@ -263,10 +262,9 @@ export function OrganizerEventsPage() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create an event</DialogTitle>
+            <DialogTitle>{t("organizer.createEventTitle")}</DialogTitle>
             <DialogDescription>
-              Set a primary stat for focused growth, optionally add a secondary for a 60/40 split, or
-              leave both unset for General all-round stats. The base award is always 10 points.
+              {t("organizer.createEventDescription")}
             </DialogDescription>
           </DialogHeader>
           <EventForm
@@ -283,7 +281,7 @@ export function OrganizerEventsPage() {
               end: initialWindow.end,
               recurrence: defaultRecurrence(initialWindow.start, timeZone),
             }}
-            submitLabel="Create event"
+            submitLabel={t("organizer.createEvent")}
             onSubmit={async (submission) => {
               const { values, occurrenceStarts, rrule, durationMinutes } = submission;
               const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
@@ -299,7 +297,7 @@ export function OrganizerEventsPage() {
                   startsAt: new Date(values.start).toISOString(),
                   endsAt: new Date(values.end).toISOString(),
                 });
-                toast.success("Event created");
+                toast.success(t("organizer.eventCreated"));
               } else {
                 await createEventSeries({
                   seasonId: season.id,
@@ -313,8 +311,11 @@ export function OrganizerEventsPage() {
                   durationMinutes,
                   occurrenceStarts,
                 });
-                toast.success("Recurring events created", {
-                  description: `${occurrenceStarts.length} occurrence${occurrenceStarts.length === 1 ? "" : "s"} in ${timeZone}.`,
+                toast.success(t("organizer.recurringCreated"), {
+                  description: t("organizer.recurringCreatedBody", {
+                    count: occurrenceStarts.length,
+                    timeZone,
+                  }),
                 });
               }
               await mutate();
@@ -327,11 +328,11 @@ export function OrganizerEventsPage() {
       <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit event</DialogTitle>
+            <DialogTitle>{t("organizer.editEventTitle")}</DialogTitle>
             <DialogDescription>
               {editing?.series_id
-                ? "Choose whether to change this occurrence, this and following, or all future occurrences. Past events are never changed."
-                : "Changing the stat profile changes future joins. Existing awards keep the profile they were recorded with until corrected."}
+                ? t("organizer.editSeriesDescription")
+                : t("organizer.editSingleDescription")}
             </DialogDescription>
           </DialogHeader>
           {editing && (
@@ -358,7 +359,7 @@ export function OrganizerEventsPage() {
                     )
                   : defaultRecurrence(editing.starts_at, editingTimeZone),
               }}
-              submitLabel="Save event"
+              submitLabel={t("organizer.saveEvent")}
               onSubmit={async (submission, scope) => {
                 const { values, occurrenceStarts, rrule, durationMinutes } = submission;
                 const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
@@ -378,10 +379,10 @@ export function OrganizerEventsPage() {
                     status: values.status,
                     ...(editing.series_id ? { seriesId: null, seriesStartsAt: null } : {}),
                   });
-                  toast.success(editing.series_id ? "Occurrence updated" : "Event updated");
+                  toast.success(editing.series_id ? t("organizer.occurrenceUpdated") : t("organizer.eventUpdated"));
                 } else {
                   if (scope !== "following" && scope !== "all") {
-                    throw new Error("Choose how far this recurring edit should apply.");
+                    throw new Error(t("organizer.chooseScope"));
                   }
                   const originalStart = new Date(
                     editing.series_starts_at ?? editing.starts_at,
@@ -396,7 +397,7 @@ export function OrganizerEventsPage() {
                     (start) => new Date(start).getTime() >= new Date(cutoff).getTime(),
                   );
                   if (futureStarts.length === 0) {
-                    throw new Error("This change has no future occurrences inside the season.");
+                    throw new Error(t("organizer.noFutureOccurrences"));
                   }
                   await reviseEventSeries(editing.series_id, {
                     mode: scope,
@@ -413,8 +414,8 @@ export function OrganizerEventsPage() {
                   });
                   toast.success(
                     scope === "following"
-                      ? "This and following events updated"
-                      : "Future recurring events updated",
+                      ? t("organizer.followingUpdated")
+                      : t("organizer.futureUpdated"),
                   );
                 }
 
@@ -430,16 +431,16 @@ export function OrganizerEventsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {deleting?.series_id ? "Delete recurring events" : "Delete event"}
+              {deleting?.series_id ? t("organizer.deleteRecurringTitle") : t("organizer.deleteEventTitle")}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {deleting?.series_id
-                ? "Choose which future occurrences to remove. Past events and their points are kept."
-                : "This removes the event. Past events cannot be deleted."}
+                ? t("organizer.deleteRecurringDescription")
+                : t("organizer.deleteEventDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-wrap">
-            <AlertDialogCancel disabled={deleteSaving}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleteSaving}>{t("common.cancel")}</AlertDialogCancel>
             {deleting?.series_id ? (
               <>
                 <AlertDialogAction
@@ -449,7 +450,7 @@ export function OrganizerEventsPage() {
                     void saveDelete("this");
                   }}
                 >
-                  This event
+                  {t("organizer.thisEvent")}
                 </AlertDialogAction>
                 <AlertDialogAction
                   disabled={deleteSaving}
@@ -458,7 +459,7 @@ export function OrganizerEventsPage() {
                     void saveDelete("following");
                   }}
                 >
-                  This and following
+                  {t("organizer.thisAndFollowing")}
                 </AlertDialogAction>
                 <AlertDialogAction
                   disabled={deleteSaving}
@@ -467,7 +468,7 @@ export function OrganizerEventsPage() {
                     void saveDelete("all");
                   }}
                 >
-                  All future events
+                  {t("organizer.allFutureEvents")}
                 </AlertDialogAction>
               </>
             ) : (
@@ -478,7 +479,7 @@ export function OrganizerEventsPage() {
                   void saveDelete("this");
                 }}
               >
-                Delete event
+                {t("organizer.deleteEvent")}
               </AlertDialogAction>
             )}
           </AlertDialogFooter>
@@ -499,6 +500,7 @@ function QuickEventDialog({
   seasonId: string;
   onCreated: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(defaultQuickDate);
   const [saving, setSaving] = useState(false);
@@ -506,8 +508,8 @@ function QuickEventDialog({
 
   async function submit() {
     setError(null);
-    if (!title.trim()) return setError("Give the event a title.");
-    if (!date) return setError("Choose a date.");
+    if (!title.trim()) return setError(t("organizer.giveTitle"));
+    if (!date) return setError(t("organizer.chooseDate"));
     setSaving(true);
     try {
       const window = quickWindow(date);
@@ -521,11 +523,11 @@ function QuickEventDialog({
       });
       await onCreated();
       setTitle("");
-      toast.success("Quick event created", {
-        description: "Starts at 6:00 PM for 3 hours. Add stats or edit details later.",
+      toast.success(t("organizer.quickCreated"), {
+        description: t("organizer.quickCreatedBody"),
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not create the event.");
+      setError(cause instanceof Error ? cause.message : t("organizer.createFailed"));
     } finally {
       setSaving(false);
     }
@@ -536,26 +538,25 @@ function QuickEventDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-amber-300" /> Quick event
+            <Zap className="h-4 w-4 text-amber-300" /> {t("organizer.quickEventTitle")}
           </DialogTitle>
           <DialogDescription>
-            Title and date are all you need. Starts at 6:00 PM for 3 hours; add stats or edit
-            details later.
+            {t("organizer.quickEventDescription")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="quick-title">Title</Label>
+            <Label htmlFor="quick-title">{t("organizer.quickTitle")}</Label>
             <Input
               id="quick-title"
               value={title}
               maxLength={100}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Weeknight meetup"
+              placeholder={t("organizer.quickPlaceholder")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="quick-date">Date</Label>
+            <Label htmlFor="quick-date">{t("organizer.date")}</Label>
             <DateTimePicker
               id="quick-date"
               mode="date"
@@ -567,7 +568,7 @@ function QuickEventDialog({
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving}>
-            <CheckCircle2 className="h-4 w-4" /> {saving ? "Creating" : "Create quick event"}
+            <CheckCircle2 className="h-4 w-4" /> {saving ? t("organizer.creating") : t("organizer.createQuick")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -614,6 +615,7 @@ function EventForm({
   submitLabel: string;
   onSubmit: (submission: EventSubmission, scope?: RecurrenceScope) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [values, setValues] = useState<EventFormValues>({
     ...initial,
     status: initial.status ?? "published",
@@ -627,7 +629,7 @@ function EventForm({
   const recurrenceEnabled = mode === "create" || Boolean(series);
   const statError =
     values.secondaryStat !== "none" && values.primaryStat === "none"
-      ? "Choose a primary stat before setting a secondary."
+      ? t("organizer.choosePrimaryFirst")
       : null;
   const previewProfile = eventStatProfile({
     primary_stat: values.primaryStat === "none" ? null : values.primaryStat,
@@ -636,15 +638,15 @@ function EventForm({
   const preview = computeStatDelta(10, previewProfile);
 
   function validateBasics() {
-    if (!values.title.trim()) throw new Error("Give the event a title.");
+    if (!values.title.trim()) throw new Error(t("organizer.giveTitle"));
     if (statError) throw new Error(statError);
     const start = new Date(values.start);
     const end = new Date(values.end);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      throw new Error("Choose a valid start and end time.");
+      throw new Error(t("organizer.validTimes"));
     }
     if (end <= start) {
-      throw new Error("The end time must be after the start.");
+      throw new Error(t("organizer.endAfterStartTime"));
     }
   }
 
@@ -685,7 +687,7 @@ function EventForm({
     try {
       await onSubmit(submission, scope);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      setError(cause instanceof Error ? cause.message : t("organizer.saveFailedEvent"));
     } finally {
       setSaving(false);
     }
@@ -697,7 +699,7 @@ function EventForm({
     try {
       validateBasics();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      setError(cause instanceof Error ? cause.message : t("organizer.saveFailedEvent"));
       return;
     }
     if (series) {
@@ -709,7 +711,7 @@ function EventForm({
     try {
       submission = buildSubmission(true);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      setError(cause instanceof Error ? cause.message : t("organizer.saveFailedEvent"));
       return;
     }
     await save(submission);
@@ -721,7 +723,7 @@ function EventForm({
     try {
       await save(buildSubmission(scope !== "this"), scope);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      setError(cause instanceof Error ? cause.message : t("organizer.saveFailedEvent"));
     } finally {
       setPendingValues(null);
     }
@@ -739,34 +741,34 @@ function EventForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="event-title">Title</Label>
+        <Label htmlFor="event-title">{t("organizer.eventTitle")}</Label>
         <Input
           id="event-title"
           value={values.title}
           maxLength={100}
           onChange={(event) => setValues({ ...values, title: event.target.value })}
-          placeholder="Opening social"
+          placeholder={t("organizer.eventTitlePlaceholder")}
         />
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Primary stat</Label>
+          <Label>{t("organizer.primaryStat")}</Label>
           <Select value={values.primaryStat} onValueChange={(value) => setPrimary(value as StatCode | "none")}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">None · General all-round</SelectItem>
+              <SelectItem value="none">{t("organizer.noneGeneral")}</SelectItem>
               {STAT_KEYS.map((stat) => (
                 <SelectItem key={stat} value={stat}>
-                  {STAT_META[stat].name} ({STAT_META[stat].short})
+                  {statName(stat)} ({statShort(stat)})
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="space-y-1.5">
-          <Label>Secondary stat</Label>
+          <Label>{t("organizer.secondaryStat")}</Label>
           <Select
             value={values.secondaryStat}
             onValueChange={(value) =>
@@ -777,10 +779,10 @@ function EventForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">None</SelectItem>
+              <SelectItem value="none">{t("organizer.none")}</SelectItem>
               {STAT_KEYS.filter((stat) => stat !== values.primaryStat).map((stat) => (
                 <SelectItem key={stat} value={stat}>
-                  {STAT_META[stat].name} ({STAT_META[stat].short})
+                  {statName(stat)} ({statShort(stat)})
                 </SelectItem>
               ))}
             </SelectContent>
@@ -789,21 +791,21 @@ function EventForm({
       </div>
       {statError && <p className="text-sm text-red-300">{statError}</p>}
       <p className="text-xs text-muted-foreground">
-        Preview at 10 points:{" "}
+        {t("organizer.previewAt10")}{" "}
         {Object.entries(preview).length === 0 ? (
-          <span>no stat growth</span>
+          <span>{t("organizer.noStatGrowth")}</span>
         ) : (
           Object.entries(preview).map(([stat, value]) => (
             <span key={stat} className="mr-2 font-mono text-foreground">
-              {stat.toUpperCase()} +{Number(value).toFixed(2)}
+              {statShort(stat as StatCode)} +{Number(value).toFixed(2)}
             </span>
           ))
         )}
-        {values.primaryStat === "none" && <span className="ml-2">General events split evenly.</span>}
+        {values.primaryStat === "none" && <span className="ml-2">{t("organizer.generalSplit")}</span>}
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="event-start">Starts</Label>
+          <Label htmlFor="event-start">{t("organizer.eventStart")}</Label>
           <DateTimePicker
             id="event-start"
             value={values.start}
@@ -811,7 +813,7 @@ function EventForm({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="event-end">Ends</Label>
+          <Label htmlFor="event-end">{t("organizer.eventEnd")}</Label>
           <DateTimePicker
             id="event-end"
             value={values.end}
@@ -820,21 +822,21 @@ function EventForm({
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="event-location">Location</Label>
+        <Label htmlFor="event-location">{t("organizer.location")}</Label>
         <Input
           id="event-location"
           value={values.location}
           onChange={(event) => setValues({ ...values, location: event.target.value })}
-          placeholder="Community hall"
+          placeholder={t("organizer.locationPlaceholder")}
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="event-description">Description</Label>
+        <Label htmlFor="event-description">{t("organizer.description")}</Label>
         <Textarea
           id="event-description"
           value={values.description}
           onChange={(event) => setValues({ ...values, description: event.target.value })}
-          placeholder="What should a newcomer expect?"
+          placeholder={t("organizer.descriptionPlaceholder")}
         />
       </div>
       {recurrenceEnabled && (
@@ -850,7 +852,7 @@ function EventForm({
       )}
       {initial.status !== undefined && (
         <div className="space-y-1.5">
-          <Label>Status</Label>
+          <Label>{t("organizer.status")}</Label>
           <Select
             value={values.status}
             onValueChange={(value) => setValues({ ...values, status: value as "published" | "completed" })}
@@ -859,8 +861,8 @@ function EventForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="published">Published</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="published">{t("organizer.published")}</SelectItem>
+              <SelectItem value="completed">{t("organizer.completed")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -868,22 +870,20 @@ function EventForm({
       {error && <p className="text-sm text-red-300">{error}</p>}
       <DialogFooter>
         <Button type="submit" variant="gold" disabled={saving}>
-          <CheckCircle2 className="h-4 w-4" /> {saving ? "Saving" : submitLabel}
+          <CheckCircle2 className="h-4 w-4" /> {saving ? t("organizer.saving") : submitLabel}
         </Button>
       </DialogFooter>
 
       <AlertDialog open={scopeOpen} onOpenChange={setScopeOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Apply changes to recurring events</AlertDialogTitle>
+            <AlertDialogTitle>{t("organizer.scopeDialogTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Past events are never changed. Choose how far this edit should apply. If the new
-              schedule has fewer future occurrences, the removed occurrences and their RSVPs are
-              deleted.
+              {t("organizer.scopeDialogDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-wrap">
-            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={saving}>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={saving}
               onClick={(event) => {
@@ -891,7 +891,7 @@ function EventForm({
                 void chooseScope("this");
               }}
             >
-              This event
+              {t("organizer.thisEvent")}
             </AlertDialogAction>
             <AlertDialogAction
               disabled={saving}
@@ -900,7 +900,7 @@ function EventForm({
                 void chooseScope("following");
               }}
             >
-              This and following
+              {t("organizer.thisAndFollowing")}
             </AlertDialogAction>
             <AlertDialogAction
               disabled={saving}
@@ -909,7 +909,7 @@ function EventForm({
                 void chooseScope("all");
               }}
             >
-              All future events
+              {t("organizer.allFutureEvents")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -935,6 +935,13 @@ function RecurrenceFields({
   timeZone: string;
   series?: EventSeries | null;
 }) {
+  const { t } = useTranslation();
+  const weekdayShortLabels = WEEKDAY_KEYS.map((key) =>
+    t(`recurrence.weekdayShort.${key}` as never),
+  );
+  const weekdayLongLabels = WEEKDAY_LONG_KEYS.map((key) =>
+    t(`recurrence.weekdayLong.${key}` as never),
+  );
   let preview: ReturnType<typeof expandRecurrence> | null = null;
   let previewError: string | null = null;
   try {
@@ -946,7 +953,7 @@ function RecurrenceFields({
       timeZone,
     });
   } catch (cause) {
-    previewError = cause instanceof Error ? cause.message : "Could not preview occurrences.";
+    previewError = cause instanceof Error ? cause.message : t("organizer.previewFailed");
   }
 
   function setFrequency(frequency: RecurrenceSettings["frequency"]) {
@@ -970,20 +977,20 @@ function RecurrenceFields({
     <div className="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
       <div className="flex items-center gap-2">
         <Repeat className="h-4 w-4 text-amber-300" />
-        <p className="text-sm font-medium">Repeat</p>
+        <p className="text-sm font-medium">{t("organizer.repeat")}</p>
       </div>
       <div className="space-y-1.5">
-        <Label>Frequency</Label>
+        <Label>{t("organizer.frequency")}</Label>
         <Select value={settings.frequency} onValueChange={(value) => setFrequency(value as RecurrenceSettings["frequency"])}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">Does not repeat</SelectItem>
-            <SelectItem value="daily">Daily</SelectItem>
-            <SelectItem value="weekly">Weekly</SelectItem>
-            <SelectItem value="monthly">Monthly</SelectItem>
-            <SelectItem value="yearly">Yearly</SelectItem>
+            <SelectItem value="none">{t("organizer.doesNotRepeat")}</SelectItem>
+            <SelectItem value="daily">{t("organizer.daily")}</SelectItem>
+            <SelectItem value="weekly">{t("organizer.weekly")}</SelectItem>
+            <SelectItem value="monthly">{t("organizer.monthly")}</SelectItem>
+            <SelectItem value="yearly">{t("organizer.yearly")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -992,14 +999,13 @@ function RecurrenceFields({
         <>
           <div className="space-y-1.5">
             <Label htmlFor="repeat-interval">
-              Every {settings.interval || 1}{" "}
               {settings.frequency === "daily"
-                ? "day(s)"
+                ? t("organizer.everyDays", { count: settings.interval || 1 })
                 : settings.frequency === "weekly"
-                  ? "week(s)"
+                  ? t("organizer.everyWeeks", { count: settings.interval || 1 })
                   : settings.frequency === "monthly"
-                    ? "month(s)"
-                    : "year(s)"}
+                    ? t("organizer.everyMonths", { count: settings.interval || 1 })
+                    : t("organizer.everyYears", { count: settings.interval || 1 })}
             </Label>
             <Input
               id="repeat-interval"
@@ -1015,9 +1021,9 @@ function RecurrenceFields({
 
           {settings.frequency === "weekly" && (
             <div className="space-y-1.5">
-              <Label>Days</Label>
+              <Label>{t("organizer.days")}</Label>
               <div className="flex flex-wrap gap-1.5">
-                {WEEKDAY_LABELS.map((label, index) => {
+                {weekdayShortLabels.map((label, index) => {
                   const active = settings.weekdays.includes(index);
                   return (
                     <button
@@ -1048,7 +1054,7 @@ function RecurrenceFields({
 
           {settings.frequency === "monthly" && (
             <div className="space-y-2">
-              <Label>Monthly pattern</Label>
+              <Label>{t("organizer.monthlyPattern")}</Label>
               <div className="flex flex-wrap gap-3 text-xs">
                 <label className="flex items-center gap-1.5">
                   <input
@@ -1056,7 +1062,7 @@ function RecurrenceFields({
                     checked={settings.monthlyMode === "day"}
                     onChange={() => onChange({ ...settings, monthlyMode: "day" })}
                   />
-                  On day
+                  {t("organizer.onDay")}
                 </label>
                 <label className="flex items-center gap-1.5">
                   <input
@@ -1064,7 +1070,7 @@ function RecurrenceFields({
                     checked={settings.monthlyMode === "weekday"}
                     onChange={() => onChange({ ...settings, monthlyMode: "weekday" })}
                   />
-                  On the
+                  {t("organizer.onThe")}
                 </label>
               </div>
               {settings.monthlyMode === "day" ? (
@@ -1092,11 +1098,11 @@ function RecurrenceFields({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="1">First</SelectItem>
-                      <SelectItem value="2">Second</SelectItem>
-                      <SelectItem value="3">Third</SelectItem>
-                      <SelectItem value="4">Fourth</SelectItem>
-                      <SelectItem value="-1">Last</SelectItem>
+                      <SelectItem value="1">{t("organizer.first")}</SelectItem>
+                      <SelectItem value="2">{t("organizer.second")}</SelectItem>
+                      <SelectItem value="3">{t("organizer.third")}</SelectItem>
+                      <SelectItem value="4">{t("organizer.fourth")}</SelectItem>
+                      <SelectItem value="-1">{t("organizer.last")}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Select
@@ -1109,7 +1115,7 @@ function RecurrenceFields({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {WEEKDAY_LONG_LABELS.map((label, index) => (
+                      {weekdayLongLabels.map((label, index) => (
                         <SelectItem key={label} value={String(index)}>
                           {label}
                         </SelectItem>
@@ -1122,7 +1128,7 @@ function RecurrenceFields({
           )}
 
           <div className="space-y-1.5">
-            <Label>Ends</Label>
+            <Label>{t("organizer.ends")}</Label>
             <Select
               value={settings.ends}
               onValueChange={(value) => onChange({ ...settings, ends: value as RecurrenceSettings["ends"] })}
@@ -1131,15 +1137,15 @@ function RecurrenceFields({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="never">At the end of the season</SelectItem>
-                <SelectItem value="until">On a date</SelectItem>
-                <SelectItem value="count">After a number of times</SelectItem>
+                <SelectItem value="never">{t("organizer.endsAtSeason")}</SelectItem>
+                <SelectItem value="until">{t("organizer.endsOnDate")}</SelectItem>
+                <SelectItem value="count">{t("organizer.endsAfterCount")}</SelectItem>
               </SelectContent>
             </Select>
             {settings.ends === "until" && (
               <DateTimePicker
                 mode="date"
-                ariaLabel="Repeat end date"
+                ariaLabel={t("organizer.repeatEndDate")}
                 value={settings.until}
                 onChange={(until) => onChange({ ...settings, until })}
               />
@@ -1164,7 +1170,9 @@ function RecurrenceFields({
             ) : preview ? (
               <>
                 <p className="mt-1">
-                  {preview.total} occurrence{preview.total === 1 ? "" : "s"} · {timeZone}
+                  {preview.total === 1
+                    ? t("organizer.occurrence", { count: preview.total, timeZone })
+                    : t("organizer.occurrences", { count: preview.total, timeZone })}
                 </p>
                 {preview.starts.length > 0 && (
                   <p className="mt-1 line-clamp-2">
@@ -1174,7 +1182,7 @@ function RecurrenceFields({
                 )}
                 {preview.truncated && (
                   <p className="mt-1 text-amber-300">
-                    Stops at the season end or the 200-occurrence limit.
+                    {t("organizer.truncated")}
                   </p>
                 )}
               </>
@@ -1185,18 +1193,17 @@ function RecurrenceFields({
 
       {settings.frequency === "none" && series && (
         <p className="text-xs text-muted-foreground">
-          Saving with a series scope will keep only the first future occurrence.
+          {t("organizer.seriesKeepFirst")}
         </p>
       )}
       {series && settings.frequency !== "none" && (
         <p className="text-xs text-muted-foreground">
-          Repeat-pattern changes apply only when you choose This and following or All future
-          events.
+          {t("organizer.seriesPatternNote")}
         </p>
       )}
       {settings.frequency === "none" && !series && (
         <p className="text-xs text-muted-foreground">
-          This event will be created once. Choose a frequency to create a series.
+          {t("organizer.singleNote")}
         </p>
       )}
     </div>

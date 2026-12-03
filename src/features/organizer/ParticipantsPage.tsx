@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
   Award,
@@ -43,7 +44,8 @@ import {
   useEventDetail,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { STAT_KEYS, TITLES_PER_EVENT_MAX, TITLE_POINTS_PER_EVENT_MAX, canAddTitle } from "@/lib/scoring";
+import { localizedTitleName, statShort } from "@/i18n/catalog";
+import { STAT_KEYS, TITLES_PER_EVENT_MAX, TITLE_POINTS_PER_EVENT_MAX, canAddTitle, stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { AttendeeRow, EventAwardRow } from "@/types/domain";
 import type { StatCode, Title } from "@/types/db";
@@ -55,6 +57,7 @@ type RevokeTarget = {
 } | null;
 
 export function ParticipantsPage() {
+  const { t } = useTranslation();
   const { eventId } = useParams();
   const { session } = useAuth();
   const adventure = useAdventureMode();
@@ -67,9 +70,9 @@ export function ParticipantsPage() {
     if (detail) invalidateSeason(detail.event.season_id);
   }
 
-  if (isLoading) return <FullPageSpinner label="Loading participants" />;
+  if (isLoading) return <FullPageSpinner label={t("organizer.loadingParticipants")} />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refreshDetail()} />;
-  if (!detail) return <EmptyState title="Event not found" />;
+  if (!detail) return <EmptyState title={t("events.notFound")} />;
 
   const { event, attendees, titles } = detail;
   const activeAwards = (awards ?? []).filter((row) => !row.award.revoked_at && row.award.source !== "auto");
@@ -81,23 +84,25 @@ export function ParticipantsPage() {
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit text-muted-foreground">
         <Link to="/organizer/events">
-          <ArrowLeft className="h-4 w-4" /> Events
+          <ArrowLeft className="h-4 w-4" /> {t("organizer.participantsBack")}
         </Link>
       </Button>
 
       <PageHeader
-        eyebrow={`${event.primary_stat ? "Custom stats" : "General"} · ${formatDateTime(event.starts_at)}`}
-        title="Participants"
-        description="Members join themselves and earn the base 10 points. Correct mistakes with revoke/restore and optionally assign up to two titles worth 1–3 points each."
+        eyebrow={`${event.primary_stat ? t("organizer.customStats") : t("organizer.general")} · ${formatDateTime(event.starts_at)}`}
+        title={t("organizer.participantsTitle")}
+        description={t("organizer.participantsDescription")}
         actions={
-          <Badge variant={event.status === "completed" ? "muted" : "success"}>{event.status}</Badge>
+          <Badge variant={event.status === "completed" ? "muted" : "success"}>
+            {event.status === "completed" ? t("events.completed") : t("organizer.published")}
+          </Badge>
         }
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="muted">{goingCount} going</Badge>
-        <Badge variant="success">{joinedCount} joined</Badge>
-        <Badge variant="outline">Base 10 · titles 1–3 · max 2 / +6</Badge>
+        <Badge variant="muted">{t("events.goingCount", { count: goingCount })}</Badge>
+        <Badge variant="success">{t("events.joinedCount", { count: joinedCount })}</Badge>
+        <Badge variant="outline">{t("organizer.baseBadge")}</Badge>
       </div>
 
       {adventure && <TitleLegend />}
@@ -105,8 +110,8 @@ export function ParticipantsPage() {
       <div className="grid gap-3">
         {attendees.length === 0 && (
           <EmptyState
-            title="No participants yet"
-            description="Share the RSVP link before the event and the join link once it starts. Joining awards points immediately."
+            title={t("organizer.noParticipants")}
+            description={t("organizer.noParticipantsBody")}
             icon={<Users className="h-6 w-6" />}
           />
         )}
@@ -126,23 +131,23 @@ export function ParticipantsPage() {
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Awards from this event</CardTitle>
-            <Badge variant="muted">{activeAwards.length} active</Badge>
+            <CardTitle className="text-base">{t("organizer.awardsFromEvent")}</CardTitle>
+            <Badge variant="muted">{t("organizer.activeCount", { count: activeAwards.length })}</Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
           {activeAwards.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No awards recorded yet.</p>
+            <p className="text-sm text-muted-foreground">{t("organizer.noAwardsRecorded")}</p>
           ) : (
             activeAwards.map((row) => (
               <div key={row.award.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
-                    {row.profile?.display_name ?? "Unknown member"}
-                    {row.title ? ` · ${row.title.name}` : ""}
+                    {row.profile?.display_name ?? t("organizer.unknownMember")}
+                    {row.title ? ` · ${localizedTitleName(row.title)}` : ""}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {row.award.source === "attendance" ? "Participation" : "Title"} · {row.award.points} pts ·{" "}
+                    {row.award.source === "attendance" ? t("organizer.participation") : t("organizer.titleLabel")} · {row.award.points} {t("common.pts")} ·{" "}
                     {formatDateTime(row.award.created_at)}
                   </p>
                 </div>
@@ -153,12 +158,12 @@ export function ParticipantsPage() {
                   onClick={() =>
                     setRevoking({
                       awardId: row.award.id,
-                      name: row.profile?.display_name ?? "this member",
+                      name: row.profile?.display_name ?? t("organizer.thisMember"),
                       kind: row.award.source === "attendance" ? "points" : "title",
                     })
                   }
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> {row.award.source === "attendance" ? "Remove points" : "Remove title"}
+                  <RotateCcw className="h-3.5 w-3.5" /> {row.award.source === "attendance" ? t("organizer.removePoints") : t("organizer.removeTitle")}
                 </Button>
               </div>
             ))
@@ -167,14 +172,14 @@ export function ParticipantsPage() {
           {revokedAwards.length > 0 && (
             <>
               <Separator className="my-3" />
-              <p className="eyebrow">Revoked history</p>
+              <p className="eyebrow">{t("organizer.revokedHistory")}</p>
               {revokedAwards.map((row) => (
                 <div key={row.award.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
                   <span className="truncate">
-                    {row.profile?.display_name ?? "Unknown"} ·{" "}
-                    {row.award.source === "attendance" ? "Participation" : "Title"} · {row.award.points} pts
+                    {row.profile?.display_name ?? t("organizer.unknown")} ·{" "}
+                    {row.award.source === "attendance" ? t("organizer.participation") : t("organizer.titleLabel")} · {row.award.points} {t("common.pts")}
                   </span>
-                  <span className="shrink-0 italic">{row.award.revoked_reason ?? "revoked"}</span>
+                  <span className="shrink-0 italic">{row.award.revoked_reason ?? t("organizer.revokedFallback")}</span>
                 </div>
               ))}
             </>
@@ -202,6 +207,7 @@ function ParticipantCard({
   onRefresh: () => Promise<void>;
   onRevoke: (target: RevokeTarget) => void;
 }) {
+  const { t } = useTranslation();
   const adventure = useAdventureMode();
   const [addOpen, setAddOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -227,9 +233,11 @@ function ParticipantCard({
         titleId: null,
       });
       await onRefresh();
-      toast.success("Participation restored", { description: `${row.profile.display_name} · +10 points` });
+      toast.success(t("organizer.participationRestored"), {
+        description: `${row.profile.display_name} · +10 ${t("common.points")}`,
+      });
     } catch (cause) {
-      toast.error("Could not restore points", {
+      toast.error(t("organizer.restoreFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -252,35 +260,47 @@ function ParticipantCard({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="truncate text-sm font-semibold">{row.profile.display_name || "Unnamed member"}</p>
-              {isSelf && <Badge variant="muted">You</Badge>}
+              <p className="truncate text-sm font-semibold">{row.profile.display_name || t("organizer.unnamedMember")}</p>
+              {isSelf && <Badge variant="muted">{t("common.you")}</Badge>}
               <EventStatusPill status={row.participant.attendance_status} />
-              {row.participant.rsvp_status === "going" && !joined && <Badge variant="muted">Going · not joined</Badge>}
+              {row.participant.rsvp_status === "going" && !joined && <Badge variant="muted">{t("organizer.goingNotJoined")}</Badge>}
             </div>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {adventure
                 ? row.character
-                  ? `Level ${row.character.level} · ${row.character.positive_points} pts · ${row.character.stage}`
-                  : "No character yet"
+                  ? `${t("profile.levelValue", { level: row.character.level })} · ${row.character.positive_points} ${t("common.pts")} · ${stageLabel(row.character.stage)}`
+                  : t("organizer.noCharacterYet")
                 : row.character
-                  ? `${row.character.positive_points} pts`
-                  : "No points yet"}
-              {attendanceAward ? " · participation active" : revokedAttendance ? " · participation removed" : ""}
-              {attendanceAward ? ` · joined ${formatDateTime(attendanceAward.award.created_at)}` : ""}
+                  ? `${row.character.positive_points} ${t("common.pts")}`
+                  : t("organizer.noPointsYet")}
+              {attendanceAward
+                ? ` · ${t("organizer.participationActive")}`
+                : revokedAttendance
+                  ? ` · ${t("organizer.participationRemoved")}`
+                  : ""}
+              {attendanceAward
+                ? ` · ${t("organizer.joinedAt", {
+                    date: formatDateTime(attendanceAward.award.created_at),
+                  })}`
+                : ""}
             </p>
           </div>
         </div>
 
         <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
           <div className="flex items-center justify-between">
-            <p className="eyebrow">Titles</p>
+            <p className="eyebrow">{t("common.titles")}</p>
             <span className="text-[11px] text-muted-foreground">
-              {activeTitles.length}/{TITLES_PER_EVENT_MAX} ·{" "}
-              {activeTitles.reduce((sum, award) => sum + award.award.points, 0)}/{TITLE_POINTS_PER_EVENT_MAX} pts
+              {t("organizer.titleSlots", {
+                used: activeTitles.length,
+                max: TITLES_PER_EVENT_MAX,
+                points: activeTitles.reduce((sum, award) => sum + award.award.points, 0),
+                maxPoints: TITLE_POINTS_PER_EVENT_MAX,
+              })}
             </span>
           </div>
           {activeTitles.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No titles assigned.</p>
+            <p className="text-xs text-muted-foreground">{t("organizer.noTitlesAssigned")}</p>
           ) : (
             <div className="flex flex-wrap gap-1.5">
               {activeTitles.map((award) => (
@@ -289,11 +309,11 @@ function ParticipantCard({
                   className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-100"
                 >
                   <Crown className="h-3.5 w-3.5" />
-                  {award.title?.name ?? "Title"} · +{award.award.points}
+                  {award.title ? localizedTitleName(award.title) : t("organizer.titleLabel")} · +{award.award.points}
                   {award.title?.stat_mode === "all"
-                    ? " ALL"
+                    ? ` ${t("catalog.allStats")}`
                     : award.title?.stat_code
-                      ? ` ${award.title.stat_code.toUpperCase()}`
+                      ? ` ${statShort(award.title.stat_code)}`
                       : ""}
                   <button
                     type="button"
@@ -301,11 +321,13 @@ function ParticipantCard({
                     onClick={() =>
                       onRevoke({
                         awardId: award.award.id,
-                        name: row.profile.display_name || "this member",
+                        name: row.profile.display_name || t("organizer.thisMember"),
                         kind: "title",
                       })
                     }
-                    aria-label={`Remove ${award.title?.name ?? "title"}`}
+                    aria-label={t("organizer.removeTitleAria", {
+                      title: award.title ? localizedTitleName(award.title) : t("organizer.titleLabel"),
+                    })}
                   >
                     ×
                   </button>
@@ -322,7 +344,7 @@ function ParticipantCard({
             disabled={!joined || isSelf}
             onClick={() => setAddOpen(true)}
           >
-            <Plus className="h-3.5 w-3.5" /> Add title
+            <Plus className="h-3.5 w-3.5" /> {t("organizer.addTitle")}
           </Button>
           {attendanceAward ? (
             <Button
@@ -331,23 +353,23 @@ function ParticipantCard({
               onClick={() =>
                 onRevoke({
                   awardId: attendanceAward.award.id,
-                  name: row.profile.display_name || "this member",
+                  name: row.profile.display_name || t("organizer.thisMember"),
                   kind: "points",
                 })
               }
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Remove points
+              <RotateCcw className="h-3.5 w-3.5" /> {t("organizer.removePoints")}
             </Button>
           ) : revokedAttendance ? (
             <Button size="sm" variant="gold" disabled={busy} onClick={() => void restore()}>
-              {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />} Restore points
+              {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />} {t("organizer.restorePoints")}
             </Button>
           ) : null}
         </div>
 
         {isSelf && (
           <p className="text-right text-[11px] text-amber-300/90">
-            Organizers cannot assign a bonus title to themselves.
+            {t("organizer.organizerCannotSelf")}
           </p>
         )}
 
@@ -356,7 +378,7 @@ function ParticipantCard({
           onOpenChange={setAddOpen}
           eventId={row.participant.event_id}
           profileId={row.profile.id}
-          memberName={row.profile.display_name || "this member"}
+          memberName={row.profile.display_name || t("organizer.thisMember")}
           titles={titles}
           activeTitles={activeTitles.map((award) => ({
             id: award.title?.id ?? award.award.id,
@@ -388,6 +410,7 @@ function AddTitleDialog({
   activeTitles: Array<{ id: string; bonus_points: number }>;
   onDone: () => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [mode, setMode] = useState<string>("existing");
   const [titleId, setTitleId] = useState<string>("");
   const [name, setName] = useState("");
@@ -410,36 +433,39 @@ function AddTitleDialog({
   async function submit() {
     setError(null);
     if (!canAssign) {
-      setError("This member has no remaining title slot or points budget, or the title is invalid.");
+      setError(t("organizer.noTitleBudget"));
       return;
     }
     setSaving(true);
     try {
       let resolvedTitleId = titleId;
       if (mode === "custom") {
-        if (!name.trim()) throw new Error("Give the title a name.");
+        if (!name.trim()) throw new Error(t("organizer.giveTitleName"));
         const created = await createEventTitle(eventId, name.trim(), Number(points), stat);
         resolvedTitleId = created.id;
       }
-      if (!resolvedTitleId) throw new Error("Choose a title.");
+      if (!resolvedTitleId) throw new Error(t("organizer.chooseTitleError"));
       await assignEventTitle(eventId, profileId, resolvedTitleId);
       await onDone();
       onOpenChange(false);
-      toast.success("Title assigned", {
-        description: `${memberName} · +${selectedPoints} points${
-          mode === "custom"
-            ? ` ${stat.toUpperCase()}`
-            : selected?.stat_mode === "all"
-              ? " ALL"
-              : selected?.stat_code
-                ? ` ${selected.stat_code.toUpperCase()}`
-                : ""
-        }`,
+      toast.success(t("organizer.titleAssigned"), {
+        description: t("organizer.titleAssignedBody", {
+          name: memberName,
+          points: selectedPoints,
+          stat:
+            mode === "custom"
+              ? ` ${statShort(stat)}`
+              : selected?.stat_mode === "all"
+                ? ` ${t("catalog.allStats")}`
+                : selected?.stat_code
+                  ? ` ${statShort(selected.stat_code)}`
+                  : "",
+        }),
       });
       setName("");
       setTitleId("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not assign the title.");
+      setError(cause instanceof Error ? cause.message : t("organizer.assignFailed"));
     } finally {
       setSaving(false);
     }
@@ -450,40 +476,43 @@ function AddTitleDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-cyan-300" /> Add a title
+            <Award className="h-4 w-4 text-cyan-300" /> {t("organizer.addTitleDialog")}
           </DialogTitle>
           <DialogDescription>
-            {memberName} has {remainingSlots} title slot{remainingSlots === 1 ? "" : "s"} and{" "}
-            {remainingPoints} point{remainingPoints === 1 ? "" : "s"} left for this event.
+            {t("organizer.addTitleBudget", {
+              name: memberName,
+              slots: remainingSlots,
+              points: remainingPoints,
+            })}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label>Title source</Label>
+            <Label>{t("organizer.titleSource")}</Label>
             <Select value={mode} onValueChange={setMode}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="existing">Choose an existing title</SelectItem>
-                <SelectItem value="custom">Create a custom title</SelectItem>
+                <SelectItem value="existing">{t("organizer.existingTitle")}</SelectItem>
+                <SelectItem value="custom">{t("organizer.customTitle")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           {mode === "existing" ? (
             <div className="space-y-1.5">
-              <Label>Title</Label>
+              <Label>{t("organizer.title")}</Label>
               <Select value={titleId} onValueChange={setTitleId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Choose a title" />
+                  <SelectValue placeholder={t("organizer.chooseTitle")} />
                 </SelectTrigger>
                 <SelectContent>
                   {titles.map((title) => (
                     <SelectItem key={title.id} value={title.id}>
-                      {title.name} · +{title.bonus_points}
-                      {title.stat_mode === "all" ? " ALL" : title.stat_code ? ` ${title.stat_code.toUpperCase()}` : ""}
-                      {title.kind === "event" ? " · event" : ""}
+                      {localizedTitleName(title)} · +{title.bonus_points}
+                      {title.stat_mode === "all" ? ` ${t("catalog.allStats")}` : title.stat_code ? ` ${statShort(title.stat_code)}` : ""}
+                      {title.kind === "event" ? ` · ${t("organizer.titleLabel")}` : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -492,18 +521,18 @@ function AddTitleDialog({
           ) : (
             <>
               <div className="space-y-1.5">
-                <Label htmlFor="new-title-name">Title name</Label>
+                <Label htmlFor="new-title-name">{t("organizer.titleName")}</Label>
                 <Input
                   id="new-title-name"
                   value={name}
                   maxLength={60}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Best newcomer"
+                  placeholder={t("organizer.titleNamePlaceholder")}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="new-title-points">Points (1–3)</Label>
+                  <Label htmlFor="new-title-points">{t("organizer.titlePoints")}</Label>
                   <Input
                     id="new-title-points"
                     type="number"
@@ -514,7 +543,7 @@ function AddTitleDialog({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Stat</Label>
+                  <Label>{t("organizer.stat")}</Label>
                   <Select value={stat} onValueChange={(value) => setStat(value as StatCode)}>
                     <SelectTrigger>
                       <SelectValue />
@@ -523,7 +552,7 @@ function AddTitleDialog({
                       {STAT_KEYS.map((code) => (
                         <SelectItem key={code} value={code}>
                           <span className="flex items-center gap-2">
-                            <StatChip stat={code} /> {code.toUpperCase()}
+                            <StatChip stat={code} /> {statShort(code)}
                           </span>
                         </SelectItem>
                       ))}
@@ -538,7 +567,7 @@ function AddTitleDialog({
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving || !canAssign}>
-            {saving ? <Spinner /> : <Award className="h-4 w-4" />} {saving ? "Assigning" : "Assign title"}
+            {saving ? <Spinner /> : <Award className="h-4 w-4" />} {saving ? t("organizer.assigning") : t("organizer.assignTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -555,27 +584,37 @@ function RevokeDialog({
   onClose: () => void;
   onRevoked: () => Promise<void>;
 }) {
-  const [reason, setReason] = useState("Correction");
+  const { t } = useTranslation();
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const adventure = useAdventureMode();
 
+  useEffect(() => {
+    if (target) setReason(t("organizer.correction"));
+  }, [target, t]);
+
   async function submit() {
     if (!target) return;
     setError(null);
-    if (reason.trim().length < 3) return setError("Give a reason of at least 3 characters.");
+    if (reason.trim().length < 3) return setError(t("organizer.reasonTooShort"));
     setBusy(true);
     try {
       await revokeAward(target.awardId, reason.trim());
       await onRevoked();
       onClose();
-      toast.success(target.kind === "points" ? "Participation removed" : "Title removed", {
-        description: adventure
-          ? "Points, stats, level, and stage were recomputed from the ledger."
-          : "Points were recomputed from the ledger.",
-      });
+      toast.success(
+        target.kind === "points"
+          ? t("organizer.participationRemovedToast")
+          : t("organizer.titleRemovedToast"),
+        {
+          description: adventure
+            ? t("organizer.revokePointsBody")
+            : t("organizer.revokeStandardBody"),
+        },
+      );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not revoke the award.");
+      setError(cause instanceof Error ? cause.message : t("organizer.revokeFailed"));
     } finally {
       setBusy(false);
     }
@@ -587,17 +626,17 @@ function RevokeDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <RotateCcw className="h-4 w-4 text-red-300" />{" "}
-            {target?.kind === "points" ? "Remove participation" : "Remove title"}
+            {target?.kind === "points" ? t("organizer.removeParticipation") : t("organizer.removeTitle")}
           </DialogTitle>
           <DialogDescription>
             {target?.kind === "points"
-              ? `This removes ${target?.name}'s base points and all titles for this event. They cannot rejoin; use Restore points to reverse the correction.`
-              : `This removes ${target?.name}'s title award and recomputes the character.`}{" "}
-            Rows are never deleted; the revoked record stays in the audit trail.
+              ? t("organizer.revokeParticipationBody", { name: target?.name ?? "" })
+              : t("organizer.revokeTitleBody", { name: target?.name ?? "" })}{" "}
+            {t("organizer.auditNote")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
-          <Label htmlFor="revoke-reason">Reason</Label>
+          <Label htmlFor="revoke-reason">{t("organizer.reason")}</Label>
           <Textarea
             id="revoke-reason"
             value={reason}
@@ -609,7 +648,7 @@ function RevokeDialog({
         <DialogFooter>
           <Button variant="destructive" onClick={() => void submit()} disabled={busy}>
             {busy ? <Spinner /> : <RotateCcw className="h-4 w-4" />}
-            {busy ? "Removing" : target?.kind === "points" ? "Remove participation" : "Remove title"}
+            {busy ? t("organizer.removing") : target?.kind === "points" ? t("organizer.removeParticipation") : t("organizer.removeTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>

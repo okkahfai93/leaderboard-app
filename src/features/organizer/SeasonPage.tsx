@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CalendarClock, Check, ExternalLink, Save, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
@@ -26,6 +27,7 @@ function fromLocalInput(value: string): string {
 }
 
 export function SeasonPage() {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings, error: settingsError, isLoading: settingsLoading, mutate: refreshSettings } = useSettings();
@@ -62,7 +64,7 @@ export function SeasonPage() {
     }
   }, [season]);
 
-  if (settingsLoading || seasonsLoading) return <FullPageSpinner label="Loading season settings" />;
+  if (settingsLoading || seasonsLoading) return <FullPageSpinner label={t("organizer.loadingSeason")} />;
   if (settingsError || seasonsError) {
     return <ErrorState message={(settingsError ?? seasonsError)?.message} onRetry={() => void Promise.all([refreshSettings(), refreshSeasons()])} />;
   }
@@ -77,10 +79,10 @@ export function SeasonPage() {
     setSaving(true);
     try {
       if (showCommunityIdentity && !slugValid) {
-        throw new Error("Slug may use lowercase letters, numbers, and single hyphens.");
+        throw new Error(t("organizer.slugValidation"));
       }
       if (seasonEditable) {
-        if (new Date(endsAt) <= new Date(startsAt)) throw new Error("The end date must be after the start date.");
+        if (new Date(endsAt) <= new Date(startsAt)) throw new Error(t("organizer.endAfterStart"));
         await Promise.all([
           showCommunityIdentity
             ? updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault })
@@ -97,9 +99,9 @@ export function SeasonPage() {
         await updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault });
       }
       await Promise.all([refreshSettings(), refreshSeasons(), refreshCurrent()]);
-      toast.success("Season settings saved");
+      toast.success(t("organizer.seasonSaved"));
     } catch (cause) {
-      toast.error("Could not save settings", {
+      toast.error(t("organizer.saveFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -112,12 +114,16 @@ export function SeasonPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow={showCommunityIdentity ? "Season and community" : "Season"}
-        title={showCommunityIdentity ? "Season and community settings" : "Season settings"}
+        eyebrow={showCommunityIdentity ? t("organizer.seasonAndCommunity") : t("organizer.season")}
+        title={
+          showCommunityIdentity
+            ? t("organizer.seasonAndCommunityTitle")
+            : t("organizer.seasonSettingsTitle")
+        }
         description={
           showCommunityIdentity
-            ? "One implicit community, one active season. Seasons start and roll over automatically every 12 weeks; admins can adjust the current season window."
-            : "The season starts and rolls over automatically every 12 weeks; admins can adjust the current window."
+            ? t("organizer.seasonAndCommunityDescription")
+            : t("organizer.seasonDescription")
         }
         actions={
           showCommunityIdentity && settings ? <JoinQrCard slug={settings.slug} name={settings.name} /> : undefined
@@ -127,9 +133,7 @@ export function SeasonPage() {
       <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-sm text-muted-foreground">
         <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
         <p>
-          {completed
-            ? "This season has ended. The next season starts automatically within five minutes."
-            : "The current season ends automatically, then the next 12-week season starts with no gap. Extend the end date to delay rollover."}
+          {completed ? t("organizer.seasonEndedNotice") : t("organizer.seasonCurrentNotice")}
         </p>
       </div>
 
@@ -138,21 +142,21 @@ export function SeasonPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Settings2 className="h-4 w-4 text-amber-300" /> Community identity
+              <Settings2 className="h-4 w-4 text-amber-300" /> {t("organizer.communityIdentity")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Community name" htmlFor="community-name">
+              <Field label={t("organizer.communityName")} htmlFor="community-name">
                 <Input id="community-name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} />
               </Field>
-              <Field label="Join slug" htmlFor="community-slug" hint="Used in /join/<slug>.">
+              <Field label={t("organizer.joinSlug")} htmlFor="community-slug" hint={t("organizer.joinSlugHint")}>
                 <Input id="community-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} />
-                {!slugValid && <p className="text-xs text-red-300">Lowercase letters, numbers, and single hyphens only.</p>}
+                {!slugValid && <p className="text-xs text-red-300">{t("organizer.slugInvalid")}</p>}
               </Field>
             </div>
             <div className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs">
-              <span className="text-muted-foreground">Join URL: </span>
+              <span className="text-muted-foreground">{t("organizer.joinUrl")}</span>
               <span className="break-all font-mono text-foreground">{joinPreview}</span>
             </div>
             <label className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
@@ -163,10 +167,9 @@ export function SeasonPage() {
                 className="mt-0.5 h-4 w-4 accent-amber-400"
               />
               <span>
-                <span className="block text-sm font-medium">Adventure Mode default for new members</span>
+                <span className="block text-sm font-medium">{t("organizer.adventureDefault")}</span>
                 <span className="block text-xs text-muted-foreground">
-                  Off by default, so new members start in Standard Mode. Every member can opt in,
-                  and progression computes either way.
+                  {t("organizer.adventureDefaultHelp")}
                 </span>
               </span>
             </label>
@@ -177,15 +180,15 @@ export function SeasonPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarClock className="h-4 w-4 text-amber-300" /> Season window
+              <CalendarClock className="h-4 w-4 text-amber-300" /> {t("organizer.seasonWindow")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-[90px_1fr] gap-3">
-              <Field label="Label" htmlFor="season-label" hint="Automatic">
+              <Field label={t("organizer.label")} htmlFor="season-label" hint={t("organizer.automatic")}>
                 <Input id="season-label" value={season?.label ?? ""} readOnly disabled />
               </Field>
-              <Field label="Season name" htmlFor="season-name">
+              <Field label={t("organizer.seasonName")} htmlFor="season-name">
                 <Input
                   id="season-name"
                   value={seasonName}
@@ -195,7 +198,7 @@ export function SeasonPage() {
                 />
               </Field>
             </div>
-            <Field label="Starts" htmlFor="season-start">
+            <Field label={t("organizer.starts")} htmlFor="season-start">
               <DateTimePicker
                 id="season-start"
                 value={startsAt}
@@ -203,7 +206,7 @@ export function SeasonPage() {
                 disabled={!seasonEditable}
               />
             </Field>
-            <Field label="Ends" htmlFor="season-end">
+            <Field label={t("organizer.ends")} htmlFor="season-end">
               <DateTimePicker
                 id="season-end"
                 value={endsAt}
@@ -213,12 +216,15 @@ export function SeasonPage() {
             </Field>
             {season ? (
               <p className="text-xs text-muted-foreground">
-                Current window: {formatDateTime(season.starts_at)} – {formatDateTime(season.ends_at)}
-                {!isAdmin && " · only admins can edit the season window."}
+                {t("organizer.currentWindow", {
+                  start: formatDateTime(season.starts_at),
+                  end: formatDateTime(season.ends_at),
+                })}
+                {!isAdmin && t("organizer.onlyAdminsWindow")}
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
-                The first season starts automatically within five minutes.
+                {t("organizer.firstSeasonSoonShort")}
               </p>
             )}
           </CardContent>
@@ -229,12 +235,12 @@ export function SeasonPage() {
         {canSave && (
           <Button variant="gold" onClick={() => void save()} disabled={saving}>
             {saving ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-            {saving ? "Saving" : "Save settings"}
+            {saving ? t("organizer.saving") : t("organizer.saveSettings")}
           </Button>
         )}
         <Button asChild variant="outline">
           <Link to="/organizer/events">
-            Events <ExternalLink className="h-3.5 w-3.5" />
+            {t("organizer.events")} <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </Button>
       </div>

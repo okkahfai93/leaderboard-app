@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AppVersion } from "@/components/AppVersion";
 import { Card, CardContent } from "@/components/ui/card";
 import { config } from "@/lib/config";
@@ -16,12 +18,16 @@ export function AuthPage({
   communitySlug?: string;
   from?: string;
 }) {
+  const { t } = useTranslation();
   const name = communityName || config.communityName;
   const slug = communitySlug || config.communitySlug;
   const isLogin = mode === "login";
 
   return (
-    <div className="grid min-h-[calc(100vh-5rem)] place-items-center px-4 py-10">
+    <div className="relative grid min-h-[calc(100vh-5rem)] place-items-center px-4 py-10">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm space-y-6">
         <div className="flex justify-center">
           <Logo to={isLogin ? "/login" : `/join/${slug}`} />
@@ -30,10 +36,10 @@ export function AuthPage({
           <CardContent className="space-y-5 p-6">
             <div className="space-y-1 text-center">
               <h1 className="font-display text-2xl font-semibold">
-                {isLogin ? "Sign in" : `Join ${name}`}
+                {isLogin ? t("auth.signIn") : t("auth.joinCommunity", { name })}
               </h1>
               <p className="text-sm text-muted-foreground">
-                {isLogin ? "Continue with Google or email." : "Use a name, Google, or email."}
+                {isLogin ? t("auth.loginSubtitle") : t("auth.joinSubtitle")}
               </p>
             </div>
 
@@ -47,7 +53,7 @@ export function AuthPage({
             ) : (
               <AuthPanel
                 order="guest-first"
-                guestSubmitLabel="Join with my name"
+                guestSubmitLabel={t("auth.joinWithMyName")}
                 showDisplayName
                 emailCollapsed
                 postAuthRedirect={from}
@@ -57,16 +63,16 @@ export function AuthPage({
             <p className="text-center text-xs text-muted-foreground">
               {isLogin ? (
                 <>
-                  New here?{" "}
+                  {t("auth.newHere")}{" "}
                   <Link to={`/join/${slug}`} className="text-amber-300 underline-offset-4 hover:underline">
-                    Join with a name
+                    {t("auth.joinWithName")}
                   </Link>
                 </>
               ) : (
                 <>
-                  Already a member?{" "}
+                  {t("auth.alreadyMember")}{" "}
                   <Link to="/login" className="text-amber-300 underline-offset-4 hover:underline">
-                    Sign in
+                    {t("auth.signIn")}
                   </Link>
                 </>
               )}

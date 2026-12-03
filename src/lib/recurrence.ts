@@ -1,4 +1,5 @@
 import { Frequency, RRule, type Options } from "rrule";
+import i18n from "@/i18n";
 
 export const COMMUNITY_TIME_ZONE_FALLBACK = "Asia/Kuala_Lumpur";
 
@@ -31,18 +32,18 @@ export interface ExpandedRecurrence {
   total: number;
 }
 
-export const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
-export const WEEKDAY_LONG_LABELS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+export const WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const WEEKDAY_LONG_KEYS = [
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+  "sun",
 ] as const;
 
-const ORDINAL_LABELS: Record<number, string> = {
+const ORDINAL_KEYS: Record<number, "first" | "second" | "third" | "fourth" | "last"> = {
   1: "first",
   2: "second",
   3: "third",
@@ -184,7 +185,7 @@ function buildRuleOptions(
   const parts = startParts(start, timeZone);
   const interval = Math.max(1, Math.floor(settings.interval || 1));
   if (settings.frequency === "weekly" && settings.weekdays.length === 0) {
-    throw new Error("Choose at least one day for a weekly repeat.");
+    throw new Error(i18n.t("recurrence.errors.chooseWeekday"));
   }
   const options: Options = {
     freq: Frequency.DAILY,
@@ -244,7 +245,7 @@ function buildRuleOptions(
       options.count = Math.max(1, Math.min(200, Math.floor(settings.count || 1)));
     } else if (settings.ends === "until") {
       const untilParts = parseDateOnly(settings.until);
-      if (!untilParts) throw new Error("Choose a valid repeat end date.");
+      if (!untilParts) throw new Error(i18n.t("recurrence.errors.invalidEnd"));
       options.until = floatingDate(untilParts);
     }
   }
@@ -257,7 +258,7 @@ function rruleLine(rule: RRule): string {
     .toString()
     .split("\n")
     .find((entry) => entry.startsWith("RRULE:"));
-  if (!line) throw new Error("Could not build the recurrence rule.");
+  if (!line) throw new Error(i18n.t("recurrence.errors.buildRule"));
   return line;
 }
 
@@ -285,10 +286,10 @@ export function expandRecurrence({
   cap?: number;
 }): ExpandedRecurrence {
   const startDate = new Date(start);
-  if (Number.isNaN(startDate.getTime())) throw new Error("Choose a valid start date.");
+  if (Number.isNaN(startDate.getTime())) throw new Error(i18n.t("recurrence.errors.invalidStart"));
   const endDate = new Date(end);
-  if (Number.isNaN(endDate.getTime())) throw new Error("Choose a valid end date.");
-  if (endDate <= startDate) throw new Error("The end time must be after the start.");
+  if (Number.isNaN(endDate.getTime())) throw new Error(i18n.t("recurrence.errors.invalidEndDate"));
+  if (endDate <= startDate) throw new Error(i18n.t("recurrence.errors.endAfterStart"));
   const durationMs = endDate.getTime() - startDate.getTime();
 
   if (settings.frequency === "none") {
@@ -300,7 +301,7 @@ export function expandRecurrence({
   const seasonStart = new Date(season.starts_at).getTime();
   const seasonEnd = new Date(season.ends_at).getTime();
   if (startDate.getTime() < seasonStart || startDate.getTime() + durationMs > seasonEnd) {
-    throw new Error("The first event must fit inside the season.");
+    throw new Error(i18n.t("recurrence.errors.insideSeason"));
   }
 
   const seasonEndParts = partsInZone(new Date(season.ends_at), timeZone);
@@ -316,10 +317,10 @@ export function expandRecurrence({
     .map((date) => date.toISOString());
 
   if (starts.length === 0) {
-    throw new Error("This repeat pattern has no occurrences inside the season.");
+    throw new Error(i18n.t("recurrence.errors.noOccurrences"));
   }
   if (starts[0] !== startDate.toISOString()) {
-    throw new Error("The repeat pattern must include the start date and time.");
+    throw new Error(i18n.t("recurrence.errors.mustIncludeStart"));
   }
 
   const untilParts = settings.ends === "until" ? parseDateOnly(settings.until) : null;
@@ -396,17 +397,40 @@ export function parseRecurrence(
   };
 }
 
+export function hasRepeatPattern(input: RecurrenceSettings | string): boolean {
+  if (typeof input === "string") {
+    if (!input) return false;
+    try {
+      const rule = RRule.fromString(input);
+      return !(rule.options.count === 1 && !rule.options.until);
+    } catch {
+      return true;
+    }
+  }
+  return input.frequency !== "none";
+}
+
+function shortWeekday(day: number): string {
+  const key = WEEKDAY_KEYS[day] ?? "mon";
+  return i18n.t(`recurrence.weekdayShort.${key}` as never);
+}
+
+function longWeekday(day: number): string {
+  const key = WEEKDAY_LONG_KEYS[day] ?? "mon";
+  return i18n.t(`recurrence.weekdayLong.${key}` as never);
+}
+
 export function describeRecurrence(input: RecurrenceSettings | string): string {
   if (typeof input === "string") {
-    if (!input) return "Does not repeat";
+    if (!input) return i18n.t("recurrence.doesNotRepeat");
     let rule: RRule;
     try {
       rule = RRule.fromString(input);
     } catch {
-      return "Recurring";
+      return i18n.t("recurrence.recurring");
     }
     const options = rule.options;
-    if (options.count === 1 && !options.until) return "Does not repeat";
+    if (options.count === 1 && !options.until) return i18n.t("recurrence.doesNotRepeat");
     const settings: RecurrenceSettings = {
       frequency:
         options.freq === Frequency.DAILY
@@ -440,36 +464,53 @@ export function describeRecurrence(input: RecurrenceSettings | string): string {
   }
 
   const settings = input;
-  if (settings.frequency === "none") return "Does not repeat";
+  if (settings.frequency === "none") return i18n.t("recurrence.doesNotRepeat");
 
   const interval = Math.max(1, settings.interval || 1);
   let summary = "";
   if (settings.frequency === "daily") {
-    summary = interval === 1 ? "Daily" : `Every ${interval} days`;
+    summary =
+      interval === 1
+        ? i18n.t("recurrence.daily")
+        : i18n.t("recurrence.everyDays", { count: interval });
   } else if (settings.frequency === "weekly") {
     const days = (settings.weekdays.length ? settings.weekdays : [0])
       .slice()
       .sort((a, b) => a - b)
-      .map((day) => WEEKDAY_LABELS[day] ?? "")
+      .map((day) => shortWeekday(day))
       .filter(Boolean)
-      .join(", ");
-    summary = `${interval === 1 ? "Weekly" : `Every ${interval} weeks`} on ${days}`;
+      .join(i18n.t("recurrence.listSeparator"));
+    summary = i18n.t("recurrence.weeklyOn", {
+      base: interval === 1 ? i18n.t("recurrence.weekly") : i18n.t("recurrence.everyWeeks", { count: interval }),
+      days,
+    });
   } else if (settings.frequency === "monthly") {
     if (settings.monthlyMode === "weekday") {
-      const ordinal = ORDINAL_LABELS[settings.monthlyOrdinal] ?? "first";
-      const weekday = WEEKDAY_LONG_LABELS[settings.monthlyWeekday] ?? "Monday";
-      summary = `${interval === 1 ? "Monthly" : `Every ${interval} months`} on the ${ordinal} ${weekday}`;
+      const ordinalKey = ORDINAL_KEYS[settings.monthlyOrdinal] ?? "first";
+      const ordinal = i18n.t(`recurrence.ordinal.${ordinalKey}` as never);
+      const weekday = longWeekday(settings.monthlyWeekday);
+      summary = i18n.t("recurrence.monthlyOnWeekday", {
+        base: interval === 1 ? i18n.t("recurrence.monthly") : i18n.t("recurrence.everyMonths", { count: interval }),
+        ordinal,
+        weekday,
+      });
     } else {
-      summary = `${interval === 1 ? "Monthly" : `Every ${interval} months`} on day ${settings.monthlyDay}`;
+      summary = i18n.t("recurrence.monthlyOnDay", {
+        base: interval === 1 ? i18n.t("recurrence.monthly") : i18n.t("recurrence.everyMonths", { count: interval }),
+        day: settings.monthlyDay,
+      });
     }
   } else {
-    summary = interval === 1 ? "Yearly" : `Every ${interval} years`;
+    summary =
+      interval === 1
+        ? i18n.t("recurrence.yearly")
+        : i18n.t("recurrence.everyYears", { count: interval });
   }
 
   if (settings.ends === "until" && settings.until) {
-    summary += ` · until ${settings.until}`;
+    summary += i18n.t("recurrence.until", { date: settings.until });
   } else if (settings.ends === "count" && settings.count > 1) {
-    summary += ` · ${settings.count} times`;
+    summary += i18n.t("recurrence.times", { count: settings.count });
   }
 
   return summary;

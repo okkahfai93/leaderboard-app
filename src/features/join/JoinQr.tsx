@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Copy, QrCode, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ export function joinUrl(slug: string): string {
 }
 
 export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const url = useMemo(() => joinUrl(slug), [slug]);
 
@@ -20,10 +22,10 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.success("Join link copied");
+      toast.success(t("joinQr.joinLinkCopied"));
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Could not copy the link");
+      toast.error(t("joinQr.copyFailed"));
     }
   }
 
@@ -34,7 +36,7 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
           <QRCodeSVG value={url} size={116} bgColor="#ffffff" fgColor="#0b1020" level="M" />
         </div>
         <div className="min-w-0 flex-1 space-y-2">
-          <p className="eyebrow">Public join QR</p>
+          <p className="eyebrow">{t("joinQr.publicJoin")}</p>
           <p className="font-display text-base font-semibold tracking-wide">{name}</p>
           <p className="break-all rounded-lg bg-white/[0.04] px-2 py-1.5 font-mono text-[11px] text-muted-foreground">
             {url}
@@ -42,28 +44,25 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <Button size="sm" variant="outline" onClick={copy}>
               <Copy className="h-3.5 w-3.5" />
-              {copied ? "Copied" : "Copy link"}
+              {copied ? t("common.copied") : t("common.copyLink")}
             </Button>
             <Dialog>
               <DialogTrigger asChild>
                 <Button size="sm" variant="secondary">
                   <QrCode className="h-3.5 w-3.5" />
-                  Enlarge
+                  {t("joinQr.enlarge")}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-sm text-center">
                 <DialogHeader>
-                  <DialogTitle>Scan to join</DialogTitle>
-                  <DialogDescription>
-                    Point a phone camera at this code. The page defaults to name-only guest join,
-                    with an optional email magic link for members.
-                  </DialogDescription>
+                  <DialogTitle>{t("joinQr.scanToJoin")}</DialogTitle>
+                  <DialogDescription>{t("joinQr.scanDescription")}</DialogDescription>
                 </DialogHeader>
                 <div className="mx-auto rounded-2xl bg-white p-4">
                   <QRCodeSVG value={url} size={240} bgColor="#ffffff" fgColor="#0b1020" level="M" />
                 </div>
                 <Button variant="outline" onClick={copy}>
-                  <Share2 className="h-4 w-4" /> Copy join link
+                  <Share2 className="h-4 w-4" /> {t("joinQr.copyJoinLink")}
                 </Button>
               </DialogContent>
             </Dialog>
@@ -75,21 +74,19 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
 }
 
 export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
+  const { t } = useTranslation();
   const url = useMemo(() => joinUrl(slug), [slug]);
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline">
-          <QrCode className="h-4 w-4" /> Share join QR
+          <QrCode className="h-4 w-4" /> {t("joinQr.shareJoinQr")}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Public join QR · {name}</DialogTitle>
-          <DialogDescription>
-            Print this or share the link. People can join as a guest with just a name, or request an
-            email magic link. It never embeds a secret or guest token.
-          </DialogDescription>
+          <DialogTitle>{t("joinQr.publicJoinName", { name })}</DialogTitle>
+          <DialogDescription>{t("joinQr.shareDescription")}</DialogDescription>
         </DialogHeader>
         <div className="mx-auto rounded-2xl bg-white p-4">
           <QRCodeSVG value={url} size={240} bgColor="#ffffff" fgColor="#0b1020" level="M" />
@@ -102,13 +99,13 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
             variant="outline"
             onClick={() => {
               void navigator.clipboard.writeText(url);
-              toast.success("Join link copied");
+              toast.success(t("joinQr.joinLinkCopied"));
             }}
           >
-            <Copy className="h-4 w-4" /> Copy link
+            <Copy className="h-4 w-4" /> {t("common.copyLink")}
           </Button>
           <Button asChild variant="secondary">
-            <Link to={`/join/${slug}`}>Open join page</Link>
+            <Link to={`/join/${slug}`}>{t("joinQr.openJoinPage")}</Link>
           </Button>
         </div>
       </DialogContent>

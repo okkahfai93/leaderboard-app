@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { Mail, UserRound } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
@@ -15,10 +16,10 @@ export function AuthPanel({
   order = "guest-first",
   showGuest = true,
   guestCollapsed = false,
-  guestSubmitLabel = "Join with my name",
-  guestTriggerLabel = "Join with a name",
-  googleLabel = "Continue with Google",
-  emailSubmitLabel = "Send magic link",
+  guestSubmitLabel,
+  guestTriggerLabel,
+  googleLabel,
+  emailSubmitLabel,
   showDisplayName = false,
   postAuthRedirect,
   onGuestAuthenticated,
@@ -38,6 +39,7 @@ export function AuthPanel({
   emailCollapsed?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation();
   const [guestOpen, setGuestOpen] = useState(!guestCollapsed);
   const [emailOpen, setEmailOpen] = useState(!emailCollapsed);
   const captcha = useCaptcha();
@@ -46,7 +48,7 @@ export function AuthPanel({
 
   const google = (
     <GoogleSignInButton
-      label={googleLabel}
+      label={googleLabel ?? t("auth.continueWithGoogle")}
       variant={googleVariant}
       postAuthRedirect={postAuthRedirect}
     />
@@ -55,7 +57,7 @@ export function AuthPanel({
   const guest = showGuest ? (
     guestOpen ? (
       <GuestJoinForm
-        submitLabel={guestSubmitLabel}
+        submitLabel={guestSubmitLabel ?? t("auth.joinWithMyName")}
         onAuthenticated={onGuestAuthenticated}
         captcha={captcha.controls}
       />
@@ -68,14 +70,14 @@ export function AuthPanel({
         onClick={() => setGuestOpen(true)}
       >
         <UserRound className="h-4 w-4" />
-        {guestTriggerLabel}
+        {guestTriggerLabel ?? t("auth.joinWithAName")}
       </Button>
     )
   ) : null;
 
   const email = emailOpen ? (
     <MagicLinkForm
-      submitLabel={emailSubmitLabel}
+      submitLabel={emailSubmitLabel ?? t("auth.sendMagicLink")}
       showDisplayName={showDisplayName}
       postAuthRedirect={postAuthRedirect}
       captcha={captcha.controls}
@@ -91,7 +93,7 @@ export function AuthPanel({
       onClick={() => setEmailOpen(true)}
     >
       <Mail className="h-3.5 w-3.5" />
-      Use email instead
+      {t("auth.useEmailInstead")}
     </Button>
   );
 
@@ -128,10 +130,11 @@ export function AuthPanel({
 }
 
 function Divider() {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
       <span className="h-px flex-1 bg-white/10" />
-      or
+      {t("auth.or")}
       <span className="h-px flex-1 bg-white/10" />
     </div>
   );

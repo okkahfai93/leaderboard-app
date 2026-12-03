@@ -1,5 +1,7 @@
 import { useId, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { STAT_META, highestStat } from "@/lib/scoring";
+import { stageName } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +39,7 @@ export interface AvatarProps {
 }
 
 export function Avatar({ seed, stage, focus, stats, className, label }: AvatarProps) {
+  const { t } = useTranslation();
   const gradientId = useId().replace(/:/g, "");
   const stageValue = avatarStageValue(stage);
   const resolvedFocus = focus ?? highestStat(stats);
@@ -71,7 +74,7 @@ export function Avatar({ seed, stage, focus, stats, className, label }: AvatarPr
     <svg
       viewBox="0 0 200 250"
       role="img"
-      aria-label={label ?? `Procedural character at ${stage ?? "novice"} stage`}
+      aria-label={label ?? t("avatar.label", { stage: stageName(stage) })}
       className={cn("h-full w-full", className)}
     >
       <defs>

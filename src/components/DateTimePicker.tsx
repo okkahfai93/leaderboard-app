@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { format } from "date-fns";
+import { useTranslation } from "react-i18next";
 import { CalendarIcon, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -12,6 +13,8 @@ import {
   toLocalDateTime,
   withTime,
 } from "@/lib/date-input";
+import { dateFnsLocale, dateTimeFormatPattern } from "@/lib/format";
+import { isChinese } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_TIME = "18:00";
@@ -37,6 +40,7 @@ export function DateTimePicker({
   ariaLabel,
   className,
 }: DateTimePickerProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const selected = parseLocalInput(value, mode);
 
@@ -58,7 +62,15 @@ export function DateTimePicker({
   }
 
   const display = selected
-    ? format(selected, mode === "date" ? "EEE d MMM yyyy" : "EEE d MMM yyyy, h:mm a")
+    ? format(
+        selected,
+        mode === "date"
+          ? isChinese()
+            ? "yyyy年M月d日 EEE"
+            : "EEE d MMM yyyy"
+          : dateTimeFormatPattern(),
+        { locale: dateFnsLocale() },
+      )
     : null;
 
   return (
@@ -78,7 +90,7 @@ export function DateTimePicker({
         >
           <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="truncate">
-            {display ?? placeholder ?? (mode === "date" ? "Pick a date" : "Pick a date and time")}
+            {display ?? placeholder ?? t(mode === "date" ? "common.pickDate" : "common.pickDateTime")}
           </span>
         </Button>
       </PopoverTrigger>
@@ -96,7 +108,7 @@ export function DateTimePicker({
               <Clock3 className="h-4 w-4 text-muted-foreground" />
               <Input
                 type="time"
-                aria-label="Time"
+                aria-label={ariaLabel ?? t("common.time")}
                 step={60}
                 value={selected ? format(selected, "HH:mm") : ""}
                 onChange={(event) => changeTime(event.target.value)}
@@ -104,7 +116,7 @@ export function DateTimePicker({
               />
             </div>
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-              Done
+              {t("common.done")}
             </Button>
           </div>
         )}

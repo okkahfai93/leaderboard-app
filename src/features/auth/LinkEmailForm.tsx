@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { MailCheck, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,6 +12,7 @@ import { authCallbackUrl } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
 export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
+  const { t } = useTranslation();
   const { session } = useAuth();
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +26,7 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
     setError(null);
     const trimmed = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Enter a valid email address.");
+      setError(t("auth.invalidEmail"));
       return;
     }
 
@@ -38,11 +40,11 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
       setSentTo(trimmed);
     } catch (cause) {
       const message =
-        cause instanceof Error ? cause.message : "Could not send the confirmation link.";
+        cause instanceof Error ? cause.message : t("auth.confirmationFailed");
       const lower = message.toLowerCase();
       setError(
         lower.includes("already") || lower.includes("exists")
-          ? "That email already belongs to another account. Sign in with it instead; this guest session stays on this device."
+          ? t("auth.emailTaken")
           : message,
       );
     } finally {
@@ -57,16 +59,17 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
           <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
             <MailCheck className="h-6 w-6" />
           </span>
-          <h3 className="font-display text-lg font-semibold">Confirm your email</h3>
+          <h3 className="font-display text-lg font-semibold">{t("auth.confirmEmail")}</h3>
           <p className="mt-1 max-w-md text-sm text-muted-foreground">
-            We sent a confirmation link to{" "}
-            <span className="font-medium text-foreground">{sentTo}</span>. Open it in the same
-            browser on this device to secure this character. Until you confirm, the guest session
-            stays on this device.
+            <Trans
+              i18nKey="auth.confirmationSent"
+              values={{ email: sentTo }}
+              components={{ strong: <span className="font-medium text-foreground" /> }}
+            />
           </p>
         </div>
         <Button variant="ghost" className="w-full" onClick={() => setSentTo(null)}>
-          Use a different email
+          {t("auth.differentEmail")}
         </Button>
       </>
     );
@@ -84,13 +87,12 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
     <>
       {!embedded && (
         <p className="text-sm text-muted-foreground">
-          You joined as a guest on this device. Add an email to keep your character, points, and
-          titles if you change device or clear your browser.
+          {t("auth.saveProgressBody")}
         </p>
       )}
       <form onSubmit={handleSubmit} className="space-y-3">
         <div className="space-y-2">
-          <Label htmlFor="link-email">Email</Label>
+          <Label htmlFor="link-email">{t("common.email")}</Label>
           <Input
             id="link-email"
             name="email"
@@ -106,18 +108,18 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
 
         {error && (
           <Alert variant="destructive">
-            <AlertTitle>Email not linked</AlertTitle>
+            <AlertTitle>{t("auth.emailNotLinkedTitle")}</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         )}
 
         <Button type="submit" variant="gold" className="w-full" disabled={submitting}>
           {submitting ? <Spinner /> : <MailCheck className="h-4 w-4" />}
-          {submitting ? "Sending confirmation" : "Send confirmation link"}
+          {submitting ? t("auth.sendingConfirmation") : t("auth.sendConfirmationLink")}
         </Button>
       </form>
       <p className="text-xs text-muted-foreground">
-        We will send a confirmation link. Open it in the same browser to prove you own the email.
+        {t("auth.confirmationHelp")}
       </p>
     </>
   );
@@ -128,7 +130,7 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
     <Card id="save-progress" className="border-amber-300/20 bg-amber-400/[0.04]">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4 text-amber-300" /> Save your progress
+          <ShieldCheck className="h-4 w-4 text-amber-300" /> {t("auth.saveProgress")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">{formBody}</CardContent>

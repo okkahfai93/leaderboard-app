@@ -1,39 +1,13 @@
 import type { LevelThreshold, StatCode, StatProfile, StatTotals } from "@/types/db";
+import { stageName } from "@/i18n/catalog";
 
 export const STAT_KEYS: StatCode[] = ["str", "dex", "int", "cha"];
 
-export const STAT_META: Record<
-  StatCode,
-  { short: string; name: string; color: string; role: string; blurb: string }
-> = {
-  str: {
-    short: "STR",
-    name: "Strength",
-    color: "#ff8a5c",
-    role: "Physical effort",
-    blurb: "Showing up for the physical work and holding the line with others.",
-  },
-  dex: {
-    short: "DEX",
-    name: "Dexterity",
-    color: "#5ff0d0",
-    role: "Skill and precision",
-    blurb: "Coordination, craft, quick thinking, and hands-on contribution.",
-  },
-  int: {
-    short: "INT",
-    name: "Intelligence",
-    color: "#6cb8ff",
-    role: "Knowledge",
-    blurb: "Learning, problem solving, and strategic thinking.",
-  },
-  cha: {
-    short: "CHA",
-    name: "Charisma",
-    color: "#ffd479",
-    role: "Social presence",
-    blurb: "Welcoming people, building community, and caring for others.",
-  },
+export const STAT_META: Record<StatCode, { color: string }> = {
+  str: { color: "#ff8a5c" },
+  dex: { color: "#5ff0d0" },
+  int: { color: "#6cb8ff" },
+  cha: { color: "#ffd479" },
 };
 
 export const DEFAULT_STAT_VALUE = 1;
@@ -187,8 +161,7 @@ export function stageFor(
 }
 
 export function stageLabel(stage: string | null | undefined): string {
-  if (!stage) return "Novice";
-  return stage.charAt(0).toUpperCase() + stage.slice(1);
+  return stageName(stage);
 }
 
 export interface LevelProgress {

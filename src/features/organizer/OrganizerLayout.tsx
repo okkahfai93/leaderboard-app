@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
 import { CalendarCog, CalendarRange, MessageSquare, Settings2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -6,18 +7,19 @@ import { cn } from "@/lib/utils";
 
 const links: Array<{
   to: string;
-  label: string;
+  labelKey: "organizer.overview" | "organizer.season" | "organizer.events" | "organizer.feedback";
   icon: LucideIcon;
   end?: boolean;
   adminOnly?: boolean;
 }> = [
-  { to: "/organizer", label: "Overview", icon: ShieldCheck, end: true },
-  { to: "/organizer/season", label: "Season", icon: Settings2 },
-  { to: "/organizer/events", label: "Events", icon: CalendarRange },
-  { to: "/organizer/feedback", label: "Feedback", icon: MessageSquare, adminOnly: true },
+  { to: "/organizer", labelKey: "organizer.overview", icon: ShieldCheck, end: true },
+  { to: "/organizer/season", labelKey: "organizer.season", icon: Settings2 },
+  { to: "/organizer/events", labelKey: "organizer.events", icon: CalendarRange },
+  { to: "/organizer/feedback", labelKey: "organizer.feedback", icon: MessageSquare, adminOnly: true },
 ];
 
 export function OrganizerLayout() {
+  const { t } = useTranslation();
   const { isAdmin } = useAuth();
   const visibleLinks = links.filter((link) => {
     if (link.adminOnly) return isAdmin;
@@ -28,7 +30,7 @@ export function OrganizerLayout() {
     <div className="space-y-5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <CalendarCog className="h-3.5 w-3.5 text-amber-300" />
-        Organizer console · one auto-running season
+        {t("organizer.console")}
       </div>
       <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1">
         {visibleLinks.map((link) => (
@@ -46,7 +48,7 @@ export function OrganizerLayout() {
             }
           >
             <link.icon className="h-4 w-4" />
-            {link.label}
+            {t(link.labelKey)}
           </NavLink>
         ))}
       </nav>

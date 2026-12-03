@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Mail, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { LinkEmailForm } from "@/features/auth/LinkEmailForm";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function AccountCard() {
+  const { t } = useTranslation();
   const { session } = useAuth();
   const { googleLinked, loading, error, refresh } = useUserIdentities();
 
@@ -25,7 +27,7 @@ export function AccountCard() {
     <Card id="save-progress" className="border-white/10 bg-white/[0.02]">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4 text-emerald-300" /> Account
+          <ShieldCheck className="h-4 w-4 text-emerald-300" /> {t("auth.account")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -33,36 +35,36 @@ export function AccountCard() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
-                <Mail className="h-3.5 w-3.5" /> Email
+                <Mail className="h-3.5 w-3.5" /> {t("common.email")}
               </p>
-              <p className="truncate text-sm">{email ?? "No email yet"}</p>
+              <p className="truncate text-sm">{email ?? t("auth.noEmail")}</p>
             </div>
-            {email && emailVerified && <Badge variant="success">Verified</Badge>}
+            {email && emailVerified && <Badge variant="success">{t("auth.verified")}</Badge>}
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Google</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{t("auth.google")}</p>
             {loading ? (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Spinner /> Checking linked sign-in methods
+                <Spinner /> {t("auth.checkingIdentities")}
               </p>
             ) : error ? (
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-muted-foreground">
-                  Could not check your linked sign-in methods.
+                  {t("auth.identitiesFailed")}
                 </p>
                 <Button variant="ghost" size="sm" onClick={() => void refresh()}>
-                  Retry
+                  {t("common.retry")}
                 </Button>
               </div>
             ) : googleLinked ? (
               <Badge variant="success" className="gap-1.5">
-                <GoogleMark className="h-3.5 w-3.5" /> Google linked
+                <GoogleMark className="h-3.5 w-3.5" /> {t("auth.googleLinked")}
               </Badge>
             ) : showGuestActions ? (
               <LinkGoogleButton />
             ) : (
-              <p className="text-sm text-muted-foreground">Not linked</p>
+              <p className="text-sm text-muted-foreground">{t("auth.notLinked")}</p>
             )}
           </div>
         </div>
@@ -70,15 +72,14 @@ export function AccountCard() {
         {showGuestActions && (
           <div className="space-y-3 border-t border-white/5 pt-4">
             <p className="text-sm text-muted-foreground">
-              Link Google or add an email so this character follows you to another device.
+              {t("auth.linkAccountBody")}
             </p>
             <LinkEmailForm embedded />
           </div>
         )}
 
         <p className="text-xs text-muted-foreground">
-          Only you can see your email and linked sign-in methods. Your public card shows your
-          display name, points, and titles.
+          {t("auth.accountPrivacy")}
         </p>
       </CardContent>
     </Card>

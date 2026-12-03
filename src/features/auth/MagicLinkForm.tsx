@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { MailCheck, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 
 export function MagicLinkForm({
   showDisplayName = false,
-  submitLabel = "Send magic link",
+  submitLabel,
   compact = false,
   postAuthRedirect,
   captcha,
@@ -23,6 +24,7 @@ export function MagicLinkForm({
   postAuthRedirect?: string;
   captcha: CaptchaControls;
 }) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -35,11 +37,11 @@ export function MagicLinkForm({
     setError(null);
     const trimmed = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError("Enter a valid email address.");
+      setError(t("auth.invalidEmail"));
       return;
     }
     if (captchaRequired && !captchaToken) {
-      setError("Complete the bot check before sending the link.");
+      setError(t("auth.magicCaptchaRequired"));
       return;
     }
 
@@ -57,7 +59,7 @@ export function MagicLinkForm({
       if (authError) throw authError;
       setSentTo(trimmed);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not send the magic link.");
+      setError(cause instanceof Error ? cause.message : t("auth.magicSendFailed"));
     } finally {
       setSubmitting(false);
       resetCaptcha();
@@ -71,13 +73,17 @@ export function MagicLinkForm({
           <MailCheck className="h-5 w-5" />
         </span>
         <div>
-          <h3 className="font-display text-base font-semibold">Check your inbox</h3>
+          <h3 className="font-display text-base font-semibold">{t("auth.checkInbox")}</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            We sent a sign-in link to <span className="font-medium text-foreground">{sentTo}</span>.
+            <Trans
+              i18nKey="auth.magicSent"
+              values={{ email: sentTo }}
+              components={{ strong: <span className="font-medium text-foreground" /> }}
+            />
           </p>
         </div>
         <Button variant="ghost" size="sm" className="w-full" onClick={() => setSentTo(null)}>
-          Use a different email
+          {t("auth.differentEmail")}
         </Button>
       </div>
     );
@@ -87,24 +93,24 @@ export function MagicLinkForm({
     <form onSubmit={handleSubmit} className="space-y-4">
       {showDisplayName && (
         <div className="space-y-2">
-          <Label htmlFor="display-name">Display name</Label>
+          <Label htmlFor="display-name">{t("auth.displayName")}</Label>
           <Input
             id="display-name"
             name="name"
-            placeholder="How should the leaderboard know you?"
+            placeholder={t("auth.displayNamePlaceholder")}
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
             maxLength={60}
             autoComplete="nickname"
           />
           {!compact && (
-            <p className="text-xs text-muted-foreground">Optional. Defaults to your email name.</p>
+            <p className="text-xs text-muted-foreground">{t("auth.displayNameHelp")}</p>
           )}
         </div>
       )}
 
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email">{t("common.email")}</Label>
         <Input
           id="email"
           name="email"
@@ -120,16 +126,16 @@ export function MagicLinkForm({
 
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Sign-in link not sent</AlertTitle>
+          <AlertTitle>{t("auth.magicFailedTitle")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       <Button type="submit" variant="gold" className="w-full" disabled={submitting}>
         {submitting ? <Spinner /> : <Send className="h-4 w-4" />}
-        {submitting ? "Sending link" : submitLabel}
+        {submitting ? t("auth.sendingLink") : (submitLabel ?? t("auth.sendMagicLink"))}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">No password needed.</p>
+      <p className="text-center text-xs text-muted-foreground">{t("auth.noPassword")}</p>
     </form>
   );
 }

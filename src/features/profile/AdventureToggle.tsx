@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { EyeOff, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -6,6 +7,7 @@ import { invalidateAll, setAdventureMode } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export function AdventureToggle({ className, compact = false }: { className?: string; compact?: boolean }) {
+  const { t } = useTranslation();
   const { profile, refreshProfile } = useAuth();
   const [busy, setBusy] = useState(false);
   if (!profile) return null;
@@ -19,13 +21,11 @@ export function AdventureToggle({ className, compact = false }: { className?: st
       await setAdventureMode(next);
       await refreshProfile();
       await invalidateAll();
-      toast.success(next ? "Adventure Mode on" : "Adventure Mode off", {
-        description: next
-          ? "Stats, level, and your avatar are visible again."
-          : "Your points still count. Progress is still tracking behind the scenes.",
+      toast.success(next ? t("profileMode.enabledToast") : t("profileMode.disabledToast"), {
+        description: next ? t("profileMode.enabledToastBody") : t("profileMode.disabledToastBody"),
       });
     } catch (cause) {
-      toast.error("Could not change display mode", {
+      toast.error(t("profileMode.changeError"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -58,13 +58,11 @@ export function AdventureToggle({ className, compact = false }: { className?: st
         </span>
         <span className="min-w-0">
           <span className="flex items-center gap-1.5 text-sm font-semibold">
-            Adventure Mode {enabled ? "on" : "off"}
+            {enabled ? t("profileMode.adventureOn") : t("profileMode.adventureOff")}
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
           </span>
           <span className="block text-xs text-muted-foreground">
-            {enabled
-              ? "Stats, level, and avatar visible."
-              : "Points still count. Progress is still tracking."}
+            {enabled ? t("profileMode.visible") : t("profileMode.hidden")}
           </span>
         </span>
       </span>
@@ -83,7 +81,7 @@ export function AdventureToggle({ className, compact = false }: { className?: st
           style={{ height: "1.125rem", width: "1.125rem" }}
         />
       </span>
-      {!compact && <span className="sr-only">Toggle Adventure Mode</span>}
+      {!compact && <span className="sr-only">{t("profileMode.toggle")}</span>}
     </button>
   );
 }
