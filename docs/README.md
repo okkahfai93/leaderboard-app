@@ -12,7 +12,7 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 4 | [Pilot implementation](../README.md) | What is built and runnable today. | As-built reference |
 | 5 | [Diagrams](diagrams/) | Architecture, data model, award flow, and delivery shape. | Supporting reference |
 | 6 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
-| 7 | [Product pitch](pitch.html) | A visual overview of the product story for presentations. | Supporting presentation |
+| 7 | [Product overview](overview.html) | A visual overview of the product story for presentations. | Supporting presentation |
 
 ## Plans
 

@@ -119,14 +119,12 @@ For a custom event template, choose an ordered (`primary_stat`, `secondary_stat`
 
 ### 4.2 Title mapping
 
-Each manual title assigns exactly **one stat**. The title's points convert at the same 25% rate as event points.
+Each manual title converts at the same 25% rate as event points. Single-stat titles put all of their points into one stat; Helper uses the explicit all-stats mode.
 
 | Title | Points | Stat |
 | --- | ---: | --- |
-| Volunteer | 2 | CHA |
-| Judge | 3 | INT |
-| Organizer | 3 | INT |
-| MVP | 2 | CHA |
+| Helper | 1 | All stats |
+| Host | 2 | CHA |
 | Custom event title | 1–3 | Chosen when created |
 
 ### 4.3 Conversion formula
@@ -134,6 +132,7 @@ Each manual title assigns exactly **one stat**. The title's points convert at th
 ```text
 event_delta = points * 0.25 * event_share
 title_delta = title_points * 0.25
+all_stats_title_delta = title_points * 0.25 / 4 per stat
 ```
 
 | Share | Value |
@@ -141,6 +140,7 @@ title_delta = title_points * 0.25
 | Event primary stat | 60% by default (`100 - secondary_share`) |
 | Event secondary stat | 40% by default |
 | Single-stat title | 100% to its stat |
+| All-stats title | 25% of the title points to each stat |
 | General event (no type) | 25% split evenly: 0.63 per stat for 10 points |
 
 Every character starts at a **baseline of 1** in each stat, for a total baseline of 4. Displayed stat totals include that baseline. Twelve base events produce 30 stat growth, so displayed totals become 34.
@@ -151,9 +151,9 @@ Every character starts at a **baseline of 1** in each stat, for a total baseline
 | --- | ---: | --- |
 | Social join (CHA/INT, 60/40) | 10 | +1.50 CHA, +1.00 INT |
 | General join (all-round) | 10 | +0.63 each |
-| 2-point Volunteer title | 2 | +0.50 CHA |
-| 3-point Judge title | 3 | +0.75 INT |
-| Join plus 3-point and 2-point titles | 15 | Base event delta plus +0.75 INT and +0.50 CHA |
+| 1-point Helper title | 1 | +0.06 each stat |
+| 2-point Host title | 2 | +0.50 CHA |
+| Join plus Host and Helper titles | 13 | Base event delta plus +0.50 CHA and +0.06 each |
 
 ### 4.5 Stat guardrails
 

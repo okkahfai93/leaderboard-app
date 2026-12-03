@@ -77,17 +77,13 @@ export const STAGE_THRESHOLDS: Array<{
 ];
 
 export const COMMON_TITLE_BONUSES: Record<string, number> = {
-  volunteer: 2,
-  judge: 3,
-  organizer: 3,
-  mvp: 2,
+  helper: 1,
+  host: 2,
 };
 
-export const COMMON_TITLE_STATS: Record<string, StatCode> = {
-  volunteer: "cha",
-  judge: "int",
-  organizer: "int",
-  mvp: "cha",
+export const COMMON_TITLE_STATS: Record<string, StatCode | "all"> = {
+  helper: "all",
+  host: "cha",
 };
 
 export function statTotal(stats: Partial<StatTotals> | null | undefined, stat: StatCode): number {

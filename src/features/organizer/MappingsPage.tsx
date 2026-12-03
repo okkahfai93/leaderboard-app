@@ -22,7 +22,7 @@ export function MappingsPage() {
       <PageHeader
         eyebrow="Stat profiles"
         title="Event-type mappings"
-        description="A primary stat is required. The secondary is optional and defaults to a 40% share. Titles each assign exactly one stat and convert at 25%."
+        description="A primary stat is required. The secondary is optional and defaults to a 40% share. Titles convert at 25%; Helper spreads its points across all four stats."
       />
 
       <Card className="border-amber-300/15 bg-amber-400/[0.03]">
@@ -56,10 +56,8 @@ export function MappingsPage() {
           <CardTitle className="text-base">Title stat mapping</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-4">
-          <TitleProfile label="Volunteer" stat="cha" bonus={2} />
-          <TitleProfile label="Judge" stat="int" bonus={3} />
-          <TitleProfile label="Organizer" stat="int" bonus={3} />
-          <TitleProfile label="MVP" stat="cha" bonus={2} />
+          <TitleProfile label="Helper" stat="all" bonus={1} />
+          <TitleProfile label="Host" stat="cha" bonus={2} />
         </CardContent>
       </Card>
     </div>
@@ -203,16 +201,16 @@ function MappingRow({ type, onSaved }: { type: EventType; onSaved: () => void })
   );
 }
 
-function TitleProfile({ label, stat, bonus }: { label: string; stat: StatCode; bonus: number }) {
+function TitleProfile({ label, stat, bonus }: { label: string; stat: StatCode | "all"; bonus: number }) {
   return (
     <div className="surface-muted flex items-center justify-between gap-2 p-3">
       <div>
         <p className="text-sm font-medium">{label}</p>
         <p className="text-[11px] text-muted-foreground">
-          {STAT_META[stat].short} · +{bonus} points
+          {stat === "all" ? "ALL" : STAT_META[stat].short} · +{bonus} points
         </p>
       </div>
-      <StatChip stat={stat} />
+      {stat === "all" ? <Badge variant="muted">ALL</Badge> : <StatChip stat={stat} />}
     </div>
   );
 }

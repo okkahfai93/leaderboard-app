@@ -15,14 +15,14 @@ declare
   v_season uuid;
   v_event uuid;
   v_completed_event uuid;
-  v_volunteer uuid;
-  v_judge uuid;
-  v_mvp uuid;
+  v_helper uuid;
+  v_host uuid;
+  v_extra uuid;
   v_social uuid;
   v_result jsonb;
   v_char public.characters;
   v_event_award uuid;
-  v_judge_award uuid;
+  v_host_award uuid;
   v_points integer;
   v_active integer;
   v_count integer;
@@ -93,12 +93,11 @@ begin
 
   select id into v_season from public.seasons where status = 'active' limit 1;
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
-  select id into v_volunteer from public.titles where code = 'volunteer';
-  select id into v_judge from public.titles where code = 'judge';
-  select id into v_mvp from public.titles where code = 'mvp';
+  select id into v_helper from public.titles where code = 'helper';
+  select id into v_host from public.titles where code = 'host';
   select id into v_social from public.event_types where code = 'social';
 
-  if v_season is null or v_event is null or v_volunteer is null or v_judge is null or v_social is null then
+  if v_season is null or v_event is null or v_helper is null or v_host is null or v_social is null then
     raise exception 'Seed data missing';
   end if;
 
@@ -197,8 +196,10 @@ begin
     true
   );
 
+  select (public.create_event_title(v_event, 'Extra', 1, 'cha')).id into v_extra;
+
   begin
-    perform public.assign_event_title(v_event, v_org, v_volunteer);
+    perform public.assign_event_title(v_event, v_org, v_helper);
     raise exception 'Expected self-assignment rejection';
   exception when others then
     if sqlerrm = 'Expected self-assignment rejection' then raise; end if;
@@ -212,44 +213,48 @@ begin
   end;
 
   begin
-    perform public.assign_event_title(v_event, v_member2, v_volunteer);
+    perform public.assign_event_title(v_event, v_member2, v_helper);
     raise exception 'Expected missing participation rejection';
   exception when others then
     if sqlerrm = 'Expected missing participation rejection' then raise; end if;
   end;
 
-  v_result := public.assign_event_title(v_event, v_member, v_volunteer);
-  v_result := public.assign_event_title(v_event, v_member, v_judge);
+  v_result := public.assign_event_title(v_event, v_member, v_helper);
+  v_result := public.assign_event_title(v_event, v_member, v_host);
 
   select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 15 then
-    raise exception 'Expected 15 points after two titles, got %', v_char.positive_points;
+  if v_char.positive_points <> 13 then
+    raise exception 'Expected 13 points after two titles, got %', v_char.positive_points;
   end if;
-  if (v_char.stat_totals ->> 'cha')::numeric <> 3
-    or (v_char.stat_totals ->> 'int')::numeric <> 2.75
-    or (v_char.stat_totals ->> 'str')::numeric <> 1
+  if (v_char.stat_totals ->> 'cha')::numeric <> 3.06
+    or (v_char.stat_totals ->> 'int')::numeric <> 2.06
+    or (v_char.stat_totals ->> 'str')::numeric <> 1.06
+    or (v_char.stat_totals ->> 'dex')::numeric <> 1.06
   then
-    raise exception 'One-stat title deltas were wrong: %', v_char.stat_totals;
+    raise exception 'All-stat and CHA title deltas were wrong: %', v_char.stat_totals;
   end if;
 
   begin
-    perform public.assign_event_title(v_event, v_member, v_mvp);
+    perform public.assign_event_title(v_event, v_member, v_extra);
     raise exception 'Expected third-title rejection';
   exception when others then
     if sqlerrm = 'Expected third-title rejection' then raise; end if;
   end;
 
   -- Title removal and base revocation recompute from the ledger.
-  select a.id into v_judge_award
+  select a.id into v_host_award
     from public.point_awards a
     join public.characters c on c.id = a.character_id
     where c.profile_id = v_member and a.event_id = v_event
-      and a.title_id = v_judge and a.revoked_at is null;
+      and a.title_id = v_host and a.revoked_at is null;
 
-  perform public.revoke_award(v_judge_award, 'Test title correction');
+  perform public.revoke_award(v_host_award, 'Test title correction');
   select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
-  if v_char.positive_points <> 12 then
+  if v_char.positive_points <> 11 then
     raise exception 'Title revocation left % points', v_char.positive_points;
+  end if;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 2.56 then
+    raise exception 'Title revocation left % CHA', v_char.stat_totals ->> 'cha';
   end if;
 
   select a.id into v_event_award
@@ -302,7 +307,7 @@ begin
   end if;
 
   begin
-    perform public.award_attendance(v_event, v_member, v_volunteer, 'legacy-title');
+    perform public.award_attendance(v_event, v_member, v_helper, 'legacy-title');
     raise exception 'Expected legacy title path rejection';
   exception when others then
     if sqlerrm = 'Expected legacy title path rejection' then raise; end if;

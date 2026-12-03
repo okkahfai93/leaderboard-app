@@ -52,12 +52,18 @@ insert into public.event_types (code, name, primary_stat, secondary_stat, second
   ('challenge', 'Challenge', 'int', 'dex', 40);
 
 insert into public.titles (code, name, kind, bonus_points, stat_mode, stat_code, is_cosmetic) values
-  ('volunteer', 'Volunteer', 'common', 2, 'none', 'cha', false),
-  ('judge', 'Judge', 'common', 3, 'none', 'int', false),
-  ('organizer', 'Organizer', 'common', 3, 'none', 'int', false),
-  ('mvp', 'MVP', 'common', 2, 'none', 'cha', false),
+  ('helper', 'Helper', 'common', 1, 'all', null, false),
+  ('host', 'Host', 'common', 2, 'none', 'cha', false),
   ('first_step', 'First Step', 'auto', 0, 'none', null, true),
-  ('apprentice', 'Apprentice', 'auto', 0, 'none', null, true);
+  ('apprentice', 'Apprentice', 'auto', 0, 'none', null, true)
+on conflict (code) do update
+  set name = excluded.name,
+      kind = excluded.kind,
+      bonus_points = excluded.bonus_points,
+      stat_mode = excluded.stat_mode,
+      stat_code = excluded.stat_code,
+      is_cosmetic = excluded.is_cosmetic,
+      archived_at = null;
 
 with s as (
   select current_season_id as id from public.community_settings where id = true

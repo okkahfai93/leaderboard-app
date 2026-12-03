@@ -6,7 +6,7 @@ export type EventStatus = "published" | "completed";
 export type RsvpStatus = "going" | "not_going";
 export type AttendanceStatus = "registered" | "attended" | "no_show";
 export type TitleKind = "common" | "event" | "auto";
-export type TitleStatMode = "role" | "event" | "none";
+export type TitleStatMode = "role" | "event" | "none" | "all";
 export type CharacterStatus = "active" | "retired";
 export type AwardSource = "attendance" | "title" | "auto";
 export type StatCode = "str" | "dex" | "int" | "cha";
@@ -106,6 +106,7 @@ export interface Title {
   stat_code: StatCode | null;
   event_id: string | null;
   is_cosmetic: boolean;
+  archived_at: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -257,6 +258,7 @@ export interface EventTitleAssignment {
     name: string;
     points: number;
     stat_code: StatCode | null;
+    stat_mode: TitleStatMode;
     award_id: string;
   }>;
   level_up: boolean;

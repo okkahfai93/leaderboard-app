@@ -290,7 +290,11 @@ function ParticipantCard({
                 >
                   <Crown className="h-3.5 w-3.5" />
                   {award.title?.name ?? "Title"} · +{award.award.points}
-                  {award.title?.stat_code ? ` ${award.title.stat_code.toUpperCase()}` : ""}
+                  {award.title?.stat_mode === "all"
+                    ? " ALL"
+                    : award.title?.stat_code
+                      ? ` ${award.title.stat_code.toUpperCase()}`
+                      : ""}
                   <button
                     type="button"
                     className="ml-1 text-amber-200/70 hover:text-red-300"
@@ -423,7 +427,13 @@ function AddTitleDialog({
       onOpenChange(false);
       toast.success("Title assigned", {
         description: `${memberName} · +${selectedPoints} points${
-          mode === "custom" ? ` ${stat.toUpperCase()}` : selected?.stat_code ? ` ${selected.stat_code.toUpperCase()}` : ""
+          mode === "custom"
+            ? ` ${stat.toUpperCase()}`
+            : selected?.stat_mode === "all"
+              ? " ALL"
+              : selected?.stat_code
+                ? ` ${selected.stat_code.toUpperCase()}`
+                : ""
         }`,
       });
       setName("");
@@ -472,7 +482,7 @@ function AddTitleDialog({
                   {titles.map((title) => (
                     <SelectItem key={title.id} value={title.id}>
                       {title.name} · +{title.bonus_points}
-                      {title.stat_code ? ` ${title.stat_code.toUpperCase()}` : ""}
+                      {title.stat_mode === "all" ? " ALL" : title.stat_code ? ` ${title.stat_code.toUpperCase()}` : ""}
                       {title.kind === "event" ? " · event" : ""}
                     </SelectItem>
                   ))}

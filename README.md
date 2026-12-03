@@ -151,7 +151,7 @@ Rules enforced in the database:
 
 - Each event awards the base 10 points once when a member joins.
 - A member may receive up to two titles per event, with a combined title cap of +6, so one event awards at most 16 points.
-- Each manual title assigns exactly one stat and converts at 25%, so 1/2/3 title points add 0.25/0.50/0.75 to that stat.
+- Each manual title converts at 25%. Single-stat titles add 0.25/0.50/0.75 to that stat; the Helper title spreads its 1 point across all four stats (+0.06 each).
 - Auto titles remain 0 points and add no stats.
 - Organizers cannot assign a bonus title to themselves.
 - RSVP is informational only and never changes points.

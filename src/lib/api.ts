@@ -271,6 +271,7 @@ export async function fetchEventDetail(
     .select("*")
     .or(`kind.eq.common,event_id.eq.${eventId}`)
     .neq("kind", "auto")
+    .is("archived_at", null)
     .order("kind")
     .order("bonus_points", { ascending: false });
   if (titleError) throw new Error(titleError.message);
