@@ -7,14 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-03
+
 ### Added
 
 - Per-event primary and secondary stat selection, with a live 10-point growth preview.
+- English and Simplified Chinese UI localization, with browser-language detection, a persisted in-app language switcher, localized dates/numbers/recurrence summaries, and translated built-in stage, stat, and title catalog labels.
 
 ### Changed
 
 - Event stat growth now uses the event's own primary and secondary stats. No stats means a General all-round event, a primary-only event gives 100% to that stat, and a primary plus secondary uses a fixed 60/40 split.
 - Recurring series carry their stat settings to every occurrence and apply stat edits through the existing this/following/all scopes.
+- Added CJK font fallbacks so Chinese headings and body text render consistently without downloading large web fonts.
 
 ### Removed
 
@@ -168,4 +172,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.4.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.3.1...v0.4.0
 [0.5.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.4.0...v0.5.0
 [0.5.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.0...v0.5.1
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.1...HEAD
+[0.6.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.1...v0.6.0
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.0...HEAD
