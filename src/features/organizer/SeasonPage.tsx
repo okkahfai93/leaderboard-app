@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CalendarClock, Check, ExternalLink, Save, Settings2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
+import { DateTimePicker } from "@/components/DateTimePicker";
 import { JoinQrCard } from "@/features/join/JoinQr";
 import { ErrorState, FullPageSpinner } from "@/components/States";
 import { Button } from "@/components/ui/button";
@@ -195,20 +196,18 @@ export function SeasonPage() {
               </Field>
             </div>
             <Field label="Starts" htmlFor="season-start">
-              <Input
+              <DateTimePicker
                 id="season-start"
-                type="datetime-local"
                 value={startsAt}
-                onChange={(event) => setStartsAt(event.target.value)}
+                onChange={setStartsAt}
                 disabled={!seasonEditable}
               />
             </Field>
             <Field label="Ends" htmlFor="season-end">
-              <Input
+              <DateTimePicker
                 id="season-end"
-                type="datetime-local"
                 value={endsAt}
-                onChange={(event) => setEndsAt(event.target.value)}
+                onChange={setEndsAt}
                 disabled={!seasonEditable}
               />
             </Field>

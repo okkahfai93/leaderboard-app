@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Organizer event creation and editing now include a recurrence builder with a live occurrence preview and explicit scope prompts for series edits and deletes.
 - Event cards and event detail pages now label recurring occurrences with their repeat pattern.
+- Event and season scheduling now use a calendar-based date and time picker instead of native browser inputs.
 
 ## [0.4.0] - 2026-12-03
 

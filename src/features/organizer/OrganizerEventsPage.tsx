@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
+import { DateTimePicker } from "@/components/DateTimePicker";
 import { EventShare } from "@/features/events/EventShare";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
 import { StatChip } from "@/components/StatChip";
@@ -553,11 +554,11 @@ function QuickEventDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="quick-date">Date</Label>
-            <Input
+            <DateTimePicker
               id="quick-date"
-              type="date"
+              mode="date"
               value={date}
-              onChange={(event) => setDate(event.target.value)}
+              onChange={setDate}
             />
           </div>
           {error && <p className="text-sm text-red-300">{error}</p>}
@@ -749,20 +750,18 @@ function EventForm({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="event-start">Starts</Label>
-          <Input
+          <DateTimePicker
             id="event-start"
-            type="datetime-local"
             value={values.start}
-            onChange={(event) => setValues({ ...values, start: event.target.value })}
+            onChange={(start) => setValues({ ...values, start })}
           />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="event-end">Ends</Label>
-          <Input
+          <DateTimePicker
             id="event-end"
-            type="datetime-local"
             value={values.end}
-            onChange={(event) => setValues({ ...values, end: event.target.value })}
+            onChange={(end) => setValues({ ...values, end })}
           />
         </div>
       </div>
@@ -1084,10 +1083,11 @@ function RecurrenceFields({
               </SelectContent>
             </Select>
             {settings.ends === "until" && (
-              <Input
-                type="date"
+              <DateTimePicker
+                mode="date"
+                ariaLabel="Repeat end date"
                 value={settings.until}
-                onChange={(event) => onChange({ ...settings, until: event.target.value })}
+                onChange={(until) => onChange({ ...settings, until })}
               />
             )}
             {settings.ends === "count" && (
