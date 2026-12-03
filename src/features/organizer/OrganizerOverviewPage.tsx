@@ -86,7 +86,7 @@ export function OrganizerOverviewPage() {
 
       {!season ? (
         <Card>
-          <CardContent className="p-5 text-sm text-muted-foreground">
+          <CardContent className="p-5 sm:p-5 text-sm text-muted-foreground">
             {t("organizer.noActiveSeason")}
           </CardContent>
         </Card>

@@ -39,7 +39,7 @@ export function AdminFeedbackPage() {
         <div className="space-y-3">
           {data.map((entry) => (
             <Card key={entry.id}>
-              <CardContent className="space-y-2 p-4">
+              <CardContent className="space-y-2 p-4 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-medium">{entry.submitter_name}</p>
                   <p className="text-xs text-muted-foreground">{formatDateTime(entry.created_at)}</p>

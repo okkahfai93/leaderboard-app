@@ -33,7 +33,7 @@ export function AuthPage({
           <Logo to={isLogin ? "/login" : `/join/${slug}`} />
         </div>
         <Card>
-          <CardContent className="space-y-5 p-6">
+          <CardContent className="space-y-5 p-6 sm:p-6">
             <div className="space-y-1 text-center">
               <h1 className="font-display text-2xl font-semibold">
                 {isLogin ? t("auth.signIn") : t("auth.joinCommunity", { name })}

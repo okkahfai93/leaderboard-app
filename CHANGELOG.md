@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Headerless card content now keeps its top padding on wider screens, correcting cramped spacing in the "How scoring works" panel, the sign-in card, and other affected cards.
+
 ## [0.6.1] - 2026-12-03
 
 ### Added
