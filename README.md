@@ -94,6 +94,49 @@ limit 10;
 
 To delay a rollover, an admin extends the current season's end date from **Season**. The community slug is database-managed; changing it invalidates previously shared join links until slug redirects are added later.
 
+### Purging seasonal data (destructive)
+
+`supabase/scripts/purge-events-and-points.sql` is a one-off, maintenance-only runbook that removes all seasonal competition data while preserving accounts and profile identity. It is not a migration, so it never runs on deploy, `supabase db push`, or `supabase db reset`. Normal app operations must never use it.
+
+| Keep | Purge |
+| --- | --- |
+| `auth.users`, `profiles`, roles, display names, `adventure_mode` | `seasons`, `events`, `event_series`, `event_participants` |
+| `community_settings`, `event_types`, thresholds | `point_awards`, `characters` |
+| Common/auto `titles` catalog | Event-scoped `titles`, all `profile_titles` |
+| `app_feedback`, `audit_logs` | Active and retired character cards |
+
+Auth users and profiles survive, so sign-in and identity keep working, but every earned title, character, season, event, and point is permanently removed. The retained common/auto title catalog is available for future awards. `audit_logs` are kept and may reference purged entity IDs.
+
+Take a verified, restorable backup first, confirm the target project ref, database name, and profile count, and prefer a quiet window. Run as the database owner (`postgres`) through the Supabase SQL editor or the linked CLI; the app, the Data API, `anon`, and `authenticated` cannot and must not run it.
+
+Record this read-only preflight before executing:
+
+```sql
+select
+  current_database() as database,
+  current_user as role,
+  (select count(*) from auth.users) as auth_users,
+  (select count(*) from public.profiles) as profiles,
+  (select count(*) from public.app_feedback) as app_feedback,
+  (select count(*) from public.seasons) as seasons,
+  (select count(*) from public.events) as events,
+  (select count(*) from public.event_series) as event_series,
+  (select count(*) from public.event_participants) as event_participants,
+  (select count(*) from public.point_awards) as point_awards,
+  (select count(*) from public.characters) as characters,
+  (select count(*) from public.profile_titles) as profile_titles,
+  (select count(*) from public.titles where kind = 'event') as event_titles,
+  (select count(*) from public.titles where kind in ('common', 'auto')) as catalog_titles;
+```
+
+Rehearse by running the file with the final `commit;` replaced by `rollback;`, then review the results. To execute for real:
+
+```bash
+supabase db query --remote -f supabase/scripts/purge-events-and-points.sql
+```
+
+The runbook locks `community_settings`, deletes in dependency order, and creates a fresh active 12-week `S1` season. Its postflight assertions roll the whole transaction back if preserved-row counts change or seasonal rows remain. After a committed run, confirm seasonal tables are empty, exactly one active `S1` season exists, `community_settings.current_season_id` points at it, and an existing account can still sign in. Recovery after `commit` requires the pre-run backup; do not write a reverse script.
+
 ### Magic links
 
 - Local email lands in Inbucket at http://localhost:54324.

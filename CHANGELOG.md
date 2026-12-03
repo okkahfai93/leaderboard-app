@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recurring event series with daily, weekly (selectable weekdays), monthly (day-of-month or nth weekday), yearly, and custom-interval patterns, plus season-bounded or count/date endings.
 - Google Calendar-style edit and delete scopes for recurring events: this occurrence, this and following, or all future occurrences. Each occurrence keeps its own RSVP, join, attendance, points, and status, and past events are never changed or deleted.
 - Community-level recurrence time zone in `community_settings`, defaulting to `Asia/Kuala_Lumpur`, with each series snapshotting the value.
+- A destructive maintenance runbook, `supabase/scripts/purge-events-and-points.sql`, that removes seasons, events, characters, awards, and title grants while preserving auth users, profiles, feedback, settings, thresholds, and the common/auto title catalog, then creates a fresh active `S1` season.
 
 ### Changed
 
