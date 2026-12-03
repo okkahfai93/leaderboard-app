@@ -148,6 +148,11 @@ function floatingDateString(date: Date): string {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
+function localDateString(date: Date, timeZone: string): string {
+  const parts = partsInZone(date, timeZone);
+  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}`;
+}
+
 function parseDateOnly(value: string): WallClockParts | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
@@ -315,6 +320,18 @@ export function expandRecurrence({
       return time >= seasonStart && time + durationMs <= seasonEnd;
     })
     .map((date) => date.toISOString());
+
+  if (
+    starts.some((value) => {
+      const occurrenceStart = new Date(value);
+      const occurrenceEnd = new Date(occurrenceStart.getTime() + durationMs);
+      return (
+        localDateString(occurrenceStart, timeZone) !== localDateString(occurrenceEnd, timeZone)
+      );
+    })
+  ) {
+    throw new Error(i18n.t("recurrence.errors.sameDay"));
+  }
 
   if (starts.length === 0) {
     throw new Error(i18n.t("recurrence.errors.noOccurrences"));

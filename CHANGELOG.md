@@ -7,9 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Event lists now collapse a recurring series into one entry, with the next or most recent occurrence shown on the card.
+- Event details now include a series timeline with the current occurrence, upcoming occurrences, and collapsed past occurrences.
+- Organizers can expand a recurring series in the organizer event list to manage individual occurrences.
+- Recurring occurrences are rejected when their start and end fall on different local calendar days.
+
 ### Changed
 
 - Route pages are now lazy-loaded and third-party libraries are split into vendor chunks, removing the production bundle-size warning and improving initial load performance.
+- Joining an event now opens only at its start time and remains open until an organizer marks the event completed; RSVP stays available before the start.
+
+### Fixed
+
+- Events can no longer be joined before they start from the member or public share pages.
 
 ### Security
 

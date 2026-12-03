@@ -19,6 +19,7 @@ import { mutate } from "swr";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EventShare } from "@/features/events/EventShare";
 import { EventStatusPill } from "@/features/events/EventCard";
+import { SeriesOccurrenceList } from "@/features/events/SeriesOccurrenceList";
 import { Avatar } from "@/features/profile/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { StatChip } from "@/components/StatChip";
@@ -73,6 +74,10 @@ export function EventDetailPage() {
 
   async function join() {
     if (!data) return;
+    if (new Date(data.event.starts_at).getTime() > Date.now()) {
+      toast.error(t("events.notStartedYet"));
+      return;
+    }
     setBusy("join");
     try {
       const result = await joinEvent(data.event.id);
@@ -113,21 +118,24 @@ export function EventDetailPage() {
     );
   }
 
-  const { event, series, participation, attendees, titles, attendance_award } = data;
+  const { event, series, series_group, participation, attendees, titles, attendance_award, occurrences } = data;
+  const seriesInfo = series_group ?? series;
   const joined = participation?.attendance_status === "attended" && !attendance_award?.revoked_at;
   const revoked = Boolean(attendance_award?.revoked_at);
   const closed = event.status === "completed";
+  const started = new Date(event.starts_at).getTime() <= Date.now();
   const eventSeason = seasons?.find((season) => season.id === event.season_id) ?? null;
   const seasonClosed = Boolean(eventSeason && eventSeason.status !== "active");
-  const canJoin = !joined && !revoked && !closed && !seasonClosed;
+  const canJoin = !joined && !revoked && !closed && !seasonClosed && started;
+  const notStarted = !started && !closed && !seasonClosed && !joined && !revoked;
 
   const statProfile = eventStatProfile(event);
   const statPreview = computeStatDelta(10, statProfile);
   const rsvp = participation?.rsvp_status;
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
   const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
-  const recurrence = series ? describeRecurrence(series.rrule) : null;
-  const showRecurrence = Boolean(series) && hasRepeatPattern(series!.rrule);
+  const recurrence = seriesInfo ? describeRecurrence(seriesInfo.rrule) : null;
+  const showRecurrence = Boolean(seriesInfo) && hasRepeatPattern(seriesInfo!.rrule);
   const statEyebrow = event.primary_stat
     ? `${statShort(event.primary_stat)}${event.secondary_stat ? ` / ${statShort(event.secondary_stat)}` : ""}`
     : t("events.generalAllRound");
@@ -215,6 +223,13 @@ export function EventDetailPage() {
                 </Button>
               )}
 
+              {notStarted && (
+                <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-100">
+                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <p>{t("events.joinOpensAtStart")}</p>
+                </div>
+              )}
+
               {joined && (
                 <div className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-100">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
@@ -300,6 +315,12 @@ export function EventDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          <SeriesOccurrenceList
+            occurrences={occurrences}
+            currentEventId={event.id}
+            series={seriesInfo}
+          />
 
           {isOrganizer && (
             <Card>

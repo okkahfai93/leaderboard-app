@@ -15,6 +15,7 @@ declare
   v_season uuid;
   v_event uuid;
   v_completed_event uuid;
+  v_future_event uuid;
   v_helper uuid;
   v_host uuid;
   v_extra uuid;
@@ -92,6 +93,10 @@ begin
 
   select id into v_season from public.seasons where status = 'active' limit 1;
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
+  update public.events
+    set starts_at = now() - interval '30 minutes',
+        ends_at = now() + interval '2 hours'
+    where id = v_event;
   select id into v_helper from public.titles where code = 'helper';
   select id into v_host from public.titles where code = 'host';
 
@@ -133,8 +138,8 @@ begin
     )
     values (
       v_season, 'cha', 'int', 'Curve ' || i,
-      now() + interval '14 days' + (i || ' hours')::interval,
-      now() + interval '17 days' + (i || ' hours')::interval
+      now() - interval '14 days' + (i || ' hours')::interval,
+      now() - interval '14 days' + (i || ' hours')::interval + interval '3 hours'
     );
   end loop;
 
@@ -191,6 +196,23 @@ begin
     raise exception 'Expected completed-event join rejection';
   exception when others then
     if sqlerrm = 'Expected completed-event join rejection' then raise; end if;
+  end;
+
+  insert into public.events (
+    season_id, primary_stat, secondary_stat, title, starts_at, ends_at
+  )
+  values (
+    v_season, 'cha', 'int', 'Future event',
+    now() + interval '1 day', now() + interval '1 day 2 hours'
+  )
+  returning id into v_future_event;
+
+  begin
+    perform public.join_event(v_future_event);
+    raise exception 'Expected not-started join rejection';
+  exception when others then
+    if sqlerrm = 'Expected not-started join rejection' then raise; end if;
+    if sqlerrm not like '%not started%' then raise; end if;
   end;
 
   -- Auto titles stay 0 points and add no stats.

@@ -122,6 +122,17 @@ begin
   )
   returning id into v_event;
 
+  perform set_config('request.jwt.claims', '{}', true);
+  execute 'set local role anon';
+  v_result := public.public_event_preview(v_event);
+  if (v_result ->> 'joinable')::boolean then
+    raise exception 'Public preview marked a future event joinable';
+  end if;
+  if not (v_result ->> 'rsvp_open')::boolean then
+    raise exception 'Public preview closed RSVP before the event started';
+  end if;
+  execute 'reset role';
+
   insert into auth.users (
     id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at,

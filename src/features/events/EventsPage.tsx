@@ -4,6 +4,7 @@ import { CalendarDays, Plus } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { EventCard } from "@/features/events/EventCard";
+import { groupEvents } from "@/features/events/groupEvents";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { useCurrentSeason, useEvents, useSeasons, useSettings } from "@/lib/api";
@@ -20,8 +21,7 @@ export function EventsPage() {
   const season = currentSeason ?? seasons?.[0] ?? null;
   const { data: events, error, isLoading, mutate } = useEvents(season?.id);
 
-  const upcoming = (events ?? []).filter((event) => new Date(event.ends_at).getTime() >= Date.now());
-  const past = (events ?? []).filter((event) => new Date(event.ends_at).getTime() < Date.now());
+  const { upcoming, past } = groupEvents(events ?? []);
 
   return (
     <div className="space-y-6">
@@ -105,8 +105,8 @@ export function EventsPage() {
             </span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            {upcoming.map((event) => (
-              <EventCard key={event.id} event={event} />
+            {upcoming.map((group) => (
+              <EventCard key={group.key} event={group.focusEvent} group={group} />
             ))}
           </div>
         </section>
@@ -121,8 +121,8 @@ export function EventsPage() {
             </span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            {past.map((event) => (
-              <EventCard key={event.id} event={event} />
+            {past.map((group) => (
+              <EventCard key={group.key} event={group.focusEvent} group={group} />
             ))}
           </div>
         </section>

@@ -188,6 +188,30 @@ describe("recurrence expansion", () => {
       ),
     ).toThrow(/must include the start date/);
   });
+
+  it("rejects recurring occurrences that cross the local calendar day", () => {
+    expect(() =>
+      expandRecurrence({
+        settings: settings({ frequency: "daily", ends: "count", count: 1 }),
+        start: "2026-01-05T15:30:00.000Z",
+        end: "2026-01-05T16:30:00.000Z",
+        season: yearSeason,
+        timeZone: TIME_ZONE,
+      }),
+    ).toThrow(/same day/);
+  });
+
+  it("allows recurring occurrences that end on the same local day", () => {
+    const result = expandRecurrence({
+      settings: settings({ frequency: "daily", ends: "count", count: 1 }),
+      start: "2026-01-05T10:00:00.000Z",
+      end: "2026-01-05T13:00:00.000Z",
+      season: yearSeason,
+      timeZone: TIME_ZONE,
+    });
+
+    expect(result.starts).toEqual(["2026-01-05T10:00:00.000Z"]);
+  });
 });
 
 describe("recurrence rules", () => {
