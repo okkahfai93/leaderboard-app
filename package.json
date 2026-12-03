@@ -41,7 +41,7 @@
     "react-day-picker": "10.0.2",
     "react-dom": "19.3.1",
     "react-i18next": "^18.0.3",
-    "react-router-dom": "6.30.6",
+    "react-router-dom": "7.18.7",
     "rrule": "^2.8.1",
     "sonner": "1.7.4",
     "swr": "2.5.1",
@@ -49,7 +49,7 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/vite-plugin": "^1.71.0",
     "@eslint/js": "^9.17.0",
     "@playwright/test": "1.65.2",
     "@testing-library/dom": "10.4.2",
@@ -74,5 +74,8 @@
     "vite": "8.4.1",
     "vitest": "5.1.2",
     "wrangler": "^4.170.0"
+  },
+  "overrides": {
+    "ws": "8.23.1"
   }
 }

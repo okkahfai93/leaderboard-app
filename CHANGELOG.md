@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Route pages are now lazy-loaded and third-party libraries are split into vendor chunks, removing the production bundle-size warning and improving initial load performance.
+
+### Security
+
+- Upgraded `react-router-dom` to 7.18.7 to address open redirect, constructor injection, and ReDoS advisories, and pinned the transitive `ws` dependency to 8.23.1 to resolve its denial-of-service advisory.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
