@@ -8,6 +8,13 @@
 - Categorize entries by change type using the standard headings, in this order: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`. Include only the headings that apply.
 - Write each entry as a concise, user-facing summary of the change, one bullet per change, without repeating the bullet style used by the task tracker.
 
+## Release
+
+- A release is one patch-minor-major bump applied consistently: update `package.json`, `package-lock.json` (both `version` fields), `CHANGELOG.md` (move `Unreleased` into a `## [version] - YYYY-MM-DD` section and add the compare links), and `docs/overview.html`.
+- In `docs/overview.html`, update every version stamp, not just the nav badge: the nav `Pilot build · vX.Y.Z` tag, the roadmap `Shipped · vX.Y.Z` status, and the footer `Reflects pilot build vX.Y.Z` line. Grep for the previous version to confirm none remain.
+- Also fold user-visible changes shipped in that release into the overview's as-built content (feature cards, shipped list), so the page stays accurate.
+- After updating, commit the release bump, tag `vX.Y.Z` with an annotated tag, and push both the branch and the tag.
+
 ## Ignored paths
 
 - `_deprecated/` is deprecated and out of scope for all work unless explicitly mentioned by the user. Do not read, search, index, edit, reference, or use files in this folder to inform implementation or decisions. Otherwise, treat it as if it does not exist.
