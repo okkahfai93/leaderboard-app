@@ -247,7 +247,7 @@ function ParticipantCard({
 
   return (
     <Card>
-      <CardContent className="space-y-3 p-4">
+      <CardContent className="space-y-3 p-4 sm:p-4">
         <div className="flex items-start gap-3">
           <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
             {adventure ? (

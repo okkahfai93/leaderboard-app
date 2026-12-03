@@ -31,7 +31,7 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
 
   return (
     <Card className="overflow-hidden">
-      <CardContent className="flex flex-col items-center gap-4 p-5 text-center sm:flex-row sm:text-left">
+      <CardContent className="flex flex-col items-center gap-4 p-5 sm:p-5 text-center sm:flex-row sm:text-left">
         <div className="rounded-2xl bg-white p-3">
           <QRCodeSVG value={url} size={116} bgColor="#ffffff" fgColor="#0b1020" level="M" />
         </div>

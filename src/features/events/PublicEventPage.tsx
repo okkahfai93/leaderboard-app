@@ -252,7 +252,7 @@ export function PublicEventPage() {
         </Card>
 
         <Card>
-          <CardContent className="space-y-4 p-5">
+          <CardContent className="space-y-4 p-5 sm:p-5">
             {joined ? (
               <div className="space-y-3 text-center">
                 <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-300" />

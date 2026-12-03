@@ -140,7 +140,7 @@ export function CharacterSheet({
   if (!character) {
     return (
       <Card>
-        <CardContent className="space-y-3 p-6 text-center">
+        <CardContent className="space-y-3 p-6 sm:p-6 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-amber-300" />
           <h3 className="font-display text-lg font-semibold">{t("profile.noCharacterSeason")}</h3>
           <p className="text-sm text-muted-foreground">

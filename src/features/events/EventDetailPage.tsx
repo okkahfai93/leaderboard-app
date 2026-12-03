@@ -407,7 +407,7 @@ export function EventDetailPage() {
           )}
 
           <Card>
-            <CardContent className="space-y-2 p-4 text-xs text-muted-foreground">
+            <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-muted-foreground">
               <p className="flex items-center gap-1.5 font-semibold text-foreground">
                 <Clock3 className="h-3.5 w-3.5 text-amber-300" /> {t("events.howScoringWorks")}
               </p>
@@ -418,7 +418,7 @@ export function EventDetailPage() {
 
           {adventure && profile?.adventure_mode && (
             <Card className="border-amber-300/20 bg-amber-400/[0.04]">
-              <CardContent className="space-y-2 p-4 text-xs text-amber-100/90">
+              <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-amber-100/90">
                 <p className="flex items-center gap-1.5 font-semibold text-amber-200">
                   <Sparkles className="h-3.5 w-3.5" /> {t("events.adventureMode")}
                 </p>

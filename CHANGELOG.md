@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-04
+
+### Fixed
+
+- Headerless card content now keeps its top padding on wider screens, correcting cramped spacing in the "How scoring works" panel, the sign-in card, and other affected cards.
+
 ## [0.6.1] - 2026-12-03
 
 ### Added
@@ -196,4 +202,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.5.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.0...v0.5.1
 [0.6.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.1...v0.6.0
 [0.6.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.0...v0.6.1
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.1...HEAD
+[0.6.2]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.1...v0.6.2
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.2...HEAD
