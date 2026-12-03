@@ -22,6 +22,7 @@ import type {
   Season,
   StatCode,
   Title,
+  UndoJoinResult,
 } from "@/types/db";
 import type { AttendeeRow, EventAwardRow, EventDetail, EventOccurrence, EventWithRelations, LeaderboardEntry } from "@/types/domain";
 
@@ -538,6 +539,17 @@ export async function revokeAward(awardId: string, reason: string): Promise<Char
   const { data, error } = await supabase.rpc("revoke_award", {
     p_award_id: awardId,
     p_reason: reason,
+  });
+  return unwrap(data, error);
+}
+
+export async function undoEventJoin(input: {
+  eventId: string;
+  profileId: string;
+}): Promise<UndoJoinResult> {
+  const { data, error } = await supabase.rpc("undo_event_join", {
+    p_event_id: input.eventId,
+    p_profile_id: input.profileId,
   });
   return unwrap(data, error);
 }

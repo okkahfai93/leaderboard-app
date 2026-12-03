@@ -134,6 +134,14 @@ select ok(
   has_function_privilege('authenticated', 'public.admin_app_feedback()', 'EXECUTE'),
   'authenticated can execute admin_app_feedback'
 );
+select ok(
+  not has_function_privilege('anon', 'public.undo_event_join(uuid,uuid)', 'EXECUTE'),
+  'anon cannot execute undo_event_join'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.undo_event_join(uuid,uuid)', 'EXECUTE'),
+  'authenticated can execute undo_event_join'
+);
 
 select * from finish();
 rollback;

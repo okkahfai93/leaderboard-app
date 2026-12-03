@@ -200,6 +200,7 @@ Rules enforced in the database:
 - RSVP is informational only and never changes points.
 - Joining is idempotent through `dedupe_key`; a revoked participation is not revived by joining again.
 - Revocation updates the ledger row and recomputes the character from active rows.
+- Undo join deletes the event's attendance and title awards, keeps the RSVP, and recomputes the character, so the member can join again while the event is open. The revoke/restore correction flow is temporarily disabled.
 
 Stat growth uses each event's own primary and secondary stats, or an even all-round split when both are unset (a General event):
 
@@ -233,7 +234,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
   - `ensure_profile`, `ensure_character`
   - `join_event`, `rsvp_event`, `award_attendance`, `mark_attendance`
   - `assign_event_title`, `create_event_title`
-  - `revoke_award`, `close_season`
+  - `revoke_award`, `undo_event_join`, `close_season`
   - `character_progression`, `character_attended_events`
   - `set_adventure_mode`
 - `public_event_preview` is a security-definer read granted to anonymous visitors. It exposes event details and counts only, never attendee names, emails, or award ids.
@@ -242,7 +243,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
 - Organizers manage events through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
 - Privileged helpers live in the `private` schema.
-- `audit_logs` records joins, revocations, season close, title creation, participation changes, and profile bootstrap.
+- `audit_logs` records joins, undo joins, revocations, season close, title creation, participation changes, and profile bootstrap.
 
 ## Routes
 
@@ -262,7 +263,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |
-| `/organizer/participants/:eventId` | Participants, titles, revoke/restore |
+| `/organizer/participants/:eventId` | Participants, titles, undo join (correction temporarily disabled) |
 | `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 

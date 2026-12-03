@@ -364,6 +364,91 @@ begin
     if sqlerrm = 'Expected legacy title path rejection' then raise; end if;
   end;
 
+  -- Undo join is a clean rewind: remove base and title awards, keep the RSVP,
+  -- and allow the member to join again.
+  v_result := public.assign_event_title(v_event, v_member, v_helper);
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member, 'role', 'authenticated', 'email', 'member-test@example.invalid')::text,
+    true
+  );
+  begin
+    perform public.undo_event_join(v_event, v_member);
+    raise exception 'Expected non-staff undo rejection';
+  exception when others then
+    if sqlerrm = 'Expected non-staff undo rejection' then raise; end if;
+  end;
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
+    true
+  );
+  v_result := public.undo_event_join(v_event, v_member);
+  if not (v_result ->> 'undone')::boolean then
+    raise exception 'Undo join did not report success';
+  end if;
+  if (v_result ->> 'removed_points')::integer <> 11
+    or (v_result ->> 'removed_title_awards')::integer <> 1
+  then
+    raise exception 'Undo join removed unexpected points/titles: %', v_result;
+  end if;
+
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 0 or v_char.level <> 1 then
+    raise exception 'Undo join did not reset points/level';
+  end if;
+  if (v_char.stat_totals ->> 'cha')::numeric <> 1 or (v_char.stat_totals ->> 'int')::numeric <> 1 then
+    raise exception 'Undo join did not reset stats to baseline: %', v_char.stat_totals;
+  end if;
+  if not exists (
+    select 1 from public.event_participants
+    where event_id = v_event and profile_id = v_member
+      and attendance_status = 'registered' and title_id is null
+      and rsvp_status = 'going'
+  ) then
+    raise exception 'Undo join did not keep the RSVP and reset the participant row';
+  end if;
+  if exists (
+    select 1 from public.point_awards a
+    where a.event_id = v_event and a.character_id = v_char.id
+      and a.source in ('attendance', 'title')
+  ) then
+    raise exception 'Undo join left attendance/title award rows';
+  end if;
+  if exists (
+    select 1 from public.profile_titles
+    where profile_id = v_member and season_id = v_season and event_id = v_event
+  ) then
+    raise exception 'Undo join left event profile titles';
+  end if;
+  if not exists (
+    select 1 from public.point_awards a
+    where a.character_id = v_char.id and a.source = 'auto'
+  ) then
+    raise exception 'Undo join removed auto cosmetic titles';
+  end if;
+
+  v_result := public.undo_event_join(v_event, v_member);
+  if (v_result ->> 'undone')::boolean then
+    raise exception 'Second undo join was not a safe no-op';
+  end if;
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member, 'role', 'authenticated', 'email', 'member-test@example.invalid')::text,
+    true
+  );
+  v_result := public.join_event(v_event);
+  if (v_result ->> 'already_joined')::boolean then
+    raise exception 'Undo join blocked a fresh join';
+  end if;
+  select * into v_char from public.characters where profile_id = v_member and season_id = v_season;
+  if v_char.positive_points <> 10 then
+    raise exception 'Re-join after undo should award 10 points, got %', v_char.positive_points;
+  end if;
+
   -- Progression read matches cached values and ledger sums.
   v_result := public.character_progression(v_char.id);
   if (v_result #>> '{points,total}')::integer <> v_char.positive_points then
@@ -533,6 +618,13 @@ begin
   if not (v_result ->> 'already_closed')::boolean then
     raise exception 'Season close was not idempotent';
   end if;
+
+  begin
+    perform public.undo_event_join(v_event, v_member);
+    raise exception 'Expected closed-season undo rejection';
+  exception when others then
+    if sqlerrm = 'Expected closed-season undo rejection' then raise; end if;
+  end;
 
   perform set_config(
     'request.jwt.claims',
