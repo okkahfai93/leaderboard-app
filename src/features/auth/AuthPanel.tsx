@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { Mail, UserRound } from "lucide-react";
 import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
 import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { Button } from "@/components/ui/button";
+import { useCaptcha } from "@/features/auth/useCaptcha";
+import { config } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 type AuthOrder = "guest-first" | "google-first";
@@ -37,7 +40,9 @@ export function AuthPanel({
 }) {
   const [guestOpen, setGuestOpen] = useState(!guestCollapsed);
   const [emailOpen, setEmailOpen] = useState(!emailCollapsed);
+  const captcha = useCaptcha();
   const googleVariant = order === "google-first" ? "gold" : "outline";
+  const showCaptcha = captcha.required && (guestOpen || emailOpen);
 
   const google = (
     <GoogleSignInButton
@@ -49,7 +54,11 @@ export function AuthPanel({
 
   const guest = showGuest ? (
     guestOpen ? (
-      <GuestJoinForm submitLabel={guestSubmitLabel} onAuthenticated={onGuestAuthenticated} />
+      <GuestJoinForm
+        submitLabel={guestSubmitLabel}
+        onAuthenticated={onGuestAuthenticated}
+        captcha={captcha.controls}
+      />
     ) : (
       <Button
         type="button"
@@ -69,6 +78,7 @@ export function AuthPanel({
       submitLabel={emailSubmitLabel}
       showDisplayName={showDisplayName}
       postAuthRedirect={postAuthRedirect}
+      captcha={captcha.controls}
       compact
     />
   ) : (
@@ -101,6 +111,18 @@ export function AuthPanel({
         </>
       )}
       {email}
+      {showCaptcha && (
+        <div className="flex justify-center">
+          <Turnstile
+            ref={captcha.ref}
+            siteKey={config.turnstileSiteKey}
+            options={{ theme: "dark" }}
+            onSuccess={captcha.setToken}
+            onExpire={captcha.clear}
+            onError={captcha.clear}
+          />
+        </div>
+      )}
     </div>
   );
 }

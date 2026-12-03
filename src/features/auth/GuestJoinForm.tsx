@@ -1,27 +1,26 @@
-import { useRef, useState, type FormEvent } from "react";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useState, type FormEvent } from "react";
 import { UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
-import { config } from "@/lib/config";
+import type { CaptchaControls } from "@/features/auth/useCaptcha";
 import { supabase } from "@/lib/supabase";
 
 export function GuestJoinForm({
   submitLabel = "Join as guest",
   onAuthenticated,
+  captcha,
 }: {
   submitLabel?: string;
   onAuthenticated?: () => void | Promise<void>;
+  captcha: CaptchaControls;
 }) {
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const captchaRef = useRef<TurnstileInstance>(null);
-  const captchaRequired = config.turnstileSiteKey.length > 0;
+  const { required: captchaRequired, token: captchaToken, reset: resetCaptcha } = captcha;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,8 +54,7 @@ export function GuestJoinForm({
       );
     } finally {
       setSubmitting(false);
-      setCaptchaToken(null);
-      captchaRef.current?.reset();
+      resetCaptcha();
     }
   }
 
@@ -78,19 +76,6 @@ export function GuestJoinForm({
           No email needed. This guest session is saved on this device.
         </p>
       </div>
-
-      {captchaRequired && (
-        <div className="flex justify-center">
-          <Turnstile
-            ref={captchaRef}
-            siteKey={config.turnstileSiteKey}
-            options={{ theme: "dark" }}
-            onSuccess={setCaptchaToken}
-            onExpire={() => setCaptchaToken(null)}
-            onError={() => setCaptchaToken(null)}
-          />
-        </div>
-      )}
 
       {error && (
         <Alert variant="destructive">

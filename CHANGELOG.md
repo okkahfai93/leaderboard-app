@@ -17,6 +17,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New event joins now show the celebration instead of the previous “Joined event” success toast, including auto-joins after Google, magic-link, or guest authentication.
 - Adventure Mode viewers now see every leaderboard entry with avatars, levels, and stats, including members whose own profile uses Standard Mode, instead of a per-row “Standard Mode” label.
 - Community identity editing (name, join slug, and Adventure Mode default) and the community join QR surfaces are hidden in the organizer UI behind `VITE_SHOW_COMMUNITY_IDENTITY`, which defaults off. Event RSVP and event join QRs remain. Community values stay database-managed until full community management ships.
+- Login, community join, and public event auth now share one minimal shell: guest-first on the community join page, Google-first on sign-in and event pages, with email collapsed behind a link and display names requested only during signup.
+- Opening `/e/:eventId/join` now auto-joins signed-in members, and new members are auto-joined after guest, Google, or magic-link authentication.
+- Public event pages now wait for the restored session before rendering, so members with a cached session no longer see the sign-in form.
+- Sign-in redirects now return members to their requested page after Google or email authentication, and the redundant “already in” join page is removed.
+
+### Fixed
+
+- Auth panels now share one Turnstile widget across the name-only and email options, so switching methods no longer re-runs the bot check or renders duplicate widgets.
 
 ## [0.3.1] - 2026-12-02
 
