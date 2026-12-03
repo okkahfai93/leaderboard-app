@@ -3,6 +3,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { AppVersion } from "@/components/AppVersion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FullPageSpinner } from "@/components/States";
 import { useSettings } from "@/lib/api";
@@ -32,6 +33,7 @@ export function JoinPage() {
             </Button>
           </CardContent>
         </Card>
+        <AppVersion className="mt-2 block text-center" />
       </div>
     );
   }
@@ -51,6 +53,7 @@ export function JoinPage() {
             </Button>
           </CardContent>
         </Card>
+        <AppVersion className="mt-2 block text-center" />
       </div>
     );
   }

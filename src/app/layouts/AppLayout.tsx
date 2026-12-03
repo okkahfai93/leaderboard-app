@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Logo } from "@/components/Logo";
+import { AppVersion } from "@/components/AppVersion";
 import { CharacterBootstrap } from "@/features/profile/CharacterBootstrap";
 import { Button } from "@/components/ui/button";
 import {
@@ -220,6 +221,7 @@ export function AppLayout() {
           <Link to="/feedback" className="mt-1 inline-block transition-colors hover:text-foreground">
             Send feedback
           </Link>
+          <AppVersion className="mt-1 block" />
         </footer>
       </main>
 

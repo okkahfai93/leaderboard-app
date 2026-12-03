@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
+import { AppVersion } from "@/components/AppVersion";
 import { StatChip } from "@/components/StatChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
@@ -340,6 +341,7 @@ export function PublicEventPage() {
           </CardContent>
         </Card>
       </div>
+      <AppVersion className="block text-center" />
     </div>
   );
 }

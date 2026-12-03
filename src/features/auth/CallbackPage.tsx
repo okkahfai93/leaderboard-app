@@ -9,6 +9,7 @@ import {
 } from "@/features/auth/postAuthRedirect";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { AppVersion } from "@/components/AppVersion";
 import { FullPageSpinner } from "@/components/States";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { homePath } from "@/lib/modeHome";
@@ -76,6 +77,7 @@ export function CallbackPage() {
             )}
           </CardContent>
         </Card>
+        <AppVersion className="mt-2 block text-center" />
       </div>
     );
   }
@@ -90,6 +92,7 @@ export function CallbackPage() {
             <p className="text-sm text-muted-foreground">Opening your season...</p>
           </CardContent>
         </Card>
+        <AppVersion className="mt-2 block text-center" />
       </div>
     );
   }

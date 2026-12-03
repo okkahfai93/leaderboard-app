@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
+import { AppVersion } from "@/components/AppVersion";
 import { Card, CardContent } from "@/components/ui/card";
 import { config } from "@/lib/config";
 
@@ -72,6 +73,7 @@ export function AuthPage({
             </p>
           </CardContent>
         </Card>
+        <AppVersion className="block text-center" />
       </div>
     </div>
   );

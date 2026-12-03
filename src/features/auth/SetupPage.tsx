@@ -2,6 +2,7 @@ import { Database, KeyRound, Terminal } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { AppVersion } from "@/components/AppVersion";
 
 export function SetupPage() {
   return (
@@ -62,6 +63,7 @@ set admin_emails = array['owner@example.com'];`}</code>
           </Button>
         </CardContent>
       </Card>
+      <AppVersion className="mt-6 block text-center" />
     </div>
   );
 }
