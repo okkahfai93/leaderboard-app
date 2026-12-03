@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Existing accounts with a confirmed email or linked Google identity are now promoted to organizer, matching new sign-ups. Name-only guests remain members. This automatic promotion is temporary and may be replaced by manual promotion or an application-and-approval flow.
 - Organizer event creation and editing now include a recurrence builder with a live occurrence preview and explicit scope prompts for series edits and deletes.
 - Event cards and event detail pages now label recurring occurrences with their repeat pattern.
 - Event and season scheduling now use a calendar-based date and time picker instead of native browser inputs.

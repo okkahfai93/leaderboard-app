@@ -384,7 +384,7 @@ Profile fields:
 | EVT-10 | Members can submit post-event feedback with a rating and optional quick tags or comments. | P1 | Feedback is accepted only for completed events and responses can be limited to one per member per event. |
 | EVT-11 | Organizers can review feedback response rates, averages, and trends, and moderate comments. | P2 | Organizer view reconciles with submitted feedback; hidden comments are removed from member view and the action is audited. |
 
-Event types: `activity`, `volunteer`, `tournament`, `social`, `challenge`.
+Event types are data-driven. Common types include `activity`, `arts`, `bible_study`, `board_game`, `book_club`, `challenge`, `cooking`, `craft`, `dance`, `discussion`, `fitness`, `fundraiser`, `gaming`, `music`, `outdoors`, `photography`, `social`, `sports`, `teaching`, `tournament`, `trivia`, and `volunteer`; organizers can add custom types.
 
 Participant statuses: `registered`, `checked_in`, `completed`, `no_show`, `cancelled`.
 
@@ -592,11 +592,31 @@ Default stat mapping (seeded and editable):
 
 | Event type | Primary stat | Secondary stat |
 | --- | --- | --- |
-| Social | Charisma (CHA) | Intelligence (INT) |
-| Activity | Dexterity (DEX) | Strength (STR) |
-| Volunteer | Charisma (CHA) | Intelligence (INT) |
-| Challenge | Intelligence (INT) | Dexterity (DEX) |
-| Tournament | Strength (STR) | Dexterity (DEX) |
+| `social` | Charisma (CHA) | Intelligence (INT) |
+| `activity` | Dexterity (DEX) | Strength (STR) |
+| `board_game` | Charisma (CHA) | Intelligence (INT) |
+| `bible_study` | Intelligence (INT) | Charisma (CHA) |
+| `volunteer` | Charisma (CHA) | Intelligence (INT) |
+| `sports` | Strength (STR) | Dexterity (DEX) |
+| `tournament` | Strength (STR) | Dexterity (DEX) |
+| `challenge` | Intelligence (INT) | Dexterity (DEX) |
+| `outdoors` | Dexterity (DEX) | Strength (STR) |
+| `fitness` | Strength (STR) | Dexterity (DEX) |
+| `dance` | Dexterity (DEX) | Charisma (CHA) |
+| `arts` | Charisma (CHA) | Dexterity (DEX) |
+| `music` | Charisma (CHA) | Dexterity (DEX) |
+| `craft` | Dexterity (DEX) | Intelligence (INT) |
+| `cooking` | Dexterity (DEX) | Intelligence (INT) |
+| `photography` | Dexterity (DEX) | Intelligence (INT) |
+| `book_club` | Intelligence (INT) | Charisma (CHA) |
+| `discussion` | Intelligence (INT) | Charisma (CHA) |
+| `trivia` | Intelligence (INT) | Charisma (CHA) |
+| `gaming` | Intelligence (INT) | Dexterity (DEX) |
+| `fundraiser` | Charisma (CHA) | Intelligence (INT) |
+| `teaching` | Intelligence (INT) | Charisma (CHA) |
+| General (no type) | All-round | All-round |
+
+The list is illustrative, not exhaustive. New event types are data rows in `event_types`; they do not add a fifth stat. Custom event templates choose an ordered (`primary_stat`, `secondary_stat`) pair from the four stats, default `secondary_share` to 40 (60/40), and preview the split at 10 points.
 
 Role bonuses use role weights rather than the event profile: volunteer uses CHA/INT; judge and organizer use INT/CHA; game win, placement, and MVP use the event profile.
 
@@ -604,14 +624,14 @@ Default progression parameters (seeded and editable):
 
 | Parameter | Default |
 | --- | --- |
-| Starting stat value | 5 in each stat |
+| Starting stat value | 1 in each stat (4 total) |
 | Conversion rate | 0.25 stat points per point |
-| Primary stat weight | 1.0 |
-| Secondary stat weight | 0.4 |
-| Stat cap | 90 total stat points per event type per season |
-| Diminishing returns | 100% for the first 5 occurrences, 75% for the next 5, 50% thereafter |
-| Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 70, Level 10 at 270 |
-| Stage gates | Novice at Level 1; Apprentice at Level 3; Adept at Level 5 and one stat 20+; Veteran at Level 8 and one stat 40+; Champion at Level 10 and one stat 60+; Awakened at Level 12 and two stats 40+ |
+| Primary stat share | 60% |
+| Secondary stat share | 40% |
+| Stat cap | 52 total stat points per event type per season |
+| Diminishing returns | 100% for the first 12 events, 75% for the next 5, 50% thereafter |
+| Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 50, Level 10 at 120 |
+| Stage gates | Novice at Level 1; Apprentice at Level 3; Adept at Level 5 and 16 total stats; Veteran at Level 7 and 24 total stats; Champion at Level 9 and 31 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
 
 Progression rules:
 

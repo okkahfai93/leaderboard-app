@@ -95,8 +95,27 @@ Event type is a fallback. Each event or event template may override its stat pro
 | `bible_study` | Intelligence (INT) | Charisma (CHA) |
 | `volunteer` | Charisma (CHA) | Intelligence (INT) |
 | `sports` | Strength (STR) | Dexterity (DEX) |
+| `tournament` | Strength (STR) | Dexterity (DEX) |
 | `challenge` | Intelligence (INT) | Dexterity (DEX) |
+| `outdoors` | Dexterity (DEX) | Strength (STR) |
+| `fitness` | Strength (STR) | Dexterity (DEX) |
+| `dance` | Dexterity (DEX) | Charisma (CHA) |
+| `arts` | Charisma (CHA) | Dexterity (DEX) |
+| `music` | Charisma (CHA) | Dexterity (DEX) |
+| `craft` | Dexterity (DEX) | Intelligence (INT) |
+| `cooking` | Dexterity (DEX) | Intelligence (INT) |
+| `photography` | Dexterity (DEX) | Intelligence (INT) |
+| `book_club` | Intelligence (INT) | Charisma (CHA) |
+| `discussion` | Intelligence (INT) | Charisma (CHA) |
+| `trivia` | Intelligence (INT) | Charisma (CHA) |
+| `gaming` | Intelligence (INT) | Dexterity (DEX) |
+| `fundraiser` | Charisma (CHA) | Intelligence (INT) |
+| `teaching` | Intelligence (INT) | Charisma (CHA) |
 | General (no type) | All-round | All-round |
+
+The list is illustrative, not exhaustive. Event types are data-driven: adding a type is a row in `event_types`, not a code change or a new stat. Keep the stat set fixed at STR, DEX, INT, and CHA.
+
+For a custom event template, choose an ordered (`primary_stat`, `secondary_stat`) pair from the four stats. The template editor defaults `secondary_share` to 40 (a 60/40 split), previews the split at 10 points, and rejects a secondary stat equal to the primary. Use `all-round` only when an event genuinely contributes to every stat.
 
 ### 4.2 Title mapping
 
@@ -142,6 +161,7 @@ Every character starts at a **baseline of 1** in each stat, for a total baseline
 - Titles require an active participation award and a stat code.
 - Store stat deltas as `numeric(10,2)` to avoid rounding drift.
 - Revocations reverse the corresponding stat delta, clamped at zero.
+- The stat set is fixed at STR, DEX, INT, and CHA. New event types and custom templates map to one of these four stats; do not add a fifth stat.
 - All point and stat rules must be calculable from `point_awards`, `level_thresholds`, `stage_thresholds`, and the published scoring constants. No hidden adjustments.
 
 ---
@@ -228,7 +248,7 @@ Display as `S1 - Retired` plus the earned title. The title belongs to the retire
 ### 5.6 Edge cases
 
 - **Did not participate:** no character is created. The member starts with the next season.
-- **Joined mid-season:** create the active character at first activity; stats start at the 5-point baseline in each stat.
+- **Joined mid-season:** create the active character at first activity; stats start at the 1-point baseline in each stat (4 total).
 - **Guest claim:** merge the guest into the account, re-point awards, and keep one character per season. Recompute stats and standings from the ledger rather than adding cached totals.
 - **Season reopen:** admin-only and audited. Do not silently mutate a retired snapshot. Create a new snapshot version or an append-only correction.
 - **Deactivated member:** retain retired characters but hide them from public surfaces.
@@ -345,15 +365,15 @@ Both modes get a persistent artifact at season end.
 Standard Mode season record:
 
 ```text
-Final standing - 340 pts - Rank 12 - 8 events
+Final standing - 100 pts - Rank 12 - 8 events
 ```
 
 Adventure Mode Character Card:
 
 ```text
-S1 - Level 7 - Adept
-STR 18  DEX 31  INT 9  CHA 14
-340 pts - Rank 12 - 8 events - 2 badges - S1 Adventurer
+S1 - Level 8 - Veteran
+STR 10  DEX 14  INT 2  CHA 3
+100 pts - Rank 12 - 8 events - 2 badges - S1 Adventurer
 ```
 
 The data underneath is the same. Only the presentation differs.
@@ -386,6 +406,7 @@ The data underneath is the same. Only the presentation differs.
 | --- | --- | --- | --- |
 | `profiles` | Account | Persistent identity | `id`, `display_name`, `adventure_mode` |
 | `seasons` | Community | Auto-running season lifecycle | `id`, `label`, `status`, `starts_at`, `ends_at` |
+| `event_types` | Community | Data-driven stat mappings and custom templates | `id`, `code`, `name`, `primary_stat`, `secondary_stat`, `secondary_share`, `is_active` |
 | `characters` | Season | Active and retired characters | `id`, `profile_id`, `season_id`, `status`, `positive_points`, `level`, `stat_totals`, `total_stat_points`, `stage`, `avatar_seed`, `points_final`, `rank_final`, `season_label`, `retired_title`, `retired_at`, `snapshot` |
 | `character_badges` | Season | Seasonal achievements | `character_id`, `badge_id`, `awarded_at` |
 | `profile_badges` | Account | Persistent achievements | `profile_id`, `badge_id`, `awarded_at` |
@@ -393,7 +414,7 @@ The data underneath is the same. Only the presentation differs.
 | `profile_titles` | Account | Unlocked titles | `profile_id`, `title_id`, `unlocked_at` |
 | `point_awards` | Season | Immutable ledger | `season_id`, `character_id`, `points`, `stat_delta`, `stat_profile`, `conversion_rate`, `rule_id`, `actor_id` |
 | `level_thresholds` | Config | Tunable level curve | `level`, `min_points` |
-| `stage_thresholds` | Config | Tunable evolution gates | `stage`, `min_level`, `min_stat`, `stat_count` |
+| `stage_thresholds` | Config | Tunable evolution gates | `stage`, `min_level`, `min_total_stat`, `min_events`, `sort_order` |
 
 Constraints:
 
@@ -412,8 +433,8 @@ characters
   status             text check (status in ('active', 'retired'))
   positive_points    integer not null default 0
   level              integer not null default 1
-  stat_totals        jsonb not null default '{"str":5,"dex":5,"int":5,"cha":5}'
-  total_stat_points  numeric(10,2) not null default 20
+  stat_totals        jsonb not null default '{"str":1,"dex":1,"int":1,"cha":1}'
+  total_stat_points  numeric(10,2) not null default 4
   stage              text not null default 'novice'
   avatar_seed        text
   points_final       integer
@@ -425,22 +446,28 @@ characters
   created_at         timestamptz not null default now()
 ```
 
+The 1-point-per-stat baseline is included in `stat_totals` and `total_stat_points`; a new character starts at 4 total stats. Twelve base events produce 30 stat growth and 34 displayed total stats, which is the Awakened stat gate.
+
 ---
 
 ## 9. Tuning and open decisions
 
 | Item | Recommended default | Range | Decision owner |
 | --- | --- | ---: | --- |
-| Starting stat value | 5 in each stat | 0-10 | Product |
+| Starting stat value | 1 in each stat | 0-10 | Product |
 | Stat conversion rate | 0.25 | 0.20-0.33 | Season owner |
-| Per-event-type stat cap | 90 total stat points | 80-120 | Season owner |
-| Diminishing returns | 5 full, 5 at 75%, rest at 50% | Adjust per event volume | Season owner |
+| Custom template secondary share | 40% (60/40 split) | 30-40% | Season owner |
+| Per-event-type stat cap | 52 total stat points | 34-60 | Season owner |
+| Diminishing returns | 12 full-value events, then 75% for 5 and 50% after | 12-20 full events | Season owner |
 | Level 2 threshold | 10 positive points | 5-15 | Season owner |
-| Champion stage | Level 10 plus one stat at 60+ | Calibrate to calendar | Season owner |
+| Champion stage | Level 9 and 31 total stats | Calibrate to calendar | Season owner |
+| Awakened stage | Level 10, 34 total stats, 12 events | Calibrate to calendar | Season owner |
 | Community default mode | Pilot: on. General communities: off by default; game-focused communities: on | Per community | Admin |
 | Retired titles on new character | Cosmetic only, equip allowed | Cosmetic only vs. locked to retired card | Product |
 | Career stats visibility | Private by default, members-only optional | Private, members, public | Product |
 | Season reopen snapshot behavior | New snapshot version | Versioned vs. append-only correction | Engineering |
+
+The stat cap and diminishing-returns defaults preserve the 12-event calibration: base attendance still reaches 120 points and 34 displayed total stats. A single event type can reach at most 52 displayed total stats in a 12-event season with maximum titles.
 
 ---
 

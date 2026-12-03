@@ -47,7 +47,9 @@ Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Clo
 
 ### Organizer and admin roles
 
-Non-anonymous sign-ups (email magic link or Google) are `organizer` accounts. Name-only guest sessions are `member`. A guest is promoted to `organizer` after confirming an email or linking Google. Existing verified members are not retroactively promoted.
+Non-anonymous sign-ups (email magic link or Google) are `organizer` accounts. Name-only guest sessions are `member`. A member with a permanent identity — a confirmed email or a linked Google account — is promoted to `organizer`, including existing accounts that were verified before this rule existed. Anonymous guests with no permanent identity stay `member`.
+
+This automatic promotion is temporary. A future release may replace it with manual promotion or an application-and-approval flow.
 
 Admins sit above organizers. The authoritative admin list is `community_settings.admin_emails text[]`, managed directly by SQL. A non-anonymous sign-up whose email matches the list becomes `admin`; updating the list promotes and demotes existing profiles through a trigger. Organizers and admins both use the organizer console, but only admins can edit the current season name, start, and end.
 
