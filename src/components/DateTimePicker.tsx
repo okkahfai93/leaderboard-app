@@ -17,7 +17,7 @@ import { dateFnsLocale, dateTimeFormatPattern } from "@/lib/format";
 import { isChinese } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-const DEFAULT_TIME = "18:00";
+const DEFAULT_TIME = "00:00";
 
 interface DateTimePickerProps {
   id?: string;

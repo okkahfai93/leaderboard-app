@@ -50,6 +50,7 @@ export interface EventDetail {
   occurrences: EventOccurrence[];
   attendees: AttendeeRow[];
   titles: Title[];
+  can_manage: boolean;
 }
 
 export interface ProfileTitlesBySeason {

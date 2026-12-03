@@ -95,7 +95,8 @@ begin
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
   update public.events
     set starts_at = now() - interval '30 minutes',
-        ends_at = now() + interval '2 hours'
+        ends_at = now() + interval '2 hours',
+        created_by = v_org
     where id = v_event;
   select id into v_helper from public.titles where code = 'helper';
   select id into v_host from public.titles where code = 'host';

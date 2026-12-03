@@ -4,6 +4,7 @@ import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
   AdminAppFeedbackRow,
+  AdminDeleteEventResult,
   AppFeedback,
   AwardAttendanceResult,
   Character,
@@ -26,6 +27,8 @@ import type {
 } from "@/types/db";
 import type { AttendeeRow, EventAwardRow, EventDetail, EventOccurrence, EventWithRelations, LeaderboardEntry } from "@/types/domain";
 
+export type EventAccess = "member" | "organizer" | "admin";
+
 function unwrap<T>(data: T | null, error: { message: string } | null): T {
   if (error) throw new Error(error.message);
   if (data === null || data === undefined) throw new Error(i18n.t("common.noData"));
@@ -38,7 +41,7 @@ export const swrKeys = {
   seasons: "seasons",
   leaderboard: (seasonId: string) => `leaderboard:${seasonId}`,
   events: (seasonId: string) => `events:${seasonId}`,
-  event: (eventId: string, isStaff = false) => `event:${eventId}:${isStaff ? "staff" : "member"}`,
+  event: (eventId: string, access: EventAccess = "member") => `event:${eventId}:${access}`,
   publicEvent: (eventId: string) => `public-event:${eventId}`,
   progression: (characterId: string) => `progression:${characterId}`,
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
@@ -205,7 +208,7 @@ export async function fetchEvents(seasonId: string): Promise<EventWithRelations[
 
 export async function fetchEventDetail(
   eventId: string,
-  isStaff: boolean,
+  access: EventAccess,
 ): Promise<EventDetail | null> {
   const { data: event, error } = await supabase
     .from("events")
@@ -234,6 +237,9 @@ export async function fetchEventDetail(
   ]);
 
   const userId = auth.user?.id;
+
+  const canManage =
+    access === "admin" || (access === "organizer" && Boolean(userId) && eventRow.created_by === userId);
 
   let occurrenceRows: EventRow[] = [eventRow];
   if (eventRow.series_group_id) {
@@ -303,7 +309,7 @@ export async function fetchEventDetail(
   if (titleError) throw new Error(titleError.message);
 
   let attendees: AttendeeRow[] = [];
-  if (isStaff) {
+  if (canManage) {
     const { data: participants, error: participantError } = await supabase
       .from("event_participants")
       .select("*")
@@ -344,6 +350,7 @@ export async function fetchEventDetail(
     occurrences,
     attendees,
     titles: titles ?? [],
+    can_manage: canManage,
   };
 }
 
@@ -789,6 +796,13 @@ export async function deleteEventOccurrences(
   return unwrap(data, error);
 }
 
+export async function deleteEventPermanently(eventId: string): Promise<AdminDeleteEventResult> {
+  const { data, error } = await supabase.rpc("delete_event_permanently", {
+    p_event_id: eventId,
+  });
+  return unwrap(data, error);
+}
+
 export async function fetchOrganizerOverview(seasonId: string) {
   const [leaderboard, events] = await Promise.all([fetchLeaderboard(seasonId), fetchEvents(seasonId)]);
   return {
@@ -852,10 +866,10 @@ export function useEvents(seasonId: string | null | undefined) {
   );
 }
 
-export function useEventDetail(eventId: string | null | undefined, isStaff: boolean) {
+export function useEventDetail(eventId: string | null | undefined, access: EventAccess) {
   return useSWR(
-    isSupabaseConfigured && eventId ? swrKeys.event(eventId, isStaff) : null,
-    () => fetchEventDetail(eventId!, isStaff),
+    isSupabaseConfigured && eventId ? swrKeys.event(eventId, access) : null,
+    () => fetchEventDetail(eventId!, access),
     detailSwrOptions,
   );
 }

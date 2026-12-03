@@ -7,13 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Admins can permanently delete an event, or an entire recurring series, with full cleanup of RSVPs, event titles, profile titles and that event's attendance/title points, followed by a character recompute and an audit snapshot.
+
+### Changed
+
+- Organizers can now manage only the events they created; the organizer event and overview pages show only their own events, and other organizers' events expose member-level actions only.
+- Quick events now default to all-day events, and new timed events default to the next round hour for one hour instead of 6:00 PM.
+- Deploy documentation now lists `VITE_TURNSTILE_SITE_KEY` as a required build variable whenever Supabase CAPTCHA is enabled.
+- The README now has a full environment reference separating client build variables (needed in Cloudflare) from server-side Supabase credentials, and a Cloudflare Pages deployment section.
+
 ### Fixed
 
 - Guest and email sign-in now show a clear bot-check error instead of Supabase's raw `no captcha token found` when CAPTCHA is enabled but the build is missing `VITE_TURNSTILE_SITE_KEY`.
 
-### Changed
+### Security
 
-- Deploy documentation now lists `VITE_TURNSTILE_SITE_KEY` as a required build variable whenever Supabase CAPTCHA is enabled.
+- Event management RPCs and row-level security now enforce event ownership, so organizers can no longer edit, delete, or assign titles on events they did not create.
 
 ## [0.6.3] - 2026-12-04
 

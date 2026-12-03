@@ -1,7 +1,8 @@
 import { format, formatDistanceToNowStrict, isPast, isSameDay } from "date-fns";
 import { enUS, zhCN } from "date-fns/locale";
 import type { Locale } from "date-fns";
-import { currentLanguage, isChinese } from "@/i18n";
+import i18n, { currentLanguage, isChinese } from "@/i18n";
+import { isAllDayRange } from "@/lib/event-defaults";
 
 export function dateFnsLocale(): Locale {
   return isChinese() ? zhCN : enUS;
@@ -34,6 +35,9 @@ export function formatTime(value: string | Date): string {
 export function formatRange(start: string | Date, end: string | Date): string {
   const s = new Date(start);
   const e = new Date(end);
+  if (isAllDayRange(s, e)) {
+    return `${formatDate(s)} · ${i18n.t("events.allDay" as never)}`;
+  }
   if (isSameDay(s, e)) {
     return `${formatDate(s)} · ${formatTime(s)} – ${formatTime(e)}`;
   }
