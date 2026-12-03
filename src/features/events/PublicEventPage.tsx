@@ -36,10 +36,13 @@ export function PublicEventPage() {
   const viewer = data?.viewer ?? null;
   const joined = viewer?.attendance_status === "attended" && !viewer?.attendance_award?.revoked_at;
   const revoked = Boolean(viewer?.attendance_award?.revoked_at);
-  const closed = data ? !data.joinable : false;
+  const rsvpClosed = data ? !data.rsvp_open : false;
+  const joinClosed = data ? !data.joinable : false;
+  const notStarted = Boolean(data && data.rsvp_open && !data.joinable);
 
   async function joinNow(showToast = true) {
     if (!eventId) return;
+    if (data && (!data.joinable || new Date(data.starts_at).getTime() > Date.now())) return;
     setBusy("join");
     try {
       const result = await joinEvent(eventId);
@@ -99,10 +102,10 @@ export function PublicEventPage() {
       next.delete("join");
       setParams(next, { replace: true });
     }
-    if (closed || joined || revoked) return;
+    if (joinClosed || joined || revoked) return;
     void joinNow(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, data, eventId, rawMode, joined, revoked, closed, isRsvpMode]);
+  }, [session, data, eventId, rawMode, joined, revoked, joinClosed, isRsvpMode]);
 
   useEffect(() => {
     if (!session || !data || !eventId || !isRsvpMode) return;
@@ -114,10 +117,10 @@ export function PublicEventPage() {
     const next = new URLSearchParams(params);
     next.delete("rsvp");
     setParams(next, { replace: true });
-    if (closed || joined || revoked) return;
+    if (rsvpClosed || joined || revoked) return;
     void saveRsvp(requested);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
+  }, [session, data, eventId, joined, revoked, rsvpClosed, isRsvpMode]);
 
   if (authLoading || isLoading) {
     return (
@@ -165,8 +168,12 @@ export function PublicEventPage() {
           {!data.primary_stat && <Badge variant="outline">{t("events.general")}</Badge>}
           {rawMode === "rsvp" && <Badge variant="outline">{t("events.rsvpBadge")}</Badge>}
           {rawMode === "join" && <Badge variant="outline">{t("events.joinBadge")}</Badge>}
-          <Badge variant={closed ? "muted" : "success"}>
-            {closed ? t("events.closed") : t("events.open")}
+          <Badge variant={rsvpClosed ? "muted" : "success"}>
+            {rsvpClosed
+              ? t("events.closed")
+              : notStarted && !isRsvpMode
+                ? t("events.notStartedYet")
+                : t("events.open")}
           </Badge>
           <Badge variant="muted">
             <Users className="mr-1 h-3 w-3" />{" "}
@@ -276,14 +283,20 @@ export function PublicEventPage() {
                   {isRsvpMode ? t("events.rsvpUnavailable") : t("events.joiningDisabled")}
                 </Button>
               </div>
-            ) : closed ? (
+            ) : isRsvpMode && rsvpClosed ? (
               <div className="space-y-3 text-center">
-                <h2 className="font-display text-lg font-semibold">
-                  {isRsvpMode ? t("events.rsvpClosed") : t("events.eventIsClosed")}
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  {isRsvpMode ? t("events.rsvpNoLonger") : t("events.joinNoLonger")}
-                </p>
+                <h2 className="font-display text-lg font-semibold">{t("events.rsvpClosed")}</h2>
+                <p className="text-sm text-muted-foreground">{t("events.rsvpNoLonger")}</p>
+              </div>
+            ) : !isRsvpMode && notStarted ? (
+              <div className="space-y-3 text-center">
+                <h2 className="font-display text-lg font-semibold">{t("events.notStartedYet")}</h2>
+                <p className="text-sm text-muted-foreground">{t("events.joinOpensAtStart")}</p>
+              </div>
+            ) : !isRsvpMode && joinClosed ? (
+              <div className="space-y-3 text-center">
+                <h2 className="font-display text-lg font-semibold">{t("events.eventIsClosed")}</h2>
+                <p className="text-sm text-muted-foreground">{t("events.joinNoLonger")}</p>
               </div>
             ) : isRsvpMode ? (
               session ? (

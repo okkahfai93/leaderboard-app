@@ -5,6 +5,8 @@ import {
   CalendarPlus,
   CalendarRange,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock3,
   MapPin,
   Pencil,
@@ -17,6 +19,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { EventShare } from "@/features/events/EventShare";
+import { groupEvents } from "@/features/events/groupEvents";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
 import { StatChip } from "@/components/StatChip";
 import { Badge } from "@/components/ui/badge";
@@ -119,7 +122,19 @@ export function OrganizerEventsPage() {
   const [editing, setEditing] = useState<EventWithRelations | null>(null);
   const [deleting, setDeleting] = useState<EventWithRelations | null>(null);
   const [deleteSaving, setDeleteSaving] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set());
+  const grouping = groupEvents(events ?? []);
+  const groups = [...grouping.upcoming, ...grouping.past];
   const editingTimeZone = editing?.series?.time_zone ?? timeZone;
+
+  function toggleGroup(key: string) {
+    setExpandedGroups((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
 
   if (seasonLoading) return <FullPageSpinner label={t("organizer.eventsLoading")} />;
 
@@ -188,64 +203,140 @@ export function OrganizerEventsPage() {
 
       {events && events.length > 0 && (
         <div className="space-y-3">
-          {events.map((event) => (
-            <Card key={event.id}>
-              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                <div className="min-w-0 space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    {!event.primary_stat && <Badge variant="outline">{t("organizer.general")}</Badge>}
-                    <Badge variant={event.status === "completed" ? "muted" : "success"}>
-                      {event.status === "completed" ? t("events.completed") : t("organizer.published")}
-                    </Badge>
-                    {event.series && hasRepeatPattern(event.series.rrule) && (
-                      <Badge variant="muted" className="gap-1">
-                        <Repeat className="h-3 w-3" /> {describeRecurrence(event.series.rrule)}
+          {groups.map((group) => {
+            const event = group.focusEvent;
+            const seriesInfo = group.seriesGroup ?? event.series;
+            const expanded = expandedGroups.has(group.key);
+            const dateLabel =
+              group.isSeries && group.upcomingCount > 0
+                ? t("events.nextOccurrence")
+                : group.isSeries
+                  ? t("events.lastOccurrence")
+                  : null;
+
+            return (
+              <Card key={group.key}>
+                <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!event.primary_stat && <Badge variant="outline">{t("organizer.general")}</Badge>}
+                      <Badge variant={event.status === "completed" ? "muted" : "success"}>
+                        {event.status === "completed" ? t("events.completed") : t("organizer.published")}
                       </Badge>
-                    )}
-                  </div>
-                  <h3 className="font-display text-lg font-semibold">{event.title}</h3>
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1.5">
-                      <Clock3 className="h-3.5 w-3.5" /> {formatRange(event.starts_at, event.ends_at)}
-                    </span>
-                    {event.location && (
-                      <span className="flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5" /> {event.location}
-                      </span>
-                    )}
-                  </p>
-                  {adventure && (
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {event.primary_stat ? (
-                        <>
-                          <StatChip stat={event.primary_stat} showName />
-                          {event.secondary_stat && <StatChip stat={event.secondary_stat} showName />}
-                        </>
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground">{t("organizer.allRoundStats")}</span>
+                      {seriesInfo && hasRepeatPattern(seriesInfo.rrule) && (
+                        <Badge variant="muted" className="gap-1">
+                          <Repeat className="h-3 w-3" /> {describeRecurrence(seriesInfo.rrule)}
+                        </Badge>
+                      )}
+                      {group.isSeries && (
+                        <Badge variant="outline">
+                          {t("events.occurrenceCount", { count: group.totalCount })}
+                        </Badge>
                       )}
                     </div>
-                  )}
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
-                  <Button asChild size="sm" variant="outline">
-                    <Link to={`/organizer/participants/${event.id}`}>
-                      <Users className="h-3.5 w-3.5" /> {t("organizer.participants")}
-                    </Link>
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(event)}>
-                    <Pencil className="h-3.5 w-3.5" /> {t("organizer.edit")}
-                  </Button>
-                  {new Date(event.starts_at).getTime() > Date.now() && (
-                    <Button size="sm" variant="ghost" onClick={() => setDeleting(event)}>
-                      <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
+                    <h3 className="font-display text-lg font-semibold">{event.title}</h3>
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1.5">
+                        <Clock3 className="h-3.5 w-3.5" />
+                        {dateLabel && <span className="font-medium text-foreground/80">{dateLabel}</span>}
+                        {formatRange(event.starts_at, event.ends_at)}
+                      </span>
+                      {event.location && (
+                        <span className="flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5" /> {event.location}
+                        </span>
+                      )}
+                    </p>
+                    {adventure && (
+                      <div className="flex flex-wrap gap-1.5 pt-0.5">
+                        {event.primary_stat ? (
+                          <>
+                            <StatChip stat={event.primary_stat} showName />
+                            {event.secondary_stat && <StatChip stat={event.secondary_stat} showName />}
+                          </>
+                        ) : (
+                          <span className="text-[11px] text-muted-foreground">{t("organizer.allRoundStats")}</span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {group.isSeries && (
+                      <Button size="sm" variant="ghost" onClick={() => toggleGroup(group.key)}>
+                        {expanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                        {expanded
+                          ? t("organizer.hideOccurrences")
+                          : t("organizer.showOccurrences", { count: group.totalCount })}
+                      </Button>
+                    )}
+                    <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/organizer/participants/${event.id}`}>
+                        <Users className="h-3.5 w-3.5" /> {t("organizer.participants")}
+                      </Link>
                     </Button>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                    <Button size="sm" variant="ghost" onClick={() => setEditing(event)}>
+                      <Pencil className="h-3.5 w-3.5" /> {t("organizer.edit")}
+                    </Button>
+                    {new Date(event.starts_at).getTime() > Date.now() && (
+                      <Button size="sm" variant="ghost" onClick={() => setDeleting(event)}>
+                        <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+                {expanded && group.isSeries && (
+                  <CardContent className="space-y-2 border-t border-white/5 p-4 pt-3 sm:p-5 sm:pt-3">
+                    {group.events.map((occurrence) => (
+                      <div
+                        key={occurrence.id}
+                        className="flex flex-col gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+                            <span>{formatRange(occurrence.starts_at, occurrence.ends_at)}</span>
+                            <Badge variant={occurrence.status === "completed" ? "muted" : "success"}>
+                              {occurrence.status === "completed"
+                                ? t("events.completed")
+                                : t("organizer.published")}
+                            </Badge>
+                          </p>
+                          <p className="truncate text-[11px] text-muted-foreground">
+                            {occurrence.title}
+                            {occurrence.location ? ` · ${occurrence.location}` : ""}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          <EventShare
+                            eventId={occurrence.id}
+                            title={occurrence.title}
+                            startsAt={occurrence.starts_at}
+                          />
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/organizer/participants/${occurrence.id}`}>
+                              <Users className="h-3.5 w-3.5" /> {t("organizer.participants")}
+                            </Link>
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setEditing(occurrence)}>
+                            <Pencil className="h-3.5 w-3.5" /> {t("organizer.edit")}
+                          </Button>
+                          {new Date(occurrence.starts_at).getTime() > Date.now() && (
+                            <Button size="sm" variant="ghost" onClick={() => setDeleting(occurrence)}>
+                              <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </CardContent>
+                )}
+              </Card>
+            );
+          })}
         </div>
       )}
 
@@ -341,7 +432,7 @@ export function OrganizerEventsPage() {
               mode="edit"
               season={season}
               timeZone={editingTimeZone}
-              series={editing.series}
+              series={editing.series_id ? editing.series : null}
               initial={{
                 title: editing.title,
                 description: editing.description ?? "",

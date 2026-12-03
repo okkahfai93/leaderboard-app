@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { CalendarDays, CheckCircle2, Clock3, MapPin, Plus, Repeat, Users } from "lucide-react";
 import type { EventWithRelations } from "@/types/domain";
+import type { EventGroup } from "@/features/events/groupEvents";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/StatChip";
@@ -10,13 +11,27 @@ import { describeRecurrence, hasRepeatPattern } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
-export function EventCard({ event }: { event: EventWithRelations }) {
+export function EventCard({
+  event,
+  group,
+}: {
+  event: EventWithRelations;
+  group?: EventGroup;
+}) {
   const { t } = useTranslation();
   const adventure = useAdventureMode();
   const participation = event.participation;
   const joined = participation?.attendance_status === "attended";
-  const recurrence = event.series ? describeRecurrence(event.series.rrule) : t("events.recurring");
-  const showRecurrence = Boolean(event.series) && hasRepeatPattern(event.series!.rrule);
+  const series = event.series_group ?? event.series;
+  const recurrence = series ? describeRecurrence(series.rrule) : t("events.recurring");
+  const showRecurrence = Boolean(series) && hasRepeatPattern(series!.rrule);
+  const started = new Date(event.starts_at).getTime() <= Date.now();
+  const occurrenceLabel =
+    group?.isSeries && group.upcomingCount > 0
+      ? t("events.nextOccurrence")
+      : group?.isSeries
+        ? t("events.lastOccurrence")
+        : null;
 
   return (
     <Link to={`/events/${event.id}`} className="block">
@@ -31,6 +46,11 @@ export function EventCard({ event }: { event: EventWithRelations }) {
                   {recurrence}
                 </Badge>
               )}
+              {group?.isSeries && (
+                <Badge variant="outline">
+                  {t("events.occurrenceCount", { count: group.totalCount })}
+                </Badge>
+              )}
               {event.status === "completed" && <Badge variant="muted">{t("events.completed")}</Badge>}
               {joined && (
                 <Badge variant="success">
@@ -42,8 +62,12 @@ export function EventCard({ event }: { event: EventWithRelations }) {
               )}
             </div>
             <h3 className="font-display text-lg font-semibold leading-tight">{event.title}</h3>
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CalendarDays className="h-3.5 w-3.5" /> {formatRange(event.starts_at, event.ends_at)}
+            <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {occurrenceLabel && (
+                <span className="font-medium text-foreground/80">{occurrenceLabel}</span>
+              )}
+              {formatRange(event.starts_at, event.ends_at)}
             </p>
             {event.location && (
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -76,6 +100,10 @@ export function EventCard({ event }: { event: EventWithRelations }) {
             ) : event.status === "completed" ? (
               <>
                 <Clock3 className="h-3.5 w-3.5" /> {t("events.eventClosed")}
+              </>
+            ) : !started ? (
+              <>
+                <Clock3 className="h-3.5 w-3.5" /> {t("events.joinOpensAtStart")}
               </>
             ) : (
               <>

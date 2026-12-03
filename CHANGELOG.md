@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-03
+
+### Added
+
+- Event lists now collapse a recurring series into one entry, with the next or most recent occurrence shown on the card.
+- Event details now include a series timeline with the current occurrence, upcoming occurrences, and collapsed past occurrences.
+- Organizers can expand a recurring series in the organizer event list to manage individual occurrences.
+- Recurring occurrences are rejected when their start and end fall on different local calendar days.
+
+### Changed
+
+- Route pages are now lazy-loaded and third-party libraries are split into vendor chunks, removing the production bundle-size warning and improving initial load performance.
+- Joining an event now opens only at its start time and remains open until an organizer marks the event completed; RSVP stays available before the start.
+
+### Fixed
+
+- Events can no longer be joined before they start from the member or public share pages.
+
+### Security
+
+- Upgraded `react-router-dom` to 7.18.7 to address open redirect, constructor injection, and ReDoS advisories, and pinned the transitive `ws` dependency to 8.23.1 to resolve its denial-of-service advisory.
+
 ## [0.6.0] - 2026-12-03
 
 ### Added
@@ -173,4 +195,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.5.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.4.0...v0.5.0
 [0.5.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.0...v0.5.1
 [0.6.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.5.1...v0.6.0
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.0...HEAD
+[0.6.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.0...v0.6.1
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.1...HEAD

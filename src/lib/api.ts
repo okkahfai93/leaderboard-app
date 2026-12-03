@@ -23,7 +23,7 @@ import type {
   StatCode,
   Title,
 } from "@/types/db";
-import type { AttendeeRow, EventAwardRow, EventDetail, EventWithRelations, LeaderboardEntry } from "@/types/domain";
+import type { AttendeeRow, EventAwardRow, EventDetail, EventOccurrence, EventWithRelations, LeaderboardEntry } from "@/types/domain";
 
 function unwrap<T>(data: T | null, error: { message: string } | null): T {
   if (error) throw new Error(error.message);
@@ -172,19 +172,33 @@ export async function fetchEvents(seasonId: string): Promise<EventWithRelations[
 
   const participationMap = new Map(participations.map((row) => [row.event_id, row]));
 
-  const seriesIds = [
-    ...new Set(eventRows.map((event) => event.series_id).filter((id): id is string => Boolean(id))),
-  ];
-  const { data: seriesRows, error: seriesError } = seriesIds.length
-    ? await supabase.from("event_series").select("*").in("id", seriesIds)
-    : { data: [] as EventSeries[], error: null };
+  const { data: seriesRows, error: seriesError } = await supabase
+    .from("event_series")
+    .select("*")
+    .eq("season_id", seasonId);
   if (seriesError) throw new Error(seriesError.message);
-  const seriesMap = new Map((seriesRows ?? []).map((series) => [series.id, series]));
+
+  const seriesById = new Map((seriesRows ?? []).map((series) => [series.id, series]));
+  const seriesByGroup = new Map<string, EventSeries>();
+  for (const series of seriesRows ?? []) {
+    const current = seriesByGroup.get(series.series_group_id);
+    if (
+      !current ||
+      new Date(series.first_starts_at).getTime() > new Date(current.first_starts_at).getTime() ||
+      (series.first_starts_at === current.first_starts_at &&
+        new Date(series.created_at).getTime() > new Date(current.created_at).getTime())
+    ) {
+      seriesByGroup.set(series.series_group_id, series);
+    }
+  }
 
   return eventRows.map((event) => ({
     ...event,
     participation: participationMap.get(event.id) ?? null,
-    series: event.series_id ? (seriesMap.get(event.series_id) ?? null) : null,
+    series: event.series_id ? (seriesById.get(event.series_id) ?? null) : null,
+    series_group: event.series_group_id
+      ? (seriesByGroup.get(event.series_group_id) ?? null)
+      : null,
   }));
 }
 
@@ -201,22 +215,59 @@ export async function fetchEventDetail(
   if (!event) return null;
   const eventRow = event;
 
-  const [{ data: auth }, { data: series }] = await Promise.all([
+  const [{ data: auth }, { data: series }, { data: seriesGroup }] = await Promise.all([
     supabase.auth.getUser(),
     eventRow.series_id
       ? supabase.from("event_series").select("*").eq("id", eventRow.series_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    eventRow.series_group_id
+      ? supabase
+          .from("event_series")
+          .select("*")
+          .eq("series_group_id", eventRow.series_group_id)
+          .order("first_starts_at", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   const userId = auth.user?.id;
-  const { data: participation } = userId
-    ? await supabase
-        .from("event_participants")
-        .select("*")
-        .eq("event_id", eventId)
-        .eq("profile_id", userId)
-        .maybeSingle()
-    : { data: null };
+
+  let occurrenceRows: EventRow[] = [eventRow];
+  if (eventRow.series_group_id) {
+    const { data: rows, error: occurrenceError } = await supabase
+      .from("events")
+      .select("*")
+      .eq("series_group_id", eventRow.series_group_id)
+      .order("starts_at");
+    if (occurrenceError) throw new Error(occurrenceError.message);
+    occurrenceRows = rows?.length ? rows : [eventRow];
+    if (!occurrenceRows.some((row) => row.id === eventRow.id)) {
+      occurrenceRows = [...occurrenceRows, eventRow].sort(
+        (a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime(),
+      );
+    }
+  }
+
+  let participations: EventParticipant[] = [];
+  if (userId) {
+    const { data } = await supabase
+      .from("event_participants")
+      .select("*")
+      .eq("profile_id", userId)
+      .in(
+        "event_id",
+        occurrenceRows.map((row) => row.id),
+      );
+    participations = data ?? [];
+  }
+  const participationMap = new Map(participations.map((row) => [row.event_id, row]));
+  const participation = participationMap.get(eventId) ?? null;
+  const occurrences: EventOccurrence[] = occurrenceRows.map((row) => ({
+    event: row,
+    participation: participationMap.get(row.id) ?? null,
+  }));
 
   let attendanceAward: EventDetail["attendance_award"] = null;
   if (userId) {
@@ -286,8 +337,10 @@ export async function fetchEventDetail(
   return {
     event: eventRow,
     series: series ?? null,
+    series_group: seriesGroup ?? null,
     participation: participation ?? null,
     attendance_award: attendanceAward,
+    occurrences,
     attendees,
     titles: titles ?? [],
   };

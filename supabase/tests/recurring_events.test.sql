@@ -2,6 +2,8 @@
 -- Runs inside a transaction that always rolls back.
 begin;
 
+set local timezone = 'UTC';
+
 do $$
 declare
   v_org uuid := gen_random_uuid();
@@ -48,10 +50,10 @@ begin
   execute 'set local role authenticated';
 
   v_starts := array[
-    now() + interval '1 day',
-    now() + interval '8 days',
-    now() + interval '15 days',
-    now() + interval '22 days'
+    date_trunc('day', now()) + interval '1 day 2 hours',
+    date_trunc('day', now()) + interval '8 days 2 hours',
+    date_trunc('day', now()) + interval '15 days 2 hours',
+    date_trunc('day', now()) + interval '22 days 2 hours'
   ]::timestamptz[];
 
   v_series := public.create_event_series(
@@ -70,6 +72,28 @@ begin
   ) then
     raise exception 'Occurrences did not copy the series stats';
   end if;
+  if v_series.series_group_id is null then
+    raise exception 'Series did not receive a logical group id';
+  end if;
+  if exists (
+    select 1 from public.events
+    where series_id = v_series.id
+      and series_group_id is distinct from v_series.series_group_id
+  ) then
+    raise exception 'Occurrences did not copy the series group id';
+  end if;
+
+  begin
+    perform public.create_event_series(
+      v_season, 'cha', 'int', 'Crosses Midnight', null, null,
+      'Asia/Kuala_Lumpur', 'RRULE:FREQ=DAILY;COUNT=1', 120,
+      array[date_trunc('day', now()) + interval '1 day 15 hours 30 minutes']::timestamptz[]
+    );
+    raise exception 'Cross-day occurrence was accepted';
+  exception when others then
+    if sqlerrm = 'Cross-day occurrence was accepted' then raise; end if;
+    if sqlerrm not like '%same day%' then raise; end if;
+  end;
 
   select id into v_event_id
     from public.events
@@ -101,7 +125,7 @@ begin
     perform public.create_event_series(
       v_season, 'cha', 'int', 'Member Series', null, null,
       'Asia/Kuala_Lumpur', 'RRULE:FREQ=DAILY;COUNT=2', 60,
-      array[now() + interval '1 day', now() + interval '2 days']::timestamptz[]
+      array[date_trunc('day', now()) + interval '1 day 2 hours', date_trunc('day', now()) + interval '2 days 2 hours']::timestamptz[]
     );
     raise exception 'Member was allowed to create a series';
   exception when others then
@@ -115,7 +139,7 @@ begin
     perform public.revise_event_series(
       v_series.id, 'all', now(), 'cha', 'int', 'Member Edit', null, null,
       'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=2', 60,
-      array[now() + interval '2 days', now() + interval '9 days']::timestamptz[]
+      array[date_trunc('day', now()) + interval '2 days 2 hours', date_trunc('day', now()) + interval '9 days 2 hours']::timestamptz[]
     );
     raise exception 'Member was allowed to revise a series';
   exception when others then
@@ -176,6 +200,23 @@ begin
   if (select count(*) from public.events where series_id = v_new_series.id) <> 2 then
     raise exception 'Future occurrences were not moved to the new series';
   end if;
+  if v_new_series.series_group_id <> v_series.series_group_id then
+    raise exception 'Following revision did not keep the logical series group';
+  end if;
+  if exists (
+    select 1 from public.events
+    where series_id in (v_series.id, v_new_series.id)
+      and series_group_id is distinct from v_series.series_group_id
+  ) then
+    raise exception 'Following revision split the logical series group';
+  end if;
+  if exists (
+    select 1 from public.events
+    where series_id = v_series.id
+      and title <> 'Recurring Test'
+  ) then
+    raise exception 'Past occurrences were changed by a following revision';
+  end if;
 
   execute 'reset role';
   select count(*) into v_participant_count
@@ -188,9 +229,9 @@ begin
 
   -- Revising all future occurrences leaves past occurrences untouched.
   v_starts := array[
-    now() + interval '1 day',
-    now() + interval '8 days',
-    now() + interval '15 days'
+    date_trunc('day', now()) + interval '1 day 2 hours',
+    date_trunc('day', now()) + interval '8 days 2 hours',
+    date_trunc('day', now()) + interval '15 days 2 hours'
   ]::timestamptz[];
   v_series := public.create_event_series(
     v_season, 'cha', 'int', 'All Scope Test', null, null,
@@ -212,8 +253,8 @@ begin
   execute 'set local role authenticated';
 
   v_new_starts := array[
-    now() + interval '2 days',
-    now() + interval '9 days'
+    date_trunc('day', now()) + interval '2 days 2 hours',
+    date_trunc('day', now()) + interval '9 days 2 hours'
   ]::timestamptz[];
 
   perform public.revise_event_series(
@@ -233,10 +274,10 @@ begin
 
   -- Deleting this-and-following removes only the selected future occurrences.
   v_starts := array[
-    now() + interval '1 day',
-    now() + interval '8 days',
-    now() + interval '15 days',
-    now() + interval '22 days'
+    date_trunc('day', now()) + interval '1 day 2 hours',
+    date_trunc('day', now()) + interval '8 days 2 hours',
+    date_trunc('day', now()) + interval '15 days 2 hours',
+    date_trunc('day', now()) + interval '22 days 2 hours'
   ]::timestamptz[];
   v_series := public.create_event_series(
     v_season, 'cha', 'int', 'Delete Scope Test', null, null,
@@ -258,9 +299,9 @@ begin
 
   -- Deleting all future occurrences keeps the past.
   v_starts := array[
-    now() + interval '1 day',
-    now() + interval '8 days',
-    now() + interval '15 days'
+    date_trunc('day', now()) + interval '1 day 2 hours',
+    date_trunc('day', now()) + interval '8 days 2 hours',
+    date_trunc('day', now()) + interval '15 days 2 hours'
   ]::timestamptz[];
   v_series := public.create_event_series(
     v_season, 'cha', 'int', 'Delete All Test', null, null,
@@ -289,7 +330,7 @@ begin
   end if;
 
   -- Deleting the last future occurrence removes an otherwise empty series.
-  v_starts := array[now() + interval '1 day']::timestamptz[];
+  v_starts := array[date_trunc('day', now()) + interval '1 day 2 hours']::timestamptz[];
   v_series := public.create_event_series(
     v_season, 'cha', 'int', 'Delete Last Test', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=DAILY;COUNT=1', 60, v_starts

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { JoinQrCard } from "@/features/join/JoinQr";
+import { groupEvents } from "@/features/events/groupEvents";
 import { ErrorState, LoadingBlock } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,8 @@ export function OrganizerOverviewPage() {
   const participants = leaderboard?.length ?? 0;
   const totalPoints = leaderboard?.reduce((sum, entry) => sum + entry.character.positive_points, 0) ?? 0;
   const completedEvents = (events ?? []).filter((event) => event.status === "completed").length;
+  const groupedEvents = groupEvents(events ?? []);
+  const eventGroups = [...groupedEvents.upcoming, ...groupedEvents.past];
 
   return (
     <div className="space-y-6">
@@ -122,20 +125,26 @@ export function OrganizerOverviewPage() {
                   {(events ?? []).length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t("organizer.noEventsYet")}</p>
                   ) : (
-                    events?.map((event) => (
-                      <div key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{event.title}</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            {event.primary_stat ? t("organizer.customStats") : t("organizer.general")} · {formatDate(event.starts_at)} ·{" "}
-                            {event.status === "completed" ? t("events.completed") : t("organizer.published")}
-                          </p>
+                    eventGroups.map((group) => {
+                      const event = group.focusEvent;
+                      return (
+                        <div key={group.key} className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">{event.title}</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {event.primary_stat ? t("organizer.customStats") : t("organizer.general")} · {formatDate(event.starts_at)} ·{" "}
+                              {event.status === "completed" ? t("events.completed") : t("organizer.published")}
+                              {group.isSeries
+                                ? ` · ${t("events.occurrenceCount", { count: group.totalCount })}`
+                                : ""}
+                            </p>
+                          </div>
+                          <Button asChild size="sm" variant="outline">
+                            <Link to={`/organizer/participants/${event.id}`}>{t("organizer.participants")}</Link>
+                          </Button>
                         </div>
-                        <Button asChild size="sm" variant="outline">
-                          <Link to={`/organizer/participants/${event.id}`}>{t("organizer.participants")}</Link>
-                        </Button>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </CardContent>
               </Card>

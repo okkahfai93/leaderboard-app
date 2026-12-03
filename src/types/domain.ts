@@ -23,6 +23,12 @@ export interface LeaderboardEntry {
 export interface EventWithRelations extends EventRow {
   participation: EventParticipant | null;
   series: EventSeries | null;
+  series_group: EventSeries | null;
+}
+
+export interface EventOccurrence {
+  event: EventRow;
+  participation: EventParticipant | null;
 }
 
 export interface AttendeeRow {
@@ -34,12 +40,14 @@ export interface AttendeeRow {
 export interface EventDetail {
   event: EventRow;
   series: EventSeries | null;
+  series_group: EventSeries | null;
   participation: EventParticipant | null;
   attendance_award: {
     points: number;
     revoked_at: string | null;
     revoked_reason: string | null;
   } | null;
+  occurrences: EventOccurrence[];
   attendees: AttendeeRow[];
   titles: Title[];
 }

@@ -64,6 +64,7 @@ export interface EventRow {
   secondary_stat: StatCode | null;
   series_id: string | null;
   series_starts_at: string | null;
+  series_group_id: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -72,6 +73,7 @@ export interface EventRow {
 export interface EventSeries {
   id: string;
   season_id: string;
+  series_group_id: string;
   title: string;
   description: string | null;
   location: string | null;
@@ -308,6 +310,7 @@ export interface PublicEventPreview {
   };
   going_count: number;
   joined_count: number;
+  rsvp_open: boolean;
   joinable: boolean;
   viewer: {
     rsvp_status: RsvpStatus | null;
