@@ -7,6 +7,8 @@ import {
   Clock3,
   MapPin,
   Pencil,
+  Repeat,
+  Trash2,
   Users,
   Zap,
 } from "lucide-react";
@@ -18,6 +20,16 @@ import { StatChip } from "@/components/StatChip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -32,17 +44,36 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import {
   createEvent,
+  createEventSeries,
+  deleteEventOccurrences,
+  reviseEventSeries,
   updateEvent,
   useCurrentSeason,
   useEventTypes,
   useEvents,
   useSeasons,
+  useSettings,
 } from "@/lib/api";
-import { formatRange } from "@/lib/format";
+import { formatDateTime, formatRange } from "@/lib/format";
+import {
+  COMMUNITY_TIME_ZONE_FALLBACK,
+  WEEKDAY_LABELS,
+  WEEKDAY_LONG_LABELS,
+  buildRRule,
+  defaultRecurrence,
+  describeRecurrence,
+  expandRecurrence,
+  parseRecurrence,
+  type RecurrenceSettings,
+} from "@/lib/recurrence";
+import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
-import type { EventRow } from "@/types/db";
+import type { EventSeries, Season } from "@/types/db";
+import type { EventWithType } from "@/types/domain";
 
 const GENERAL_VALUE = "general";
+
+type RecurrenceScope = "this" | "following" | "all";
 
 function toLocalInput(value: string | Date): string {
   const date = new Date(value);
@@ -71,17 +102,27 @@ function quickWindow(dateValue: string): { start: string; end: string } {
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
+function recurrenceLabel(series: EventSeries | null | undefined): string {
+  if (!series) return "Recurring";
+  return describeRecurrence(series.rrule);
+}
+
 export function OrganizerEventsPage() {
   const adventure = useAdventureMode();
   const { data: currentSeason, isLoading: seasonLoading, mutate: refreshSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
+  const { data: settings } = useSettings();
   const season = currentSeason ?? seasons?.find((item) => item.status === "active") ?? null;
   const { data: events, error, isLoading, mutate } = useEvents(season?.id);
   const { data: types } = useEventTypes();
   const initialWindow = useMemo(defaultWindow, []);
+  const timeZone = settings?.time_zone ?? COMMUNITY_TIME_ZONE_FALLBACK;
   const [createOpen, setCreateOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [editing, setEditing] = useState<EventRow | null>(null);
+  const [editing, setEditing] = useState<EventWithType | null>(null);
+  const [deleting, setDeleting] = useState<EventWithType | null>(null);
+  const [deleteSaving, setDeleteSaving] = useState(false);
+  const editingTimeZone = editing?.series?.time_zone ?? timeZone;
 
   if (seasonLoading) return <FullPageSpinner label="Loading events" />;
 
@@ -93,6 +134,25 @@ export function OrganizerEventsPage() {
         onRetry={() => void refreshSeason()}
       />
     );
+  }
+
+  async function saveDelete(scope: RecurrenceScope) {
+    if (!deleting) return;
+    setDeleteSaving(true);
+    try {
+      const count = await deleteEventOccurrences(deleting.id, deleting.series_id ? scope : "this");
+      await mutate();
+      toast.success(count === 1 ? "Event deleted" : `${count} events deleted`, {
+        description: "Past events and their points are kept.",
+      });
+      setDeleting(null);
+    } catch (cause) {
+      toast.error("Could not delete the event", {
+        description: cause instanceof Error ? cause.message : undefined,
+      });
+    } finally {
+      setDeleteSaving(false);
+    }
   }
 
   return (
@@ -140,6 +200,11 @@ export function OrganizerEventsPage() {
                     <Badge variant={event.status === "completed" ? "muted" : "success"}>
                       {event.status === "completed" ? "Completed" : "Published"}
                     </Badge>
+                    {event.series_id && recurrenceLabel(event.series) !== "Does not repeat" && (
+                      <Badge variant="muted" className="gap-1">
+                        <Repeat className="h-3 w-3" /> {recurrenceLabel(event.series)}
+                      </Badge>
+                    )}
                   </div>
                   <h3 className="font-display text-lg font-semibold">{event.title}</h3>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -177,6 +242,11 @@ export function OrganizerEventsPage() {
                   <Button size="sm" variant="ghost" onClick={() => setEditing(event)}>
                     <Pencil className="h-3.5 w-3.5" /> Edit
                   </Button>
+                  {new Date(event.starts_at).getTime() > Date.now() && (
+                    <Button size="sm" variant="ghost" onClick={() => setDeleting(event)}>
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -204,6 +274,9 @@ export function OrganizerEventsPage() {
             </DialogDescription>
           </DialogHeader>
           <EventForm
+            mode="create"
+            season={season}
+            timeZone={timeZone}
             types={types ?? []}
             initial={{
               title: "",
@@ -212,21 +285,41 @@ export function OrganizerEventsPage() {
               eventTypeId: GENERAL_VALUE,
               start: initialWindow.start,
               end: initialWindow.end,
+              recurrence: defaultRecurrence(initialWindow.start, timeZone),
             }}
             submitLabel="Create event"
-            onSubmit={async (values) => {
-              await createEvent({
-                seasonId: season.id,
-                eventTypeId: values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId,
-                title: values.title,
-                description: values.description,
-                location: values.location,
-                startsAt: new Date(values.start).toISOString(),
-                endsAt: new Date(values.end).toISOString(),
-              });
+            onSubmit={async (submission) => {
+              const { values, occurrenceStarts, rrule, durationMinutes } = submission;
+              const eventTypeId = values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId;
+              if (values.recurrence.frequency === "none") {
+                await createEvent({
+                  seasonId: season.id,
+                  eventTypeId,
+                  title: values.title,
+                  description: values.description,
+                  location: values.location,
+                  startsAt: new Date(values.start).toISOString(),
+                  endsAt: new Date(values.end).toISOString(),
+                });
+                toast.success("Event created");
+              } else {
+                await createEventSeries({
+                  seasonId: season.id,
+                  eventTypeId,
+                  title: values.title,
+                  description: values.description,
+                  location: values.location,
+                  timeZone,
+                  rrule,
+                  durationMinutes,
+                  occurrenceStarts,
+                });
+                toast.success("Recurring events created", {
+                  description: `${occurrenceStarts.length} occurrence${occurrenceStarts.length === 1 ? "" : "s"} in ${timeZone}.`,
+                });
+              }
               await mutate();
               setCreateOpen(false);
-              toast.success("Event created");
             }}
           />
         </DialogContent>
@@ -237,12 +330,18 @@ export function OrganizerEventsPage() {
           <DialogHeader>
             <DialogTitle>Edit event</DialogTitle>
             <DialogDescription>
-              Changing the type changes future joins. Existing awards keep the profile they were
-              recorded with until corrected.
+              {editing?.series_id
+                ? "Choose whether to change this occurrence, this and following, or all future occurrences. Past events are never changed."
+                : "Changing the type changes future joins. Existing awards keep the profile they were recorded with until corrected."}
             </DialogDescription>
           </DialogHeader>
           {editing && (
             <EventForm
+              key={editing.id}
+              mode="edit"
+              season={season}
+              timeZone={editingTimeZone}
+              series={editing.series}
               types={types ?? []}
               initial={{
                 title: editing.title,
@@ -252,26 +351,137 @@ export function OrganizerEventsPage() {
                 start: toLocalInput(editing.starts_at),
                 end: toLocalInput(editing.ends_at),
                 status: editing.status,
+                recurrence: editing.series
+                  ? parseRecurrence(
+                      editing.series.rrule,
+                      editing.series_starts_at ?? editing.starts_at,
+                      editingTimeZone,
+                    )
+                  : defaultRecurrence(editing.starts_at, editingTimeZone),
               }}
               submitLabel="Save event"
-              onSubmit={async (values) => {
-                await updateEvent(editing.id, {
-                  title: values.title,
-                  description: values.description || null,
-                  location: values.location || null,
-                  eventTypeId: values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId,
-                  startsAt: new Date(values.start).toISOString(),
-                  endsAt: new Date(values.end).toISOString(),
-                  status: values.status,
-                });
+              onSubmit={async (submission, scope) => {
+                const { values, occurrenceStarts, rrule, durationMinutes } = submission;
+                const eventTypeId = values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId;
+                const startsAt = new Date(values.start).toISOString();
+                const endsAt = new Date(values.end).toISOString();
+
+                if (!editing.series_id || scope === "this") {
+                  await updateEvent(editing.id, {
+                    title: values.title,
+                    description: values.description || null,
+                    location: values.location || null,
+                    eventTypeId,
+                    startsAt,
+                    endsAt,
+                    status: values.status,
+                    ...(editing.series_id ? { seriesId: null, seriesStartsAt: null } : {}),
+                  });
+                  toast.success(editing.series_id ? "Occurrence updated" : "Event updated");
+                } else {
+                  if (scope !== "following" && scope !== "all") {
+                    throw new Error("Choose how far this recurring edit should apply.");
+                  }
+                  const originalStart = new Date(
+                    editing.series_starts_at ?? editing.starts_at,
+                  ).toISOString();
+                  const cutoff =
+                    scope === "following"
+                      ? new Date(
+                          Math.max(new Date(originalStart).getTime(), Date.now()),
+                        ).toISOString()
+                      : new Date().toISOString();
+                  const futureStarts = occurrenceStarts.filter(
+                    (start) => new Date(start).getTime() >= new Date(cutoff).getTime(),
+                  );
+                  if (futureStarts.length === 0) {
+                    throw new Error("This change has no future occurrences inside the season.");
+                  }
+                  await reviseEventSeries(editing.series_id, {
+                    mode: scope,
+                    cutoff,
+                    eventTypeId,
+                    title: values.title,
+                    description: values.description,
+                    location: values.location,
+                    timeZone: editingTimeZone,
+                    rrule,
+                    durationMinutes,
+                    occurrenceStarts: futureStarts,
+                  });
+                  toast.success(
+                    scope === "following"
+                      ? "This and following events updated"
+                      : "Future recurring events updated",
+                  );
+                }
+
                 await mutate();
                 setEditing(null);
-                toast.success("Event updated");
               }}
             />
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {deleting?.series_id ? "Delete recurring events" : "Delete event"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleting?.series_id
+                ? "Choose which future occurrences to remove. Past events and their points are kept."
+                : "This removes the event. Past events cannot be deleted."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-wrap">
+            <AlertDialogCancel disabled={deleteSaving}>Cancel</AlertDialogCancel>
+            {deleting?.series_id ? (
+              <>
+                <AlertDialogAction
+                  disabled={deleteSaving}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void saveDelete("this");
+                  }}
+                >
+                  This event
+                </AlertDialogAction>
+                <AlertDialogAction
+                  disabled={deleteSaving}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void saveDelete("following");
+                  }}
+                >
+                  This and following
+                </AlertDialogAction>
+                <AlertDialogAction
+                  disabled={deleteSaving}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void saveDelete("all");
+                  }}
+                >
+                  All future events
+                </AlertDialogAction>
+              </>
+            ) : (
+              <AlertDialogAction
+                disabled={deleteSaving}
+                onClick={(event) => {
+                  event.preventDefault();
+                  void saveDelete("this");
+                }}
+              >
+                Delete event
+              </AlertDialogAction>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -370,40 +580,139 @@ interface EventFormValues {
   start: string;
   end: string;
   status: "published" | "completed";
+  recurrence: RecurrenceSettings;
+}
+
+interface EventSubmission {
+  values: EventFormValues;
+  occurrenceStarts: string[];
+  rrule: string;
+  durationMinutes: number;
 }
 
 function EventForm({
+  mode,
+  season,
+  timeZone,
+  series,
   types,
   initial,
   submitLabel,
   onSubmit,
 }: {
-  seasonId?: string;
+  mode: "create" | "edit";
+  season: Season;
+  timeZone: string;
+  series?: EventSeries | null;
   types: Array<{ id: string; name: string; primary_stat: string; secondary_stat: string | null }>;
-  initial: Omit<EventFormValues, "status"> & { status?: "published" | "completed" };
+  initial: Omit<EventFormValues, "status" | "recurrence"> & {
+    status?: "published" | "completed";
+    recurrence?: RecurrenceSettings;
+  };
   submitLabel: string;
-  onSubmit: (values: EventFormValues) => Promise<void>;
+  onSubmit: (submission: EventSubmission, scope?: RecurrenceScope) => Promise<void>;
 }) {
   const adventure = useAdventureMode();
   const [values, setValues] = useState<EventFormValues>({
     ...initial,
     status: initial.status ?? "published",
+    recurrence:
+      initial.recurrence ?? defaultRecurrence(initial.start, timeZone),
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<EventFormValues | null>(null);
+  const recurrenceEnabled = mode === "create" || Boolean(series);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    setError(null);
-    if (!values.title.trim()) return setError("Give the event a title.");
-    if (new Date(values.end) <= new Date(values.start)) return setError("The end time must be after the start.");
+  function validateBasics() {
+    if (!values.title.trim()) throw new Error("Give the event a title.");
+    const start = new Date(values.start);
+    const end = new Date(values.end);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      throw new Error("Choose a valid start and end time.");
+    }
+    if (end <= start) {
+      throw new Error("The end time must be after the start.");
+    }
+  }
+
+  function buildSubmission(requireRecurrence: boolean): EventSubmission {
+    validateBasics();
+    const startsAt = new Date(values.start).toISOString();
+    const endsAt = new Date(values.end).toISOString();
+    const durationMinutes = Math.max(
+      1,
+      Math.round((new Date(endsAt).getTime() - new Date(startsAt).getTime()) / 60_000),
+    );
+
+    if (!requireRecurrence) {
+      return { values, occurrenceStarts: [startsAt], rrule: "", durationMinutes };
+    }
+
+    const expanded = expandRecurrence({
+      settings: values.recurrence,
+      start: startsAt,
+      end: endsAt,
+      season,
+      timeZone,
+    });
+    const rrule =
+      values.recurrence.frequency === "none" && series
+        ? buildRRule(
+            { ...values.recurrence, frequency: "daily", ends: "count", count: 1 },
+            startsAt,
+            timeZone,
+          )
+        : expanded.rrule;
+    return { values, occurrenceStarts: expanded.starts, rrule, durationMinutes };
+  }
+
+  async function save(submission: EventSubmission, scope?: RecurrenceScope) {
     setSaving(true);
+    setError(null);
     try {
-      await onSubmit(values);
+      await onSubmit(submission, scope);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not save the event.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    try {
+      validateBasics();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      return;
+    }
+    if (series) {
+      setPendingValues(values);
+      setScopeOpen(true);
+      return;
+    }
+    let submission: EventSubmission;
+    try {
+      submission = buildSubmission(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+      return;
+    }
+    await save(submission);
+  }
+
+  async function chooseScope(scope: RecurrenceScope) {
+    setScopeOpen(false);
+    if (!pendingValues) return;
+    try {
+      await save(buildSubmission(scope !== "this"), scope);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not save the event.");
+    } finally {
+      setPendingValues(null);
     }
   }
 
@@ -475,6 +784,17 @@ function EventForm({
           placeholder="What should a newcomer expect?"
         />
       </div>
+      {recurrenceEnabled && (
+        <RecurrenceFields
+          settings={values.recurrence}
+          onChange={(recurrence) => setValues({ ...values, recurrence })}
+          start={values.start}
+          end={values.end}
+          season={season}
+          timeZone={timeZone}
+          series={series}
+        />
+      )}
       {initial.status !== undefined && (
         <div className="space-y-1.5">
           <Label>Status</Label>
@@ -498,6 +818,333 @@ function EventForm({
           <CheckCircle2 className="h-4 w-4" /> {saving ? "Saving" : submitLabel}
         </Button>
       </DialogFooter>
+
+      <AlertDialog open={scopeOpen} onOpenChange={setScopeOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apply changes to recurring events</AlertDialogTitle>
+            <AlertDialogDescription>
+              Past events are never changed. Choose how far this edit should apply. If the new
+              schedule has fewer future occurrences, the removed occurrences and their RSVPs are
+              deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex-wrap">
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={saving}
+              onClick={(event) => {
+                event.preventDefault();
+                void chooseScope("this");
+              }}
+            >
+              This event
+            </AlertDialogAction>
+            <AlertDialogAction
+              disabled={saving}
+              onClick={(event) => {
+                event.preventDefault();
+                void chooseScope("following");
+              }}
+            >
+              This and following
+            </AlertDialogAction>
+            <AlertDialogAction
+              disabled={saving}
+              onClick={(event) => {
+                event.preventDefault();
+                void chooseScope("all");
+              }}
+            >
+              All future events
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
+  );
+}
+
+function RecurrenceFields({
+  settings,
+  onChange,
+  start,
+  end,
+  season,
+  timeZone,
+  series,
+}: {
+  settings: RecurrenceSettings;
+  onChange: (settings: RecurrenceSettings) => void;
+  start: string;
+  end: string;
+  season: Season;
+  timeZone: string;
+  series?: EventSeries | null;
+}) {
+  let preview: ReturnType<typeof expandRecurrence> | null = null;
+  let previewError: string | null = null;
+  try {
+    preview = expandRecurrence({
+      settings,
+      start: new Date(start).toISOString(),
+      end: new Date(end).toISOString(),
+      season,
+      timeZone,
+    });
+  } catch (cause) {
+    previewError = cause instanceof Error ? cause.message : "Could not preview occurrences.";
+  }
+
+  function setFrequency(frequency: RecurrenceSettings["frequency"]) {
+    let base = settings;
+    try {
+      base = defaultRecurrence(new Date(start), timeZone);
+    } catch {
+      // Keep the current settings while the start date is incomplete.
+    }
+    onChange({
+      ...settings,
+      frequency,
+      weekdays: settings.weekdays.length ? settings.weekdays : base.weekdays,
+      monthlyDay: settings.monthlyDay || base.monthlyDay,
+      monthlyWeekday: settings.monthlyWeekday,
+      monthlyOrdinal: settings.monthlyOrdinal || base.monthlyOrdinal,
+    });
+  }
+
+  return (
+    <div className="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+      <div className="flex items-center gap-2">
+        <Repeat className="h-4 w-4 text-amber-300" />
+        <p className="text-sm font-medium">Repeat</p>
+      </div>
+      <div className="space-y-1.5">
+        <Label>Frequency</Label>
+        <Select value={settings.frequency} onValueChange={(value) => setFrequency(value as RecurrenceSettings["frequency"])}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Does not repeat</SelectItem>
+            <SelectItem value="daily">Daily</SelectItem>
+            <SelectItem value="weekly">Weekly</SelectItem>
+            <SelectItem value="monthly">Monthly</SelectItem>
+            <SelectItem value="yearly">Yearly</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {settings.frequency !== "none" && (
+        <>
+          <div className="space-y-1.5">
+            <Label htmlFor="repeat-interval">
+              Every {settings.interval || 1}{" "}
+              {settings.frequency === "daily"
+                ? "day(s)"
+                : settings.frequency === "weekly"
+                  ? "week(s)"
+                  : settings.frequency === "monthly"
+                    ? "month(s)"
+                    : "year(s)"}
+            </Label>
+            <Input
+              id="repeat-interval"
+              type="number"
+              min={1}
+              max={99}
+              value={settings.interval}
+              onChange={(event) =>
+                onChange({ ...settings, interval: Math.max(1, Number(event.target.value) || 1) })
+              }
+            />
+          </div>
+
+          {settings.frequency === "weekly" && (
+            <div className="space-y-1.5">
+              <Label>Days</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {WEEKDAY_LABELS.map((label, index) => {
+                  const active = settings.weekdays.includes(index);
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() =>
+                        onChange({
+                          ...settings,
+                          weekdays: active
+                            ? settings.weekdays.filter((day) => day !== index)
+                            : [...settings.weekdays, index].sort((a, b) => a - b),
+                        })
+                      }
+                      className={cn(
+                        "rounded-lg border px-2.5 py-1.5 text-xs transition-colors",
+                        active
+                          ? "border-amber-300/40 bg-amber-300/15 text-amber-100"
+                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:bg-white/[0.05]",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {settings.frequency === "monthly" && (
+            <div className="space-y-2">
+              <Label>Monthly pattern</Label>
+              <div className="flex flex-wrap gap-3 text-xs">
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="radio"
+                    checked={settings.monthlyMode === "day"}
+                    onChange={() => onChange({ ...settings, monthlyMode: "day" })}
+                  />
+                  On day
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="radio"
+                    checked={settings.monthlyMode === "weekday"}
+                    onChange={() => onChange({ ...settings, monthlyMode: "weekday" })}
+                  />
+                  On the
+                </label>
+              </div>
+              {settings.monthlyMode === "day" ? (
+                <Input
+                  type="number"
+                  min={1}
+                  max={31}
+                  value={settings.monthlyDay}
+                  onChange={(event) =>
+                    onChange({
+                      ...settings,
+                      monthlyDay: Math.max(1, Math.min(31, Number(event.target.value) || 1)),
+                    })
+                  }
+                />
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Select
+                    value={String(settings.monthlyOrdinal)}
+                    onValueChange={(value) =>
+                      onChange({ ...settings, monthlyOrdinal: Number(value) })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1">First</SelectItem>
+                      <SelectItem value="2">Second</SelectItem>
+                      <SelectItem value="3">Third</SelectItem>
+                      <SelectItem value="4">Fourth</SelectItem>
+                      <SelectItem value="-1">Last</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select
+                    value={String(settings.monthlyWeekday)}
+                    onValueChange={(value) =>
+                      onChange({ ...settings, monthlyWeekday: Number(value) })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {WEEKDAY_LONG_LABELS.map((label, index) => (
+                        <SelectItem key={label} value={String(index)}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <Label>Ends</Label>
+            <Select
+              value={settings.ends}
+              onValueChange={(value) => onChange({ ...settings, ends: value as RecurrenceSettings["ends"] })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="never">At the end of the season</SelectItem>
+                <SelectItem value="until">On a date</SelectItem>
+                <SelectItem value="count">After a number of times</SelectItem>
+              </SelectContent>
+            </Select>
+            {settings.ends === "until" && (
+              <Input
+                type="date"
+                value={settings.until}
+                onChange={(event) => onChange({ ...settings, until: event.target.value })}
+              />
+            )}
+            {settings.ends === "count" && (
+              <Input
+                type="number"
+                min={1}
+                max={200}
+                value={settings.count}
+                onChange={(event) =>
+                  onChange({ ...settings, count: Math.max(1, Number(event.target.value) || 1) })
+                }
+              />
+            )}
+          </div>
+
+          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2 text-xs text-muted-foreground">
+            <p className="font-medium text-foreground">{describeRecurrence(settings)}</p>
+            {previewError ? (
+              <p className="mt-1 text-red-300">{previewError}</p>
+            ) : preview ? (
+              <>
+                <p className="mt-1">
+                  {preview.total} occurrence{preview.total === 1 ? "" : "s"} · {timeZone}
+                </p>
+                {preview.starts.length > 0 && (
+                  <p className="mt-1 line-clamp-2">
+                    {preview.starts.slice(0, 3).map((value) => formatDateTime(value)).join(" · ")}
+                    {preview.starts.length > 3 ? " …" : ""}
+                  </p>
+                )}
+                {preview.truncated && (
+                  <p className="mt-1 text-amber-300">
+                    Stops at the season end or the 200-occurrence limit.
+                  </p>
+                )}
+              </>
+            ) : null}
+          </div>
+        </>
+      )}
+
+      {settings.frequency === "none" && series && (
+        <p className="text-xs text-muted-foreground">
+          Saving with a series scope will keep only the first future occurrence.
+        </p>
+      )}
+      {series && settings.frequency !== "none" && (
+        <p className="text-xs text-muted-foreground">
+          Repeat-pattern changes apply only when you choose This and following or All future
+          events.
+        </p>
+      )}
+      {settings.frequency === "none" && !series && (
+        <p className="text-xs text-muted-foreground">
+          This event will be created once. Choose a frequency to create a series.
+        </p>
+      )}
+    </div>
   );
 }

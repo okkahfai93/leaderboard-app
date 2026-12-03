@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Recurring event series with daily, weekly (selectable weekdays), monthly (day-of-month or nth weekday), yearly, and custom-interval patterns, plus season-bounded or count/date endings.
+- Google Calendar-style edit and delete scopes for recurring events: this occurrence, this and following, or all future occurrences. Each occurrence keeps its own RSVP, join, attendance, points, and status, and past events are never changed or deleted.
+- Community-level recurrence time zone in `community_settings`, defaulting to `Asia/Kuala_Lumpur`, with each series snapshotting the value.
+
+### Changed
+
+- Organizer event creation and editing now include a recurrence builder with a live occurrence preview and explicit scope prompts for series edits and deletes.
+- Event cards and event detail pages now label recurring occurrences with their repeat pattern.
+
 ## [0.4.0] - 2026-12-03
 
 ### Added

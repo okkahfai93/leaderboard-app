@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, CheckCircle2, Clock3, MapPin, Plus, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock3, MapPin, Plus, Repeat, Users } from "lucide-react";
 import type { EventWithType } from "@/types/domain";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/StatChip";
 import { formatRange } from "@/lib/format";
+import { describeRecurrence } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
@@ -13,6 +14,8 @@ export function EventCard({ event }: { event: EventWithType }) {
   const participation = event.participation;
   const joined = participation?.attendance_status === "attended";
   const type = event.event_type;
+  const recurrence = event.series ? describeRecurrence(event.series.rrule) : "Recurring";
+  const showRecurrence = Boolean(event.series_id) && recurrence !== "Does not repeat";
 
   return (
     <Link to={`/events/${event.id}`} className="block">
@@ -21,6 +24,12 @@ export function EventCard({ event }: { event: EventWithType }) {
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline">{type?.name ?? "General"}</Badge>
+              {showRecurrence && (
+                <Badge variant="muted" className="gap-1">
+                  <Repeat className="h-3 w-3" />
+                  {recurrence}
+                </Badge>
+              )}
               {event.status === "completed" && <Badge variant="muted">Completed</Badge>}
               {joined && (
                 <Badge variant="success">

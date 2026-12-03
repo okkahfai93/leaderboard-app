@@ -8,6 +8,7 @@ import {
   Clock3,
   MapPin,
   Plus,
+  Repeat,
   Sparkles,
   Users,
   X,
@@ -35,6 +36,7 @@ import {
   useSeasons,
 } from "@/lib/api";
 import { formatRange } from "@/lib/format";
+import { describeRecurrence } from "@/lib/recurrence";
 import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
@@ -99,7 +101,7 @@ export function EventDetailPage() {
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
   if (!data) return <EmptyState title="Event not found" description="This event may have been removed." />;
 
-  const { event, event_type: type, participation, attendees, titles, attendance_award } = data;
+  const { event, event_type: type, series, participation, attendees, titles, attendance_award } = data;
   const joined = participation?.attendance_status === "attended" && !attendance_award?.revoked_at;
   const revoked = Boolean(attendance_award?.revoked_at);
   const closed = event.status === "completed";
@@ -114,6 +116,8 @@ export function EventDetailPage() {
   const rsvp = participation?.rsvp_status;
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
   const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
+  const recurrence = series ? describeRecurrence(series.rrule) : null;
+  const showRecurrence = Boolean(recurrence) && recurrence !== "Does not repeat";
 
   return (
     <div className="space-y-6">
@@ -164,6 +168,11 @@ export function EventDetailPage() {
             <CardContent className="space-y-5 p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">{type?.name ?? "General"}</Badge>
+                {showRecurrence && recurrence && (
+                  <Badge variant="muted" className="gap-1">
+                    <Repeat className="h-3 w-3" /> {recurrence}
+                  </Badge>
+                )}
                 {closed && <Badge variant="muted">Completed</Badge>}
                 {joined ? (
                   <Badge variant="success">

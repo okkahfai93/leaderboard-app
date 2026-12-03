@@ -3,6 +3,7 @@ import type {
   Character,
   EventParticipant,
   EventRow,
+  EventSeries,
   EventType,
   PointAward,
   Profile,
@@ -23,6 +24,7 @@ export interface LeaderboardEntry {
 export interface EventWithType extends EventRow {
   event_type: EventType | null;
   participation: EventParticipant | null;
+  series: EventSeries | null;
 }
 
 export interface AttendeeRow {
@@ -34,6 +36,7 @@ export interface AttendeeRow {
 export interface EventDetail {
   event: EventRow;
   event_type: EventType | null;
+  series: EventSeries | null;
   participation: EventParticipant | null;
   attendance_award: {
     points: number;

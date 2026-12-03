@@ -36,6 +36,7 @@ export interface CommunitySettings {
   slug: string;
   adventure_mode_default: boolean;
   current_season_id: string | null;
+  time_zone: string;
 }
 
 export interface Season {
@@ -72,6 +73,24 @@ export interface EventRow {
   starts_at: string;
   ends_at: string;
   status: EventStatus;
+  series_id: string | null;
+  series_starts_at: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EventSeries {
+  id: string;
+  season_id: string;
+  event_type_id: string | null;
+  title: string;
+  description: string | null;
+  location: string | null;
+  first_starts_at: string;
+  duration_minutes: number;
+  time_zone: string;
+  rrule: string;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -336,6 +355,7 @@ export type Database = {
       community_settings: Table<CommunitySettings>;
       seasons: Table<Season>;
       event_types: Table<EventType>;
+      event_series: Table<EventSeries>;
       events: Table<EventRow>;
       titles: Table<Title>;
       event_participants: Table<EventParticipant>;
@@ -404,6 +424,40 @@ export type Database = {
       admin_app_feedback: {
         Args: Record<string, never>;
         Returns: AdminAppFeedbackRow[];
+      };
+      create_event_series: {
+        Args: {
+          p_season_id: string;
+          p_event_type_id: string | null;
+          p_title: string;
+          p_description: string | null;
+          p_location: string | null;
+          p_time_zone: string;
+          p_rrule: string;
+          p_duration_minutes: number;
+          p_occurrence_starts: string[];
+        };
+        Returns: EventSeries;
+      };
+      revise_event_series: {
+        Args: {
+          p_series_id: string;
+          p_mode: "following" | "all";
+          p_cutoff: string;
+          p_event_type_id: string | null;
+          p_title: string;
+          p_description: string | null;
+          p_location: string | null;
+          p_time_zone: string;
+          p_rrule: string;
+          p_duration_minutes: number;
+          p_occurrence_starts: string[];
+        };
+        Returns: EventSeries;
+      };
+      delete_event_occurrences: {
+        Args: { p_event_id: string; p_scope: "this" | "following" | "all" };
+        Returns: number;
       };
     };
     Enums: {
