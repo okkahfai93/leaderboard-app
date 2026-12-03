@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Tightened the pilot overview page: merged overlapping sections into seven, removed dead styles and the duplicate workflow feed, and added navigation, focus styles, a skip link, section scroll offsets, and page metadata.
+- Corrected the overview to say only Novice and Apprentice avatar forms ship in the pilot, with the four later stages labeled as design previews.
+
+### Fixed
+
+- The overview's Adventure Mode panel now uses the full card width, mobile navigation is usable, and the level ladder bars reflect the real thresholds.
+
 ## [0.6.4] - 2026-12-04
 
 ### Added
