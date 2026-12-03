@@ -242,6 +242,14 @@ export interface JoinEventResult {
   character: Character;
 }
 
+export interface UndoJoinResult {
+  undone: boolean;
+  character: Character | null;
+  participant: EventParticipant;
+  removed_points: number;
+  removed_title_awards: number;
+}
+
 export interface EventTitleAssignment {
   character: Character;
   participant: EventParticipant | null;
@@ -378,6 +386,10 @@ export type Database = {
         Returns: EventParticipant;
       };
       revoke_award: { Args: { p_award_id: string; p_reason: string }; Returns: Character };
+      undo_event_join: {
+        Args: { p_event_id: string; p_profile_id: string };
+        Returns: UndoJoinResult;
+      };
       close_season: { Args: { p_season_id: string }; Returns: CloseSeasonResult };
       set_adventure_mode: { Args: { p_enabled: boolean }; Returns: boolean };
       character_attended_events: {

@@ -53,7 +53,7 @@ Points are awarded once per qualifying action. The same award produces season po
 
 Joining an event awards **10 base participation points** immediately and idempotently while the event is published and its season is active. RSVP is informational only and never changes points.
 
-Joining auto-joins the community. Organizers do not award base participation; they only correct mistakes (revoke/restore) and optionally assign titles.
+Joining auto-joins the community. Organizers do not award base participation; they can undo an accidental join, and optionally assign titles. The revoke/restore correction flow is temporarily disabled while it is reworked.
 
 ### 3.2 Titles are the only bonus
 
@@ -77,7 +77,7 @@ Roles and achievements are no longer separate scoring systems. Common role title
 | Join plus the maximum two 3-point titles | 16 |
 | Automatic cosmetic title | 0 |
 
-Revoked participation stays revoked. A member cannot rejoin to undo an organizer correction; only an organizer restore re-awards the base points. Restoring base points does not restore titles revoked with them.
+Undo join is a clean rewind: it deletes the event's base and title award rows for that member, removes the event title assignments, keeps the RSVP, and lets the member join again while the event is open. Undo join is audited and is blocked once the season closes so retired snapshots are not mutated. The revoke/restore correction flow is temporarily disabled and marked coming soon.
 
 ---
 

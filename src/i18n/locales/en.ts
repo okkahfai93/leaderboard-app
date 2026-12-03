@@ -311,7 +311,7 @@ const en = {
       "Base participation is +10. Organizers may add up to two titles worth 1–3 points each, for at most +6.",
     howScoringWorks: "How scoring works",
     scoringBase: "Joining awards the base 10 points once. RSVP alone never changes the leaderboard.",
-    scoringRevoke: "Organizers can revoke points for a correction; only they can restore them.",
+    scoringRevoke: "Organizers can undo a mistaken join and its points. Corrections are coming soon.",
     adventureMode: "Adventure Mode",
     adventureBody:
       "Joining grows the stats shown above. Titles add a small single-stat bonus.",
@@ -728,7 +728,7 @@ const en = {
     loadingParticipants: "Loading participants",
     participantsTitle: "Participants",
     participantsDescription:
-      "Members join themselves and earn the base 10 points. Correct mistakes with revoke/restore and optionally assign up to two titles worth 1–3 points each.",
+      "Members join themselves and earn the base 10 points. Undo an accidental join to remove its points while keeping the RSVP. Correction revoke/restore is coming soon.",
     participantsBack: "Events",
     baseBadge: "Base 10 · titles 1–3 · max 2 / +6",
     noParticipants: "No participants yet",
@@ -743,6 +743,18 @@ const en = {
     titleLabel: "Title",
     removePoints: "Remove points",
     removeTitle: "Remove title",
+    undoJoin: "Undo join",
+    undoJoinTitle: "Undo join for {{name}}?",
+    undoJoinBody:
+      "This removes {{name}}'s base points and all title points for this event ({{points}} points), keeps their RSVP, and lets them join again while the event is open. The action is recorded in the audit log.",
+    undoJoinSuccess: "Join undone",
+    undoJoinSuccessBody:
+      "{{name}} · removed {{points}} points. They can join again while the event is open.",
+    undoJoinFailed: "Could not undo the join.",
+    undoJoining: "Undoing…",
+    correctionComingSoon: "Correction · coming soon",
+    correctionPaused:
+      "Correction is coming soon. Revoke and restore are temporarily disabled; use Undo join for accidental joins.",
     revokedHistory: "Revoked history",
     revokedFallback: "revoked",
     thisMember: "this member",

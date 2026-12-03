@@ -5,8 +5,10 @@ import {
   ArrowLeft,
   Award,
   Crown,
+  Info,
   Plus,
   RotateCcw,
+  Undo2,
   UserPlus,
   Users,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { StatChip } from "@/components/StatChip";
 import { TitleLegend } from "@/components/TitleChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +43,7 @@ import {
   createEventTitle,
   invalidateSeason,
   revokeAward,
+  undoEventJoin,
   useEventAwards,
   useEventDetail,
 } from "@/lib/api";
@@ -55,6 +59,8 @@ type RevokeTarget = {
   name: string;
   kind: "title" | "points";
 } | null;
+
+const CORRECTION_ENABLED = false;
 
 export function ParticipantsPage() {
   const { t } = useTranslation();
@@ -104,6 +110,13 @@ export function ParticipantsPage() {
         <Badge variant="success">{t("events.joinedCount", { count: joinedCount })}</Badge>
         <Badge variant="outline">{t("organizer.baseBadge")}</Badge>
       </div>
+
+      {!CORRECTION_ENABLED && (
+        <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{t("organizer.correctionPaused")}</span>
+        </div>
+      )}
 
       {adventure && <TitleLegend />}
 
@@ -155,6 +168,16 @@ export function ParticipantsPage() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  disabled={!CORRECTION_ENABLED}
+                  title={!CORRECTION_ENABLED ? t("organizer.correctionComingSoon") : undefined}
+                  aria-label={
+                    !CORRECTION_ENABLED
+                      ? t("organizer.correctionComingSoon")
+                      : row.award.source === "attendance"
+                        ? t("organizer.removePoints")
+                        : t("organizer.removeTitle")
+                  }
+                  className="disabled:cursor-not-allowed disabled:opacity-50"
                   onClick={() =>
                     setRevoking({
                       awardId: row.award.id,
@@ -163,7 +186,12 @@ export function ParticipantsPage() {
                     })
                   }
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> {row.award.source === "attendance" ? t("organizer.removePoints") : t("organizer.removeTitle")}
+                  <RotateCcw className="h-3.5 w-3.5" />{" "}
+                  {!CORRECTION_ENABLED
+                    ? t("organizer.correctionComingSoon")
+                    : row.award.source === "attendance"
+                      ? t("organizer.removePoints")
+                      : t("organizer.removeTitle")}
                 </Button>
               </div>
             ))
@@ -187,7 +215,9 @@ export function ParticipantsPage() {
         </CardContent>
       </Card>
 
-      <RevokeDialog target={revoking} onClose={() => setRevoking(null)} onRevoked={refreshAll} />
+      {CORRECTION_ENABLED && (
+        <RevokeDialog target={revoking} onClose={() => setRevoking(null)} onRevoked={refreshAll} />
+      )}
     </div>
   );
 }
@@ -211,6 +241,9 @@ function ParticipantCard({
   const adventure = useAdventureMode();
   const [addOpen, setAddOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [undoOpen, setUndoOpen] = useState(false);
+  const [undoing, setUndoing] = useState(false);
+  const [undoError, setUndoError] = useState<string | null>(null);
 
   const memberAwards = awards.filter((award) => award.profile?.id === row.profile.id);
   const attendanceAward = memberAwards.find(
@@ -223,6 +256,37 @@ function ParticipantCard({
     (award) => award.award.source === "title" && !award.award.revoked_at,
   );
   const joined = Boolean(attendanceAward);
+  const canUndoJoin = Boolean(attendanceAward || revokedAttendance);
+  const joinedPoints =
+    (attendanceAward?.award.points ?? 0) +
+    activeTitles.reduce((sum, award) => sum + award.award.points, 0);
+
+  async function undo() {
+    setUndoing(true);
+    setUndoError(null);
+    try {
+      const result = await undoEventJoin({
+        eventId: row.participant.event_id,
+        profileId: row.profile.id,
+      });
+      setUndoOpen(false);
+      if (result.undone) {
+        toast.success(t("organizer.undoJoinSuccess"), {
+          description: t("organizer.undoJoinSuccessBody", {
+            name: row.profile.display_name || t("organizer.thisMember"),
+            points: result.removed_points,
+          }),
+        });
+      }
+      await onRefresh().catch(() => undefined);
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : t("organizer.undoJoinFailed");
+      setUndoError(message);
+      toast.error(t("organizer.undoJoinFailed"), { description: message });
+    } finally {
+      setUndoing(false);
+    }
+  }
 
   async function restore() {
     setBusy(true);
@@ -317,7 +381,9 @@ function ParticipantCard({
                       : ""}
                   <button
                     type="button"
-                    className="ml-1 text-amber-200/70 hover:text-red-300"
+                    className="ml-1 text-amber-200/70 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-amber-200/70"
+                    disabled={!CORRECTION_ENABLED}
+                    title={!CORRECTION_ENABLED ? t("organizer.correctionComingSoon") : undefined}
                     onClick={() =>
                       onRevoke({
                         awardId: award.award.id,
@@ -325,9 +391,13 @@ function ParticipantCard({
                         kind: "title",
                       })
                     }
-                    aria-label={t("organizer.removeTitleAria", {
-                      title: award.title ? localizedTitleName(award.title) : t("organizer.titleLabel"),
-                    })}
+                    aria-label={
+                      !CORRECTION_ENABLED
+                        ? t("organizer.correctionComingSoon")
+                        : t("organizer.removeTitleAria", {
+                            title: award.title ? localizedTitleName(award.title) : t("organizer.titleLabel"),
+                          })
+                    }
                   >
                     ×
                   </button>
@@ -346,7 +416,36 @@ function ParticipantCard({
           >
             <Plus className="h-3.5 w-3.5" /> {t("organizer.addTitle")}
           </Button>
-          {attendanceAward ? (
+          {canUndoJoin && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setUndoError(null);
+                setUndoOpen(true);
+              }}
+            >
+              <Undo2 className="h-3.5 w-3.5" /> {t("organizer.undoJoin")}
+            </Button>
+          )}
+          {revokedAttendance &&
+            (CORRECTION_ENABLED ? (
+              <Button size="sm" variant="gold" disabled={busy} onClick={() => void restore()}>
+                {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />} {t("organizer.restorePoints")}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled
+                title={t("organizer.correctionComingSoon")}
+                aria-label={t("organizer.correctionComingSoon")}
+                className="disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <UserPlus className="h-3.5 w-3.5" /> {t("organizer.correctionComingSoon")}
+              </Button>
+            ))}
+          {CORRECTION_ENABLED && attendanceAward && (
             <Button
               size="sm"
               variant="ghost"
@@ -360,11 +459,7 @@ function ParticipantCard({
             >
               <RotateCcw className="h-3.5 w-3.5" /> {t("organizer.removePoints")}
             </Button>
-          ) : revokedAttendance ? (
-            <Button size="sm" variant="gold" disabled={busy} onClick={() => void restore()}>
-              {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />} {t("organizer.restorePoints")}
-            </Button>
-          ) : null}
+          )}
         </div>
 
         {isSelf && (
@@ -386,6 +481,46 @@ function ParticipantCard({
           }))}
           onDone={onRefresh}
         />
+
+        <AlertDialog
+          open={undoOpen}
+          onOpenChange={(open) => {
+            setUndoOpen(open);
+            if (!open) setUndoError(null);
+          }}
+        >
+          <AlertDialogContent className="max-w-md">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="flex items-center gap-2">
+                <Undo2 className="h-4 w-4 text-red-300" />{" "}
+                {t("organizer.undoJoinTitle", {
+                  name: row.profile.display_name || t("organizer.thisMember"),
+                })}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("organizer.undoJoinBody", {
+                  name: row.profile.display_name || t("organizer.thisMember"),
+                  points: joinedPoints,
+                })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {undoError && <p className="text-sm text-red-300">{undoError}</p>}
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={undoing}>{t("common.cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                disabled={undoing}
+                className="bg-red-500 text-white hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={(event) => {
+                  event.preventDefault();
+                  void undo();
+                }}
+              >
+                {undoing ? <Spinner /> : <Undo2 className="h-4 w-4" />}{" "}
+                {undoing ? t("organizer.undoJoining") : t("organizer.undoJoin")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );

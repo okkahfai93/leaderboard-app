@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Organizers can undo a participant's join, removing that event's base and title points while keeping the RSVP so the member can join again.
+
+### Changed
+
+- Correction revoke/restore controls are temporarily disabled and marked as coming soon.
+
 ## [0.6.2] - 2026-12-04
 
 ### Fixed
