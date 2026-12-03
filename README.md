@@ -101,7 +101,7 @@ To delay a rollover, an admin extends the current season's end date from **Seaso
 | Keep | Purge |
 | --- | --- |
 | `auth.users`, `profiles`, roles, display names, `adventure_mode` | `seasons`, `events`, `event_series`, `event_participants` |
-| `community_settings`, `event_types`, thresholds | `point_awards`, `characters` |
+| `community_settings`, thresholds | `point_awards`, `characters` |
 | Common/auto `titles` catalog | Event-scoped `titles`, all `profile_titles` |
 | `app_feedback`, `audit_logs` | Active and retired character cards |
 
@@ -201,14 +201,15 @@ Rules enforced in the database:
 - Joining is idempotent through `dedupe_key`; a revoked participation is not revived by joining again.
 - Revocation updates the ledger row and recomputes the character from active rows.
 
-Stat growth uses the event-type profile, or an even all-round split for a General event:
+Stat growth uses each event's own primary and secondary stats, or an even all-round split when both are unset (a General event):
 
 ```text
-primary_share = 100 - secondary_share
-stat_delta    = points × 0.25 × share / 100
+primary_share   = secondary ? 60 : 100
+secondary_share = secondary ? 40 : 0
+stat_delta      = points × 0.25 × share / 100
 ```
 
-Default secondary share is 40%, so a typed 10-point event allocates 6 points to the primary and 4 to the secondary (+1.50 / +1.00 after 25% conversion). A General event splits 10 points into 0.63 per stat. Values are stored as `numeric(10,2)` and recomputed from the ledger.
+A typed 10-point event with a primary and secondary allocates 6 points to the primary and 4 to the secondary (+1.50 / +1.00 after 25% conversion). A primary-only event gives all growth to that stat. A General event splits 10 points into 0.63 per stat. Values are stored as `numeric(10,2)` and recomputed from the ledger.
 
 Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 95, L9 110, L10 120`. Stages are Novice, Apprentice, Adept, Veteran, Champion, and Awakened. Awakened requires Level 10, 34 displayed total stats, and 12 joined events.
 
@@ -239,7 +240,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`.
 - `community_settings.admin_emails` is never selectable or updatable by `anon` or `authenticated`; only SQL changes it. Season updates use column grants on `name`, `starts_at`, and `ends_at` plus an admin-only RLS policy.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
-- Organizers manage events and event types through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
+- Organizers manage events through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
 - Privileged helpers live in the `private` schema.
 - `audit_logs` records joins, revocations, season close, title creation, participation changes, and profile bootstrap.
 
@@ -260,8 +261,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/feedback` | Submit app feedback; readable only by admins |
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
-| `/organizer/events` | Event CRUD, quick events, and type selection |
-| `/organizer/mappings` | Per-event-type stat mappings (Adventure Mode only) |
+| `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |
 | `/organizer/participants/:eventId` | Participants, titles, revoke/restore |
 | `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
@@ -294,11 +294,11 @@ src/
     events/       schedule, detail, public event landing, share
     feedback/     member feedback form and admin-only inbox
     profile/      character sheet, cards, avatar, toggle
-    organizer/    season, events, mappings, participants
+    organizer/    season, events, participants
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
 supabase/
   migrations/     schema, helpers, RPCs, RLS
-  seed.sql        community, auto-running season, mappings, titles, events
+  seed.sql        community, auto-running season, titles, events
   tests/          pgTAP and integration SQL
 ```

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UserIdentity } from "@supabase/supabase-js";
+import i18n from "@/i18n";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { supabase } from "@/lib/supabase";
 
@@ -35,7 +36,7 @@ export function useUserIdentities() {
       if (requestId.current !== id) return;
       setIdentities([]);
       setError(
-        cause instanceof Error ? cause.message : "Could not load linked sign-in methods.",
+        cause instanceof Error ? cause.message : i18n.t("errors.identitiesLoad"),
       );
     } finally {
       if (requestId.current === id) setLoading(false);

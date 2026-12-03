@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
+import i18n from "@/i18n";
 import { ensureProfile } from "@/lib/api";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import type { Profile } from "@/types/db";
@@ -50,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch((cause: unknown) => {
         if (!active) return;
-        setError(cause instanceof Error ? cause.message : "Could not restore your session");
+        setError(cause instanceof Error ? cause.message : i18n.t("errors.sessionRestore"));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -88,7 +89,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (requestId.current === id) setProfile(loaded);
     } catch (cause) {
       if (requestId.current === id) {
-        setError(cause instanceof Error ? cause.message : "Could not load your profile");
+        setError(cause instanceof Error ? cause.message : i18n.t("errors.profileLoad"));
       }
     } finally {
       if (requestId.current === id) setProfileLoading(false);

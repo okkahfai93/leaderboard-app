@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GoogleMark } from "@/components/GoogleMark";
@@ -9,7 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 export function GoogleSignInButton({
-  label = "Continue with Google",
+  label,
   variant = "outline",
   className,
   postAuthRedirect,
@@ -19,6 +20,7 @@ export function GoogleSignInButton({
   className?: string;
   postAuthRedirect?: string;
 }) {
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,11 +35,11 @@ export function GoogleSignInButton({
       });
       if (authError) throw authError;
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Could not start Google sign-in.";
+      const message = cause instanceof Error ? cause.message : t("auth.googleStartFailed");
       const normalized = message.toLowerCase();
       setError(
         normalized.includes("not enabled") || normalized.includes("unsupported provider")
-          ? "Google sign-in is not enabled for this community yet. Use the email link instead."
+          ? t("auth.googleNotEnabled")
           : message,
       );
       setSubmitting(false);
@@ -54,11 +56,11 @@ export function GoogleSignInButton({
         disabled={submitting}
       >
         {submitting ? <Spinner /> : <GoogleMark />}
-        {submitting ? "Opening Google" : label}
+        {submitting ? t("auth.openingGoogle") : (label ?? t("auth.continueWithGoogle"))}
       </Button>
       {error && (
         <Alert variant="destructive">
-          <AlertTitle>Google sign-in unavailable</AlertTitle>
+          <AlertTitle>{t("auth.googleUnavailable")}</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}

@@ -1,19 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useTranslation } from "react-i18next";
 import { Sparkles, Trophy, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { playAchievementChime } from "@/lib/achievementSound";
 import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
 
-const CELEBRATION_COPY = {
-  eyebrow: "Achievement unlocked",
-  heading: "Congratulations!",
-  body: (eventTitle: string) => `You joined ${eventTitle}`,
-  levelUp: (level: number) => `Level up · Level ${level}`,
-  dismiss: "Continue",
-  durationMs: 6000,
-};
+const CELEBRATION_DURATION_MS = 6000;
 
 const CONFETTI_COLORS = ["#fbbf24", "#5ff0d0", "#34d399", "#a78bfa"];
 
@@ -28,6 +22,7 @@ const CONFETTI_PIECES = Array.from({ length: 28 }, (_, index) => ({
 }));
 
 export function AchievementCelebration() {
+  const { t } = useTranslation();
   const current = useAchievementCelebrationStore((state) => state.current);
   const dismissAchievement = useAchievementCelebrationStore((state) => state.dismissAchievement);
   const soundEnabled = useAchievementCelebrationStore((state) => state.soundEnabled);
@@ -47,7 +42,7 @@ export function AchievementCelebration() {
 
   useEffect(() => {
     if (!currentId) return;
-    const timer = window.setTimeout(() => dismissAchievement(), CELEBRATION_COPY.durationMs);
+    const timer = window.setTimeout(() => dismissAchievement(), CELEBRATION_DURATION_MS);
     return () => window.clearTimeout(timer);
   }, [currentId, dismissAchievement]);
 
@@ -88,7 +83,7 @@ export function AchievementCelebration() {
             <button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
-              aria-label={soundEnabled ? "Mute celebration sound" : "Unmute celebration sound"}
+              aria-label={soundEnabled ? t("achievements.mute") : t("achievements.unmute")}
               aria-pressed={!soundEnabled}
               className="absolute right-4 top-4 rounded-full border border-white/10 bg-white/[0.04] p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
@@ -102,21 +97,21 @@ export function AchievementCelebration() {
               </span>
             </div>
 
-            <p className="eyebrow text-amber-300/80">{CELEBRATION_COPY.eyebrow}</p>
+            <p className="eyebrow text-amber-300/80">{t("achievements.eyebrow")}</p>
             <DialogPrimitive.Title className="mt-2 font-display text-3xl font-semibold tracking-wide text-amber-100">
-              {CELEBRATION_COPY.heading}
+              {t("achievements.heading")}
             </DialogPrimitive.Title>
             <DialogPrimitive.Description asChild>
               <div className="mt-3 space-y-3">
                 <p className="line-clamp-2 text-balance text-base text-foreground">
-                  {CELEBRATION_COPY.body(current.eventTitle)}
+                  {t("achievements.joined", { title: current.eventTitle })}
                 </p>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-200">
-                  +{current.points} points
+                  +{current.points} {t("common.points")}
                 </span>
                 {current.levelUp && (
                   <p className="text-sm font-medium text-amber-300">
-                    {CELEBRATION_COPY.levelUp(current.level)}
+                    {t("achievements.levelUp", { level: current.level })}
                   </p>
                 )}
               </div>
@@ -124,13 +119,13 @@ export function AchievementCelebration() {
 
             <Button variant="gold" size="lg" className="mt-6 w-full" onClick={dismissAchievement}>
               <Sparkles className="h-4 w-4" />
-              {CELEBRATION_COPY.dismiss}
+              {t("achievements.continue")}
             </Button>
 
             <span
               aria-hidden="true"
               className="achievement-progress absolute inset-x-0 bottom-0 h-1 origin-left bg-gradient-to-r from-amber-300 via-amber-400 to-orange-400"
-              style={{ animationDuration: `${CELEBRATION_COPY.durationMs}ms` }}
+              style={{ animationDuration: `${CELEBRATION_DURATION_MS}ms` }}
             />
           </DialogPrimitive.Content>
         )}

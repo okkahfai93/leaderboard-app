@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowUpRight,
   CalendarCheck2,
@@ -19,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { formatOrdinal } from "@/lib/format";
+import { statShort } from "@/i18n/catalog";
 import {
   DEFAULT_LEVEL_THRESHOLDS,
   STAT_KEYS,
@@ -43,35 +45,37 @@ export interface CharacterSheetProps {
 }
 
 function NextStageHint({ stage }: { stage: string }) {
+  const { t } = useTranslation();
   if (stage === "awakened") {
     return (
       <div className="flex items-start gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/[0.06] px-3 py-2.5 text-xs text-cyan-100/90">
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
-        Awakened is the final tier. Titles can add stats but cannot bypass the 12-event gate.
+        {t("profile.nextStageAwakened")}
       </div>
     );
   }
   return (
     <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-xs text-amber-100/90">
       <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-      Later stages require a level and total stats; Awakened also needs 12 joined events.
+      {t("profile.nextStageLocked")}
     </div>
   );
 }
 
 function TitlesSection({ titles }: { titles: Array<Title & { awarded_at?: string }> }) {
+  const { t } = useTranslation();
   if (titles.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-muted-foreground">
-        Titles appear here after your first award.
+        {t("profile.titlesEmpty")}
       </div>
     );
   }
 
   const groups: Array<{ key: Title["kind"]; label: string; items: typeof titles }> = [
-    { key: "common", label: "Titles", items: titles.filter((title) => title.kind === "common") },
-    { key: "event", label: "Event titles", items: titles.filter((title) => title.kind === "event") },
-    { key: "auto", label: "Achievements", items: titles.filter((title) => title.kind === "auto") },
+    { key: "common", label: t("common.titles"), items: titles.filter((title) => title.kind === "common") },
+    { key: "event", label: t("profile.eventTitles"), items: titles.filter((title) => title.kind === "event") },
+    { key: "auto", label: t("common.achievements"), items: titles.filter((title) => title.kind === "auto") },
   ];
 
   return (
@@ -106,6 +110,7 @@ export function CharacterSheet({
   attendedEvents = 0,
 }: CharacterSheetProps) {
   const viewerAdventure = useAdventureMode();
+  const { t } = useTranslation();
 
   if (character?.status === "retired") {
     return (
@@ -137,13 +142,12 @@ export function CharacterSheet({
       <Card>
         <CardContent className="space-y-3 p-6 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-amber-300" />
-          <h3 className="font-display text-lg font-semibold">No character for this season yet</h3>
+          <h3 className="font-display text-lg font-semibold">{t("profile.noCharacterSeason")}</h3>
           <p className="text-sm text-muted-foreground">
-            A character is created lazily on your first visit or first award. Join an event to
-            get started.
+            {t("profile.noCharacterSeasonBody")}
           </p>
           <Button asChild variant="gold">
-            <Link to="/events">See events</Link>
+            <Link to="/events">{t("events.title")}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -162,18 +166,18 @@ export function CharacterSheet({
             <Avatar seed={character.avatar_seed} stage={character.stage} stats={stats} />
             <div className="absolute inset-x-0 bottom-0 flex justify-center">
               <Badge variant="default" className="border-amber-300/30 bg-amber-400/15 text-amber-200">
-                <Flame className="mr-1 h-3 w-3" /> Level {character.level}
+                <Flame className="mr-1 h-3 w-3" /> {t("profile.levelValue", { level: character.level })}
               </Badge>
             </div>
           </div>
           <div className="mt-3 w-full text-center">
-            <h2 className="truncate font-display text-xl font-semibold">{profile.display_name || "Unnamed adventurer"}</h2>
+            <h2 className="truncate font-display text-xl font-semibold">{profile.display_name || t("common.unnamedAdventurer")}</h2>
             <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
               {stageLabel(character.stage)} · {season.label}
             </p>
             <div className="mt-3 flex items-center justify-center gap-3 text-sm">
               <span className="flex items-center gap-1 font-mono text-amber-200">
-                <Trophy className="h-3.5 w-3.5" /> {character.positive_points} pts
+                <Trophy className="h-3.5 w-3.5" /> {character.positive_points} {t("profile.pts")}
               </span>
               {typeof rank === "number" && (
                 <span className="text-muted-foreground">{formatOrdinal(rank)}</span>
@@ -185,9 +189,12 @@ export function CharacterSheet({
         <div className="space-y-5 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="eyebrow">Season character</p>
+              <p className="eyebrow">{t("profile.seasonCharacterEyebrow")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {character.positive_points} positive points across {season.name}.
+                {t("profile.positivePointsAcross", {
+                  points: character.positive_points,
+                  season: season.name,
+                })}
               </p>
             </div>
             {canToggle && <AdventureToggle className="w-full sm:w-64" compact />}
@@ -195,17 +202,22 @@ export function CharacterSheet({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-foreground">Level {progress.level}</span>
+              <span className="font-semibold text-foreground">
+                {t("profile.levelValue", { level: progress.level })}
+              </span>
               <span className="text-muted-foreground">
                 {progress.nextMin === null
-                  ? "Top of the season curve"
-                  : `${progress.pointsNeeded} pts to Level ${progress.level + 1}`}
+                  ? t("profile.topOfCurveShort")
+                  : t("profile.pointsToLevel", {
+                      count: progress.pointsNeeded,
+                      level: progress.level + 1,
+                    })}
               </span>
             </div>
             <Progress value={progress.percent} />
             <div className="flex justify-between text-[11px] text-muted-foreground">
-              <span>{progress.currentMin} pts</span>
-              <span>{progress.nextMin ?? progress.currentMin} pts</span>
+              <span>{progress.currentMin} {t("profile.pts")}</span>
+              <span>{progress.nextMin ?? progress.currentMin} {t("profile.pts")}</span>
             </div>
           </div>
 
@@ -219,8 +231,10 @@ export function CharacterSheet({
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <p className="eyebrow">Titles</p>
-              <span className="text-[11px] text-muted-foreground">{titles.length} earned</span>
+              <p className="eyebrow">{t("common.titles")}</p>
+              <span className="text-[11px] text-muted-foreground">
+                {t("profile.earned", { count: titles.length })}
+              </span>
             </div>
             <TitlesSection titles={titles} />
           </div>
@@ -228,7 +242,7 @@ export function CharacterSheet({
           {showHistoryLink && (
             <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
               <Link to="/me">
-                Award history <ArrowUpRight className="h-3.5 w-3.5" />
+                {t("profile.awardHistoryLink")} <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           )}
@@ -251,22 +265,23 @@ function StandardPanel({
   canToggle: boolean;
   attendedEvents: number;
 }) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="eyebrow">Profile</p>
-            <CardTitle className="mt-1 text-xl">{profile.display_name || "Member"}</CardTitle>
+            <p className="eyebrow">{t("profile.profileEyebrow")}</p>
+            <CardTitle className="mt-1 text-xl">{profile.display_name || t("common.member")}</CardTitle>
           </div>
           {canToggle && <AdventureToggle className="w-full sm:w-64" compact />}
         </div>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-3 gap-3">
-          <Metric label="Points" value={character?.positive_points ?? 0} icon={<Trophy className="h-3.5 w-3.5" />} />
-          <Metric label="Rank" value={typeof rank === "number" ? formatOrdinal(rank) : "—"} />
-          <Metric label="Events" value={attendedEvents} icon={<CalendarCheck2 className="h-3.5 w-3.5" />} />
+          <Metric label={t("profile.points")} value={character?.positive_points ?? 0} icon={<Trophy className="h-3.5 w-3.5" />} />
+          <Metric label={t("profile.rank")} value={typeof rank === "number" ? formatOrdinal(rank) : "—"} />
+          <Metric label={t("profile.eventsCount")} value={attendedEvents} icon={<CalendarCheck2 className="h-3.5 w-3.5" />} />
         </div>
       </CardContent>
     </Card>
@@ -282,11 +297,12 @@ export function CharacterCard({
   character: Character;
   season: Season;
 }) {
+  const { t } = useTranslation();
   const snapshot = character.snapshot;
   const stats = snapshot?.stat_totals ?? character.stat_totals;
   const finalPoints = snapshot?.points_final ?? character.points_final ?? character.positive_points;
   const finalRank = snapshot?.rank_final ?? character.rank_final;
-  const retiredTitle = snapshot?.retired_title ?? `${season.label} Adventurer`;
+  const retiredTitle = snapshot?.retired_title ?? t("profile.adventurer", { label: season.label });
   const titles = snapshot?.titles ?? [];
   const focus = highestStat(stats);
   const displayName = snapshot?.display_name ?? profile.display_name;
@@ -303,7 +319,7 @@ export function CharacterCard({
             />
             <div className="absolute inset-x-0 bottom-0 flex justify-center">
               <Badge variant="default" className="border-amber-300/30 bg-amber-400/15 text-amber-200">
-                Retired · {season.label}
+                {t("profile.retiredLabel")} · {season.label}
               </Badge>
             </div>
           </div>
@@ -312,13 +328,20 @@ export function CharacterCard({
         </div>
         <div className="space-y-5 p-5 sm:p-6">
           <div>
-            <p className="eyebrow">Character card</p>
+            <p className="eyebrow">{t("profile.characterCard")}</p>
             <h2 className="mt-1 font-display text-2xl font-semibold">
-              Level {snapshot?.level ?? character.level} · {stageLabel(snapshot?.stage ?? character.stage)}
+              {t("profile.characterCardHeading", {
+                level: snapshot?.level ?? character.level,
+                stage: stageLabel(snapshot?.stage ?? character.stage),
+              })}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {finalPoints} pts · {finalRank ? formatOrdinal(finalRank) : "Unranked"} ·{" "}
-              {snapshot?.attended_events ?? 0} events · {season.name}
+              {t("profile.cardStats", {
+                points: finalPoints,
+                rank: finalRank ? formatOrdinal(finalRank) : t("profile.unranked"),
+                events: snapshot?.attended_events ?? 0,
+                season: season.name,
+              })}
             </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -329,10 +352,10 @@ export function CharacterCard({
             ))}
           </div>
           <div>
-            <p className="eyebrow mb-2">Season recognition</p>
+            <p className="eyebrow mb-2">{t("profile.seasonRecognition")}</p>
             <div className="flex flex-wrap gap-1.5">
               {titles.length === 0 ? (
-                <span className="text-xs text-muted-foreground">No titles on this card.</span>
+                <span className="text-xs text-muted-foreground">{t("profile.noTitlesOnCard")}</span>
               ) : (
                 titles.map((title) => (
                   <span
@@ -347,13 +370,15 @@ export function CharacterCard({
             </div>
           </div>
           <p className="text-xs text-muted-foreground">
-            Retired characters are frozen. The next season starts a new Level 1 character; the
-            account keeps this card.
+            {t("profile.retiredFrozen")}
           </p>
         </div>
       </div>
       <div className="border-t border-white/10 px-5 py-3 text-center text-xs text-muted-foreground sm:px-6">
-        Focus: {focus.toUpperCase()} · Character seed {character.avatar_seed?.slice(0, 8) ?? "—"}
+        {t("profile.focus", {
+          stat: statShort(focus),
+          seed: character.avatar_seed?.slice(0, 8) ?? "—",
+        })}
       </div>
     </Card>
   );
@@ -368,6 +393,7 @@ export function SeasonCard({
   character: Character;
   attendedEvents: number;
 }) {
+  const { t } = useTranslation();
   const snapshot = character.snapshot;
   const finalPoints = snapshot?.points_final ?? character.points_final ?? character.positive_points;
   const finalRank = snapshot?.rank_final ?? character.rank_final;
@@ -377,14 +403,14 @@ export function SeasonCard({
   return (
     <Card className="border-amber-300/20">
       <CardHeader>
-        <p className="eyebrow">Final standing</p>
+        <p className="eyebrow">{t("profile.finalStanding")}</p>
         <CardTitle className="mt-1 text-xl">{displayName}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-3 gap-3">
-          <Metric label="Final points" value={finalPoints} icon={<Trophy className="h-3.5 w-3.5" />} />
-          <Metric label="Final rank" value={finalRank ? formatOrdinal(finalRank) : "—"} />
-          <Metric label="Events" value={events} />
+          <Metric label={t("profile.finalPoints")} value={finalPoints} icon={<Trophy className="h-3.5 w-3.5" />} />
+          <Metric label={t("profile.finalRank")} value={finalRank ? formatOrdinal(finalRank) : "—"} />
+          <Metric label={t("profile.eventsCount")} value={events} />
         </div>
       </CardContent>
     </Card>

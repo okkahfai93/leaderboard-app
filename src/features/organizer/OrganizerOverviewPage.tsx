@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
   CalendarDays,
   CalendarRange,
-  ListChecks,
   Settings2,
   ShieldCheck,
   Trophy,
@@ -28,12 +28,22 @@ import { useAdventureMode } from "@/lib/useAdventureMode";
 import { homePath } from "@/lib/modeHome";
 
 const quickLinks = [
-  { to: "/organizer/season", label: "Season", icon: Settings2, body: "The auto-running season window. Admins can adjust the current dates." },
-  { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish roughly one event per week for the 12-week season." },
-  { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 40% default share." },
-];
+  {
+    to: "/organizer/season",
+    labelKey: "organizer.season",
+    icon: Settings2,
+    bodyKey: "organizer.seasonQuickBody",
+  },
+  {
+    to: "/organizer/events",
+    labelKey: "organizer.events",
+    icon: CalendarRange,
+    bodyKey: "organizer.eventsQuickBody",
+  },
+] as const;
 
 export function OrganizerOverviewPage() {
+  const { t } = useTranslation();
   const adventure = useAdventureMode();
   const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings } = useSettings();
@@ -50,18 +60,18 @@ export function OrganizerOverviewPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Organizer dashboard"
+        eyebrow={t("organizer.dashboardEyebrow")}
         title={settings?.name ?? "Community Quest"}
         description={
           season
             ? `${season.label} · ${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-            : "The first season starts automatically within five minutes."
+            : t("organizer.firstSeasonSoon")
         }
         actions={
           season && (
             <Button asChild variant="gold">
               <Link to="/organizer/events">
-                <CalendarDays className="h-4 w-4" /> Manage events
+                <CalendarDays className="h-4 w-4" /> {t("organizer.manageEvents")}
               </Link>
             </Button>
           )
@@ -74,16 +84,16 @@ export function OrganizerOverviewPage() {
       {!season ? (
         <Card>
           <CardContent className="p-5 text-sm text-muted-foreground">
-            No active season yet. Seasons create and roll over automatically; retry in a few minutes.
+            {t("organizer.noActiveSeason")}
           </CardContent>
         </Card>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard icon={<Users className="h-4 w-4" />} label="Members" value={participants} />
-            <StatCard icon={<CalendarRange className="h-4 w-4" />} label="Events" value={events?.length ?? 0} />
-            <StatCard icon={<Trophy className="h-4 w-4" />} label="Points awarded" value={totalPoints} />
-            <StatCard icon={<ShieldCheck className="h-4 w-4" />} label="Events completed" value={completedEvents} />
+            <StatCard icon={<Users className="h-4 w-4" />} label={t("organizer.members")} value={participants} />
+            <StatCard icon={<CalendarRange className="h-4 w-4" />} label={t("organizer.events")} value={events?.length ?? 0} />
+            <StatCard icon={<Trophy className="h-4 w-4" />} label={t("organizer.pointsAwarded")} value={totalPoints} />
+            <StatCard icon={<ShieldCheck className="h-4 w-4" />} label={t("organizer.eventsCompleted")} value={completedEvents} />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[1fr_400px]">
@@ -91,37 +101,38 @@ export function OrganizerOverviewPage() {
               <Card>
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">Season checklist</CardTitle>
+                    <CardTitle className="text-base">{t("organizer.seasonChecklist")}</CardTitle>
                     <Badge variant={season.status === "active" ? "success" : "muted"}>
-                      {season.status === "active" ? "Active" : "Completed"}
+                      {season.status === "active" ? t("organizer.active") : t("organizer.completed")}
                     </Badge>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <ChecklistItem done={(events?.length ?? 0) >= 6} label="Events published across the 12-week season" to="/organizer/events" />
-                  <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label="All events completed" to="/organizer/events" />
-                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to={homePath(adventure)} last />
+                  <ChecklistItem done={(events?.length ?? 0) >= 6} label={t("organizer.eventsPublished")} to="/organizer/events" />
+                  <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label={t("organizer.allEventsCompleted")} to="/organizer/events" />
+                  <ChecklistItem done={participants > 0} label={adventure ? t("organizer.membersHaveCharacters") : t("organizer.membersHaveJoined")} to={homePath(adventure)} last />
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Event operations</CardTitle>
+                  <CardTitle className="text-base">{t("organizer.eventOperations")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {(events ?? []).length === 0 ? (
-                    <p className="text-sm text-muted-foreground">No events yet.</p>
+                    <p className="text-sm text-muted-foreground">{t("organizer.noEventsYet")}</p>
                   ) : (
                     events?.map((event) => (
                       <div key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{event.title}</p>
                           <p className="text-[11px] text-muted-foreground">
-                            {event.event_type?.name ?? "General"} · {formatDate(event.starts_at)} · {event.status}
+                            {event.primary_stat ? t("organizer.customStats") : t("organizer.general")} · {formatDate(event.starts_at)} ·{" "}
+                            {event.status === "completed" ? t("events.completed") : t("organizer.published")}
                           </p>
                         </div>
                         <Button asChild size="sm" variant="outline">
-                          <Link to={`/organizer/participants/${event.id}`}>Participants</Link>
+                          <Link to={`/organizer/participants/${event.id}`}>{t("organizer.participants")}</Link>
                         </Button>
                       </div>
                     ))
@@ -134,22 +145,21 @@ export function OrganizerOverviewPage() {
               {showCommunityIdentity && settings && <JoinQrCard slug={settings.slug} name={settings.name} />}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Next rollover</CardTitle>
+                  <CardTitle className="text-base">{t("organizer.nextRollover")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-1 text-sm">
                   <p className="font-medium">{formatDate(season.ends_at)}</p>
                   <p className="text-xs text-muted-foreground">
-                    The next 12-week season starts automatically when this one ends. Admins can extend
-                    the end date from Season.
+                    {t("organizer.nextRolloverBody")}
                   </p>
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Quick access</CardTitle>
+                  <CardTitle className="text-base">{t("organizer.quickAccess")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  {(adventure ? quickLinks : quickLinks.filter((link) => link.to !== "/organizer/mappings")).map((link) => (
+                  {quickLinks.map((link) => (
                     <Link
                       key={link.to}
                       to={link.to}
@@ -157,8 +167,8 @@ export function OrganizerOverviewPage() {
                     >
                       <link.icon className="h-4 w-4 shrink-0 text-amber-300" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{link.label}</span>
-                        <span className="block text-[11px] text-muted-foreground">{link.body}</span>
+                        <span className="block text-sm font-medium">{t(link.labelKey)}</span>
+                        <span className="block text-[11px] text-muted-foreground">{t(link.bodyKey)}</span>
                       </span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </Link>
@@ -171,7 +181,7 @@ export function OrganizerOverviewPage() {
           {(leaderboard?.length ?? 0) > 0 && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Current standings</CardTitle>
+                <CardTitle className="text-base">{t("organizer.currentStandings")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {leaderboard?.slice(0, 5).map((entry) => (
@@ -180,7 +190,7 @@ export function OrganizerOverviewPage() {
                       <span className="w-7 font-mono text-xs text-muted-foreground">{formatOrdinal(entry.rank)}</span>
                       <span className="truncate text-sm">{entry.profile.display_name}</span>
                     </div>
-                    <span className="font-mono text-sm text-amber-200">{entry.character.positive_points} pts</span>
+                    <span className="font-mono text-sm text-amber-200">{entry.character.positive_points} {t("common.pts")}</span>
                   </div>
                 ))}
               </CardContent>

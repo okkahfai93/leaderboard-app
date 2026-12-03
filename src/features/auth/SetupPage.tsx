@@ -1,27 +1,30 @@
+import { useTranslation } from "react-i18next";
 import { Database, KeyRound, Terminal } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AppVersion } from "@/components/AppVersion";
 
 export function SetupPage() {
+  const { t } = useTranslation();
   return (
-    <div className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-4 py-12">
+    <div className="relative mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-4 py-12">
+      <div className="absolute right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <Logo className="mb-8" />
       <Card>
         <CardHeader>
-          <p className="eyebrow">Local setup needed</p>
-          <CardTitle className="text-2xl">Connect Supabase to begin</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            The app is wired for Supabase, but the browser environment is missing the public
-            project URL and anon key. No service-role key belongs in the browser.
-          </p>
+          <p className="eyebrow">{t("auth.setupEyebrow")}</p>
+          <CardTitle className="text-2xl">{t("auth.setupTitle")}</CardTitle>
+          <p className="text-sm text-muted-foreground">{t("auth.setupBody")}</p>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="surface-muted space-y-3 p-4">
             <div className="flex items-center gap-2 font-semibold">
               <Terminal className="h-4 w-4 text-amber-300" />
-              Start the local stack
+              {t("auth.startLocalStack")}
             </div>
             <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-xs text-emerald-200">
               <code>{`supabase start
@@ -31,7 +34,7 @@ supabase db reset`}</code>
           <div className="surface-muted space-y-3 p-4">
             <div className="flex items-center gap-2 font-semibold">
               <KeyRound className="h-4 w-4 text-amber-300" />
-              Copy the public credentials
+              {t("auth.copyCredentials")}
             </div>
             <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-xs text-emerald-200">
               <code>{`cp .env.example .env
@@ -42,24 +45,17 @@ supabase db reset`}</code>
           <div className="surface-muted space-y-3 p-4">
             <div className="flex items-center gap-2 font-semibold">
               <Database className="h-4 w-4 text-amber-300" />
-              Sign in and set the first admin
+              {t("auth.setFirstAdmin")}
             </div>
-            <p className="text-sm text-muted-foreground">
-              Non-anonymous accounts are organizers. Admins are the emails in{" "}
-              <code>community_settings.admin_emails</code>, which is SQL-managed. Run this in the
-              Supabase SQL editor after signing in:
-            </p>
+            <p className="text-sm text-muted-foreground">{t("auth.adminEmailsBody")}</p>
             <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-xs text-emerald-200">
               <code>{`update public.community_settings
 set admin_emails = array['owner@example.com'];`}</code>
             </pre>
-            <p className="text-sm text-muted-foreground">
-              The trigger promotes matching profiles immediately and assigns future sign-ups. An
-              empty list means no account is an admin.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("auth.adminEmailsNote")}</p>
           </div>
           <Button variant="outline" onClick={() => window.location.reload()}>
-            Reload after setup
+            {t("auth.reloadAfterSetup")}
           </Button>
         </CardContent>
       </Card>

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
@@ -14,6 +15,7 @@ export function Logo({
   to?: string;
 }) {
   const adventure = useAdventureMode();
+  const { t } = useTranslation();
 
   return (
     <Link to={to ?? homePath(adventure)} className={cn("group inline-flex items-center gap-2.5", className)}>
@@ -27,7 +29,7 @@ export function Logo({
             Community Quest
           </span>
           <span className="block text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-            {adventure ? "Seasonal adventures" : "Community events"}
+            {adventure ? t("logo.seasonal") : t("logo.community")}
           </span>
         </span>
       )}

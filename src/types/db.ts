@@ -51,28 +51,17 @@ export interface Season {
   updated_at: string;
 }
 
-export interface EventType {
-  id: string;
-  code: string;
-  name: string;
-  primary_stat: StatCode;
-  secondary_stat: StatCode | null;
-  secondary_share: number;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface EventRow {
   id: string;
   season_id: string;
-  event_type_id: string | null;
   title: string;
   description: string | null;
   location: string | null;
   starts_at: string;
   ends_at: string;
   status: EventStatus;
+  primary_stat: StatCode | null;
+  secondary_stat: StatCode | null;
   series_id: string | null;
   series_starts_at: string | null;
   created_by: string | null;
@@ -83,7 +72,6 @@ export interface EventRow {
 export interface EventSeries {
   id: string;
   season_id: string;
-  event_type_id: string | null;
   title: string;
   description: string | null;
   location: string | null;
@@ -91,6 +79,8 @@ export interface EventSeries {
   duration_minutes: number;
   time_zone: string;
   rrule: string;
+  primary_stat: StatCode | null;
+  secondary_stat: StatCode | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -309,13 +299,8 @@ export interface PublicEventPreview {
   starts_at: string;
   ends_at: string;
   status: EventStatus;
-  event_type: {
-    id: string;
-    name: string;
-    primary_stat: StatCode;
-    secondary_stat: StatCode | null;
-    secondary_share: number;
-  } | null;
+  primary_stat: StatCode | null;
+  secondary_stat: StatCode | null;
   season_status: SeasonStatus;
   community: {
     name: string;
@@ -356,7 +341,6 @@ export type Database = {
       profiles: Table<Profile>;
       community_settings: Table<CommunitySettings>;
       seasons: Table<Season>;
-      event_types: Table<EventType>;
       event_series: Table<EventSeries>;
       events: Table<EventRow>;
       titles: Table<Title>;
@@ -430,7 +414,8 @@ export type Database = {
       create_event_series: {
         Args: {
           p_season_id: string;
-          p_event_type_id: string | null;
+          p_primary_stat: StatCode | null;
+          p_secondary_stat: StatCode | null;
           p_title: string;
           p_description: string | null;
           p_location: string | null;
@@ -446,7 +431,8 @@ export type Database = {
           p_series_id: string;
           p_mode: "following" | "all";
           p_cutoff: string;
-          p_event_type_id: string | null;
+          p_primary_stat: StatCode | null;
+          p_secondary_stat: StatCode | null;
           p_title: string;
           p_description: string | null;
           p_location: string | null;

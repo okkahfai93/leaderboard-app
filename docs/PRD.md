@@ -384,7 +384,7 @@ Profile fields:
 | EVT-10 | Members can submit post-event feedback with a rating and optional quick tags or comments. | P1 | Feedback is accepted only for completed events and responses can be limited to one per member per event. |
 | EVT-11 | Organizers can review feedback response rates, averages, and trends, and moderate comments. | P2 | Organizer view reconciles with submitted feedback; hidden comments are removed from member view and the action is audited. |
 
-Event types are data-driven. Common types include `activity`, `arts`, `bible_study`, `board_game`, `book_club`, `challenge`, `cooking`, `craft`, `dance`, `discussion`, `fitness`, `fundraiser`, `gaming`, `music`, `outdoors`, `photography`, `social`, `sports`, `teaching`, `tournament`, `trivia`, and `volunteer`; organizers can add custom types.
+Event stat mapping is per event. Organizers set an optional primary stat and optional secondary stat; no stats means a General event with even all-round growth, a primary-only event gives that stat 100%, and a primary plus secondary uses a fixed 60/40 split. Organizers can add any number of events with different stat pairs.
 
 Participant statuses: `registered`, `checked_in`, `completed`, `no_show`, `cancelled`.
 
@@ -420,7 +420,7 @@ Match scoring supports configurable win/loss, points, sets or games, timed match
 
 | ID | Requirement | Priority | Acceptance criteria |
 | --- | --- | --- | --- |
-| SCR-01 | Organizers can create scoring rules scoped to a season, event type, or specific event. | P0 | Rule saves with scope and appears in the active rule list. |
+| SCR-01 | Organizers can create scoring rules scoped to a season or specific event. | P0 | Rule saves with scope and appears in the active rule list. |
 | SCR-02 | Rules support participation, placement, role bonus, MVP, achievement, and penalty categories. | P0 | Each category computes expected points for a sample participant. |
 | SCR-03 | Placement rules support configurable point tiers for 1st, 2nd, 3rd, and lower placements. | P0 | A 1st-place participant receives the configured 1st-place points in addition to tournament participation points. |
 | SCR-04 | Role rules can award points for volunteer, judge, organizer, or competitor roles. | P0 | A volunteer with a completed status receives the role bonus once per event, in addition to participation points. |
@@ -436,7 +436,7 @@ Match scoring supports configurable win/loss, points, sets or games, timed match
 
 Default participation points (seeded and editable):
 
-All event types award **10 base participation points**. Event type affects stat mapping, not the base award.
+All events award **10 base participation points**. Per-event stats affect stat mapping, not the base award.
 
 Default bonus and penalty values (seeded and editable):
 
@@ -459,7 +459,7 @@ Participation is the primary award. Role, game-win, MVP, placement, and achievem
 
 Role and placement bonuses are additive to participation. Progression stats derive from the same awards as defined in Section 7.15.
 
-Rule precedence: event-specific rules override event-type rules, which override season-wide defaults. Higher `priority` wins when two rules of the same scope apply. A member receives a given rule's points once per event unless the rule explicitly allows repetition.
+Rule precedence: event-specific rules override season-wide defaults. Higher `priority` wins when two rules of the same scope apply. A member receives a given rule's points once per event unless the rule explicitly allows repetition.
 
 ### 7.7 Leaderboards
 
@@ -573,7 +573,7 @@ Adventure Mode is an optional display layer over the same award ledger. It never
 | ADV-01 | Points remain the only competitive currency and are season-scoped. | P1 | Leaderboard totals derive only from points; progression stats never affect rank, tiebreakers, seeding, or eligibility. |
 | ADV-02 | Each member has at most one active character per season. | P1 | A second active character for the same member and season is rejected. |
 | ADV-03 | Characters earn stats from the same award ledger as points. | P1 | Every stat delta traces to an award, rule, and event; no separate EXP ledger exists. |
-| ADV-04 | Stat mapping is configurable by event type and overridable per event. | P1 | An event without an override uses its type's primary and secondary stats; organizer overrides persist. |
+| ADV-04 | Stat mapping is configurable per event. | P1 | An event stores an optional primary and secondary stat; unset stats mean General all-round, a primary-only event gives 100% to that stat, and a primary plus secondary uses a fixed 60/40 split. A secondary without a primary is rejected. |
 | ADV-05 | Stat conversion uses a published rate and weights. | P1 | Preview matches stored deltas for the same inputs; the rate used is stored on the award. |
 | ADV-06 | Level is derived from positive season points and is not a separate currency. | P1 | Level is recomputable from the ledger and never gates event access or Standard Mode recognition. |
 | ADV-07 | Evolution stages require configured level and stat thresholds. | P1 | A character enters a stage only when both conditions are met; the stage is frozen at retirement. |
@@ -582,41 +582,21 @@ Adventure Mode is an optional display layer over the same award ledger. It never
 | ADV-10 | Season close retires the active character with an immutable snapshot. | P1 | Retiring twice does not duplicate snapshots; the new season starts a new character at Level 1. |
 | ADV-11 | Retired characters display a season label and earned retired title. | P1 | Every participant receives at least an `S1 Adventurer`-style title; higher titles follow published rules. |
 | ADV-12 | Persistent account badges and titles survive character retirement. | P1 | Retiring a character does not delete account-level unlocks. |
-| ADV-13 | Stat gain applies diminishing returns and a per-event-type season cap. | P1 | Repeated event types stop granting stats after the configured cap; points continue to accrue. |
+| ADV-13 | Stat gain applies diminishing returns and a per-event season cap. | P1 | Repeated events stop granting stats after the configured cap; points continue to accrue. |
 | ADV-14 | Penalties and revocations do not reduce stats or level below earned values. | P1 | A no-show reduces season points only; revocation reverses the original delta and clamps at zero. |
 | ADV-15 | Guest claims and season reopenings preserve or version retired snapshots. | P2 | Merged awards recompute stats from the ledger; a reopened season creates a new snapshot version or an audited correction. |
 | ADV-16 | Avatars are generated deterministically from a stored seed and a designer-controlled part set. | P1 | The same character always renders the same look; regenerating from the seed is stable and cached. |
 | ADV-17 | The avatar system accepts final art through a stable asset contract without client code changes. | P1 | Stage and stat assets resolve by naming convention; placeholder assets can be swapped for final art without a schema or route change. |
 
-Default stat mapping (seeded and editable):
+Default stat mapping (per event, editable):
 
-| Event type | Primary stat | Secondary stat |
-| --- | --- | --- |
-| `social` | Charisma (CHA) | Intelligence (INT) |
-| `activity` | Dexterity (DEX) | Strength (STR) |
-| `board_game` | Charisma (CHA) | Intelligence (INT) |
-| `bible_study` | Intelligence (INT) | Charisma (CHA) |
-| `volunteer` | Charisma (CHA) | Intelligence (INT) |
-| `sports` | Strength (STR) | Dexterity (DEX) |
-| `tournament` | Strength (STR) | Dexterity (DEX) |
-| `challenge` | Intelligence (INT) | Dexterity (DEX) |
-| `outdoors` | Dexterity (DEX) | Strength (STR) |
-| `fitness` | Strength (STR) | Dexterity (DEX) |
-| `dance` | Dexterity (DEX) | Charisma (CHA) |
-| `arts` | Charisma (CHA) | Dexterity (DEX) |
-| `music` | Charisma (CHA) | Dexterity (DEX) |
-| `craft` | Dexterity (DEX) | Intelligence (INT) |
-| `cooking` | Dexterity (DEX) | Intelligence (INT) |
-| `photography` | Dexterity (DEX) | Intelligence (INT) |
-| `book_club` | Intelligence (INT) | Charisma (CHA) |
-| `discussion` | Intelligence (INT) | Charisma (CHA) |
-| `trivia` | Intelligence (INT) | Charisma (CHA) |
-| `gaming` | Intelligence (INT) | Dexterity (DEX) |
-| `fundraiser` | Charisma (CHA) | Intelligence (INT) |
-| `teaching` | Intelligence (INT) | Charisma (CHA) |
-| General (no type) | All-round | All-round |
+| Event settings | Growth |
+| --- | --- |
+| No primary, no secondary | General: even all-round split |
+| Primary only | 100% to the primary stat |
+| Primary + secondary | Fixed 60/40 split, primary 60% and secondary 40% |
 
-The list is illustrative, not exhaustive. New event types are data rows in `event_types`; they do not add a fifth stat. Custom event templates choose an ordered (`primary_stat`, `secondary_stat`) pair from the four stats, default `secondary_share` to 40 (60/40), and preview the split at 10 points.
+The stat set is fixed at STR, DEX, INT, and CHA. An event may not set a secondary without a primary, and the secondary must differ from the primary. Organizers preview the split at 10 points when creating or editing an event.
 
 Role bonuses use role weights rather than the event profile: volunteer uses CHA/INT; judge and organizer use INT/CHA; game win, placement, and MVP use the event profile.
 
@@ -628,7 +608,7 @@ Default progression parameters (seeded and editable):
 | Conversion rate | 0.25 stat points per point |
 | Primary stat share | 60% |
 | Secondary stat share | 40% |
-| Stat cap | 52 total stat points per event type per season |
+| Stat cap | 52 total stat points per event per season |
 | Diminishing returns | 100% for the first 12 events, 75% for the next 5, 50% thereafter |
 | Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 50, Level 10 at 120 |
 | Stage gates | Novice at Level 1; Apprentice at Level 3; Adept at Level 5 and 16 total stats; Veteran at Level 7 and 24 total stats; Champion at Level 9 and 31 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
@@ -864,8 +844,8 @@ Data rules:
 | `profile_completed` | Required profile fields saved | `has_avatar`, `has_bio` |
 | `season_viewed` | Season hub or archive opened | `season_id`, `season_status` |
 | `leaderboard_viewed` | Leaderboard rendered | `season_id`, `surface`, `page` |
-| `event_viewed` | Event detail opened | `event_id`, `event_type`, `season_id` |
-| `event_registered` | Registration succeeds | `event_id`, `event_type`, `season_id` |
+| `event_viewed` | Event detail opened | `event_id`, `primary_stat`, `secondary_stat`, `season_id` |
+| `event_registered` | Registration succeeds | `event_id`, `primary_stat`, `secondary_stat`, `season_id` |
 | `event_checked_in` | Organizer marks check-in | `event_id`, `participant_role` |
 | `result_published` | Organizer publishes results | `event_id`, `award_count`, `season_id` |
 | `award_revoked` | Staff revokes an award | `award_id`, `rule_id`, `season_id` |
@@ -896,7 +876,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 
 ## 13. Release Plan
 
-The current codebase implements the focused pilot described in the [root README](../README.md): one community, a 12-week season, magic-link, Google, and name-only guest auth, event types and stat mappings, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, the six evolution stages, Standard Mode default with Adventure Mode opt-in, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
+The current codebase implements the focused pilot described in the [root README](../README.md): one community, a 12-week season, magic-link, Google, and name-only guest auth, per-event primary/secondary stat mapping, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, the six evolution stages, Standard Mode default with Adventure Mode opt-in, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
 
 ### 13.1 Release 1 — MVP
 
@@ -908,7 +888,7 @@ The current codebase implements the focused pilot described in the [root README]
 - Profiles with season totals and edit controls.
 - Seasonal lifecycle: create, activate, close.
 - Event creation, publishing, registration, check-in, and completion.
-- Tournament as an event type with manual placements and placement scoring.
+- Tournament events with manual placements and placement scoring.
 - Basic scoring rules: participation, placement tiers, role bonuses, penalties.
 - Result entry with preview, idempotent awards, revocation, and audit.
 - Current-season leaderboard with personal rank and realtime updates.
@@ -992,7 +972,7 @@ The current codebase implements the focused pilot described in the [root README]
 - The community is a single tenant for the pilot; multi-community hosting is out of scope for Release 1.
 - The community join page and public events use stable, read-only pages. Participation, private profile data, and awards require authentication; anonymous visitors cannot edit or earn.
 - Points are the primary competitive metric; no matchmaking rating is needed. EXP is the Adventure Mode display label for points, not a separate currency or ledger.
-- A season contains multiple events, and tournaments are a specialized event type.
+- A season contains multiple events, and tournaments are a specialized event format.
 - Organizers are trusted staff, and their actions are auditable and reversible.
 - The initial interface is English-only.
 - Expected initial scale is thousands of members.
@@ -1042,7 +1022,7 @@ The current codebase implements the focused pilot described in the [root README]
 | Season boundary confusion | Medium | UTC storage, season timezone display, idempotent close job, boundary tests. |
 | Privilege escalation | High | Column-level grants, trigger guards, server-side role checks, negative tests. |
 | Data loss | High | Soft deletes, backups, tested restore, no hard deletes of published data. |
-| Stat farming | Medium | Verified attendance only, diminishing returns, and per-event-type season caps. |
+| Stat farming | Medium | Verified attendance only, diminishing returns, and per-event season caps. |
 | Mode confusion | Medium | Visible mode indicator, progress-tracking hint in Standard Mode, and parity tests. |
 | Retirement confusion | Medium | Immutable snapshot, clear `S1`-style label, retired title, and season recap. |
 | Level becoming a power metric | Medium | Keep level cosmetic; no matchmaking, bonuses, or eligibility based on level. |
@@ -1085,7 +1065,7 @@ These decisions are reflected in the requirements and should not be reopened wit
 | **Retired titles** | Retired titles are cosmetic and attached to the retired character card. Equipping a cosmetic account title on the active character is optional. | Sections 7.15, 7.18 |
 | **Career stats visibility** | Derived career stats are private by default, with members-only visibility as an option. | Section 7.15 |
 | **Level and stat tuning** | Pilot defaults are in the design document; the season owner tunes the level curve, conversion rate, and stat cap between seasons. | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
-| **Community tone** | The pilot is a general community with configurable event types and stat mappings. | [Root README](../README.md) |
+| **Community tone** | The pilot is a general community with per-event primary/secondary stat mapping. | [Root README](../README.md) |
 | **Badge and title ownership** | Product and community operations own names and criteria; the designer owns badge and title art. | Sections 7.9, 7.18 |
 
 ### 16.2 Remaining questions

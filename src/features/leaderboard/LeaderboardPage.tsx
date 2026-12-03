@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CalendarDays, Sparkles, Users } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
@@ -18,6 +19,7 @@ import type { LeaderboardEntry } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
 function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }) {
+  const { t } = useTranslation();
   const order = place === 1 ? "sm:order-2 sm:-translate-y-3" : place === 2 ? "sm:order-1" : "sm:order-3";
 
   return (
@@ -29,7 +31,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
         order,
       )}
     >
-      <div className="absolute right-3 top-3 text-xs font-semibold text-muted-foreground">#{place}</div>
+      <div className="absolute right-3 top-3 text-xs font-semibold text-muted-foreground">{formatOrdinal(place)}</div>
       <div className={cn("relative h-24 w-20", place === 1 && "h-28 w-24")}>
         <Avatar
           seed={entry.character.avatar_seed}
@@ -39,15 +41,16 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
       </div>
       <p className="mt-1 w-full truncate font-display text-sm font-semibold">{entry.profile.display_name}</p>
       <p className="text-[11px] text-muted-foreground">
-        {`Lv ${entry.character.level} · ${stageLabel(entry.character.stage)}`}
+        {t("common.lv")} {entry.character.level} · {stageLabel(entry.character.stage)}
       </p>
       <p className="mt-2 font-mono text-lg font-semibold text-amber-200">{entry.character.positive_points}</p>
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">points</p>
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("common.points")}</p>
     </Link>
   );
 }
 
 export function LeaderboardPage() {
+  const { t } = useTranslation();
   const { session } = useAuth();
   const adventure = useAdventureMode();
   const showCommunityIdentity = config.showCommunityIdentity;
@@ -66,24 +69,28 @@ export function LeaderboardPage() {
         eyebrow={
           adventure
             ? season
-              ? `${season.label} · ${completed ? "Season retired" : "Active season"}`
-              : "Season"
+              ? `${season.label} · ${completed ? t("leaderboard.seasonRetired") : t("leaderboard.activeSeason")}`
+              : t("leaderboard.season")
             : undefined
         }
-        title={adventure ? "Season leaderboard" : "Leaderboard"}
+        title={adventure ? t("leaderboard.seasonTitle") : t("leaderboard.title")}
         description={
           adventure
             ? season
-              ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}`
-              : "The first season starts automatically within five minutes."
-            : "Members ranked by points."
+              ? t("leaderboard.seasonDescription", {
+                  name: season.name,
+                  start: formatDate(season.starts_at),
+                  end: formatDate(season.ends_at),
+                })
+              : t("leaderboard.firstSeasonSoon")
+            : t("leaderboard.membersByPoints")
         }
         actions={
           <>
             {showCommunityIdentity && settings && <JoinQrButton slug={settings.slug} name={settings.name} />}
             <Button asChild variant="outline">
               <Link to="/events">
-                <CalendarDays className="h-4 w-4" /> Events
+                <CalendarDays className="h-4 w-4" /> {t("nav.events")}
               </Link>
             </Button>
           </>
@@ -93,10 +100,7 @@ export function LeaderboardPage() {
       {adventure && completed && (
         <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-4 py-3 text-sm text-amber-100">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <p>
-            This season is retired. Standings are frozen and each member has a season card. A new
-            season starts a fresh Level 1 character.
-          </p>
+          <p>{t("leaderboard.retiredNotice")}</p>
         </div>
       )}
 
@@ -116,9 +120,9 @@ export function LeaderboardPage() {
             <div className="flex items-center justify-between border-b border-white/5 px-4 py-3 sm:px-5">
               <div className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm font-semibold">All adventurers</p>
+                <p className="text-sm font-semibold">{t("leaderboard.allAdventurers")}</p>
               </div>
-              <Badge variant="muted">{entries.length} ranked</Badge>
+              <Badge variant="muted">{t("leaderboard.ranked", { count: entries.length })}</Badge>
             </div>
             <CardContent className="p-0">
               <ol className="divide-y divide-white/5">
@@ -151,10 +155,10 @@ export function LeaderboardPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <p className="truncate text-sm font-semibold">{entry.profile.display_name}</p>
-                            {isMe && <Badge variant="default" className="px-1.5 py-0 text-[10px]">You</Badge>}
+                            {isMe && <Badge variant="default" className="px-1.5 py-0 text-[10px]">{t("common.you")}</Badge>}
                           </div>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                            <span>Lv {entry.character.level}</span>
+                            <span>{t("common.lv")} {entry.character.level}</span>
                             <span>·</span>
                             <span>{stageLabel(entry.character.stage)}</span>
                             <span className="hidden sm:inline">
@@ -166,7 +170,7 @@ export function LeaderboardPage() {
                           <p className="font-mono text-lg font-semibold text-amber-200">
                             {entry.character.positive_points}
                           </p>
-                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">pts</p>
+                          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("common.pts")}</p>
                         </div>
                       </Link>
                     </li>
@@ -183,9 +187,9 @@ export function LeaderboardPage() {
           <div className="flex items-center justify-between border-b border-white/5 px-4 py-3 sm:px-5">
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-semibold">Members</p>
+              <p className="text-sm font-semibold">{t("leaderboard.members")}</p>
             </div>
-            <Badge variant="muted">{entries.length} ranked</Badge>
+            <Badge variant="muted">{t("leaderboard.ranked", { count: entries.length })}</Badge>
           </div>
           <CardContent className="p-0">
             <ol className="divide-y divide-white/5">
@@ -214,17 +218,23 @@ export function LeaderboardPage() {
 
       {!isLoading && (!season || (entries && entries.length === 0)) && (
         <EmptyState
-          title={adventure ? (season ? "No characters yet" : "Season starting") : "No members ranked yet"}
+          title={
+            adventure
+              ? season
+                ? t("leaderboard.noCharacters")
+                : t("leaderboard.seasonStarting")
+              : t("leaderboard.noMembersRanked")
+          }
           description={
             adventure
               ? season
-                ? "The first join or award will create a Level 1 character. Share the join QR to bring people in."
-                : "The first season starts automatically. Standings appear as soon as members join events."
-              : "Join an event and your points appear here."
+                ? t("leaderboard.noCharactersSeasonBody")
+                : t("leaderboard.noCharactersStartingBody")
+              : t("leaderboard.noMembersBody")
           }
           action={
             <Button asChild variant="gold">
-              <Link to="/events">See events</Link>
+              <Link to="/events">{t("leaderboard.seeEvents")}</Link>
             </Button>
           }
         />

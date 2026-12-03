@@ -13,7 +13,6 @@ declare
   v_s2 uuid;
   v_old_completed uuid;
   v_event uuid;
-  v_social uuid;
   v_char public.characters;
   v_snapshot jsonb;
   v_result jsonb;
@@ -114,10 +113,13 @@ begin
   end if;
 
   -- An expired active season closes, retires characters, and rolls to S2.
-  select id into v_social from public.event_types where code = 'social';
-
-  insert into public.events (season_id, event_type_id, title, starts_at, ends_at)
-  values (v_s1, v_social, 'Rollover event', now() + interval '1 day', now() + interval '1 day 2 hours')
+  insert into public.events (
+    season_id, primary_stat, secondary_stat, title, starts_at, ends_at
+  )
+  values (
+    v_s1, 'cha', 'int', 'Rollover event',
+    now() + interval '1 day', now() + interval '1 day 2 hours'
+  )
   returning id into v_event;
 
   insert into auth.users (

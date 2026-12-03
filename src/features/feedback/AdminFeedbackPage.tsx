@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { MessageSquare, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
@@ -7,17 +8,18 @@ import { useAdminAppFeedback } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
 export function AdminFeedbackPage() {
+  const { t } = useTranslation();
   const { data, error, isLoading, mutate } = useAdminAppFeedback();
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Admin only"
-        title="App feedback"
-        description="General feedback submitted by members. This inbox is read-only."
+        eyebrow={t("feedback.adminEyebrow")}
+        title={t("feedback.adminTitle")}
+        description={t("feedback.adminDescription")}
         actions={
           <Button variant="outline" onClick={() => void mutate()} disabled={isLoading}>
-            <RefreshCw className="h-4 w-4" /> Refresh
+            <RefreshCw className="h-4 w-4" /> {t("feedback.refresh")}
           </Button>
         }
       />
@@ -27,8 +29,8 @@ export function AdminFeedbackPage() {
 
       {data && data.length === 0 && (
         <EmptyState
-          title="No feedback yet"
-          description="Member submissions will appear here, newest first."
+          title={t("feedback.emptyTitle")}
+          description={t("feedback.emptyBody")}
           icon={<MessageSquare className="h-6 w-6" />}
         />
       )}
@@ -43,7 +45,7 @@ export function AdminFeedbackPage() {
                   <p className="text-xs text-muted-foreground">{formatDateTime(entry.created_at)}</p>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {entry.submitter_email ?? "Guest / no email"}
+                  {entry.submitter_email ?? t("feedback.guestNoEmail")}
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm">{entry.message}</p>
                 {entry.page_path && (

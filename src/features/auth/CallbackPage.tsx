@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import {
   clearPostAuthRedirect,
   hasPostAuthRedirect,
@@ -15,6 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { homePath } from "@/lib/modeHome";
 
 export function CallbackPage() {
+  const { t } = useTranslation();
   const { session, profile, loading, error } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -49,30 +52,44 @@ export function CallbackPage() {
     if (hasError) clearPostAuthRedirect();
   }, [hasError]);
 
-  if (loading) return <FullPageSpinner label="Completing sign in" />;
+  if (loading) {
+    return (
+      <div className="relative">
+        <div className="absolute right-4 top-4 z-10">
+          <LanguageSwitcher />
+        </div>
+        <FullPageSpinner label={t("auth.completingSignIn")} />
+      </div>
+    );
+  }
 
   if (hasError) {
     return (
-      <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
+      <div className="relative mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
+        <div className="absolute right-0 top-4 z-10">
+          <LanguageSwitcher />
+        </div>
         <Card className="w-full">
           <CardContent className="space-y-4 pt-6">
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Sign-in problem</AlertTitle>
+              <AlertTitle>{t("auth.signInProblem")}</AlertTitle>
               <AlertDescription>
                 {errorDescription ??
                   (linkIncomplete
-                    ? "Google was not linked. Your guest session and character are unchanged. Try again and choose a Google account that is not already linked to another member."
-                    : "The link may have expired, already been used, or the provider cancelled the sign-in. Try Google or request a fresh email link.")}
+                    ? t("auth.linkIncomplete")
+                    : t("auth.genericCallbackError"))}
               </AlertDescription>
             </Alert>
             {hadPostAuthRedirect ? (
               <Button asChild variant="gold" className="w-full">
-                <Link to="/me">{profile?.adventure_mode ? "Back to my character" : "Back to my profile"}</Link>
+                <Link to="/me">
+                  {profile?.adventure_mode ? t("auth.backToMyCharacter") : t("auth.backToMyProfile")}
+                </Link>
               </Button>
             ) : (
               <Button asChild variant="gold" className="w-full">
-                <Link to="/login">Back to sign in</Link>
+                <Link to="/login">{t("auth.backToSignIn")}</Link>
               </Button>
             )}
           </CardContent>
@@ -84,12 +101,15 @@ export function CallbackPage() {
 
   if (session) {
     return (
-      <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
+      <div className="relative mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
+        <div className="absolute right-0 top-4 z-10">
+          <LanguageSwitcher />
+        </div>
         <Card className="w-full text-center">
           <CardContent className="space-y-3 pt-6">
             <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-300" />
-            <h1 className="font-display text-xl font-semibold">You are in</h1>
-            <p className="text-sm text-muted-foreground">Opening your season...</p>
+            <h1 className="font-display text-xl font-semibold">{t("auth.youAreIn")}</h1>
+            <p className="text-sm text-muted-foreground">{t("auth.openingSeason")}</p>
           </CardContent>
         </Card>
         <AppVersion className="mt-2 block text-center" />
@@ -97,5 +117,5 @@ export function CallbackPage() {
     );
   }
 
-  return <FullPageSpinner label="Completing sign in" />;
+  return <FullPageSpinner label={t("auth.completingSignIn")} />;
 }

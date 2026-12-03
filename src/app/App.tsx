@@ -6,7 +6,7 @@ import { HomeRedirect } from "@/app/HomeRedirect";
 import { SetupPage } from "@/features/auth/SetupPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { CallbackPage } from "@/features/auth/CallbackPage";
-import { RequireAuth, RequireOrganizer, RequireAdventureMode, RequireAdmin } from "@/features/auth/guards";
+import { RequireAuth, RequireOrganizer, RequireAdmin } from "@/features/auth/guards";
 import { JoinPage } from "@/features/join/JoinPage";
 import { LeaderboardPage } from "@/features/leaderboard/LeaderboardPage";
 import { EventsPage } from "@/features/events/EventsPage";
@@ -20,7 +20,6 @@ import { OrganizerLayout } from "@/features/organizer/OrganizerLayout";
 import { OrganizerOverviewPage } from "@/features/organizer/OrganizerOverviewPage";
 import { SeasonPage } from "@/features/organizer/SeasonPage";
 import { OrganizerEventsPage } from "@/features/organizer/OrganizerEventsPage";
-import { MappingsPage } from "@/features/organizer/MappingsPage";
 import { ParticipantsPage } from "@/features/organizer/ParticipantsPage";
 export function App() {
   if (!isSupabaseConfigured) {
@@ -100,14 +99,6 @@ export function App() {
           <Route index element={<OrganizerOverviewPage />} />
           <Route path="season" element={<SeasonPage />} />
           <Route path="events" element={<OrganizerEventsPage />} />
-          <Route
-            path="mappings"
-            element={
-              <RequireAdventureMode>
-                <MappingsPage />
-              </RequireAdventureMode>
-            }
-          />
           <Route path="participants/:eventId" element={<ParticipantsPage />} />
           <Route
             path="feedback"

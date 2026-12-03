@@ -22,7 +22,6 @@ select
   (select count(*) from public.profiles) as profiles,
   (select count(*) from public.community_settings) as community_settings,
   (select count(*) from public.app_feedback) as feedback,
-  (select count(*) from public.event_types) as event_types,
   (select count(*) from public.titles
     where kind in ('common', 'auto')) as catalog_titles,
   (select count(*) from public.level_thresholds) as level_thresholds,
@@ -63,9 +62,6 @@ begin
   end if;
   if (select count(*) from public.app_feedback) <> v_before.feedback then
     raise exception 'app_feedback count changed during purge';
-  end if;
-  if (select count(*) from public.event_types) <> v_before.event_types then
-    raise exception 'event_types count changed during purge';
   end if;
   if (select count(*) from public.titles
         where kind in ('common', 'auto')) <> v_before.catalog_titles then

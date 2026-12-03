@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   CalendarDays,
   ChevronDown,
@@ -15,6 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AppVersion } from "@/components/AppVersion";
 import { CharacterBootstrap } from "@/features/profile/CharacterBootstrap";
 import { Button } from "@/components/ui/button";
@@ -38,6 +40,7 @@ function navClass(active: boolean) {
 }
 
 export function AppLayout() {
+  const { t } = useTranslation();
   const { session, profile, isOrganizer, signOut } = useAuth();
   const adventure = useAdventureMode();
   const location = useLocation();
@@ -59,7 +62,7 @@ export function AppLayout() {
   }
 
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
-  const profileLabel = adventure ? "Character" : "Profile";
+  const profileLabel = adventure ? t("nav.character") : t("nav.profile");
   const ProfileIcon = adventure ? Sparkles : UserRound;
   const homeLinks = [
     {
@@ -76,21 +79,21 @@ export function AppLayout() {
   const mainLinks = [
     ...homeLinks,
     { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: "Feedback", icon: MessageSquare },
+    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
   ];
   const mobileLinks = [
     {
       to: homePath(adventure),
-      label: adventure ? "Board" : "Events",
+      label: adventure ? t("nav.board") : t("nav.events"),
       icon: adventure ? Trophy : CalendarDays,
     },
     {
       to: homePath(!adventure),
-      label: adventure ? "Events" : "Board",
+      label: adventure ? t("nav.events") : t("nav.board"),
       icon: adventure ? CalendarDays : Trophy,
     },
     { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: "Feedback", icon: MessageSquare },
+    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
   ];
   const showFeedbackPrompt =
     Boolean(session) &&
@@ -114,14 +117,15 @@ export function AppLayout() {
             {isOrganizer && (
               <NavLink to="/organizer" className={({ isActive }) => navClass(isActive)}>
                 <LayoutDashboard className="h-4 w-4" />
-                Organizer
+                {t("nav.organizer")}
               </NavLink>
             )}
           </nav>
           <div className="flex items-center gap-2">
+            <LanguageSwitcher />
             {!session ? (
               <Button asChild variant="outline" size="sm">
-                <Link to="/login">Sign in</Link>
+                <Link to="/login">{t("nav.signIn")}</Link>
               </Button>
             ) : (
               <DropdownMenu>
@@ -133,7 +137,7 @@ export function AppLayout() {
                       </span>
                     </span>
                     <span className="hidden max-w-[120px] truncate text-sm font-medium sm:block">
-                      {profile?.display_name ?? "Member"}
+                      {profile?.display_name ?? t("layout.member")}
                     </span>
                     <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                   </button>
@@ -141,12 +145,13 @@ export function AppLayout() {
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="normal-case tracking-normal text-muted-foreground">
                     {session.user.email ??
-                      (session.user.is_anonymous ? "Guest session · this device" : "Member")}
+                      (session.user.is_anonymous ? t("layout.guestSession") : t("layout.member"))}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/me">
-                      <UserRound className="mr-2 h-4 w-4" /> {adventure ? "My character" : "My profile"}
+                      <UserRound className="mr-2 h-4 w-4" />{" "}
+                      {adventure ? t("layout.myCharacter") : t("layout.myProfile")}
                     </Link>
                   </DropdownMenuItem>
                   {homeLinks.map((link) => (
@@ -158,19 +163,19 @@ export function AppLayout() {
                   ))}
                   <DropdownMenuItem asChild>
                     <Link to="/feedback">
-                      <MessageSquare className="mr-2 h-4 w-4" /> Send feedback
+                      <MessageSquare className="mr-2 h-4 w-4" /> {t("layout.sendFeedback")}
                     </Link>
                   </DropdownMenuItem>
                   {isOrganizer && (
                     <DropdownMenuItem asChild>
                       <Link to="/organizer">
-                        <ShieldCheck className="mr-2 h-4 w-4" /> Organizer console
+                        <ShieldCheck className="mr-2 h-4 w-4" /> {t("layout.organizerConsole")}
                       </Link>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => void signOut()} className="text-red-300 focus:text-red-200">
-                    <LogOut className="mr-2 h-4 w-4" /> Sign out
+                    <LogOut className="mr-2 h-4 w-4" /> {t("nav.signOut")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -188,23 +193,23 @@ export function AppLayout() {
                 <MessageSquare className="h-4 w-4" />
               </span>
               <div>
-                <p className="text-sm font-medium">Help shape Community Quest</p>
+                <p className="text-sm font-medium">{t("layout.feedbackPromptTitle")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Found a bug or have an idea? Admins read every note.
+                  {t("layout.feedbackPromptBody")}
                 </p>
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <Button asChild variant="gold" size="sm">
                 <Link to="/feedback">
-                  <Send className="h-3.5 w-3.5" /> Share feedback
+                  <Send className="h-3.5 w-3.5" /> {t("layout.shareFeedback")}
                 </Link>
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={dismissFeedbackPrompt}
-                aria-label="Dismiss feedback prompt"
+                aria-label={t("layout.dismissFeedbackPrompt")}
                 className="h-8 w-8 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4" />
@@ -214,12 +219,10 @@ export function AppLayout() {
         )}
         <footer className="mt-10 border-t border-white/5 pt-4 text-center text-[11px] text-muted-foreground">
           <p>
-            {adventure
-              ? "Community Quest · seasonal points and characters · Adventure Mode is presentation only"
-              : "Community Quest · community points, events, and standings"}
+            {adventure ? t("layout.footerAdventure") : t("layout.footerStandard")}
           </p>
           <Link to="/feedback" className="mt-1 inline-block transition-colors hover:text-foreground">
-            Send feedback
+            {t("layout.sendFeedback")}
           </Link>
           <AppVersion className="mt-1 block" />
         </footer>

@@ -1,8 +1,12 @@
 import * as React from "react";
+import { format } from "date-fns";
+import type { Locale } from "date-fns";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker, getDefaultClassNames } from "react-day-picker";
 import type { DayButton, WeekNumberProps } from "react-day-picker";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { dateFnsLocale } from "@/lib/format";
 
 function Calendar({
   className,
@@ -11,17 +15,21 @@ function Calendar({
   captionLayout = "label",
   formatters,
   components,
+  locale,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
+  useTranslation();
   const defaultClassNames = getDefaultClassNames();
+  const resolvedLocale = (locale ?? dateFnsLocale()) as Locale;
 
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn("group/calendar p-3 [--cell-size:2.25rem]", className)}
       captionLayout={captionLayout}
+      locale={resolvedLocale as React.ComponentProps<typeof DayPicker>["locale"]}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
+        formatMonthDropdown: (date) => format(date, "MMM", { locale: resolvedLocale }),
         ...formatters,
       }}
       classNames={{

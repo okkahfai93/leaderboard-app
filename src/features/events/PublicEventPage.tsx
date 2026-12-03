@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CalendarDays, Check, CheckCircle2, MapPin, Plus, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AppVersion } from "@/components/AppVersion";
 import { StatChip } from "@/components/StatChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
@@ -13,12 +15,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from "@/lib/api";
 import { formatRange } from "@/lib/format";
-import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { homeCtaLabel, homeLabel, homePath } from "@/lib/modeHome";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
 export function PublicEventPage() {
+  const { t } = useTranslation();
   const { eventId, mode: rawMode } = useParams();
   const { session, profile, loading: authLoading } = useAuth();
   const { data: settings } = useSettings();
@@ -41,12 +44,12 @@ export function PublicEventPage() {
     try {
       const result = await joinEvent(eventId);
       if (result.revoked) {
-        toast.error("An organizer removed your points for this event");
+        toast.error(t("events.pointsRemovedByOrganizer"));
       } else if (result.already_joined) {
-        if (showToast) toast.info("You already joined this event");
+        if (showToast) toast.info(t("events.alreadyJoined"));
       } else {
         celebrateAchievement({
-          eventTitle: data?.title ?? "this event",
+          eventTitle: data?.title ?? t("events.thisEvent"),
           points: result.points,
           levelUp: result.level_up,
           level: result.character.level,
@@ -54,7 +57,7 @@ export function PublicEventPage() {
       }
       await Promise.all([refresh(), invalidateAll()]);
     } catch (cause) {
-      toast.error("Could not join the event", {
+      toast.error(t("events.joinFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -67,10 +70,12 @@ export function PublicEventPage() {
     setBusy(status);
     try {
       await rsvpEvent(eventId, status);
-      toast.success(status === "going" ? "RSVP saved: going" : "RSVP saved: can't go");
+      toast.success(
+        status === "going" ? t("events.rsvpSavedGoing") : t("events.rsvpSavedCantGo"),
+      );
       await refresh();
     } catch (cause) {
-      toast.error("Could not save RSVP", {
+      toast.error(t("events.rsvpSaveFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
       });
     } finally {
@@ -114,20 +119,29 @@ export function PublicEventPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
 
-  if (authLoading || isLoading) return <FullPageSpinner label="Loading event" />;
+  if (authLoading || isLoading) {
+    return (
+      <div className="relative">
+        <div className="absolute right-4 top-4 z-10">
+          <LanguageSwitcher />
+        </div>
+        <FullPageSpinner label={t("events.loadingEvent")} />
+      </div>
+    );
+  }
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
   if (!data) {
     return (
-      <div className="mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
-        <EmptyState title="Event not found" description="This event may have been removed." />
+      <div className="relative mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
+        <div className="absolute right-0 top-4 z-10">
+          <LanguageSwitcher />
+        </div>
+        <EmptyState title={t("events.notFound")} description={t("events.removed")} />
       </div>
     );
   }
 
-  const type = data.event_type;
-  const statProfile = type
-    ? { primary: type.primary_stat, secondary: type.secondary_stat, secondary_share: type.secondary_share }
-    : GENERAL_STAT_PROFILE;
+  const statProfile = eventStatProfile(data);
   const statPreview = computeStatDelta(10, statProfile);
   const joinRedirect = `/e/${eventId}/join?join=1`;
   const rsvpRedirect = `/e/${eventId}/rsvp?rsvp=going`;
@@ -136,25 +150,37 @@ export function PublicEventPage() {
     <div className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-10">
       <div className="flex items-center justify-between">
         <Logo />
-        <Link to={homePath(adventure)} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-          {homeLabel(adventure)}
-        </Link>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <Link to={homePath(adventure)} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+            {homeLabel(adventure)}
+          </Link>
+        </div>
       </div>
 
       <div className="space-y-2">
         <p className="eyebrow">{data.community.name}</p>
         <h1 className="font-display text-3xl font-semibold tracking-wide">{data.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{type?.name ?? "General"}</Badge>
-          {rawMode === "rsvp" && <Badge variant="outline">RSVP</Badge>}
-          {rawMode === "join" && <Badge variant="outline">Join</Badge>}
-          <Badge variant={closed ? "muted" : "success"}>{closed ? "Closed" : "Open"}</Badge>
+          {!data.primary_stat && <Badge variant="outline">{t("events.general")}</Badge>}
+          {rawMode === "rsvp" && <Badge variant="outline">{t("events.rsvpBadge")}</Badge>}
+          {rawMode === "join" && <Badge variant="outline">{t("events.joinBadge")}</Badge>}
+          <Badge variant={closed ? "muted" : "success"}>
+            {closed ? t("events.closed") : t("events.open")}
+          </Badge>
           <Badge variant="muted">
-            <Users className="mr-1 h-3 w-3" /> {data.joined_count} joined · {data.going_count} going
+            <Users className="mr-1 h-3 w-3" />{" "}
+            {t("events.joinedGoingCount", {
+              joined: data.joined_count,
+              going: data.going_count,
+            })}
           </Badge>
           {data.viewer?.rsvp_status && (
             <Badge variant="muted">
-              RSVP: {data.viewer.rsvp_status === "going" ? "Going" : "Can't go"}
+              {t("events.rsvpStatus", {
+                status:
+                  data.viewer.rsvp_status === "going" ? t("events.going") : t("events.cantGo"),
+              })}
             </Badge>
           )}
         </div>
@@ -176,21 +202,21 @@ export function PublicEventPage() {
             {data.description && <p className="text-sm leading-relaxed text-muted-foreground">{data.description}</p>}
             <div className="rounded-xl border border-amber-300/20 bg-amber-400/[0.05] p-4">
               <p className="font-display text-lg font-semibold text-amber-100">
-                {isRsvpMode ? "RSVP · headcount only" : "Join event · +10 points"}
+                {isRsvpMode ? t("events.rsvpHeadcount") : t("events.joinEventPoints")}
               </p>
               <p className="mt-1 text-sm text-amber-100/80">
                 {isRsvpMode
-                  ? "RSVP tells the organizer who is coming. It never changes points; the join link unlocks when the event starts."
-                  : "Base participation is 10 points. Organizers may add up to two optional titles worth 1–3 points each."}
+                  ? t("events.rsvpHeadcountBody")
+                  : t("events.joinDetailBody")}
               </p>
             </div>
 
             {adventure && (
               <div>
-                <p className="eyebrow mb-2">Stat growth preview</p>
+                <p className="eyebrow mb-2">{t("events.statGrowthPreview")}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {(type
-                    ? ([type.primary_stat, type.secondary_stat].filter(Boolean) as string[])
+                  {(data.primary_stat
+                    ? ([data.primary_stat, data.secondary_stat].filter(Boolean) as string[])
                     : STAT_KEYS
                   ).map((stat) => (
                     <div key={stat} className="surface-muted flex items-center justify-between p-3">
@@ -202,18 +228,18 @@ export function PublicEventPage() {
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {type
-                    ? type.secondary_stat
-                      ? `Primary ${100 - type.secondary_share}% · secondary ${type.secondary_share}%.`
-                      : "Primary 100%."
-                    : "General events split growth evenly across all four stats."}
+                  {data.primary_stat
+                    ? data.secondary_stat
+                      ? t("events.primarySecondary")
+                      : t("events.primaryOnly")
+                    : t("events.generalSplit")}
                 </p>
               </div>
             )}
 
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-amber-300/80" />
-              RSVP is only a headcount. Joining is what awards points.
+              {t("events.rsvpOnlyNote")}
             </p>
           </CardContent>
         </Card>
@@ -223,12 +249,12 @@ export function PublicEventPage() {
             {joined ? (
               <div className="space-y-3 text-center">
                 <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-300" />
-                <h2 className="font-display text-xl font-semibold">You joined</h2>
+                <h2 className="font-display text-xl font-semibold">{t("events.youJoined")}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Your base 10 points are recorded. Organizer titles may appear later.
+                  {t("events.yourBasePoints")}
                 </p>
                 <Button asChild variant="gold" className="w-full">
-                  <Link to={`/events/${data.id}`}>Open the event</Link>
+                  <Link to={`/events/${data.id}`}>{t("events.openEvent")}</Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full">
                   <Link to={homePath(adventure)}>{homeCtaLabel(adventure)}</Link>
@@ -237,31 +263,33 @@ export function PublicEventPage() {
             ) : revoked ? (
               <div className="space-y-3 text-center">
                 <X className="mx-auto h-9 w-9 text-red-300" />
-                <h2 className="font-display text-lg font-semibold">Points removed</h2>
+                <h2 className="font-display text-lg font-semibold">{t("events.pointsRemoved")}</h2>
                 <p className="text-sm text-muted-foreground">
-                  An organizer removed your points for this event.
+                  {t("events.revokedBody")}
                   {data.viewer?.attendance_award?.revoked_reason
-                    ? ` Reason: ${data.viewer.attendance_award.revoked_reason}`
+                    ? ` ${t("events.reason", {
+                        reason: data.viewer.attendance_award.revoked_reason,
+                      })}`
                     : ""}
                 </p>
                 <Button disabled className="w-full">
-                  {isRsvpMode ? "RSVP unavailable" : "Joining disabled"}
+                  {isRsvpMode ? t("events.rsvpUnavailable") : t("events.joiningDisabled")}
                 </Button>
               </div>
             ) : closed ? (
               <div className="space-y-3 text-center">
                 <h2 className="font-display text-lg font-semibold">
-                  {isRsvpMode ? "RSVP is closed" : "This event is closed"}
+                  {isRsvpMode ? t("events.rsvpClosed") : t("events.eventIsClosed")}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {isRsvpMode ? "RSVP is no longer available." : "Joining is no longer available."}
+                  {isRsvpMode ? t("events.rsvpNoLonger") : t("events.joinNoLonger")}
                 </p>
               </div>
             ) : isRsvpMode ? (
               session ? (
                 <div className="space-y-3">
-                  <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
-                  <p className="text-sm text-muted-foreground">Headcount only. No points.</p>
+                  <h2 className="font-display text-lg font-semibold">{t("events.rsvpDetailTitle")}</h2>
+                  <p className="text-sm text-muted-foreground">{t("events.headcountNoPoints")}</p>
                   <div className="grid gap-2">
                     <Button
                       variant={data.viewer?.rsvp_status === "going" ? "secondary" : "outline"}
@@ -269,7 +297,7 @@ export function PublicEventPage() {
                       onClick={() => void saveRsvp("going")}
                     >
                       {busy === "going" ? <Spinner /> : <Check className="h-4 w-4" />}
-                      Going
+                      {t("events.going")}
                     </Button>
                     <Button
                       variant={data.viewer?.rsvp_status === "not_going" ? "secondary" : "outline"}
@@ -277,25 +305,25 @@ export function PublicEventPage() {
                       onClick={() => void saveRsvp("not_going")}
                     >
                       {busy === "not_going" ? <Spinner /> : <X className="h-4 w-4" />}
-                      Can&apos;t go
+                      {t("events.cantGo")}
                     </Button>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
-                    <p className="text-sm text-muted-foreground">Headcount only. No points.</p>
+                    <h2 className="font-display text-lg font-semibold">{t("events.rsvpDetailTitle")}</h2>
+                    <p className="text-sm text-muted-foreground">{t("events.headcountNoPoints")}</p>
                   </div>
                   <AuthPanel
                     order="google-first"
                     guestCollapsed
                     emailCollapsed
                     showDisplayName
-                    googleLabel="RSVP with Google"
-                    guestTriggerLabel="RSVP with a name"
-                    guestSubmitLabel="RSVP going"
-                    emailSubmitLabel="RSVP and send link"
+                    googleLabel={t("events.rsvpWithGoogle")}
+                    guestTriggerLabel={t("events.rsvpWithName")}
+                    guestSubmitLabel={t("events.rsvpGoing")}
+                    emailSubmitLabel={t("events.rsvpSendLink")}
                     postAuthRedirect={rsvpRedirect}
                     onGuestAuthenticated={() => saveRsvp("going")}
                   />
@@ -303,9 +331,9 @@ export function PublicEventPage() {
               )
             ) : session ? (
               <div className="space-y-3">
-                <h2 className="font-display text-lg font-semibold">Join this event</h2>
+                <h2 className="font-display text-lg font-semibold">{t("events.joinThisEvent")}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Records your participation and awards 10 points.
+                  {t("events.joinRecords")}
                 </p>
                 <Button
                   variant="gold"
@@ -314,23 +342,23 @@ export function PublicEventPage() {
                   onClick={() => void joinNow()}
                 >
                   {busy === "join" ? <Spinner /> : <Plus className="h-4 w-4" />}
-                  {busy === "join" ? "Joining..." : "Join event · +10 points"}
+                  {busy === "join" ? t("events.joining") : t("events.joinEventPoints")}
                 </Button>
               </div>
             ) : (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <h2 className="font-display text-lg font-semibold">Join to earn points</h2>
-                  <p className="text-sm text-muted-foreground">Joining awards 10 points.</p>
+                  <h2 className="font-display text-lg font-semibold">{t("events.joinEarnPoints")}</h2>
+                  <p className="text-sm text-muted-foreground">{t("events.joinAwards")}</p>
                 </div>
                 <AuthPanel
                   order="google-first"
                   guestCollapsed
                   emailCollapsed
                   showDisplayName
-                  googleLabel="Join with Google"
-                  guestSubmitLabel="Join event · +10"
-                  emailSubmitLabel="Join and send link"
+                  googleLabel={t("events.joinWithGoogle")}
+                  guestSubmitLabel={t("events.joinEventPlus10")}
+                  emailSubmitLabel={t("events.joinAndSendLink")}
                   postAuthRedirect={joinRedirect}
                   onGuestAuthenticated={
                     rawMode === "join" ? undefined : () => joinNow(false)

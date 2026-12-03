@@ -1,4 +1,5 @@
 import useSWR, { mutate } from "swr";
+import i18n from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
@@ -12,7 +13,6 @@ import type {
   EventRow,
   EventSeries,
   EventTitleAssignment,
-  EventType,
   JoinEventResult,
   LevelThreshold,
   Profile,
@@ -23,11 +23,11 @@ import type {
   StatCode,
   Title,
 } from "@/types/db";
-import type { AttendeeRow, EventAwardRow, EventDetail, EventWithType, LeaderboardEntry } from "@/types/domain";
+import type { AttendeeRow, EventAwardRow, EventDetail, EventWithRelations, LeaderboardEntry } from "@/types/domain";
 
 function unwrap<T>(data: T | null, error: { message: string } | null): T {
   if (error) throw new Error(error.message);
-  if (data === null || data === undefined) throw new Error("No data returned");
+  if (data === null || data === undefined) throw new Error(i18n.t("common.noData"));
   return data;
 }
 
@@ -35,7 +35,6 @@ export const swrKeys = {
   settings: "community-settings",
   currentSeason: "current-season",
   seasons: "seasons",
-  eventTypes: "event-types",
   leaderboard: (seasonId: string) => `leaderboard:${seasonId}`,
   events: (seasonId: string) => `events:${seasonId}`,
   event: (eventId: string, isStaff = false) => `event:${eventId}:${isStaff ? "staff" : "member"}`,
@@ -84,15 +83,6 @@ export async function fetchCurrentSeason(): Promise<Season | null> {
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data;
-}
-
-export async function fetchEventTypes(): Promise<EventType[]> {
-  const { data, error } = await supabase
-    .from("event_types")
-    .select("*")
-    .eq("is_active", true)
-    .order("name");
-  return unwrap(data, error);
 }
 
 export async function fetchLeaderboard(seasonId: string): Promise<LeaderboardEntry[]> {
@@ -155,7 +145,7 @@ export async function fetchLeaderboard(seasonId: string): Promise<LeaderboardEnt
   }));
 }
 
-export async function fetchEvents(seasonId: string): Promise<EventWithType[]> {
+export async function fetchEvents(seasonId: string): Promise<EventWithRelations[]> {
   const { data: events, error } = await supabase
     .from("events")
     .select("*")
@@ -164,18 +154,7 @@ export async function fetchEvents(seasonId: string): Promise<EventWithType[]> {
   const eventRows = unwrap(events, error);
   if (eventRows.length === 0) return [];
 
-  const typeIds = [
-    ...new Set(eventRows.map((event) => event.event_type_id).filter((id): id is string => Boolean(id))),
-  ];
-  const [{ data: types, error: typeError }, { data: auth }] = await Promise.all([
-    typeIds.length
-      ? supabase.from("event_types").select("*").in("id", typeIds)
-      : Promise.resolve({ data: [] as EventType[], error: null }),
-    supabase.auth.getUser(),
-  ]);
-  if (typeError) throw new Error(typeError.message);
-
-  const typeMap = new Map((types ?? []).map((type) => [type.id, type]));
+  const { data: auth } = await supabase.auth.getUser();
   const userId = auth.user?.id;
   let participations: EventParticipant[] = [];
   if (userId) {
@@ -204,7 +183,6 @@ export async function fetchEvents(seasonId: string): Promise<EventWithType[]> {
 
   return eventRows.map((event) => ({
     ...event,
-    event_type: event.event_type_id ? (typeMap.get(event.event_type_id) ?? null) : null,
     participation: participationMap.get(event.id) ?? null,
     series: event.series_id ? (seriesMap.get(event.series_id) ?? null) : null,
   }));
@@ -223,16 +201,12 @@ export async function fetchEventDetail(
   if (!event) return null;
   const eventRow = event;
 
-  const [{ data: type, error: typeError }, { data: auth }, { data: series }] = await Promise.all([
-    eventRow.event_type_id
-      ? supabase.from("event_types").select("*").eq("id", eventRow.event_type_id).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+  const [{ data: auth }, { data: series }] = await Promise.all([
     supabase.auth.getUser(),
     eventRow.series_id
       ? supabase.from("event_series").select("*").eq("id", eventRow.series_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
-  if (typeError) throw new Error(typeError.message);
 
   const userId = auth.user?.id;
   const { data: participation } = userId
@@ -311,7 +285,6 @@ export async function fetchEventDetail(
 
   return {
     event: eventRow,
-    event_type: type ?? null,
     series: series ?? null,
     participation: participation ?? null,
     attendance_award: attendanceAward,
@@ -587,7 +560,7 @@ export async function submitAppFeedback(input: {
 
 export async function updateProfile(input: { displayName?: string }) {
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Authentication required");
+  if (!auth.user) throw new Error(i18n.t("common.authenticationRequired"));
   const { error } = await supabase
     .from("profiles")
     .update({ display_name: input.displayName?.slice(0, 60) })
@@ -624,7 +597,8 @@ export async function updateCommunitySettings(input: {
 
 export async function createEvent(input: {
   seasonId: string;
-  eventTypeId: string | null;
+  primaryStat: StatCode | null;
+  secondaryStat: StatCode | null;
   title: string;
   description?: string;
   location?: string;
@@ -635,7 +609,8 @@ export async function createEvent(input: {
     .from("events")
     .insert({
       season_id: input.seasonId,
-      event_type_id: input.eventTypeId,
+      primary_stat: input.primaryStat,
+      secondary_stat: input.secondaryStat,
       title: input.title,
       description: input.description?.trim() || null,
       location: input.location?.trim() || null,
@@ -654,7 +629,8 @@ export async function updateEvent(
     title?: string;
     description?: string | null;
     location?: string | null;
-    eventTypeId?: string | null;
+    primaryStat?: StatCode | null;
+    secondaryStat?: StatCode | null;
     startsAt?: string;
     endsAt?: string;
     status?: "published" | "completed";
@@ -666,7 +642,8 @@ export async function updateEvent(
   if (input.title !== undefined) payload.title = input.title;
   if (input.description !== undefined) payload.description = input.description;
   if (input.location !== undefined) payload.location = input.location;
-  if (input.eventTypeId !== undefined) payload.event_type_id = input.eventTypeId;
+  if (input.primaryStat !== undefined) payload.primary_stat = input.primaryStat;
+  if (input.secondaryStat !== undefined) payload.secondary_stat = input.secondaryStat;
   if (input.startsAt !== undefined) payload.starts_at = input.startsAt;
   if (input.endsAt !== undefined) payload.ends_at = input.endsAt;
   if (input.status !== undefined) payload.status = input.status;
@@ -678,7 +655,8 @@ export async function updateEvent(
 
 export async function createEventSeries(input: {
   seasonId: string;
-  eventTypeId: string | null;
+  primaryStat: StatCode | null;
+  secondaryStat: StatCode | null;
   title: string;
   description?: string;
   location?: string;
@@ -689,7 +667,8 @@ export async function createEventSeries(input: {
 }): Promise<EventSeries> {
   const { data, error } = await supabase.rpc("create_event_series", {
     p_season_id: input.seasonId,
-    p_event_type_id: input.eventTypeId,
+    p_primary_stat: input.primaryStat,
+    p_secondary_stat: input.secondaryStat,
     p_title: input.title,
     p_description: input.description?.trim() || null,
     p_location: input.location?.trim() || null,
@@ -706,7 +685,8 @@ export async function reviseEventSeries(
   input: {
     mode: "following" | "all";
     cutoff: string;
-    eventTypeId: string | null;
+    primaryStat: StatCode | null;
+    secondaryStat: StatCode | null;
     title: string;
     description?: string;
     location?: string;
@@ -720,7 +700,8 @@ export async function reviseEventSeries(
     p_series_id: seriesId,
     p_mode: input.mode,
     p_cutoff: input.cutoff,
-    p_event_type_id: input.eventTypeId,
+    p_primary_stat: input.primaryStat,
+    p_secondary_stat: input.secondaryStat,
     p_title: input.title,
     p_description: input.description?.trim() || null,
     p_location: input.location?.trim() || null,
@@ -740,29 +721,6 @@ export async function deleteEventOccurrences(
     p_event_id: eventId,
     p_scope: scope,
   });
-  return unwrap(data, error);
-}
-
-export async function updateEventType(
-  typeId: string,
-  input: {
-    name?: string;
-    primaryStat?: StatCode;
-    secondaryStat?: StatCode | null;
-    secondaryShare?: number;
-  },
-) {
-  const payload: Record<string, string | number | null> = {};
-  if (input.name !== undefined) payload.name = input.name;
-  if (input.primaryStat !== undefined) payload.primary_stat = input.primaryStat;
-  if (input.secondaryStat !== undefined) payload.secondary_stat = input.secondaryStat;
-  if (input.secondaryShare !== undefined) payload.secondary_share = input.secondaryShare;
-  const { data, error } = await supabase
-    .from("event_types")
-    .update(payload)
-    .eq("id", typeId)
-    .select()
-    .single();
   return unwrap(data, error);
 }
 
@@ -811,10 +769,6 @@ export function useCurrentSeason() {
 
 export function useSeasons() {
   return useSWR(isSupabaseConfigured ? swrKeys.seasons : null, fetchSeasons, staticSwrOptions);
-}
-
-export function useEventTypes() {
-  return useSWR(isSupabaseConfigured ? swrKeys.eventTypes : null, fetchEventTypes, staticSwrOptions);
 }
 
 export function useLeaderboard(seasonId: string | null | undefined) {
