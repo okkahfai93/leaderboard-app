@@ -250,6 +250,17 @@ export interface UndoJoinResult {
   removed_title_awards: number;
 }
 
+export interface AdminDeleteEventResult {
+  deleted_events: number;
+  deleted_awards: number;
+  deleted_titles: number;
+  deleted_profile_titles: number;
+  deleted_participants: number;
+  deleted_series: number;
+  recomputed_characters: number;
+  series_group_id: string | null;
+}
+
 export interface EventTitleAssignment {
   character: Character;
   participant: EventParticipant | null;
@@ -461,6 +472,10 @@ export type Database = {
       delete_event_occurrences: {
         Args: { p_event_id: string; p_scope: "this" | "following" | "all" };
         Returns: number;
+      };
+      delete_event_permanently: {
+        Args: { p_event_id: string };
+        Returns: AdminDeleteEventResult;
       };
     };
     Enums: {

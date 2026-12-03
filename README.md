@@ -36,14 +36,46 @@ If the project is already linked to a hosted Supabase project, `supabase db push
 
 ### Environment
 
-Only public browser credentials belong here:
+Vite inlines `VITE_*` values into the bundle at build time, so they are public and must be present in the Cloudflare build environment before `npm run build` runs. Changing any of them requires a rebuild and redeploy, not just a restart.
+
+#### Client build variables (Cloudflare Pages or Workers)
+
+Defined in `src/lib/config.ts`; these are the only variables the browser reads.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | Yes | Hosted project URL, for example `https://<project-ref>.supabase.co`. |
+| `VITE_SUPABASE_ANON_KEY` or `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes (either) | Public anon or publishable key. The app accepts either name. |
+| `VITE_TURNSTILE_SITE_KEY` | Yes when Supabase CAPTCHA is enabled | Cloudflare Turnstile site key. When set, the widget renders and sign-in requires a token. |
+| `VITE_COMMUNITY_NAME` | No | Static community name before the settings query resolves. Defaults to `Community Quest`. |
+| `VITE_COMMUNITY_SLUG` | No | Static community slug before the settings query resolves. Defaults to `community-quest`. |
+| `VITE_SHOW_COMMUNITY_IDENTITY` | No | `true` re-enables the community identity editor and join QR. Defaults to `false`. |
+
+Minimal production build environment:
 
 ```dotenv
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key
 ```
 
-Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the two public variables above.
+Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. Only public `VITE_*` values belong in Cloudflare.
+
+`VITE_TURNSTILE_SITE_KEY` is optional only when Supabase CAPTCHA is disabled. If Supabase CAPTCHA is enabled but this variable is missing, the client hides the Turnstile widget and sends no token, so guest and email auth fail with `no captcha token found`.
+
+#### Server-side variables (never in the client build)
+
+These belong to Supabase Auth or the Supabase CLI. On a hosted project set them in the Supabase dashboard; locally the Supabase CLI reads them from `.env`.
+
+| Variable | Where it is set | Notes |
+| --- | --- | --- |
+| `TURNSTILE_SECRET_KEY` | Supabase Dashboard → Authentication → Attack Protection | Server-side counterpart to `VITE_TURNSTILE_SITE_KEY`; the two must match. |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` | Supabase Dashboard → Authentication → Providers → Google | Supabase Auth performs the OAuth exchange; the browser never reads it. |
+| `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` | Supabase Dashboard → Authentication → Providers → Google | Server-side secret; never expose it to the client. |
+| `SUPABASE_ACCESS_TOKEN` | CI only, for `supabase link` / `supabase db push` | Authenticates the CLI, unrelated to the app build. |
+| `SUPABASE_DB_PASSWORD` | CI only, for `supabase db push` | Database password; never exposed to the client. |
+
+Google is a special case worth noting: the browser only calls `signInWithOAuth({ provider: "google" })`, which redirects to the Supabase Auth server. The Google client ID and secret therefore live in Supabase, and adding the Google client ID to Cloudflare Pages has no effect because no client code reads it.
 
 ### Organizer and admin roles
 
@@ -152,6 +184,13 @@ The public join QR opens a name-only guest option first. Guest entry uses Supaba
 - Hosted projects must enable **Authentication → Providers → Anonymous sign-ins**.
 - Anonymous guests use the `authenticated` database role, so existing RLS and RPCs apply unchanged.
 - A guest session is stored on that device. Guest claiming/merge is still out of scope, so guests who need a portable identity should use Google or the email link instead.
+
+### CAPTCHA (Turnstile)
+
+- Supabase CAPTCHA is configured as Cloudflare Turnstile in `supabase/config.jsonc` (`auth.captcha`).
+- The public site key comes from `VITE_TURNSTILE_SITE_KEY`; the secret stays in the Supabase dashboard or `TURNSTILE_SECRET_KEY` for local CLI config.
+- Keep the Cloudflare Turnstile widget allowlist, the site key hostnames, and the Supabase secret on the same Turnstile widget. A hostname or key mismatch fails differently from a missing token.
+- The widget only renders when `VITE_TURNSTILE_SITE_KEY` is set. If it is missing from a build while Supabase CAPTCHA is enabled, guest and email auth are rejected by Supabase with `no captcha token found`.
 
 ### Google sign-in
 
@@ -267,16 +306,28 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 
-## Deploying to Cloudflare Workers
+## Deploying to Cloudflare
+
+This repo deploys to **Cloudflare Workers Static Assets** via `wrangler.jsonc` and `npm run deploy`. The client build variables are the same if you host the SPA on **Cloudflare Pages** instead.
 
 - Build command: `npm run build`
 - Output directory: `dist`
 - Deploy command: `npx wrangler deploy` (or `npm run deploy`)
-- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`), set as build-time variables. Vite inlines them at build time, so changing them requires a rebuild.
+- Build-time variables: set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`), and `VITE_TURNSTILE_SITE_KEY` when Supabase CAPTCHA is enabled, plus the optional `VITE_COMMUNITY_*` values. See [Environment](#environment). Vite inlines them at build time, so changing them requires a rebuild. Missing `VITE_TURNSTILE_SITE_KEY` hides the widget and breaks guest and email auth with `no captcha token found`.
+- Server-side credentials (`TURNSTILE_SECRET_KEY`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET`) belong in the Supabase dashboard, not Cloudflare. They are not read by the client bundle.
 - `wrangler.jsonc` enables Workers Static Assets with `not_found_handling: "single-page-application"`, so `/join/:slug` and `/auth/callback` resolve to `index.html`.
 - Do not add a catch-all `_redirects` rule such as `/* /index.html 200`; Workers Static Assets rejects it as an infinite loop.
 - Add `https://your-worker.your-subdomain.workers.dev/**` to Supabase Auth redirect URLs.
 - No WebSocket server and no Node runtime are required. If realtime is ever added, use Supabase Realtime directly from the client; Workers cannot host a WebSocket server.
+
+### Cloudflare Pages notes
+
+If you deploy the same SPA to Pages rather than Workers:
+
+- Set the same build-time variables from the [Environment](#environment) table under **Settings → Environment variables**. Only the public `VITE_*` values are needed.
+- `not_found_handling` does not apply on Pages; add an SPA fallback so `/join/:slug` and `/auth/callback` resolve to `index.html`. `public/_headers` already ships the security headers.
+- Add the Pages domain to the Supabase Auth redirect allow list and to the Turnstile widget hostname list.
+- Do not add the Google client ID or Turnstile secret to Pages; those stay in Supabase.
 
 ## Out of scope for this MVP
 

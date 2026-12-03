@@ -8,6 +8,16 @@ export interface CaptchaControls {
   reset: () => void;
 }
 
+/**
+ * Supabase Auth rejects requests with messages such as "no captcha token found"
+ * or "captcha verification failed". A missing site key in the build means the
+ * widget never renders and no token is sent, so surface a clear message instead
+ * of the raw server text.
+ */
+export function isCaptchaError(message: string): boolean {
+  return /captcha/i.test(message);
+}
+
 export function useCaptcha(): {
   ref: RefObject<TurnstileInstance | null>;
   required: boolean;

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { EventShare } from "@/features/events/EventShare";
@@ -51,6 +52,8 @@ import {
   createEvent,
   createEventSeries,
   deleteEventOccurrences,
+  deleteEventPermanently,
+  invalidateSeason,
   reviseEventSeries,
   updateEvent,
   useCurrentSeason,
@@ -59,6 +62,12 @@ import {
   useSettings,
 } from "@/lib/api";
 import { formatDateTime, formatRange } from "@/lib/format";
+import {
+  defaultEventWindow,
+  defaultQuickDate,
+  quickEventWindow,
+  type EventWindow,
+} from "@/lib/event-defaults";
 import { statName, statShort } from "@/i18n/catalog";
 import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import {
@@ -86,44 +95,29 @@ function toLocalInput(value: string | Date): string {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 16);
 }
 
-function defaultWindow(): { start: string; end: string } {
-  const start = new Date();
-  start.setDate(start.getDate() + 1);
-  start.setHours(18, 0, 0, 0);
-  const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-  return { start: toLocalInput(start), end: toLocalInput(end) };
-}
-
-function defaultQuickDate(): string {
-  const date = new Date();
-  date.setDate(date.getDate() + 1);
-  const offset = date.getTimezoneOffset();
-  return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
-}
-
-function quickWindow(dateValue: string): { start: string; end: string } {
-  const start = new Date(`${dateValue}T18:00:00`);
-  const end = new Date(start.getTime() + 3 * 60 * 60 * 1000);
-  return { start: start.toISOString(), end: end.toISOString() };
-}
-
 export function OrganizerEventsPage() {
   const { t } = useTranslation();
   const adventure = useAdventureMode();
+  const { profile, isAdmin } = useAuth();
   const { data: currentSeason, isLoading: seasonLoading, mutate: refreshSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const { data: settings } = useSettings();
   const season = currentSeason ?? seasons?.find((item) => item.status === "active") ?? null;
   const { data: events, error, isLoading, mutate } = useEvents(season?.id);
-  const initialWindow = useMemo(defaultWindow, []);
   const timeZone = settings?.time_zone ?? COMMUNITY_TIME_ZONE_FALLBACK;
   const [createOpen, setCreateOpen] = useState(false);
+  const [createWindow, setCreateWindow] = useState<EventWindow | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const [editing, setEditing] = useState<EventWithRelations | null>(null);
   const [deleting, setDeleting] = useState<EventWithRelations | null>(null);
   const [deleteSaving, setDeleteSaving] = useState(false);
+  const [purging, setPurging] = useState<EventWithRelations | null>(null);
+  const [purgeSaving, setPurgeSaving] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set());
-  const grouping = groupEvents(events ?? []);
+  const visibleEvents = isAdmin
+    ? (events ?? [])
+    : (events ?? []).filter((event) => event.created_by === profile?.id);
+  const grouping = groupEvents(visibleEvents);
   const groups = [...grouping.upcoming, ...grouping.past];
   const editingTimeZone = editing?.series?.time_zone ?? timeZone;
 
@@ -167,6 +161,29 @@ export function OrganizerEventsPage() {
     }
   }
 
+  async function purgeEvent() {
+    if (!purging || !season) return;
+    setPurgeSaving(true);
+    try {
+      const result = await deleteEventPermanently(purging.id);
+      await mutate();
+      invalidateSeason(season.id);
+      toast.success(t("organizer.deletePermanentlyDone"), {
+        description: t("organizer.deletePermanentlyDoneBody", {
+          events: result.deleted_events,
+          participants: result.deleted_participants,
+        }),
+      });
+      setPurging(null);
+    } catch (cause) {
+      toast.error(t("organizer.deletePermanentlyFailed"), {
+        description: cause instanceof Error ? cause.message : undefined,
+      });
+    } finally {
+      setPurgeSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -178,7 +195,14 @@ export function OrganizerEventsPage() {
             <Button variant="outline" onClick={() => setQuickOpen(true)} disabled={season.status !== "active"}>
               <Zap className="h-4 w-4" /> {t("organizer.quickEvent")}
             </Button>
-            <Button variant="gold" onClick={() => setCreateOpen(true)} disabled={season.status !== "active"}>
+            <Button
+              variant="gold"
+              onClick={() => {
+                setCreateWindow(defaultEventWindow());
+                setCreateOpen(true);
+              }}
+              disabled={season.status !== "active"}
+            >
               <CalendarPlus className="h-4 w-4" /> {t("organizer.newEvent")}
             </Button>
           </div>
@@ -188,10 +212,10 @@ export function OrganizerEventsPage() {
       {error && <ErrorState message={error.message} onRetry={() => void mutate()} />}
       {isLoading && !events && <FullPageSpinner label={t("organizer.eventsLoading")} />}
 
-      {events && events.length === 0 && (
+      {events && visibleEvents.length === 0 && (
         <EmptyState
           title={t("organizer.noEventsTitle")}
-          description={t("organizer.noEventsDescription")}
+          description={isAdmin ? t("organizer.noEventsDescription") : t("organizer.noOwnedEventsDescription")}
           action={
             <Button variant="gold" onClick={() => setQuickOpen(true)}>
               <Zap className="h-4 w-4" /> {t("organizer.createQuickEvent")}
@@ -201,7 +225,7 @@ export function OrganizerEventsPage() {
         />
       )}
 
-      {events && events.length > 0 && (
+      {visibleEvents.length > 0 && (
         <div className="space-y-3">
           {groups.map((group) => {
             const event = group.focusEvent;
@@ -287,6 +311,16 @@ export function OrganizerEventsPage() {
                         <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
                       </Button>
                     )}
+                    {isAdmin && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                        onClick={() => setPurging(event)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deletePermanently")}
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
                 {expanded && group.isSeries && (
@@ -329,6 +363,16 @@ export function OrganizerEventsPage() {
                               <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deleteEvent")}
                             </Button>
                           )}
+                          {isAdmin && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                              onClick={() => setPurging(occurrence)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deletePermanently")}
+                            </Button>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -350,7 +394,13 @@ export function OrganizerEventsPage() {
         }}
       />
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+      <Dialog
+        open={createOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setCreateWindow(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("organizer.createEventTitle")}</DialogTitle>
@@ -358,61 +408,63 @@ export function OrganizerEventsPage() {
               {t("organizer.createEventDescription")}
             </DialogDescription>
           </DialogHeader>
-          <EventForm
-            mode="create"
-            season={season}
-            timeZone={timeZone}
-            initial={{
-              title: "",
-              description: "",
-              location: "",
-              primaryStat: "none",
-              secondaryStat: "none",
-              start: initialWindow.start,
-              end: initialWindow.end,
-              recurrence: defaultRecurrence(initialWindow.start, timeZone),
-            }}
-            submitLabel={t("organizer.createEvent")}
-            onSubmit={async (submission) => {
-              const { values, occurrenceStarts, rrule, durationMinutes } = submission;
-              const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
-              const secondaryStat = values.secondaryStat === "none" ? null : values.secondaryStat;
-              if (values.recurrence.frequency === "none") {
-                await createEvent({
-                  seasonId: season.id,
-                  primaryStat,
-                  secondaryStat,
-                  title: values.title,
-                  description: values.description,
-                  location: values.location,
-                  startsAt: new Date(values.start).toISOString(),
-                  endsAt: new Date(values.end).toISOString(),
-                });
-                toast.success(t("organizer.eventCreated"));
-              } else {
-                await createEventSeries({
-                  seasonId: season.id,
-                  primaryStat,
-                  secondaryStat,
-                  title: values.title,
-                  description: values.description,
-                  location: values.location,
-                  timeZone,
-                  rrule,
-                  durationMinutes,
-                  occurrenceStarts,
-                });
-                toast.success(t("organizer.recurringCreated"), {
-                  description: t("organizer.recurringCreatedBody", {
-                    count: occurrenceStarts.length,
+          {createWindow && (
+            <EventForm
+              mode="create"
+              season={season}
+              timeZone={timeZone}
+              initial={{
+                title: "",
+                description: "",
+                location: "",
+                primaryStat: "none",
+                secondaryStat: "none",
+                start: createWindow.start,
+                end: createWindow.end,
+                recurrence: defaultRecurrence(createWindow.start, timeZone),
+              }}
+              submitLabel={t("organizer.createEvent")}
+              onSubmit={async (submission) => {
+                const { values, occurrenceStarts, rrule, durationMinutes } = submission;
+                const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
+                const secondaryStat = values.secondaryStat === "none" ? null : values.secondaryStat;
+                if (values.recurrence.frequency === "none") {
+                  await createEvent({
+                    seasonId: season.id,
+                    primaryStat,
+                    secondaryStat,
+                    title: values.title,
+                    description: values.description,
+                    location: values.location,
+                    startsAt: new Date(values.start).toISOString(),
+                    endsAt: new Date(values.end).toISOString(),
+                  });
+                  toast.success(t("organizer.eventCreated"));
+                } else {
+                  await createEventSeries({
+                    seasonId: season.id,
+                    primaryStat,
+                    secondaryStat,
+                    title: values.title,
+                    description: values.description,
+                    location: values.location,
                     timeZone,
-                  }),
-                });
-              }
-              await mutate();
-              setCreateOpen(false);
-            }}
-          />
+                    rrule,
+                    durationMinutes,
+                    occurrenceStarts,
+                  });
+                  toast.success(t("organizer.recurringCreated"), {
+                    description: t("organizer.recurringCreatedBody", {
+                      count: occurrenceStarts.length,
+                      timeZone,
+                    }),
+                  });
+                }
+                await mutate();
+                setCreateOpen(false);
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
 
@@ -576,6 +628,36 @@ export function OrganizerEventsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={Boolean(purging)} onOpenChange={(open) => !open && setPurging(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {purging?.series_group_id
+                ? t("organizer.deletePermanentlySeriesTitle")
+                : t("organizer.deletePermanentlyTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {purging?.series_group_id
+                ? t("organizer.deletePermanentlySeriesDescription")
+                : t("organizer.deletePermanentlyDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={purgeSaving}>{t("common.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={purgeSaving}
+              className="bg-red-500 text-white hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={(event) => {
+                event.preventDefault();
+                void purgeEvent();
+              }}
+            >
+              {t("organizer.deletePermanentlyConfirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -603,7 +685,7 @@ function QuickEventDialog({
     if (!date) return setError(t("organizer.chooseDate"));
     setSaving(true);
     try {
-      const window = quickWindow(date);
+      const window = quickEventWindow(date);
       await createEvent({
         seasonId,
         primaryStat: null,

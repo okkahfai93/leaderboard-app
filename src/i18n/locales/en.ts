@@ -219,6 +219,7 @@ const en = {
     identitiesLoad: "Could not load linked sign-in methods.",
   },
   events: {
+    allDay: "All day",
     retired: "Retired",
     active: "Active",
     schedule: "Schedule",
@@ -656,16 +657,29 @@ const en = {
     thisAndFollowing: "This and following",
     allFutureEvents: "All future events",
     deleteEvent: "Delete event",
+    deletePermanently: "Delete permanently",
+    deletePermanentlyTitle: "Delete event permanently",
+    deletePermanentlySeriesTitle: "Delete series permanently",
+    deletePermanentlyDescription:
+      "This permanently deletes the event, its RSVPs, event titles and this event's points, then recomputes every affected member. This cannot be undone.",
+    deletePermanentlySeriesDescription:
+      "This permanently deletes every occurrence in this series, including past ones, with their RSVPs, titles and points, then recomputes every affected member. This cannot be undone.",
+    deletePermanentlyConfirm: "Delete permanently",
+    deletePermanentlyDone: "Event permanently deleted",
+    deletePermanentlyDoneBody: "{{events}} events and {{participants}} RSVPs removed; points recomputed.",
+    deletePermanentlyFailed: "Could not permanently delete the event",
+    noOwnedEventsDescription:
+      "You can only manage events you created. Create a new event to get started.",
     quickEventTitle: "Quick event",
     quickEventDescription:
-      "Title and date are all you need. Starts at 6:00 PM for 3 hours; add stats or edit details later.",
+      "Title and date are all you need. Creates an all-day event; add stats or edit details later.",
     quickTitle: "Title",
     quickPlaceholder: "Weeknight meetup",
     date: "Date",
     creating: "Creating",
     createQuick: "Create quick event",
     quickCreated: "Quick event created",
-    quickCreatedBody: "Starts at 6:00 PM for 3 hours. Add stats or edit details later.",
+    quickCreatedBody: "Created as an all-day event. Add stats or edit details later.",
     giveTitle: "Give the event a title.",
     chooseDate: "Choose a date.",
     createFailed: "Could not create the event.",
@@ -734,6 +748,8 @@ const en = {
     noParticipants: "No participants yet",
     noParticipantsBody:
       "Share the RSVP link before the event and the join link once it starts. Joining awards points immediately.",
+    notYourEventTitle: "This is not your event",
+    notYourEventBody: "You can only manage events you created. Ask an admin if you need to make changes.",
     awardsFromEvent: "Awards from this event",
     activeCount: "{{count}} active",
     noAwardsRecorded: "No awards recorded yet.",
@@ -897,6 +913,8 @@ const en = {
     guestNameHelp: "No email needed. This guest session is saved on this device.",
     guestNameRequired: "Enter the name the organizer should see.",
     guestCaptchaRequired: "Complete the bot check before joining.",
+    captchaFailed:
+      "The bot check could not be verified. Reload the page and try again. If it keeps failing, the app may be missing its Turnstile site key.",
     guestCreateFailed: "Could not create a guest profile.",
     guestDisabled:
       "Guest join is not enabled for this community yet. Use the email option or ask the organizer.",

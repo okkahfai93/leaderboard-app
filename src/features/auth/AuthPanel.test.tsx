@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { signInAnonymously, signInWithOtp } = vi.hoisted(() => ({
   signInAnonymously: vi.fn(),
@@ -37,8 +37,12 @@ vi.mock("@marsidev/react-turnstile", async () => {
 });
 
 import { AuthPanel } from "@/features/auth/AuthPanel";
+import { isCaptchaError } from "@/features/auth/useCaptcha";
 
 describe("AuthPanel captcha", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   it("keeps a single widget when the email form is expanded", () => {
     render(<AuthPanel order="guest-first" emailCollapsed />);
 
@@ -76,5 +80,26 @@ describe("AuthPanel captcha", () => {
     expect(signInAnonymously).toHaveBeenCalledWith({
       options: { captchaToken: "test-token", data: { display_name: "Ada" } },
     });
+  });
+
+  it("shows a clear message when Supabase rejects the captcha", async () => {
+    signInAnonymously.mockResolvedValue({
+      error: new Error("no captcha token found"),
+    });
+    render(<AuthPanel order="guest-first" emailCollapsed />);
+
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Ada" } });
+    fireEvent.click(screen.getByRole("button", { name: /Join with my name/i }));
+
+    expect(await screen.findByText(/bot check could not be verified/i)).toBeInTheDocument();
+    expect(screen.queryByText(/no captcha token found/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("isCaptchaError", () => {
+  it("matches Supabase captcha messages", () => {
+    expect(isCaptchaError("no captcha token found")).toBe(true);
+    expect(isCaptchaError("captcha verification failed")).toBe(true);
+    expect(isCaptchaError("Anonymous sign-ins are disabled")).toBe(false);
   });
 });

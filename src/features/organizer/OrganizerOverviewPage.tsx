@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { JoinQrCard } from "@/features/join/JoinQr";
+import { useAuth } from "@/features/auth/AuthProvider";
 import { groupEvents } from "@/features/events/groupEvents";
 import { ErrorState, LoadingBlock } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
@@ -46,13 +47,18 @@ const quickLinks = [
 export function OrganizerOverviewPage() {
   const { t } = useTranslation();
   const adventure = useAdventureMode();
+  const { profile, isAdmin } = useAuth();
   const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.[0] ?? null;
   const { data: leaderboard, error, isLoading, mutate } = useLeaderboard(season?.id);
-  const { data: events } = useEvents(season?.id);
+  const { data: rawEvents } = useEvents(season?.id);
+
+  const events = isAdmin
+    ? rawEvents
+    : (rawEvents ?? []).filter((event) => event.created_by === profile?.id);
 
   const participants = leaderboard?.length ?? 0;
   const totalPoints = leaderboard?.reduce((sum, entry) => sum + entry.character.positive_points, 0) ?? 0;

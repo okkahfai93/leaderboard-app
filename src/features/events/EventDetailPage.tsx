@@ -48,9 +48,10 @@ import type { RsvpStatus } from "@/types/db";
 export function EventDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
-  const { profile, isOrganizer } = useAuth();
+  const { profile, isOrganizer, isAdmin } = useAuth();
   const adventure = useAdventureMode();
-  const { data, error, isLoading, mutate: refresh } = useEventDetail(id, isOrganizer);
+  const access = isAdmin ? "admin" : isOrganizer ? "organizer" : "member";
+  const { data, error, isLoading, mutate: refresh } = useEventDetail(id, access);
   const { data: seasons } = useSeasons();
   const [busy, setBusy] = useState<RsvpStatus | "join" | null>(null);
 
@@ -172,7 +173,7 @@ export function EventDetailPage() {
         actions={
           <div className="flex flex-wrap gap-2">
             <EventShare eventId={event.id} title={event.title} startsAt={event.starts_at} />
-            {isOrganizer && (
+            {data.can_manage && (
               <Button asChild variant="gold">
                 <Link to={`/organizer/participants/${event.id}`}>
                   <Users className="h-4 w-4" /> {t("events.participants")}
@@ -322,7 +323,7 @@ export function EventDetailPage() {
             series={seriesInfo}
           />
 
-          {isOrganizer && (
+          {data.can_manage && (
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">

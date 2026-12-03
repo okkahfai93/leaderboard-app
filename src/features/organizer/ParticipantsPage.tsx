@@ -65,9 +65,10 @@ const CORRECTION_ENABLED = false;
 export function ParticipantsPage() {
   const { t } = useTranslation();
   const { eventId } = useParams();
-  const { session } = useAuth();
+  const { session, isAdmin } = useAuth();
   const adventure = useAdventureMode();
-  const { data: detail, error, isLoading, mutate: refreshDetail } = useEventDetail(eventId, true);
+  const access = isAdmin ? "admin" : "organizer";
+  const { data: detail, error, isLoading, mutate: refreshDetail } = useEventDetail(eventId, access);
   const { data: awards, mutate: refreshAwards } = useEventAwards(eventId);
   const [revoking, setRevoking] = useState<RevokeTarget>(null);
 
@@ -79,6 +80,22 @@ export function ParticipantsPage() {
   if (isLoading) return <FullPageSpinner label={t("organizer.loadingParticipants")} />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refreshDetail()} />;
   if (!detail) return <EmptyState title={t("events.notFound")} />;
+  if (!detail.can_manage) {
+    return (
+      <div className="space-y-6">
+        <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit text-muted-foreground">
+          <Link to="/organizer/events">
+            <ArrowLeft className="h-4 w-4" /> {t("organizer.participantsBack")}
+          </Link>
+        </Button>
+        <EmptyState
+          title={t("organizer.notYourEventTitle")}
+          description={t("organizer.notYourEventBody")}
+          icon={<Users className="h-6 w-6" />}
+        />
+      </div>
+    );
+  }
 
   const { event, attendees, titles } = detail;
   const activeAwards = (awards ?? []).filter((row) => !row.award.revoked_at && row.award.source !== "auto");
