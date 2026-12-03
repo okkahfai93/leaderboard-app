@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Guest and email sign-in now show a clear bot-check error instead of Supabase's raw `no captcha token found` when CAPTCHA is enabled but the build is missing `VITE_TURNSTILE_SITE_KEY`.
+
+### Changed
+
+- Deploy documentation now lists `VITE_TURNSTILE_SITE_KEY` as a required build variable whenever Supabase CAPTCHA is enabled.
+
 ## [0.6.3] - 2026-12-04
 
 ### Added

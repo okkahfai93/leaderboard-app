@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
 import type { CaptchaControls } from "@/features/auth/useCaptcha";
+import { isCaptchaError } from "@/features/auth/useCaptcha";
 import { supabase } from "@/lib/supabase";
 
 export function GuestJoinForm({
@@ -52,7 +53,9 @@ export function GuestJoinForm({
       setError(
         message.toLowerCase().includes("anonymous sign-ins are disabled")
           ? t("auth.guestDisabled")
-          : message,
+          : isCaptchaError(message)
+            ? t("auth.captchaFailed")
+            : message,
       );
     } finally {
       setSubmitting(false);

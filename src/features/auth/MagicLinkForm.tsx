@@ -8,6 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/States";
 import { setPostAuthRedirect } from "@/features/auth/postAuthRedirect";
 import type { CaptchaControls } from "@/features/auth/useCaptcha";
+import { isCaptchaError } from "@/features/auth/useCaptcha";
 import { authCallbackUrl } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
@@ -59,7 +60,8 @@ export function MagicLinkForm({
       if (authError) throw authError;
       setSentTo(trimmed);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("auth.magicSendFailed"));
+      const message = cause instanceof Error ? cause.message : t("auth.magicSendFailed");
+      setError(isCaptchaError(message) ? t("auth.captchaFailed") : message);
     } finally {
       setSubmitting(false);
       resetCaptcha();

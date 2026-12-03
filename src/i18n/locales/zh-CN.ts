@@ -845,6 +845,7 @@ const zhCN = {
     guestNameHelp: "无需邮箱。此访客会话会保存在本设备上。",
     guestNameRequired: "请输入组织者能看到的名字。",
     guestCaptchaRequired: "请先完成人机验证再加入。",
+    captchaFailed: "人机验证未能通过。请刷新页面后重试。如果持续失败，应用可能缺少 Turnstile 站点密钥。",
     guestCreateFailed: "无法创建访客资料。",
     guestDisabled: "此社区尚未启用访客加入。请使用邮箱选项或联系组织者。",
     guestFailedTitle: "访客加入失败",

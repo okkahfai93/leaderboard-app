@@ -897,6 +897,8 @@ const en = {
     guestNameHelp: "No email needed. This guest session is saved on this device.",
     guestNameRequired: "Enter the name the organizer should see.",
     guestCaptchaRequired: "Complete the bot check before joining.",
+    captchaFailed:
+      "The bot check could not be verified. Reload the page and try again. If it keeps failing, the app may be missing its Turnstile site key.",
     guestCreateFailed: "Could not create a guest profile.",
     guestDisabled:
       "Guest join is not enabled for this community yet. Use the email option or ask the organizer.",

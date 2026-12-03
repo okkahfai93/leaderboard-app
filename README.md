@@ -41,9 +41,12 @@ Only public browser credentials belong here:
 ```dotenv
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-or-publishable-key
+VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key
 ```
 
-Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the two public variables above.
+Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. The Cloudflare build environment should contain only the public variables above.
+
+`VITE_TURNSTILE_SITE_KEY` is optional only when Supabase CAPTCHA is disabled. If Supabase CAPTCHA is enabled but this variable is missing, the client hides the Turnstile widget and sends no token, so guest and email auth fail with `no captcha token found`. Vite inlines it at build time, so set it in the build environment and rebuild.
 
 ### Organizer and admin roles
 
@@ -152,6 +155,13 @@ The public join QR opens a name-only guest option first. Guest entry uses Supaba
 - Hosted projects must enable **Authentication → Providers → Anonymous sign-ins**.
 - Anonymous guests use the `authenticated` database role, so existing RLS and RPCs apply unchanged.
 - A guest session is stored on that device. Guest claiming/merge is still out of scope, so guests who need a portable identity should use Google or the email link instead.
+
+### CAPTCHA (Turnstile)
+
+- Supabase CAPTCHA is configured as Cloudflare Turnstile in `supabase/config.jsonc` (`auth.captcha`).
+- The public site key comes from `VITE_TURNSTILE_SITE_KEY`; the secret stays in the Supabase dashboard or `TURNSTILE_SECRET_KEY` for local CLI config.
+- Keep the Cloudflare Turnstile widget allowlist, the site key hostnames, and the Supabase secret on the same Turnstile widget. A hostname or key mismatch fails differently from a missing token.
+- The widget only renders when `VITE_TURNSTILE_SITE_KEY` is set. If it is missing from a build while Supabase CAPTCHA is enabled, guest and email auth are rejected by Supabase with `no captcha token found`.
 
 ### Google sign-in
 
@@ -272,7 +282,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - Build command: `npm run build`
 - Output directory: `dist`
 - Deploy command: `npx wrangler deploy` (or `npm run deploy`)
-- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`), set as build-time variables. Vite inlines them at build time, so changing them requires a rebuild.
+- Environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`), and `VITE_TURNSTILE_SITE_KEY` when Supabase CAPTCHA is enabled, set as build-time variables. Vite inlines them at build time, so changing them requires a rebuild. Missing `VITE_TURNSTILE_SITE_KEY` hides the widget and breaks guest and email auth with `no captcha token found`.
 - `wrangler.jsonc` enables Workers Static Assets with `not_found_handling: "single-page-application"`, so `/join/:slug` and `/auth/callback` resolve to `index.html`.
 - Do not add a catch-all `_redirects` rule such as `/* /index.html 200`; Workers Static Assets rejects it as an infinite loop.
 - Add `https://your-worker.your-subdomain.workers.dev/**` to Supabase Auth redirect URLs.
