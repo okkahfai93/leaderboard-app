@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useCurrentSeason, useSeasons, useSettings, updateCommunitySettings, updateSeason } from "@/lib/api";
+import { config } from "@/lib/config";
 import { formatDateTime } from "@/lib/format";
 
 function toLocalInput(value: string): string {
@@ -25,6 +26,7 @@ function fromLocalInput(value: string): string {
 
 export function SeasonPage() {
   const { isAdmin } = useAuth();
+  const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings, error: settingsError, isLoading: settingsLoading, mutate: refreshSettings } = useSettings();
   const { data: currentSeason, mutate: refreshCurrent } = useCurrentSeason();
   const { data: seasons, error: seasonsError, isLoading: seasonsLoading, mutate: refreshSeasons } = useSeasons();
@@ -67,16 +69,21 @@ export function SeasonPage() {
   const slugValid = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
   const seasonEditable = Boolean(isAdmin && season && season.status === "active");
   const completed = season?.status === "completed";
+  const canSave = showCommunityIdentity || seasonEditable;
 
   async function save() {
-    if (!settings) return;
+    if (!canSave) return;
     setSaving(true);
     try {
-      if (!slugValid) throw new Error("Slug may use lowercase letters, numbers, and single hyphens.");
+      if (showCommunityIdentity && !slugValid) {
+        throw new Error("Slug may use lowercase letters, numbers, and single hyphens.");
+      }
       if (seasonEditable) {
         if (new Date(endsAt) <= new Date(startsAt)) throw new Error("The end date must be after the start date.");
         await Promise.all([
-          updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault }),
+          showCommunityIdentity
+            ? updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault })
+            : Promise.resolve(),
           season
             ? updateSeason(season.id, {
                 name: seasonName.trim(),
@@ -85,7 +92,7 @@ export function SeasonPage() {
               })
             : Promise.resolve(),
         ]);
-      } else {
+      } else if (showCommunityIdentity) {
         await updateCommunitySettings({ name: name.trim(), slug: slug.trim(), adventureModeDefault: adventureDefault });
       }
       await Promise.all([refreshSettings(), refreshSeasons(), refreshCurrent()]);
@@ -104,11 +111,15 @@ export function SeasonPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Season and community"
-        title="Season and community settings"
-        description="One implicit community, one active season. Seasons start and roll over automatically every 12 weeks; admins can adjust the current season window."
+        eyebrow={showCommunityIdentity ? "Season and community" : "Season"}
+        title={showCommunityIdentity ? "Season and community settings" : "Season settings"}
+        description={
+          showCommunityIdentity
+            ? "One implicit community, one active season. Seasons start and roll over automatically every 12 weeks; admins can adjust the current season window."
+            : "The season starts and rolls over automatically every 12 weeks; admins can adjust the current window."
+        }
         actions={
-          settings && <JoinQrCard slug={settings.slug} name={settings.name} />
+          showCommunityIdentity && settings ? <JoinQrCard slug={settings.slug} name={settings.name} /> : undefined
         }
       />
 
@@ -121,7 +132,8 @@ export function SeasonPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <div className={showCommunityIdentity ? "grid gap-4 lg:grid-cols-[1fr_360px]" : ""}>
+        {showCommunityIdentity && (
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -159,6 +171,7 @@ export function SeasonPage() {
             </label>
           </CardContent>
         </Card>
+        )}
 
         <Card>
           <CardHeader>
@@ -214,10 +227,12 @@ export function SeasonPage() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="gold" onClick={() => void save()} disabled={saving}>
-          {saving ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-          {saving ? "Saving" : "Save settings"}
-        </Button>
+        {canSave && (
+          <Button variant="gold" onClick={() => void save()} disabled={saving}>
+            {saving ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
+            {saving ? "Saving" : "Save settings"}
+          </Button>
+        )}
         <Button asChild variant="outline">
           <Link to="/organizer/events">
             Events <ExternalLink className="h-3.5 w-3.5" />

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCharacterBundle, useCurrentSeason, useLeaderboard, useSeasons } from "@/lib/api";
 import { formatOrdinal } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { homeLabel, homePath } from "@/lib/modeHome";
 
 export function ProfilePage() {
   const { id } = useParams();
@@ -32,8 +33,8 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit text-muted-foreground">
-        <Link to="/leaderboard">
-          <ArrowLeft className="h-4 w-4" /> Leaderboard
+        <Link to={homePath(adventure)}>
+          <ArrowLeft className="h-4 w-4" /> {homeLabel(adventure)}
         </Link>
       </Button>
 

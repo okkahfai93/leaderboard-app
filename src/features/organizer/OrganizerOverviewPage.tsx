@@ -22,17 +22,20 @@ import {
   useSettings,
   useEvents,
 } from "@/lib/api";
+import { config } from "@/lib/config";
 import { formatDate, formatOrdinal } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { homePath } from "@/lib/modeHome";
 
 const quickLinks = [
-  { to: "/organizer/season", label: "Season & community", icon: Settings2, body: "Community identity, display default, and the auto-running season window." },
+  { to: "/organizer/season", label: "Season", icon: Settings2, body: "The auto-running season window. Admins can adjust the current dates." },
   { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish roughly one event per week for the 12-week season." },
   { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 40% default share." },
 ];
 
 export function OrganizerOverviewPage() {
   const adventure = useAdventureMode();
+  const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -97,7 +100,7 @@ export function OrganizerOverviewPage() {
                 <CardContent className="space-y-2">
                   <ChecklistItem done={(events?.length ?? 0) >= 6} label="Events published across the 12-week season" to="/organizer/events" />
                   <ChecklistItem done={events?.every((event) => event.status === "completed") ?? false} label="All events completed" to="/organizer/events" />
-                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to="/leaderboard" last />
+                  <ChecklistItem done={participants > 0} label={adventure ? "Members have characters" : "Members have joined"} to={homePath(adventure)} last />
                 </CardContent>
               </Card>
 
@@ -128,7 +131,7 @@ export function OrganizerOverviewPage() {
             </div>
 
             <div className="space-y-4">
-              {settings && <JoinQrCard slug={settings.slug} name={settings.name} />}
+              {showCommunityIdentity && settings && <JoinQrCard slug={settings.slug} name={settings.name} />}
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base">Next rollover</CardTitle>
@@ -137,7 +140,7 @@ export function OrganizerOverviewPage() {
                   <p className="font-medium">{formatDate(season.ends_at)}</p>
                   <p className="text-xs text-muted-foreground">
                     The next 12-week season starts automatically when this one ends. Admins can extend
-                    the end date from Season &amp; community.
+                    the end date from Season.
                   </p>
                 </CardContent>
               </Card>

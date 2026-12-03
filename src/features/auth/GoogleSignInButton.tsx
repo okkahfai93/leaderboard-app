@@ -10,10 +10,12 @@ import { cn } from "@/lib/utils";
 
 export function GoogleSignInButton({
   label = "Continue with Google",
+  variant = "outline",
   className,
   postAuthRedirect,
 }: {
   label?: string;
+  variant?: "outline" | "gold";
   className?: string;
   postAuthRedirect?: string;
 }) {
@@ -46,7 +48,7 @@ export function GoogleSignInButton({
     <div className="space-y-3">
       <Button
         type="button"
-        variant="outline"
+        variant={variant}
         className={cn("w-full", className)}
         onClick={handleClick}
         disabled={submitting}

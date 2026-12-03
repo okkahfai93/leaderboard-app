@@ -60,6 +60,14 @@ set admin_emails = array['owner@example.com', 'ops@example.com'];
 
 An empty list means no account is an admin. The legacy `organizer_email` column has been removed, so `admin_emails` is the only admin-email setting. The seed sets `admin_emails` to `admin@example.com` for local use.
 
+Community name, join slug, and the Adventure Mode default are database-managed until community management ships. The organizer console hides their editor and the community join QR unless the build sets `VITE_SHOW_COMMUNITY_IDENTITY=true`:
+
+```sql
+update public.community_settings
+set name = 'Community Quest', slug = 'community-quest', adventure_mode_default = false
+where id = true;
+```
+
 ### Seasons and cron
 
 Seasons create and roll over automatically every 12 weeks. `private.ensure_active_season()` runs every five minutes through `pg_cron`; it closes an expired season, retires characters, writes snapshots, and creates the next season. There is no manual season-create or close UI.
@@ -82,7 +90,7 @@ order by start_time desc
 limit 10;
 ```
 
-To delay a rollover, an admin extends the current season's end date from **Season & community**. Changing the community slug invalidates previously shared join links until slug redirects are added later.
+To delay a rollover, an admin extends the current season's end date from **Season**. The community slug is database-managed; changing it invalidates previously shared join links until slug redirects are added later.
 
 ### Magic links
 
@@ -102,7 +110,7 @@ The public join QR opens a name-only guest option first. Guest entry uses Supaba
 
 ### Google sign-in
 
-- The sign-in page offers "Continue with Google" and the join page has a Google tab. Both call `signInWithOAuth({ provider: 'google' })` and return through `/auth/callback`.
+- The sign-in and join pages share one minimal auth shell. Google is the primary action on sign-in and public event pages; name-only guest is primary on the community join page. Both Google and email call `signInWithOAuth({ provider: 'google' })` or `signInWithOtp` and return through `/auth/callback`.
 - Hosted projects: enable **Authentication → Providers → Google**, store the OAuth client ID and secret there, and add every deployed origin plus `/auth/callback` to the redirect allow list.
 - Local projects: set `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET` in `.env`. Register `http://127.0.0.1:54321/auth/v1/callback` as an authorized redirect URI in Google Cloud.
 - Keep the nonce check and "allow users without an email" disabled for Google; Google returns an email for the requested scopes.
@@ -167,6 +175,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - A character retires at season close into an immutable snapshot. The account keeps titles and the retired card. Retired characters and snapshots keep the baseline they retired with.
 - Adventure Mode is a **member-level display toggle**. It changes rendered surfaces only. Points, stats, levels, awards, and retirement compute for everyone.
 - In Standard Mode the leaderboard is a flat rank/name/points list, and the season artifact shows only points, rank, and events. Adventure Mode shows the full leaderboard and Character Card.
+- Standard Mode opens on `/events` and leads navigation with events, RSVP, and profile actions; Adventure Mode opens on `/leaderboard` and leads with the leaderboard and character surfaces.
 - The member-level toggle is stored in `profiles.adventure_mode`; `set_adventure_mode` never touches progression tables.
 
 ## Security model
@@ -185,7 +194,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`.
 - `community_settings.admin_emails` is never selectable or updatable by `anon` or `authenticated`; only SQL changes it. Season updates use column grants on `name`, `starts_at`, and `ends_at` plus an admin-only RLS policy.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
-- Organizers manage events, event types, and community identity through RLS-restricted writes. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
+- Organizers manage events and event types through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
 - Privileged helpers live in the `private` schema.
 - `audit_logs` records joins, revocations, season close, title creation, participation changes, and profile bootstrap.
 
@@ -193,18 +202,19 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 
 | Route | Purpose |
 | --- | --- |
-| `/join/:slug` | Public join page: name-only guest join or magic-link request |
+| `/` | Mode-aware home: `/events` in Standard Mode, `/leaderboard` in Adventure Mode |
+| `/join/:slug` | Public join page: name-only guest join, Google, or email |
 | `/e/:eventId` | Public event landing: event details and organiser share entry |
 | `/e/:eventId/rsvp` | Public RSVP-only landing for the event headcount link |
-| `/e/:eventId/join` | Public join landing for the event points link; shared once the event starts |
-| `/login`, `/auth/callback` | Magic-link sign-in and callback |
-| `/leaderboard` | Ranked standings; flat rank/name/points list in Standard Mode |
-| `/events`, `/events/:id` | Schedule, event detail, and joining |
+| `/e/:eventId/join` | Public join landing for the event points link; signed-in visitors join immediately once it is shared |
+| `/login`, `/auth/callback` | Shared sign-in shell (Google or email) and callback |
+| `/leaderboard` | Ranked standings; flat rank/name/points list in Standard Mode; Adventure Mode home |
+| `/events`, `/events/:id` | Schedule, event detail, and joining; Standard Mode home |
 | `/me` | Own profile or character, toggle, award history |
 | `/profile/:id` | Member profile or character card |
 | `/feedback` | Submit app feedback; readable only by admins |
 | `/organizer` | Organizer overview |
-| `/organizer/season` | Community identity and the auto-running season window (admins edit dates) |
+| `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and type selection |
 | `/organizer/mappings` | Per-event-type stat mappings (Adventure Mode only) |
 | `/organizer/participants/:eventId` | Participants, titles, revoke/restore |

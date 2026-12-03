@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Full-screen achievement celebration for new event joins, with confetti, a synthesized Web Audio chime, a persistent mute preference, and queued celebrations for rapid joins.
+- Development-only “Preview achievement” button for inspecting the celebration without joining an event.
+
+### Changed
+
+- New event joins now show the celebration instead of the previous “Joined event” success toast, including auto-joins after Google, magic-link, or guest authentication.
+- Adventure Mode viewers now see every leaderboard entry with avatars, levels, and stats, including members whose own profile uses Standard Mode, instead of a per-row “Standard Mode” label.
+- Community identity editing (name, join slug, and Adventure Mode default) and the community join QR surfaces are hidden in the organizer UI behind `VITE_SHOW_COMMUNITY_IDENTITY`, which defaults off. Event RSVP and event join QRs remain. Community values stay database-managed until full community management ships.
+
 ## [0.3.1] - 2026-12-02
 
 ### Changed

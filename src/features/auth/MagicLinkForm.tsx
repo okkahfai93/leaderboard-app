@@ -11,7 +11,7 @@ import { authCallbackUrl, config } from "@/lib/config";
 import { supabase } from "@/lib/supabase";
 
 export function MagicLinkForm({
-  showDisplayName = true,
+  showDisplayName = false,
   submitLabel = "Send magic link",
   compact = false,
   postAuthRedirect,
@@ -67,18 +67,17 @@ export function MagicLinkForm({
 
   if (sentTo) {
     return (
-      <div className="space-y-4">
-        <div className="grid place-items-center rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.07] px-5 py-8 text-center">
-          <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
-            <MailCheck className="h-6 w-6" />
-          </span>
-          <h3 className="font-display text-lg font-semibold">Check your inbox</h3>
-          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+      <div className="space-y-3 text-center">
+        <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+          <MailCheck className="h-5 w-5" />
+        </span>
+        <div>
+          <h3 className="font-display text-base font-semibold">Check your inbox</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
             We sent a sign-in link to <span className="font-medium text-foreground">{sentTo}</span>.
-            Open it on this device. Check spam if it does not arrive within a minute.
           </p>
         </div>
-        <Button variant="ghost" className="w-full" onClick={() => setSentTo(null)}>
+        <Button variant="ghost" size="sm" className="w-full" onClick={() => setSentTo(null)}>
           Use a different email
         </Button>
       </div>
@@ -142,9 +141,7 @@ export function MagicLinkForm({
         {submitting ? <Spinner /> : <Send className="h-4 w-4" />}
         {submitting ? "Sending link" : submitLabel}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        No password needed. The link expires shortly and only works for this email.
-      </p>
+      <p className="text-center text-xs text-muted-foreground">No password needed.</p>
     </form>
   );
 }

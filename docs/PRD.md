@@ -295,7 +295,7 @@ Rules:
 
 ### 6.4 Admin: Adjust the Season Window
 
-1. Sam opens **Season & community** in the organizer console.
+1. Sam opens **Season** in the organizer console.
 2. He reviews the automatically running season and its next rollover date.
 3. He can rename the season and edit its start or end date; organizers see the same fields read-only.
 4. The season closes automatically when it ends; characters are retired and snapshots are written.

@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { AppLayout } from "@/app/layouts/AppLayout";
 import { NotFoundPage } from "@/app/NotFoundPage";
+import { HomeRedirect } from "@/app/HomeRedirect";
 import { SetupPage } from "@/features/auth/SetupPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { CallbackPage } from "@/features/auth/CallbackPage";
@@ -39,7 +40,7 @@ export function App() {
       <Route path="/auth/callback" element={<CallbackPage />} />
 
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/leaderboard" replace />} />
+        <Route index element={<HomeRedirect />} />
         <Route
           path="/leaderboard"
           element={

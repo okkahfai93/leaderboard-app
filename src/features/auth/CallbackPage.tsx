@@ -11,9 +11,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FullPageSpinner } from "@/components/States";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { homePath } from "@/lib/modeHome";
 
 export function CallbackPage() {
-  const { session, loading } = useAuth();
+  const { session, profile, loading, error } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [timedOut, setTimedOut] = useState(false);
@@ -29,14 +30,13 @@ export function CallbackPage() {
   const hasError = Boolean(errorDescription || timedOut || linkIncomplete);
 
   useEffect(() => {
-    if (session && !hasError) {
-      const destination = postAuthRedirect ?? "/leaderboard";
-      clearPostAuthRedirect();
-      const timer = window.setTimeout(() => navigate(destination, { replace: true }), 350);
-      return () => window.clearTimeout(timer);
-    }
-    return undefined;
-  }, [session, hasError, postAuthRedirect, navigate]);
+    if (!session || hasError) return undefined;
+    if (!profile && !error) return undefined;
+    const destination = postAuthRedirect ?? homePath(profile?.adventure_mode ?? false);
+    clearPostAuthRedirect();
+    const timer = window.setTimeout(() => navigate(destination, { replace: true }), 350);
+    return () => window.clearTimeout(timer);
+  }, [session, hasError, postAuthRedirect, navigate, profile, error]);
 
   useEffect(() => {
     if (session || errorDescription) return undefined;
@@ -67,7 +67,7 @@ export function CallbackPage() {
             </Alert>
             {hadPostAuthRedirect ? (
               <Button asChild variant="gold" className="w-full">
-                <Link to="/me">Back to my character</Link>
+                <Link to="/me">{profile?.adventure_mode ? "Back to my character" : "Back to my profile"}</Link>
               </Button>
             ) : (
               <Button asChild variant="gold" className="w-full">

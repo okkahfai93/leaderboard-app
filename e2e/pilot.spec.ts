@@ -6,21 +6,26 @@ test.describe("public shell", () => {
     await expect(page.getByRole("heading", { name: /Join Community Quest/i })).toBeVisible();
     await expect(page.getByLabel("Your name")).toBeVisible();
     await expect(page.getByRole("button", { name: /Join with my name/i })).toBeVisible();
-    await page.getByRole("tab", { name: /^Email$/i }).click();
+    await expect(page.getByRole("button", { name: /Continue with Google/i })).toBeVisible();
+    await expect(page.getByLabel("Email")).toHaveCount(0);
+    await page.getByRole("button", { name: /Use email instead/i }).click();
     await expect(page.getByLabel("Email")).toBeVisible();
     await expect(page.getByRole("button", { name: /Join and send link/i })).toBeVisible();
   });
 
-  test("login page explains magic links", async ({ page }) => {
+  test("login page offers Google and email without a guest form", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: /Enter the quest/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Sign in/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Continue with Google/i })).toBeVisible();
+    await expect(page.getByLabel("Email")).toBeVisible();
+    await expect(page.getByLabel("Your name")).toHaveCount(0);
     await expect(page.getByText(/No password needed/i)).toBeVisible();
   });
 
   test("unknown route renders a recoverable not-found page", async ({ page }) => {
     await page.goto("/this-route-does-not-exist");
     await expect(page.getByRole("heading", { name: /not on the map/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Back to the leaderboard/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Back to events/i })).toBeVisible();
   });
 });
 

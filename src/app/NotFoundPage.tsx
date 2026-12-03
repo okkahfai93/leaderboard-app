@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAdventureMode } from "@/lib/useAdventureMode";
+import { homePath } from "@/lib/modeHome";
 
 export function NotFoundPage() {
+  const adventure = useAdventureMode();
+
   return (
     <div className="mx-auto grid min-h-[60vh] max-w-md place-items-center px-4 text-center">
       <div className="space-y-4">
@@ -12,7 +16,9 @@ export function NotFoundPage() {
           The page may have moved, or the link may belong to a retired season.
         </p>
         <Button asChild variant="gold">
-          <Link to="/leaderboard">Back to the leaderboard</Link>
+          <Link to={homePath(adventure)}>
+            {adventure ? "Back to the leaderboard" : "Back to events"}
+          </Link>
         </Button>
       </div>
     </div>

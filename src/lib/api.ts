@@ -751,9 +751,9 @@ export function useEventDetail(eventId: string | null | undefined, isStaff: bool
   );
 }
 
-export function usePublicEvent(eventId: string | null | undefined) {
+export function usePublicEvent(eventId: string | null | undefined, enabled = true) {
   return useSWR(
-    isSupabaseConfigured && eventId ? swrKeys.publicEvent(eventId) : null,
+    isSupabaseConfigured && eventId && enabled ? swrKeys.publicEvent(eventId) : null,
     () => fetchPublicEvent(eventId!),
     detailSwrOptions,
   );

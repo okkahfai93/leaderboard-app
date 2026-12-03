@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { homeLabel, homePath } from "@/lib/modeHome";
 
 function navClass(active: boolean) {
   return cn(
@@ -59,15 +60,34 @@ export function AppLayout() {
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
   const profileLabel = adventure ? "Character" : "Profile";
   const ProfileIcon = adventure ? Sparkles : UserRound;
+  const homeLinks = [
+    {
+      to: homePath(adventure),
+      label: homeLabel(adventure),
+      icon: adventure ? Trophy : CalendarDays,
+    },
+    {
+      to: homePath(!adventure),
+      label: homeLabel(!adventure),
+      icon: adventure ? CalendarDays : Trophy,
+    },
+  ];
   const mainLinks = [
-    { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-    { to: "/events", label: "Events", icon: CalendarDays },
+    ...homeLinks,
     { to: "/me", label: profileLabel, icon: ProfileIcon },
     { to: "/feedback", label: "Feedback", icon: MessageSquare },
   ];
   const mobileLinks = [
-    { to: "/leaderboard", label: "Board", icon: Trophy },
-    { to: "/events", label: "Events", icon: CalendarDays },
+    {
+      to: homePath(adventure),
+      label: adventure ? "Board" : "Events",
+      icon: adventure ? Trophy : CalendarDays,
+    },
+    {
+      to: homePath(!adventure),
+      label: adventure ? "Events" : "Board",
+      icon: adventure ? CalendarDays : Trophy,
+    },
     { to: "/me", label: profileLabel, icon: ProfileIcon },
     { to: "/feedback", label: "Feedback", icon: MessageSquare },
   ];
@@ -128,11 +148,13 @@ export function AppLayout() {
                       <UserRound className="mr-2 h-4 w-4" /> {adventure ? "My character" : "My profile"}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/leaderboard">
-                      <Trophy className="mr-2 h-4 w-4" /> Leaderboard
-                    </Link>
-                  </DropdownMenuItem>
+                  {homeLinks.map((link) => (
+                    <DropdownMenuItem key={link.to} asChild>
+                      <Link to={link.to}>
+                        <link.icon className="mr-2 h-4 w-4" /> {link.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
                   <DropdownMenuItem asChild>
                     <Link to="/feedback">
                       <MessageSquare className="mr-2 h-4 w-4" /> Send feedback

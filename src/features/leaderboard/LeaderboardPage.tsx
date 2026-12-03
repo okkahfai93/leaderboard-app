@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { CalendarDays, Crown, Medal, Sparkles, Trophy, Users } from "lucide-react";
+import { CalendarDays, Sparkles, Users } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { JoinQrButton } from "@/features/join/JoinQr";
@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCurrentSeason, useLeaderboard, useSeasons, useSettings } from "@/lib/api";
+import { config } from "@/lib/config";
 import { formatDate, formatOrdinal } from "@/lib/format";
 import { stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
@@ -17,8 +18,6 @@ import type { LeaderboardEntry } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
 function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }) {
-  const medals = [Crown, Trophy, Medal];
-  const Icon = medals[place - 1] ?? Trophy;
   const order = place === 1 ? "sm:order-2 sm:-translate-y-3" : place === 2 ? "sm:order-1" : "sm:order-3";
 
   return (
@@ -32,21 +31,15 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
     >
       <div className="absolute right-3 top-3 text-xs font-semibold text-muted-foreground">#{place}</div>
       <div className={cn("relative h-24 w-20", place === 1 && "h-28 w-24")}>
-        {entry.profile.adventure_mode ? (
-          <Avatar
-            seed={entry.character.avatar_seed}
-            stage={entry.character.stage}
-            stats={entry.character.stat_totals}
-          />
-        ) : (
-          <div className="grid h-full w-full place-items-center">
-            <Icon className={cn("h-10 w-10", place === 1 ? "text-amber-300" : "text-muted-foreground")} />
-          </div>
-        )}
+        <Avatar
+          seed={entry.character.avatar_seed}
+          stage={entry.character.stage}
+          stats={entry.character.stat_totals}
+        />
       </div>
       <p className="mt-1 w-full truncate font-display text-sm font-semibold">{entry.profile.display_name}</p>
       <p className="text-[11px] text-muted-foreground">
-        {entry.profile.adventure_mode ? `Lv ${entry.character.level} · ${stageLabel(entry.character.stage)}` : "Standard Mode"}
+        {`Lv ${entry.character.level} · ${stageLabel(entry.character.stage)}`}
       </p>
       <p className="mt-2 font-mono text-lg font-semibold text-amber-200">{entry.character.positive_points}</p>
       <p className="text-[10px] uppercase tracking-wide text-muted-foreground">points</p>
@@ -57,6 +50,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
 export function LeaderboardPage() {
   const { session } = useAuth();
   const adventure = useAdventureMode();
+  const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings } = useSettings();
   const { data: currentSeason } = useCurrentSeason();
   const { data: seasons } = useSeasons();
@@ -86,7 +80,7 @@ export function LeaderboardPage() {
         }
         actions={
           <>
-            {settings && <JoinQrButton slug={settings.slug} name={settings.name} />}
+            {showCommunityIdentity && settings && <JoinQrButton slug={settings.slug} name={settings.name} />}
             <Button asChild variant="outline">
               <Link to="/events">
                 <CalendarDays className="h-4 w-4" /> Events
@@ -148,15 +142,11 @@ export function LeaderboardPage() {
                           {formatOrdinal(entry.rank)}
                         </span>
                         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
-                          {entry.profile.adventure_mode ? (
-                            <Avatar
-                              seed={entry.character.avatar_seed}
-                              stage={entry.character.stage}
-                              stats={entry.character.stat_totals}
-                            />
-                          ) : (
-                            <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">S</div>
-                          )}
+                          <Avatar
+                            seed={entry.character.avatar_seed}
+                            stage={entry.character.stage}
+                            stats={entry.character.stat_totals}
+                          />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
@@ -164,18 +154,12 @@ export function LeaderboardPage() {
                             {isMe && <Badge variant="default" className="px-1.5 py-0 text-[10px]">You</Badge>}
                           </div>
                           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                            {entry.profile.adventure_mode ? (
-                              <>
-                                <span>Lv {entry.character.level}</span>
-                                <span>·</span>
-                                <span>{stageLabel(entry.character.stage)}</span>
-                                <span className="hidden sm:inline">
-                                  <StatSummary stats={entry.character.stat_totals} />
-                                </span>
-                              </>
-                            ) : (
-                              <span>Standard Mode</span>
-                            )}
+                            <span>Lv {entry.character.level}</span>
+                            <span>·</span>
+                            <span>{stageLabel(entry.character.stage)}</span>
+                            <span className="hidden sm:inline">
+                              <StatSummary stats={entry.character.stat_totals} />
+                            </span>
                           </div>
                         </div>
                         <div className="text-right">

@@ -29,7 +29,7 @@ export function EventsPage() {
             ? season
               ? `${season.label} · ${season.status === "completed" ? "Retired" : "Active"}`
               : "Schedule"
-            : undefined
+            : "Community schedule"
         }
         title={adventure ? "Season events" : "Events"}
         description={
@@ -37,7 +37,7 @@ export function EventsPage() {
             ? season
               ? `${season.name} · ${formatDate(season.starts_at)} – ${formatDate(season.ends_at)}. Joining an event awards 10 points immediately; RSVP is only a headcount.`
               : "The first season starts automatically within five minutes."
-            : "Join an event to earn points. RSVP is only a headcount."
+            : "Browse upcoming events, RSVP for a headcount, and join when an event starts."
         }
         actions={
           isOrganizer ? (

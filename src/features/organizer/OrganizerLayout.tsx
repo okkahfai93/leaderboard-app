@@ -33,7 +33,7 @@ export function OrganizerLayout() {
     <div className="space-y-5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <CalendarCog className="h-3.5 w-3.5 text-amber-300" />
-        Organizer console · one community, one auto-running season
+        Organizer console · one auto-running season
       </div>
       <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1">
         {visibleLinks.map((link) => (

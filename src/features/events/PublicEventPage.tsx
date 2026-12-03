@@ -3,27 +3,25 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { CalendarDays, Check, CheckCircle2, MapPin, Plus, Sparkles, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { GoogleSignInButton } from "@/features/auth/GoogleSignInButton";
-import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
-import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
+import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
 import { StatChip } from "@/components/StatChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from "@/lib/api";
 import { formatRange } from "@/lib/format";
 import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import { homeCtaLabel, homeLabel, homePath } from "@/lib/modeHome";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
 export function PublicEventPage() {
   const { eventId, mode: rawMode } = useParams();
-  const { session, profile } = useAuth();
+  const { session, profile, loading: authLoading } = useAuth();
   const { data: settings } = useSettings();
-  const { data, error, isLoading, mutate: refresh } = usePublicEvent(eventId);
+  const { data, error, isLoading, mutate: refresh } = usePublicEvent(eventId, !authLoading);
   const [params, setParams] = useSearchParams();
   const [busy, setBusy] = useState<"join" | RsvpStatus | null>(null);
   const autoJoinRef = useRef(false);
@@ -80,25 +78,29 @@ export function PublicEventPage() {
   }
 
   useEffect(() => {
+    autoJoinRef.current = false;
+    autoRsvpRef.current = false;
+  }, [eventId]);
+
+  useEffect(() => {
     if (!session || !data || !eventId || isRsvpMode) return;
-    if (params.get("join") !== "1") return;
-    if (autoJoinRef.current) return;
-    if (closed || joined || revoked) {
+    if (data.id !== eventId) return;
+    const requested = rawMode === "join" || params.get("join") === "1";
+    if (!requested || autoJoinRef.current) return;
+    autoJoinRef.current = true;
+    if (params.get("join") === "1") {
       const next = new URLSearchParams(params);
       next.delete("join");
       setParams(next, { replace: true });
-      return;
     }
-    autoJoinRef.current = true;
-    const next = new URLSearchParams(params);
-    next.delete("join");
-    setParams(next, { replace: true });
+    if (closed || joined || revoked) return;
     void joinNow(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
+  }, [session, data, eventId, rawMode, joined, revoked, closed, isRsvpMode]);
 
   useEffect(() => {
     if (!session || !data || !eventId || !isRsvpMode) return;
+    if (data.id !== eventId) return;
     const requested = params.get("rsvp");
     if (requested !== "going" && requested !== "not_going") return;
     if (autoRsvpRef.current) return;
@@ -111,7 +113,7 @@ export function PublicEventPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, data, eventId, joined, revoked, closed, isRsvpMode]);
 
-  if (isLoading) return <FullPageSpinner label="Loading event" />;
+  if (authLoading || isLoading) return <FullPageSpinner label="Loading event" />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
   if (!data) {
     return (
@@ -133,8 +135,8 @@ export function PublicEventPage() {
     <div className="mx-auto min-h-screen max-w-5xl space-y-6 px-4 py-10">
       <div className="flex items-center justify-between">
         <Logo />
-        <Link to="/leaderboard" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-          Leaderboard
+        <Link to={homePath(adventure)} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+          {homeLabel(adventure)}
         </Link>
       </div>
 
@@ -228,7 +230,7 @@ export function PublicEventPage() {
                   <Link to={`/events/${data.id}`}>Open the event</Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full">
-                  <Link to="/leaderboard">See the leaderboard</Link>
+                  <Link to={homePath(adventure)}>{homeCtaLabel(adventure)}</Link>
                 </Button>
               </div>
             ) : revoked ? (
@@ -258,9 +260,7 @@ export function PublicEventPage() {
               session ? (
                 <div className="space-y-3">
                   <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
-                  <p className="text-sm text-muted-foreground">
-                    This records a headcount only. The join link unlocks when the event starts.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Headcount only. No points.</p>
                   <div className="grid gap-2">
                     <Button
                       variant={data.viewer?.rsvp_status === "going" ? "secondary" : "outline"}
@@ -279,45 +279,32 @@ export function PublicEventPage() {
                       Can&apos;t go
                     </Button>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    RSVPs never change points. Only joining the event awards the base 10 points.
-                  </p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <div className="space-y-1">
                     <h2 className="font-display text-lg font-semibold">RSVP for this event</h2>
-                    <p className="text-sm text-muted-foreground">
-                      Use a name, Google, or an email link. RSVP is a headcount only and never
-                      awards points.
-                    </p>
+                    <p className="text-sm text-muted-foreground">Headcount only. No points.</p>
                   </div>
-                  <Tabs defaultValue="guest">
-                    <TabsList className="grid w-full grid-cols-3">
-                      <TabsTrigger value="guest">Name</TabsTrigger>
-                      <TabsTrigger value="google">Google</TabsTrigger>
-                      <TabsTrigger value="email">Email</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="guest" className="pt-3">
-                      <GuestJoinForm
-                        submitLabel="RSVP going"
-                        onAuthenticated={() => saveRsvp("going")}
-                      />
-                    </TabsContent>
-                    <TabsContent value="google" className="space-y-3 pt-3">
-                      <GoogleSignInButton label="RSVP with Google" postAuthRedirect={rsvpRedirect} />
-                    </TabsContent>
-                    <TabsContent value="email" className="space-y-3 pt-3">
-                      <MagicLinkForm submitLabel="RSVP and send link" postAuthRedirect={rsvpRedirect} />
-                    </TabsContent>
-                  </Tabs>
+                  <AuthPanel
+                    order="google-first"
+                    guestCollapsed
+                    emailCollapsed
+                    showDisplayName
+                    googleLabel="RSVP with Google"
+                    guestTriggerLabel="RSVP with a name"
+                    guestSubmitLabel="RSVP going"
+                    emailSubmitLabel="RSVP and send link"
+                    postAuthRedirect={rsvpRedirect}
+                    onGuestAuthenticated={() => saveRsvp("going")}
+                  />
                 </div>
               )
             ) : session ? (
               <div className="space-y-3">
                 <h2 className="font-display text-lg font-semibold">Join this event</h2>
                 <p className="text-sm text-muted-foreground">
-                  One tap records your participation and awards the base points.
+                  Records your participation and awards 10 points.
                 </p>
                 <Button
                   variant="gold"
@@ -326,36 +313,28 @@ export function PublicEventPage() {
                   onClick={() => void joinNow()}
                 >
                   {busy === "join" ? <Spinner /> : <Plus className="h-4 w-4" />}
-                  Join event · +10 points
+                  {busy === "join" ? "Joining..." : "Join event · +10 points"}
                 </Button>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="space-y-1">
                   <h2 className="font-display text-lg font-semibold">Join to earn points</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Use a name, Google, or an email link. Joining awards 10 points immediately.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Joining awards 10 points.</p>
                 </div>
-                <Tabs defaultValue="guest">
-                  <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="guest">Name</TabsTrigger>
-                    <TabsTrigger value="google">Google</TabsTrigger>
-                    <TabsTrigger value="email">Email</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="guest" className="pt-3">
-                    <GuestJoinForm
-                      submitLabel="Join event · +10"
-                      onAuthenticated={() => joinNow(false)}
-                    />
-                  </TabsContent>
-                  <TabsContent value="google" className="space-y-3 pt-3">
-                    <GoogleSignInButton label="Join with Google" postAuthRedirect={joinRedirect} />
-                  </TabsContent>
-                  <TabsContent value="email" className="space-y-3 pt-3">
-                    <MagicLinkForm submitLabel="Join and send link" postAuthRedirect={joinRedirect} />
-                  </TabsContent>
-                </Tabs>
+                <AuthPanel
+                  order="google-first"
+                  guestCollapsed
+                  emailCollapsed
+                  showDisplayName
+                  googleLabel="Join with Google"
+                  guestSubmitLabel="Join event · +10"
+                  emailSubmitLabel="Join and send link"
+                  postAuthRedirect={joinRedirect}
+                  onGuestAuthenticated={
+                    rawMode === "join" ? undefined : () => joinNow(false)
+                  }
+                />
               </div>
             )}
           </CardContent>

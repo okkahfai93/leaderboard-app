@@ -5,6 +5,8 @@ import { FullPageSpinner } from "@/components/States";
 import { EmptyState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { homePath } from "@/lib/modeHome";
+import { useAdventureMode } from "@/lib/useAdventureMode";
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
@@ -19,6 +21,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
 export function RequireOrganizer({ children }: { children: ReactNode }) {
   const { session, profile, loading, profileLoading } = useAuth();
+  const adventure = useAdventureMode();
 
   if (loading || (session && profileLoading && !profile)) {
     return <FullPageSpinner label="Checking organizer access" />;
@@ -33,7 +36,9 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
         description="New email and Google accounts are organizers. Admins are assigned by the community's SQL-managed admin email list. Name-only guests can link an email or Google account to become an organizer."
         action={
           <Button asChild variant="outline">
-            <Link to="/leaderboard">Back to the leaderboard</Link>
+            <Link to={homePath(adventure)}>
+              {adventure ? "Back to the leaderboard" : "Back to events"}
+            </Link>
           </Button>
         }
       />
@@ -44,6 +49,7 @@ export function RequireOrganizer({ children }: { children: ReactNode }) {
 
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const { session, profile, loading, profileLoading } = useAuth();
+  const adventure = useAdventureMode();
 
   if (loading || (session && profileLoading && !profile)) {
     return <FullPageSpinner label="Checking admin access" />;
@@ -58,7 +64,9 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
         description="App feedback is readable only by admins. Admins are assigned through the community's SQL-managed admin email list."
         action={
           <Button asChild variant="outline">
-            <Link to="/leaderboard">Back to the leaderboard</Link>
+            <Link to={homePath(adventure)}>
+              {adventure ? "Back to the leaderboard" : "Back to events"}
+            </Link>
           </Button>
         }
       />

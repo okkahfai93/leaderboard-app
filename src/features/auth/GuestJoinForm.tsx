@@ -103,9 +103,6 @@ export function GuestJoinForm({
         {submitting ? <Spinner /> : <UserRound className="h-4 w-4" />}
         {submitting ? "Creating guest profile" : submitLabel}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        Prefer a profile that follows you to another device? Use the email link option.
-      </p>
     </form>
   );
 }
