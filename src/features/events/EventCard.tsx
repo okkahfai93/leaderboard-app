@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { CalendarDays, CheckCircle2, Clock3, MapPin, Plus, Repeat, Users } from "lucide-react";
-import type { EventWithType } from "@/types/domain";
+import type { EventWithRelations } from "@/types/domain";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { StatChip } from "@/components/StatChip";
@@ -9,11 +9,10 @@ import { describeRecurrence } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 
-export function EventCard({ event }: { event: EventWithType }) {
+export function EventCard({ event }: { event: EventWithRelations }) {
   const adventure = useAdventureMode();
   const participation = event.participation;
   const joined = participation?.attendance_status === "attended";
-  const type = event.event_type;
   const recurrence = event.series ? describeRecurrence(event.series.rrule) : "Recurring";
   const showRecurrence = Boolean(event.series_id) && recurrence !== "Does not repeat";
 
@@ -23,7 +22,7 @@ export function EventCard({ event }: { event: EventWithType }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{type?.name ?? "General"}</Badge>
+              {!event.primary_stat && <Badge variant="outline">General</Badge>}
               {showRecurrence && (
                 <Badge variant="muted" className="gap-1">
                   <Repeat className="h-3 w-3" />
@@ -52,10 +51,10 @@ export function EventCard({ event }: { event: EventWithType }) {
           </div>
           {adventure && (
             <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-              {type ? (
+              {event.primary_stat ? (
                 <>
-                  <StatChip stat={type.primary_stat} showName />
-                  {type.secondary_stat && <StatChip stat={type.secondary_stat} showName />}
+                  <StatChip stat={event.primary_stat} showName />
+                  {event.secondary_stat && <StatChip stat={event.secondary_stat} showName />}
                 </>
               ) : (
                 <span className="text-[11px] text-muted-foreground">All-round stats</span>

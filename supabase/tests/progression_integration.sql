@@ -18,7 +18,6 @@ declare
   v_helper uuid;
   v_host uuid;
   v_extra uuid;
-  v_social uuid;
   v_result jsonb;
   v_char public.characters;
   v_event_award uuid;
@@ -95,17 +94,45 @@ begin
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
   select id into v_helper from public.titles where code = 'helper';
   select id into v_host from public.titles where code = 'host';
-  select id into v_social from public.event_types where code = 'social';
 
-  if v_season is null or v_event is null or v_helper is null or v_host is null or v_social is null then
+  if v_season is null or v_event is null or v_helper is null or v_host is null then
     raise exception 'Seed data missing';
   end if;
 
+  -- Per-event stat profiles: General, primary-only, and 60/40 primary+secondary.
+  if private.compute_stat_delta(10, private.event_stat_profile(null, null))
+       <> '{"str":0.63,"dex":0.63,"int":0.63,"cha":0.63}'::jsonb then
+    raise exception 'General event stat profile is wrong';
+  end if;
+  if private.compute_stat_delta(10, private.event_stat_profile('str', null))
+       <> '{"str":2.5}'::jsonb then
+    raise exception 'Primary-only event stat profile is wrong';
+  end if;
+  if private.compute_stat_delta(10, private.event_stat_profile('cha', 'int'))
+       <> '{"cha":1.5,"int":1}'::jsonb then
+    raise exception 'Primary+secondary event stat profile is wrong';
+  end if;
+
+  begin
+    insert into public.events (
+      season_id, primary_stat, secondary_stat, title, starts_at, ends_at
+    )
+    values (
+      v_season, null, 'int', 'Invalid stats',
+      now() + interval '1 day', now() + interval '1 day 2 hours'
+    );
+    raise exception 'Secondary stat without primary was accepted';
+  exception when check_violation then
+    null;
+  end;
+
   -- Twelve extra events for the level/stage curve checks.
   for i in 1..12 loop
-    insert into public.events (season_id, event_type_id, title, starts_at, ends_at)
+    insert into public.events (
+      season_id, primary_stat, secondary_stat, title, starts_at, ends_at
+    )
     values (
-      v_season, v_social, 'Curve ' || i,
+      v_season, 'cha', 'int', 'Curve ' || i,
       now() + interval '14 days' + (i || ' hours')::interval,
       now() + interval '17 days' + (i || ' hours')::interval
     );
@@ -115,9 +142,11 @@ begin
     from public.events
     where season_id = v_season and title like 'Curve %';
 
-  insert into public.events (season_id, event_type_id, title, starts_at, ends_at, status)
+  insert into public.events (
+    season_id, primary_stat, secondary_stat, title, starts_at, ends_at, status
+  )
   values (
-    v_season, v_social, 'Already completed',
+    v_season, 'cha', 'int', 'Already completed',
     now() - interval '2 days', now() - interval '2 days' + interval '3 hours', 'completed'
   )
   returning id into v_completed_event;

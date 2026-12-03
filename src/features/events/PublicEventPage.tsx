@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from "@/lib/api";
 import { formatRange } from "@/lib/format";
-import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { homeCtaLabel, homeLabel, homePath } from "@/lib/modeHome";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
@@ -124,10 +124,7 @@ export function PublicEventPage() {
     );
   }
 
-  const type = data.event_type;
-  const statProfile = type
-    ? { primary: type.primary_stat, secondary: type.secondary_stat, secondary_share: type.secondary_share }
-    : GENERAL_STAT_PROFILE;
+  const statProfile = eventStatProfile(data);
   const statPreview = computeStatDelta(10, statProfile);
   const joinRedirect = `/e/${eventId}/join?join=1`;
   const rsvpRedirect = `/e/${eventId}/rsvp?rsvp=going`;
@@ -145,7 +142,7 @@ export function PublicEventPage() {
         <p className="eyebrow">{data.community.name}</p>
         <h1 className="font-display text-3xl font-semibold tracking-wide">{data.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{type?.name ?? "General"}</Badge>
+          {!data.primary_stat && <Badge variant="outline">General</Badge>}
           {rawMode === "rsvp" && <Badge variant="outline">RSVP</Badge>}
           {rawMode === "join" && <Badge variant="outline">Join</Badge>}
           <Badge variant={closed ? "muted" : "success"}>{closed ? "Closed" : "Open"}</Badge>
@@ -189,8 +186,8 @@ export function PublicEventPage() {
               <div>
                 <p className="eyebrow mb-2">Stat growth preview</p>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {(type
-                    ? ([type.primary_stat, type.secondary_stat].filter(Boolean) as string[])
+                  {(data.primary_stat
+                    ? ([data.primary_stat, data.secondary_stat].filter(Boolean) as string[])
                     : STAT_KEYS
                   ).map((stat) => (
                     <div key={stat} className="surface-muted flex items-center justify-between p-3">
@@ -202,9 +199,9 @@ export function PublicEventPage() {
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {type
-                    ? type.secondary_stat
-                      ? `Primary ${100 - type.secondary_share}% · secondary ${type.secondary_share}%.`
+                  {data.primary_stat
+                    ? data.secondary_stat
+                      ? "Primary 60% · secondary 40%."
                       : "Primary 100%."
                     : "General events split growth evenly across all four stats."}
                 </p>

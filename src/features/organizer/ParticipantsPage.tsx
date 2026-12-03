@@ -86,7 +86,7 @@ export function ParticipantsPage() {
       </Button>
 
       <PageHeader
-        eyebrow={`${detail.event_type?.name ?? "General"} · ${formatDateTime(event.starts_at)}`}
+        eyebrow={`${event.primary_stat ? "Custom stats" : "General"} · ${formatDateTime(event.starts_at)}`}
         title="Participants"
         description="Members join themselves and earn the base 10 points. Correct mistakes with revoke/restore and optionally assign up to two titles worth 1–3 points each."
         actions={

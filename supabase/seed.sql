@@ -42,15 +42,6 @@ on conflict (stage) do update
       min_total_stat = excluded.min_total_stat,
       min_events = excluded.min_events;
 
-insert into public.event_types (code, name, primary_stat, secondary_stat, secondary_share) values
-  ('sports', 'Sports', 'str', 'dex', 40),
-  ('activity', 'Activity', 'dex', 'str', 40),
-  ('board_game', 'Board game', 'cha', 'int', 40),
-  ('bible_study', 'Bible study', 'int', 'cha', 40),
-  ('volunteer', 'Volunteer', 'cha', 'int', 40),
-  ('social', 'Social', 'cha', 'int', 40),
-  ('challenge', 'Challenge', 'int', 'dex', 40);
-
 insert into public.titles (code, name, kind, bonus_points, stat_mode, stat_code, is_cosmetic) values
   ('helper', 'Helper', 'common', 1, 'all', null, false),
   ('host', 'Host', 'common', 2, 'none', 'cha', false),
@@ -67,12 +58,13 @@ on conflict (code) do update
 
 with s as (
   select current_season_id as id from public.community_settings where id = true
-),
-et as (select id from public.event_types where code = 'social')
-insert into public.events (season_id, event_type_id, title, description, location, starts_at, ends_at)
-select s.id, et.id, 'Opening Social', 'Meet the community, make a name tag, and start your season.', 'Community hall',
+)
+insert into public.events (
+  season_id, primary_stat, secondary_stat, title, description, location, starts_at, ends_at
+)
+select s.id, 'cha', 'int', 'Opening Social', 'Meet the community, make a name tag, and start your season.', 'Community hall',
        now() + interval '1 day', now() + interval '1 day 3 hours'
-from s, et
+from s
 where s.id is not null
   and not exists (
     select 1 from public.events e where e.season_id = s.id and e.title = 'Opening Social'
@@ -80,12 +72,13 @@ where s.id is not null
 
 with s as (
   select current_season_id as id from public.community_settings where id = true
-),
-et as (select id from public.event_types where code = 'volunteer')
-insert into public.events (season_id, event_type_id, title, description, location, starts_at, ends_at)
-select s.id, et.id, 'Service Saturday', 'A morning of practical help for the neighborhood.', 'Meet at the front gate',
+)
+insert into public.events (
+  season_id, primary_stat, secondary_stat, title, description, location, starts_at, ends_at
+)
+select s.id, 'cha', 'int', 'Service Saturday', 'A morning of practical help for the neighborhood.', 'Meet at the front gate',
        now() + interval '3 days', now() + interval '3 days 3 hours'
-from s, et
+from s
 where s.id is not null
   and not exists (
     select 1 from public.events e where e.season_id = s.id and e.title = 'Service Saturday'
@@ -93,12 +86,13 @@ where s.id is not null
 
 with s as (
   select current_season_id as id from public.community_settings where id = true
-),
-et as (select id from public.event_types where code = 'board_game')
-insert into public.events (season_id, event_type_id, title, description, location, starts_at, ends_at)
-select s.id, et.id, 'Board Game Night', 'Cooperative games, snacks, and a table for newcomers.', 'Room 2',
+)
+insert into public.events (
+  season_id, primary_stat, secondary_stat, title, description, location, starts_at, ends_at
+)
+select s.id, 'cha', 'int', 'Board Game Night', 'Cooperative games, snacks, and a table for newcomers.', 'Room 2',
        now() + interval '5 days', now() + interval '5 days 3 hours'
-from s, et
+from s
 where s.id is not null
   and not exists (
     select 1 from public.events e where e.season_id = s.id and e.title = 'Board Game Night'

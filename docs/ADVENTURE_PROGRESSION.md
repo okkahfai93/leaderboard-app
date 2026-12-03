@@ -83,39 +83,17 @@ Revoked participation stays revoked. A member cannot rejoin to undo an organizer
 
 ## 4. Stats
 
-### 4.1 Default stat mapping by event type
+### 4.1 Per-event stat mapping
 
-Event type is a fallback. Each event or event template may override its stat profile. A board-game tournament should not build Strength simply because it is typed `tournament`.
+Each event stores its own optional primary and secondary stats. There is no event-type layer.
 
-| Event type | Primary stat | Secondary stat |
-| --- | --- | --- |
-| `social` | Charisma (CHA) | Intelligence (INT) |
-| `activity` | Dexterity (DEX) | Strength (STR) |
-| `board_game` | Charisma (CHA) | Intelligence (INT) |
-| `bible_study` | Intelligence (INT) | Charisma (CHA) |
-| `volunteer` | Charisma (CHA) | Intelligence (INT) |
-| `sports` | Strength (STR) | Dexterity (DEX) |
-| `tournament` | Strength (STR) | Dexterity (DEX) |
-| `challenge` | Intelligence (INT) | Dexterity (DEX) |
-| `outdoors` | Dexterity (DEX) | Strength (STR) |
-| `fitness` | Strength (STR) | Dexterity (DEX) |
-| `dance` | Dexterity (DEX) | Charisma (CHA) |
-| `arts` | Charisma (CHA) | Dexterity (DEX) |
-| `music` | Charisma (CHA) | Dexterity (DEX) |
-| `craft` | Dexterity (DEX) | Intelligence (INT) |
-| `cooking` | Dexterity (DEX) | Intelligence (INT) |
-| `photography` | Dexterity (DEX) | Intelligence (INT) |
-| `book_club` | Intelligence (INT) | Charisma (CHA) |
-| `discussion` | Intelligence (INT) | Charisma (CHA) |
-| `trivia` | Intelligence (INT) | Charisma (CHA) |
-| `gaming` | Intelligence (INT) | Dexterity (DEX) |
-| `fundraiser` | Charisma (CHA) | Intelligence (INT) |
-| `teaching` | Intelligence (INT) | Charisma (CHA) |
-| General (no type) | All-round | All-round |
+| Event settings | Growth |
+| --- | --- |
+| No primary, no secondary | General: even split across STR, DEX, INT, and CHA |
+| Primary only | 100% to the primary stat |
+| Primary + secondary | Fixed 60/40 split, primary 60% and secondary 40% |
 
-The list is illustrative, not exhaustive. Event types are data-driven: adding a type is a row in `event_types`, not a code change or a new stat. Keep the stat set fixed at STR, DEX, INT, and CHA.
-
-For a custom event template, choose an ordered (`primary_stat`, `secondary_stat`) pair from the four stats. The template editor defaults `secondary_share` to 40 (a 60/40 split), previews the split at 10 points, and rejects a secondary stat equal to the primary. Use `all-round` only when an event genuinely contributes to every stat.
+The stat set is fixed at STR, DEX, INT, and CHA. An event may not set a secondary without a primary, and the secondary must differ from the primary. Organizers preview the split at 10 points in the event form. Use General only when an event genuinely contributes to every stat.
 
 ### 4.2 Title mapping
 
@@ -137,11 +115,11 @@ all_stats_title_delta = title_points * 0.25 / 4 per stat
 
 | Share | Value |
 | --- | ---: |
-| Event primary stat | 60% by default (`100 - secondary_share`) |
-| Event secondary stat | 40% by default |
+| Event primary stat | 60% when a secondary exists, otherwise 100% |
+| Event secondary stat | 40% when set |
 | Single-stat title | 100% to its stat |
 | All-stats title | 25% of the title points to each stat |
-| General event (no type) | 25% split evenly: 0.63 per stat for 10 points |
+| General event (no stats) | 25% split evenly: 0.63 per stat for 10 points |
 
 Every character starts at a **baseline of 1** in each stat, for a total baseline of 4. Displayed stat totals include that baseline. Twelve base events produce 30 stat growth, so displayed totals become 34.
 
@@ -161,7 +139,7 @@ Every character starts at a **baseline of 1** in each stat, for a total baseline
 - Titles require an active participation award and a stat code.
 - Store stat deltas as `numeric(10,2)` to avoid rounding drift.
 - Revocations reverse the corresponding stat delta, clamped at zero.
-- The stat set is fixed at STR, DEX, INT, and CHA. New event types and custom templates map to one of these four stats; do not add a fifth stat.
+- The stat set is fixed at STR, DEX, INT, and CHA. Each event maps to one of these four stats as primary, with an optional secondary; do not add a fifth stat.
 - All point and stat rules must be calculable from `point_awards`, `level_thresholds`, `stage_thresholds`, and the published scoring constants. No hidden adjustments.
 
 ---
@@ -406,7 +384,7 @@ The data underneath is the same. Only the presentation differs.
 | --- | --- | --- | --- |
 | `profiles` | Account | Persistent identity | `id`, `display_name`, `adventure_mode` |
 | `seasons` | Community | Auto-running season lifecycle | `id`, `label`, `status`, `starts_at`, `ends_at` |
-| `event_types` | Community | Data-driven stat mappings and custom templates | `id`, `code`, `name`, `primary_stat`, `secondary_stat`, `secondary_share`, `is_active` |
+| `events` | Season | Scheduled events with per-event stat mapping | `id`, `season_id`, `title`, `primary_stat`, `secondary_stat`, `starts_at`, `ends_at`, `status` |
 | `characters` | Season | Active and retired characters | `id`, `profile_id`, `season_id`, `status`, `positive_points`, `level`, `stat_totals`, `total_stat_points`, `stage`, `avatar_seed`, `points_final`, `rank_final`, `season_label`, `retired_title`, `retired_at`, `snapshot` |
 | `character_badges` | Season | Seasonal achievements | `character_id`, `badge_id`, `awarded_at` |
 | `profile_badges` | Account | Persistent achievements | `profile_id`, `badge_id`, `awarded_at` |
@@ -457,7 +435,7 @@ The 1-point-per-stat baseline is included in `stat_totals` and `total_stat_point
 | Starting stat value | 1 in each stat | 0-10 | Product |
 | Stat conversion rate | 0.25 | 0.20-0.33 | Season owner |
 | Custom template secondary share | 40% (60/40 split) | 30-40% | Season owner |
-| Per-event-type stat cap | 52 total stat points | 34-60 | Season owner |
+| Per-event stat cap | 52 total stat points | 34-60 | Season owner |
 | Diminishing returns | 12 full-value events, then 75% for 5 and 50% after | 12-20 full events | Season owner |
 | Level 2 threshold | 10 positive points | 5-15 | Season owner |
 | Champion stage | Level 9 and 31 total stats | Calibrate to calendar | Season owner |
@@ -467,7 +445,7 @@ The 1-point-per-stat baseline is included in `stat_totals` and `total_stat_point
 | Career stats visibility | Private by default, members-only optional | Private, members, public | Product |
 | Season reopen snapshot behavior | New snapshot version | Versioned vs. append-only correction | Engineering |
 
-The stat cap and diminishing-returns defaults preserve the 12-event calibration: base attendance still reaches 120 points and 34 displayed total stats. A single event type can reach at most 52 displayed total stats in a 12-event season with maximum titles.
+The stat cap and diminishing-returns defaults preserve the 12-event calibration: base attendance still reaches 120 points and 34 displayed total stats. A single event can reach at most 52 displayed total stats in a 12-event season with maximum titles.
 
 ---
 

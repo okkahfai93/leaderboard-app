@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CalendarDays,
   CalendarRange,
-  ListChecks,
   Settings2,
   ShieldCheck,
   Trophy,
@@ -30,7 +29,6 @@ import { homePath } from "@/lib/modeHome";
 const quickLinks = [
   { to: "/organizer/season", label: "Season", icon: Settings2, body: "The auto-running season window. Admins can adjust the current dates." },
   { to: "/organizer/events", label: "Events", icon: CalendarRange, body: "Publish roughly one event per week for the 12-week season." },
-  { to: "/organizer/mappings", label: "Stat mappings", icon: ListChecks, body: "Primary, optional secondary, and 40% default share." },
 ];
 
 export function OrganizerOverviewPage() {
@@ -117,7 +115,7 @@ export function OrganizerOverviewPage() {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium">{event.title}</p>
                           <p className="text-[11px] text-muted-foreground">
-                            {event.event_type?.name ?? "General"} · {formatDate(event.starts_at)} · {event.status}
+                            {event.primary_stat ? "Custom stats" : "General"} · {formatDate(event.starts_at)} · {event.status}
                           </p>
                         </div>
                         <Button asChild size="sm" variant="outline">
@@ -149,7 +147,7 @@ export function OrganizerOverviewPage() {
                   <CardTitle className="text-base">Quick access</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  {(adventure ? quickLinks : quickLinks.filter((link) => link.to !== "/organizer/mappings")).map((link) => (
+                  {quickLinks.map((link) => (
                     <Link
                       key={link.to}
                       to={link.to}

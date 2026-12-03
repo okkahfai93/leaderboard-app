@@ -1,9 +1,8 @@
 import { NavLink, Outlet } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import { CalendarCog, CalendarRange, ListChecks, MessageSquare, Settings2, ShieldCheck } from "lucide-react";
+import { CalendarCog, CalendarRange, MessageSquare, Settings2, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
-import { useAdventureMode } from "@/lib/useAdventureMode";
 
 const links: Array<{
   to: string;
@@ -11,21 +10,17 @@ const links: Array<{
   icon: LucideIcon;
   end?: boolean;
   adminOnly?: boolean;
-  adventureOnly?: boolean;
 }> = [
   { to: "/organizer", label: "Overview", icon: ShieldCheck, end: true },
   { to: "/organizer/season", label: "Season", icon: Settings2 },
   { to: "/organizer/events", label: "Events", icon: CalendarRange },
-  { to: "/organizer/mappings", label: "Mappings", icon: ListChecks, adventureOnly: true },
   { to: "/organizer/feedback", label: "Feedback", icon: MessageSquare, adminOnly: true },
 ];
 
 export function OrganizerLayout() {
-  const adventure = useAdventureMode();
   const { isAdmin } = useAuth();
   const visibleLinks = links.filter((link) => {
     if (link.adminOnly) return isAdmin;
-    if (link.adventureOnly) return adventure;
     return true;
   });
 

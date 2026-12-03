@@ -37,7 +37,7 @@ import {
 } from "@/lib/api";
 import { formatRange } from "@/lib/format";
 import { describeRecurrence } from "@/lib/recurrence";
-import { GENERAL_STAT_PROFILE, STAT_KEYS, computeStatDelta } from "@/lib/scoring";
+import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
@@ -101,7 +101,7 @@ export function EventDetailPage() {
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
   if (!data) return <EmptyState title="Event not found" description="This event may have been removed." />;
 
-  const { event, event_type: type, series, participation, attendees, titles, attendance_award } = data;
+  const { event, series, participation, attendees, titles, attendance_award } = data;
   const joined = participation?.attendance_status === "attended" && !attendance_award?.revoked_at;
   const revoked = Boolean(attendance_award?.revoked_at);
   const closed = event.status === "completed";
@@ -109,15 +109,16 @@ export function EventDetailPage() {
   const seasonClosed = Boolean(eventSeason && eventSeason.status !== "active");
   const canJoin = !joined && !revoked && !closed && !seasonClosed;
 
-  const statProfile = type
-    ? { primary: type.primary_stat, secondary: type.secondary_stat, secondary_share: type.secondary_share }
-    : GENERAL_STAT_PROFILE;
+  const statProfile = eventStatProfile(event);
   const statPreview = computeStatDelta(10, statProfile);
   const rsvp = participation?.rsvp_status;
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
   const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
   const recurrence = series ? describeRecurrence(series.rrule) : null;
   const showRecurrence = Boolean(recurrence) && recurrence !== "Does not repeat";
+  const statEyebrow = event.primary_stat
+    ? `${event.primary_stat.toUpperCase()}${event.secondary_stat ? ` / ${event.secondary_stat.toUpperCase()}` : ""}`
+    : "General · all-round stats";
 
   return (
     <div className="space-y-6">
@@ -130,10 +131,10 @@ export function EventDetailPage() {
       <PageHeader
         eyebrow={
           adventure
-            ? type
-              ? `${type.name} · ${type.primary_stat.toUpperCase()}${type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}`
-              : "General · all-round stats"
-            : (type?.name ?? "General")
+            ? statEyebrow
+            : event.primary_stat
+              ? undefined
+              : "General"
         }
         title={event.title}
         description={
@@ -167,7 +168,7 @@ export function EventDetailPage() {
           <Card>
             <CardContent className="space-y-5 p-5 sm:p-6">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="outline">{type?.name ?? "General"}</Badge>
+                {!event.primary_stat && <Badge variant="outline">General</Badge>}
                 {showRecurrence && recurrence && (
                   <Badge variant="muted" className="gap-1">
                     <Repeat className="h-3 w-3" /> {recurrence}
@@ -230,7 +231,10 @@ export function EventDetailPage() {
                     <span className="text-xs text-muted-foreground">10 base points · 25% conversion</span>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    {(type ? [type.primary_stat, type.secondary_stat].filter(Boolean) as string[] : STAT_KEYS).map(
+                    {(event.primary_stat
+                      ? ([event.primary_stat, event.secondary_stat].filter(Boolean) as string[])
+                      : STAT_KEYS
+                    ).map(
                       (stat) => (
                         <div key={stat} className="surface-muted flex items-center justify-between p-3">
                           <StatChip stat={stat as (typeof STAT_KEYS)[number]} showName />
@@ -242,9 +246,9 @@ export function EventDetailPage() {
                     )}
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {type
-                      ? type.secondary_stat
-                        ? `Primary ${100 - type.secondary_share}% · secondary ${type.secondary_share}%.`
+                    {event.primary_stat
+                      ? event.secondary_stat
+                        ? "Primary 60% · secondary 40%."
                         : "Primary 100%."
                       : "General events split growth evenly across all four stats."}
                   </p>

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Per-event primary and secondary stat selection, with a live 10-point growth preview.
+
+### Changed
+
+- Event stat growth now uses the event's own primary and secondary stats. No stats means a General all-round event, a primary-only event gives 100% to that stat, and a primary plus secondary uses a fixed 60/40 split.
+- Recurring series carry their stat settings to every occurrence and apply stat edits through the existing this/following/all scopes.
+
+### Removed
+
+- Event types, event-type mappings, and the organizer Mappings page. Existing events and series were backfilled from their previous event type before the event-type data was removed.
+
 ## [0.5.1] - 2026-12-03
 
 ### Changed

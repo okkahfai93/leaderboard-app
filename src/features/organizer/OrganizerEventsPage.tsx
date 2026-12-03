@@ -50,12 +50,12 @@ import {
   reviseEventSeries,
   updateEvent,
   useCurrentSeason,
-  useEventTypes,
   useEvents,
   useSeasons,
   useSettings,
 } from "@/lib/api";
 import { formatDateTime, formatRange } from "@/lib/format";
+import { STAT_KEYS, STAT_META, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import {
   COMMUNITY_TIME_ZONE_FALLBACK,
   WEEKDAY_LABELS,
@@ -69,10 +69,8 @@ import {
 } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
-import type { EventSeries, Season } from "@/types/db";
-import type { EventWithType } from "@/types/domain";
-
-const GENERAL_VALUE = "general";
+import type { EventSeries, Season, StatCode } from "@/types/db";
+import type { EventWithRelations } from "@/types/domain";
 
 type RecurrenceScope = "this" | "following" | "all";
 
@@ -115,13 +113,12 @@ export function OrganizerEventsPage() {
   const { data: settings } = useSettings();
   const season = currentSeason ?? seasons?.find((item) => item.status === "active") ?? null;
   const { data: events, error, isLoading, mutate } = useEvents(season?.id);
-  const { data: types } = useEventTypes();
   const initialWindow = useMemo(defaultWindow, []);
   const timeZone = settings?.time_zone ?? COMMUNITY_TIME_ZONE_FALLBACK;
   const [createOpen, setCreateOpen] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const [editing, setEditing] = useState<EventWithType | null>(null);
-  const [deleting, setDeleting] = useState<EventWithType | null>(null);
+  const [editing, setEditing] = useState<EventWithRelations | null>(null);
+  const [deleting, setDeleting] = useState<EventWithRelations | null>(null);
   const [deleteSaving, setDeleteSaving] = useState(false);
   const editingTimeZone = editing?.series?.time_zone ?? timeZone;
 
@@ -161,7 +158,7 @@ export function OrganizerEventsPage() {
       <PageHeader
         eyebrow={`${season.label} · ${season.name}`}
         title="Events"
-        description="A 12-week season works best with roughly one event per week. Choose a type for a stat profile, or leave it General for all-round stats."
+        description="A 12-week season works best with roughly one event per week. Set primary and secondary stats for a focused profile, or leave both unset for General all-round stats."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setQuickOpen(true)} disabled={season.status !== "active"}>
@@ -197,7 +194,7 @@ export function OrganizerEventsPage() {
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline">{event.event_type?.name ?? "General"}</Badge>
+                    {!event.primary_stat && <Badge variant="outline">General</Badge>}
                     <Badge variant={event.status === "completed" ? "muted" : "success"}>
                       {event.status === "completed" ? "Completed" : "Published"}
                     </Badge>
@@ -220,12 +217,10 @@ export function OrganizerEventsPage() {
                   </p>
                   {adventure && (
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {event.event_type ? (
+                      {event.primary_stat ? (
                         <>
-                          <StatChip stat={event.event_type.primary_stat} showName />
-                          {event.event_type.secondary_stat && (
-                            <StatChip stat={event.event_type.secondary_stat} showName />
-                          )}
+                          <StatChip stat={event.primary_stat} showName />
+                          {event.secondary_stat && <StatChip stat={event.secondary_stat} showName />}
                         </>
                       ) : (
                         <span className="text-[11px] text-muted-foreground">General · all-round stats</span>
@@ -270,20 +265,20 @@ export function OrganizerEventsPage() {
           <DialogHeader>
             <DialogTitle>Create an event</DialogTitle>
             <DialogDescription>
-              A type sets the stat profile. Leave it General for all-round stats. The base award is
-              always 10 points.
+              Set a primary stat for focused growth, optionally add a secondary for a 60/40 split, or
+              leave both unset for General all-round stats. The base award is always 10 points.
             </DialogDescription>
           </DialogHeader>
           <EventForm
             mode="create"
             season={season}
             timeZone={timeZone}
-            types={types ?? []}
             initial={{
               title: "",
               description: "",
               location: "",
-              eventTypeId: GENERAL_VALUE,
+              primaryStat: "none",
+              secondaryStat: "none",
               start: initialWindow.start,
               end: initialWindow.end,
               recurrence: defaultRecurrence(initialWindow.start, timeZone),
@@ -291,11 +286,13 @@ export function OrganizerEventsPage() {
             submitLabel="Create event"
             onSubmit={async (submission) => {
               const { values, occurrenceStarts, rrule, durationMinutes } = submission;
-              const eventTypeId = values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId;
+              const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
+              const secondaryStat = values.secondaryStat === "none" ? null : values.secondaryStat;
               if (values.recurrence.frequency === "none") {
                 await createEvent({
                   seasonId: season.id,
-                  eventTypeId,
+                  primaryStat,
+                  secondaryStat,
                   title: values.title,
                   description: values.description,
                   location: values.location,
@@ -306,7 +303,8 @@ export function OrganizerEventsPage() {
               } else {
                 await createEventSeries({
                   seasonId: season.id,
-                  eventTypeId,
+                  primaryStat,
+                  secondaryStat,
                   title: values.title,
                   description: values.description,
                   location: values.location,
@@ -333,7 +331,7 @@ export function OrganizerEventsPage() {
             <DialogDescription>
               {editing?.series_id
                 ? "Choose whether to change this occurrence, this and following, or all future occurrences. Past events are never changed."
-                : "Changing the type changes future joins. Existing awards keep the profile they were recorded with until corrected."}
+                : "Changing the stat profile changes future joins. Existing awards keep the profile they were recorded with until corrected."}
             </DialogDescription>
           </DialogHeader>
           {editing && (
@@ -343,12 +341,12 @@ export function OrganizerEventsPage() {
               season={season}
               timeZone={editingTimeZone}
               series={editing.series}
-              types={types ?? []}
               initial={{
                 title: editing.title,
                 description: editing.description ?? "",
                 location: editing.location ?? "",
-                eventTypeId: editing.event_type_id ?? GENERAL_VALUE,
+                primaryStat: editing.primary_stat ?? "none",
+                secondaryStat: editing.secondary_stat ?? "none",
                 start: toLocalInput(editing.starts_at),
                 end: toLocalInput(editing.ends_at),
                 status: editing.status,
@@ -363,7 +361,8 @@ export function OrganizerEventsPage() {
               submitLabel="Save event"
               onSubmit={async (submission, scope) => {
                 const { values, occurrenceStarts, rrule, durationMinutes } = submission;
-                const eventTypeId = values.eventTypeId === GENERAL_VALUE ? null : values.eventTypeId;
+                const primaryStat = values.primaryStat === "none" ? null : values.primaryStat;
+                const secondaryStat = values.secondaryStat === "none" ? null : values.secondaryStat;
                 const startsAt = new Date(values.start).toISOString();
                 const endsAt = new Date(values.end).toISOString();
 
@@ -372,7 +371,8 @@ export function OrganizerEventsPage() {
                     title: values.title,
                     description: values.description || null,
                     location: values.location || null,
-                    eventTypeId,
+                    primaryStat,
+                    secondaryStat,
                     startsAt,
                     endsAt,
                     status: values.status,
@@ -401,7 +401,8 @@ export function OrganizerEventsPage() {
                   await reviseEventSeries(editing.series_id, {
                     mode: scope,
                     cutoff,
-                    eventTypeId,
+                    primaryStat,
+                    secondaryStat,
                     title: values.title,
                     description: values.description,
                     location: values.location,
@@ -512,7 +513,8 @@ function QuickEventDialog({
       const window = quickWindow(date);
       await createEvent({
         seasonId,
-        eventTypeId: null,
+        primaryStat: null,
+        secondaryStat: null,
         title: title.trim(),
         startsAt: window.start,
         endsAt: window.end,
@@ -520,7 +522,7 @@ function QuickEventDialog({
       await onCreated();
       setTitle("");
       toast.success("Quick event created", {
-        description: "Starts at 6:00 PM for 3 hours. Add a type or edit details later.",
+        description: "Starts at 6:00 PM for 3 hours. Add stats or edit details later.",
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not create the event.");
@@ -537,7 +539,7 @@ function QuickEventDialog({
             <Zap className="h-4 w-4 text-amber-300" /> Quick event
           </DialogTitle>
           <DialogDescription>
-            Title and date are all you need. Starts at 6:00 PM for 3 hours; add a type or edit
+            Title and date are all you need. Starts at 6:00 PM for 3 hours; add stats or edit
             details later.
           </DialogDescription>
         </DialogHeader>
@@ -577,7 +579,8 @@ interface EventFormValues {
   title: string;
   description: string;
   location: string;
-  eventTypeId: string;
+  primaryStat: StatCode | "none";
+  secondaryStat: StatCode | "none";
   start: string;
   end: string;
   status: "published" | "completed";
@@ -596,7 +599,6 @@ function EventForm({
   season,
   timeZone,
   series,
-  types,
   initial,
   submitLabel,
   onSubmit,
@@ -605,7 +607,6 @@ function EventForm({
   season: Season;
   timeZone: string;
   series?: EventSeries | null;
-  types: Array<{ id: string; name: string; primary_stat: string; secondary_stat: string | null }>;
   initial: Omit<EventFormValues, "status" | "recurrence"> & {
     status?: "published" | "completed";
     recurrence?: RecurrenceSettings;
@@ -613,7 +614,6 @@ function EventForm({
   submitLabel: string;
   onSubmit: (submission: EventSubmission, scope?: RecurrenceScope) => Promise<void>;
 }) {
-  const adventure = useAdventureMode();
   const [values, setValues] = useState<EventFormValues>({
     ...initial,
     status: initial.status ?? "published",
@@ -625,9 +625,19 @@ function EventForm({
   const [scopeOpen, setScopeOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<EventFormValues | null>(null);
   const recurrenceEnabled = mode === "create" || Boolean(series);
+  const statError =
+    values.secondaryStat !== "none" && values.primaryStat === "none"
+      ? "Choose a primary stat before setting a secondary."
+      : null;
+  const previewProfile = eventStatProfile({
+    primary_stat: values.primaryStat === "none" ? null : values.primaryStat,
+    secondary_stat: values.secondaryStat === "none" ? null : values.secondaryStat,
+  });
+  const preview = computeStatDelta(10, previewProfile);
 
   function validateBasics() {
     if (!values.title.trim()) throw new Error("Give the event a title.");
+    if (statError) throw new Error(statError);
     const start = new Date(values.start);
     const end = new Date(values.end);
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
@@ -717,6 +727,15 @@ function EventForm({
     }
   }
 
+  function setPrimary(value: StatCode | "none") {
+    setValues((current) => ({
+      ...current,
+      primaryStat: value,
+      secondaryStat:
+        value !== "none" && current.secondaryStat === value ? "none" : current.secondaryStat,
+    }));
+  }
+
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-1.5">
@@ -729,24 +748,59 @@ function EventForm({
           placeholder="Opening social"
         />
       </div>
-      <div className="space-y-1.5">
-        <Label>Event type</Label>
-        <Select value={values.eventTypeId} onValueChange={(value) => setValues({ ...values, eventTypeId: value })}>
-          <SelectTrigger>
-            <SelectValue placeholder="General · all-round stats" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={GENERAL_VALUE}>General · all-round stats</SelectItem>
-            {types.map((type) => (
-              <SelectItem key={type.id} value={type.id}>
-                {adventure
-                  ? `${type.name} · ${type.primary_stat.toUpperCase()}${type.secondary_stat ? ` / ${type.secondary_stat.toUpperCase()}` : ""}`
-                  : type.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Primary stat</Label>
+          <Select value={values.primaryStat} onValueChange={(value) => setPrimary(value as StatCode | "none")}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">None · General all-round</SelectItem>
+              {STAT_KEYS.map((stat) => (
+                <SelectItem key={stat} value={stat}>
+                  {STAT_META[stat].name} ({STAT_META[stat].short})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1.5">
+          <Label>Secondary stat</Label>
+          <Select
+            value={values.secondaryStat}
+            onValueChange={(value) =>
+              setValues({ ...values, secondaryStat: value as StatCode | "none" })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">None</SelectItem>
+              {STAT_KEYS.filter((stat) => stat !== values.primaryStat).map((stat) => (
+                <SelectItem key={stat} value={stat}>
+                  {STAT_META[stat].name} ({STAT_META[stat].short})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+      {statError && <p className="text-sm text-red-300">{statError}</p>}
+      <p className="text-xs text-muted-foreground">
+        Preview at 10 points:{" "}
+        {Object.entries(preview).length === 0 ? (
+          <span>no stat growth</span>
+        ) : (
+          Object.entries(preview).map(([stat, value]) => (
+            <span key={stat} className="mr-2 font-mono text-foreground">
+              {stat.toUpperCase()} +{Number(value).toFixed(2)}
+            </span>
+          ))
+        )}
+        {values.primaryStat === "none" && <span className="ml-2">General events split evenly.</span>}
+      </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="event-start">Starts</Label>

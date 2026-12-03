@@ -7,7 +7,6 @@ declare
   v_org uuid := gen_random_uuid();
   v_member uuid := gen_random_uuid();
   v_season uuid;
-  v_type uuid;
   v_series public.event_series;
   v_new_series public.event_series;
   v_starts timestamptz[];
@@ -37,8 +36,7 @@ begin
   update public.profiles set role = 'member' where id = v_member;
 
   select current_season_id into v_season from public.community_settings;
-  select id into v_type from public.event_types order by code limit 1;
-  if v_season is null or v_type is null then
+  if v_season is null then
     raise exception 'Seed data missing';
   end if;
 
@@ -57,13 +55,20 @@ begin
   ]::timestamptz[];
 
   v_series := public.create_event_series(
-    v_season, v_type, 'Recurring Test', 'A test series', 'Room 1',
+    v_season, 'cha', 'int', 'Recurring Test', 'A test series', 'Room 1',
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=4', 60, v_starts
   );
 
   select count(*) into v_count from public.events where series_id = v_series.id;
   if v_count <> 4 then
     raise exception 'Expected 4 occurrences, got %', v_count;
+  end if;
+  if exists (
+    select 1 from public.events
+    where series_id = v_series.id
+      and (primary_stat <> 'cha' or secondary_stat <> 'int')
+  ) then
+    raise exception 'Occurrences did not copy the series stats';
   end if;
 
   select id into v_event_id
@@ -94,7 +99,7 @@ begin
   );
   begin
     perform public.create_event_series(
-      v_season, v_type, 'Member Series', null, null,
+      v_season, 'cha', 'int', 'Member Series', null, null,
       'Asia/Kuala_Lumpur', 'RRULE:FREQ=DAILY;COUNT=2', 60,
       array[now() + interval '1 day', now() + interval '2 days']::timestamptz[]
     );
@@ -108,7 +113,7 @@ begin
   -- Non-staff cannot revise or delete series occurrences.
   begin
     perform public.revise_event_series(
-      v_series.id, 'all', now(), v_type, 'Member Edit', null, null,
+      v_series.id, 'all', now(), 'cha', 'int', 'Member Edit', null, null,
       'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=2', 60,
       array[now() + interval '2 days', now() + interval '9 days']::timestamptz[]
     );
@@ -135,8 +140,8 @@ begin
   );
 
   -- Past events cannot be deleted.
-  insert into public.events (season_id, event_type_id, title, starts_at, ends_at)
-  values (v_season, v_type, 'Past Event', now() - interval '1 hour', now() + interval '1 hour')
+  insert into public.events (season_id, primary_stat, secondary_stat, title, starts_at, ends_at)
+  values (v_season, 'cha', 'int', 'Past Event', now() - interval '1 hour', now() + interval '1 hour')
   returning id into v_past_event;
 
   begin
@@ -160,7 +165,7 @@ begin
   ]::timestamptz[];
 
   v_new_series := public.revise_event_series(
-    v_series.id, 'following', v_starts[3], v_type, 'Recurring Test Revised',
+    v_series.id, 'following', v_starts[3], 'cha', 'int', 'Recurring Test Revised',
     'Revised description', 'Room 2', 'Asia/Kuala_Lumpur',
     'RRULE:FREQ=DAILY;COUNT=2', 90, v_new_starts
   );
@@ -188,7 +193,7 @@ begin
     now() + interval '15 days'
   ]::timestamptz[];
   v_series := public.create_event_series(
-    v_season, v_type, 'All Scope Test', null, null,
+    v_season, 'cha', 'int', 'All Scope Test', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=3', 60, v_starts
   );
 
@@ -212,7 +217,7 @@ begin
   ]::timestamptz[];
 
   perform public.revise_event_series(
-    v_series.id, 'all', now(), v_type, 'All Scope Updated', null, null,
+    v_series.id, 'all', now(), 'cha', 'int', 'All Scope Updated', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=2', 60, v_new_starts
   );
 
@@ -234,7 +239,7 @@ begin
     now() + interval '22 days'
   ]::timestamptz[];
   v_series := public.create_event_series(
-    v_season, v_type, 'Delete Scope Test', null, null,
+    v_season, 'cha', 'int', 'Delete Scope Test', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=4', 60, v_starts
   );
   select id into v_second_event
@@ -258,7 +263,7 @@ begin
     now() + interval '15 days'
   ]::timestamptz[];
   v_series := public.create_event_series(
-    v_season, v_type, 'Delete All Test', null, null,
+    v_season, 'cha', 'int', 'Delete All Test', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=WEEKLY;COUNT=3', 60, v_starts
   );
   select id into v_event_id
@@ -286,7 +291,7 @@ begin
   -- Deleting the last future occurrence removes an otherwise empty series.
   v_starts := array[now() + interval '1 day']::timestamptz[];
   v_series := public.create_event_series(
-    v_season, v_type, 'Delete Last Test', null, null,
+    v_season, 'cha', 'int', 'Delete Last Test', null, null,
     'Asia/Kuala_Lumpur', 'RRULE:FREQ=DAILY;COUNT=1', 60, v_starts
   );
   select id into v_event_id from public.events where series_id = v_series.id;

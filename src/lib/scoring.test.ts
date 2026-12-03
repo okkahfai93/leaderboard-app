@@ -8,6 +8,7 @@ import {
   canCombineAward,
   computeStatDelta,
   emptyStats,
+  eventStatProfile,
   levelForPoints,
   levelProgress,
   stageFor,
@@ -81,6 +82,30 @@ describe("computeStatDelta", () => {
   it("returns no delta for zero points or a missing primary", () => {
     expect(computeStatDelta(0, { primary: "cha", secondary: "int", secondary_share: 30 })).toEqual({});
     expect(computeStatDelta(10, {})).toEqual({});
+  });
+});
+
+describe("eventStatProfile", () => {
+  it("treats an event without stats as General all-round", () => {
+    expect(eventStatProfile({ primary_stat: null, secondary_stat: null })).toEqual(
+      GENERAL_STAT_PROFILE,
+    );
+  });
+
+  it("gives a primary-only event 100% of growth", () => {
+    expect(eventStatProfile({ primary_stat: "str", secondary_stat: null })).toEqual({
+      primary: "str",
+      secondary: null,
+      secondary_share: 0,
+    });
+  });
+
+  it("uses a fixed 60/40 split when a secondary is set", () => {
+    expect(eventStatProfile({ primary_stat: "cha", secondary_stat: "int" })).toEqual({
+      primary: "cha",
+      secondary: "int",
+      secondary_share: 40,
+    });
   });
 });
 

@@ -4,7 +4,6 @@ import type {
   EventParticipant,
   EventRow,
   EventSeries,
-  EventType,
   PointAward,
   Profile,
   ProfileTitle,
@@ -21,8 +20,7 @@ export interface LeaderboardEntry {
   titles: Title[];
 }
 
-export interface EventWithType extends EventRow {
-  event_type: EventType | null;
+export interface EventWithRelations extends EventRow {
   participation: EventParticipant | null;
   series: EventSeries | null;
 }
@@ -35,7 +33,6 @@ export interface AttendeeRow {
 
 export interface EventDetail {
   event: EventRow;
-  event_type: EventType | null;
   series: EventSeries | null;
   participation: EventParticipant | null;
   attendance_award: {

@@ -49,6 +49,18 @@ export const DEFAULT_SECONDARY_SHARE = 40;
 
 export const GENERAL_STAT_PROFILE: StatProfile = { mode: "all" };
 
+export function eventStatProfile(event: {
+  primary_stat: StatCode | null;
+  secondary_stat: StatCode | null;
+}): StatProfile {
+  if (!event.primary_stat) return GENERAL_STAT_PROFILE;
+  return {
+    primary: event.primary_stat,
+    secondary: event.secondary_stat,
+    secondary_share: event.secondary_stat ? DEFAULT_SECONDARY_SHARE : 0,
+  };
+}
+
 export const DEFAULT_LEVEL_THRESHOLDS: LevelThreshold[] = [
   { level: 1, min_points: 0 },
   { level: 2, min_points: 10 },
