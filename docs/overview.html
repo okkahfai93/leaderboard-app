@@ -406,7 +406,7 @@
       <a href="#roadmap">Roadmap</a>
       <a class="v2" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Live app ↗</a>
     </div>
-    <span class="tag v2">Pilot build · v0.3.1</span>
+    <span class="tag v2">Pilot build · v0.5.0</span>
   </div>
 </nav>
 
@@ -415,7 +415,7 @@
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Levels unlock titles and an avatar that visibly evolves across six stages, from Novice to Awakened. The community scoreboard stays — and <strong>Standard Mode is now the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Levels unlock titles and an avatar that visibly evolves across six stages, from Novice to Awakened. Organizers can now run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#stats">Explore what's built</a>
@@ -435,7 +435,7 @@
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
       <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 5 reached</div>
-      <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: MVP · +2</div>
+      <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: Host · +2 CHA</div>
     </div>
   </section>
 
@@ -577,7 +577,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Progression</span>
       <h2>One currency. A rulebook you can audit.</h2>
-      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. Joining is the only point-earning action in the pilot; RSVPs and automatic cosmetic titles are worth zero. Every award traces back to a published rule and an auditable action.</p>
+      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. Joining is the only member action that earns points; RSVPs and automatic cosmetic titles are worth zero. Organizers can add up to two manual titles, including the all-stats Helper. Every award traces back to a published rule and an auditable action.</p>
     </div>
     <div class="grid g2">
       <div class="exp-list reveal" id="expList"></div>
@@ -621,17 +621,18 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Event operations</span>
       <h2>Event operations, kept thin.</h2>
-      <p>The pilot keeps only what the loop needs: RSVP, joining events, optional titles, app-wide feedback, and automatically running seasons. Tournaments, per-event feedback, and announcements are deferred.</p>
+      <p>The pilot keeps only what the loop needs: RSVP, joining events, recurring series, optional titles, achievement celebrations, app-wide feedback, and automatically running seasons. Tournaments, per-event feedback, and announcements are deferred.</p>
     </div>
     <div class="grid ops-grid">
       <div class="card ops-card reveal" data-icon="rsvp">
         <div class="icon-tile"></div>
         <div>
           <h3>RSVP</h3>
-          <p>Going or can't go, one response per member per event, visible to organizers.</p>
+          <p>Going or can't go, one response per member per occurrence, visible to organizers.</p>
           <ul>
             <li>Shareable RSVP link at any time</li>
             <li>Organizer headcount at a glance</li>
+            <li>Each recurring occurrence keeps its own RSVP</li>
             <li>RSVPs never award points by themselves</li>
           </ul>
         </div>
@@ -644,7 +645,8 @@
           <ul>
             <li>Base 10 points awarded immediately and idempotently</li>
             <li>Join link and QR unlock when the event starts</li>
-            <li>No attendance roster or no-show UI</li>
+            <li>Signed-in visitors auto-join from the join link</li>
+            <li>New members auto-join after authentication</li>
           </ul>
         </div>
       </div>
@@ -652,11 +654,37 @@
         <div class="icon-tile"></div>
         <div>
           <h3>Titles &amp; corrections</h3>
-          <p>Up to two single-stat titles per event add recognition on top of participation.</p>
+          <p>Up to two manual titles per event add recognition on top of participation.</p>
           <ul>
-            <li>+1 to +3 points per title</li>
+            <li>Common titles: Helper (+1, all stats) and Host (+2, CHA)</li>
             <li>Combined title cap of +6; 16 points per event</li>
+            <li>Legacy titles are archived, not deleted</li>
             <li>Revoke with a reason; the ledger keeps history</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card ops-card reveal" data-icon="repeat">
+        <div class="icon-tile"></div>
+        <div>
+          <h3>Recurring events</h3>
+          <p>Organizers build daily, weekly, monthly, yearly, or custom series with a live occurrence preview.</p>
+          <ul>
+            <li>Calendar picker and community time zone</li>
+            <li>Edit or delete this, this and following, or all future</li>
+            <li>Each occurrence keeps its own RSVP, join, and points</li>
+            <li>Past occurrences are never changed or deleted</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card ops-card reveal" data-icon="sparkle">
+        <div class="icon-tile"></div>
+        <div>
+          <h3>Join celebration</h3>
+          <p>A full-screen celebration fires on a new join, with confetti, a chime, and level-up callouts.</p>
+          <ul>
+            <li>Queued for rapid back-to-back joins</li>
+            <li>Sound preference persists and can be muted</li>
+            <li>Development-only preview for organizers</li>
           </ul>
         </div>
       </div>
@@ -691,6 +719,7 @@
           <p>A SQL-managed admin list sits above organizers and controls the active season dates.</p>
           <ul>
             <li><span class="mono">admin_emails</span> promotes and demotes profiles</li>
+            <li>Confirmed email or linked Google promotes to organizer</li>
             <li>Only admins edit season name, start, and end</li>
             <li>Role changes take effect on the next request</li>
           </ul>
@@ -700,8 +729,9 @@
     <div class="feed reveal" style="margin-top:18px">
       <div class="feed-head"><span>Pilot workflow</span><span class="tag">Built today</span></div>
       <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season started</b><span><span class="mono">pg_cron</span> opens a 12-week season with level thresholds and stat mappings.</span><div class="when">System · auto rollover</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events published</b><span>Organizers publish events and share the RSVP link; the join link opens when the event starts.</span><div class="when">Organizer · during season</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Member joins</b><span>10 base points, stats, and level update immediately; up to two titles can follow.</span><div class="when">Member · at event start</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events &amp; series published</b><span>Organizers publish one-off or recurring events with calendar scheduling and share the RSVP link.</span><div class="when">Organizer · during season</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Member joins</b><span>10 base points, stats, and level update immediately, with a celebration and up to two titles to follow.</span><div class="when">Member · at event start</div></div></div>
+      <div class="feed-item"><div class="feed-ico" id="feedIco4"></div><div><b>Season rolls over</b><span>The database freezes standings and retired cards, then opens the next 12-week season.</span><div class="when">System · every five minutes check</div></div></div>
     </div>
   </section>
 
@@ -711,7 +741,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Season lifecycle</span>
       <h2>Run, roll over, preserve.</h2>
-      <p>The pilot supports one active season at a time: the database starts and closes it automatically, organizers publish events and collect RSVPs, and members join to earn points. Each season ends in immutable cards before the next one begins.</p>
+      <p>The pilot supports one active season at a time: the database starts and closes it automatically, organizers publish one-off or recurring events and collect RSVPs, and members join to earn points. Each season ends in immutable cards before the next one begins.</p>
     </div>
     <div class="format-grid reveal" id="formatGrid"></div>
     <div class="grid g2" style="margin-top:18px">
@@ -720,9 +750,11 @@
         <h3>Run the season in one place</h3>
         <p>Season date controls, events, stat mappings, joins, feedback, and corrections share one audited console.</p>
         <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
-          <li>Publish events inside the auto-running season</li>
+          <li>Publish one-off or recurring events inside the auto-running season</li>
+          <li>Build series with a calendar picker and live occurrence preview</li>
           <li>Edit event-type stat mappings</li>
           <li>Review joins and assign up to two titles</li>
+          <li>Assign Helper (+1, all stats) or Host (+2, CHA)</li>
           <li>Revoke a mistaken award with a reason</li>
           <li>Admins extend or rename the active season</li>
           <li>Every write is recorded in the audit log</li>
@@ -786,17 +818,20 @@
         <div class="road-node">1</div>
         <div class="pnum">Phase 1 · Pilot essentials</div>
         <h3>Run a real season</h3>
-        <p>Profiles, four stats, points, levels, six stages, character sheet, seasonal ladder, RSVP, join links, titles, feedback, admin roles, and auto-running seasons.</p>
+        <p>Profiles, four stats, points, levels, six stages, character sheet, seasonal ladder, RSVP, one-off and recurring events, join links, titles, celebrations, feedback, admin roles, and auto-running seasons.</p>
         <ul class="phase-list">
-          <li>Guest join, magic link, and Google sign-in</li>
+          <li>Guest-first join, Google-first auth, magic link, and auto-join</li>
           <li>Admin season dates, events, stat mappings, and roles</li>
+          <li>Calendar scheduling and recurring series with edit scopes</li>
           <li>Join-based awards with audit and revocation</li>
+          <li>Helper and Host titles, including all-stats Helper</li>
+          <li>Full-screen join and level-up celebration</li>
           <li>Standard Mode default with opt-in Adventure Mode</li>
           <li>Shareable RSVP and join links with QR codes</li>
           <li>App-wide feedback with an admin inbox</li>
           <li>Character and Season Cards at automatic rollover</li>
         </ul>
-        <div class="status shipped">Shipped · v0.3.1</div>
+        <div class="status shipped">Shipped · v0.5.0</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
       </article>
       <article class="phase next reveal">
@@ -871,7 +906,7 @@
 
   <footer>
     <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-    <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects the current pilot build; visuals are procedural previews and final designs are pending.</div>
+    <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.5.0; visuals are procedural previews and final designs are pending.</div>
   </footer>
 </div>
 
@@ -1030,7 +1065,7 @@
     if(!list) return;
     var items = [
       ["+10","Join","Base participation points, awarded once when a member joins a published event."],
-      ["+1–3","Title","An optional manual title assigns exactly one stat and a visible budget."],
+      ["+1–3","Title","Manual titles add to one stat; Helper spreads its point across all four stats."],
       ["+6","Title cap","Up to two titles per event; title points cannot exceed +6."],
       ["16","Event max","A join plus two 3-point titles is the most any event awards."],
       ["0","RSVP","An RSVP records headcount only and never changes points."],
@@ -1075,18 +1110,21 @@
       award:'<circle cx="12" cy="9" r="5"/><path d="m8.5 13-2 7 5.5-3 5.5 3-2-7"/>',
       inbox:'<path d="M4 5h16v14H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>',
       shield:'<path d="M12 3 20 6v6c0 4-3.5 7-8 9-4.5-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+      repeat:'<path d="M4 9V7a3 3 0 0 1 3-3h10"/><path d="m14 1 3 3-3 3"/><path d="M20 15v2a3 3 0 0 1-3 3H7"/><path d="m10 23-3-3 3-3"/>',
+      sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
       news:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
     };
     document.querySelectorAll(".ops-card").forEach(function(card){
       var k = card.getAttribute("data-icon");
       var tile = card.querySelector(".icon-tile");
-      var color = k==="news"?"#ffd479":k==="award"?"#ffd479":k==="feedback"||k==="inbox"?"#a78bfa":k==="check"?"#5ff0d0":k==="shield"?"#6cb8ff":"#6cb8ff";
+      var color = k==="news"?"#ffd479":k==="award"?"#ffd479":k==="sparkle"?"#ffd479":k==="repeat"?"#a78bfa":k==="feedback"||k==="inbox"?"#a78bfa":k==="check"?"#5ff0d0":k==="shield"?"#6cb8ff":"#6cb8ff";
       if(tile && icons[k]){ tile.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+ color +'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'; }
     });
-    var f1 = document.getElementById("feedIco1"), f2 = document.getElementById("feedIco2"), f3 = document.getElementById("feedIco3");
+    var f1 = document.getElementById("feedIco1"), f2 = document.getElementById("feedIco2"), f3 = document.getElementById("feedIco3"), f4 = document.getElementById("feedIco4");
     if(f1) f1.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffd479" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
     if(f2) f2.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6cb8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v7H4zM13 11h7v7h-7zM7.5 13v4h5.5"/></svg>';
     if(f3) f3.innerHTML = statIcon("cha",18);
+    if(f4) f4.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7a3 3 0 0 1 3-3h10"/><path d="m14 1 3 3-3 3"/><path d="M20 15v2a3 3 0 0 1-3 3H7"/><path d="m10 23-3-3 3-3"/></svg>';
   }
 
   function mountFormats(){
@@ -1094,7 +1132,7 @@
     if(!box) return;
     var steps = [
       ["01 · Auto start","12-week season","pg_cron creates"],
-      ["02 · Publish","Events + stat mappings","share RSVP now"],
+      ["02 · Publish","Events + recurring series","calendar schedule"],
       ["03 · RSVP","Headcount only","never scores"],
       ["04 · Join","Base 10 points","link opens at start"],
       ["05 · Roll over","Freeze and retire","cards + final rank"]
