@@ -10,15 +10,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The app now defaults to a light, white-based theme, with a persistent toggle that lets members switch back to the dark theme.
+- Added a `sprite-tier-generation` skill and helper scripts for compositing consistent LPC avatar gear ladders and a looping 180° idle turntable from one locked body, hair, and pose.
+- Added a Warlord idle turntable to the v3 avatar reference, showing the front, right side, and back view with the red cape in a 12-frame animated GIF.
+- Added a high-detail 64×64 Warlord redraw handoff under `docs/avatar/handoff/warlord-detail/` with reference boards, style guidance, and prompts for an external image-generation agent.
 
 ### Changed
 
 - Tightened the pilot overview page: merged overlapping sections into seven, removed dead styles and the duplicate workflow feed, and added navigation, focus styles, a skip link, section scroll offsets, and page metadata.
 - Corrected the overview to say only Novice and Apprentice avatar forms ship in the pilot, with the four later stages labeled as design previews.
+- Reworked the v3 avatar reference around one LPC-based gear ladder with a locked body, hairstyle, pose, arming-sword shape, and heater-shield design. The sword now improves from ceramic/bone through bronze, iron, steel, and silver to gold instead of changing type; the shield is absent at Recruit, plain wood at Trooper, then gains an iron, steel, silver, or gold rim and a cross at Captain and Warlord. The Warlord adds a red cape with a gold-edged shoulder mantle. Tier sprites now render at 128 px so the upgrades read clearly.
+- Updated the `sprite-tier-generation` skill with the LPC palette recolor rules, ElizaWy body, animation, and palette ramp guides, the arming-sword material ladder, heater-shield layer order, LPC zPos sorting, and the Warlord cape/mantle guidance.
 
 ### Fixed
 
 - The overview's Adventure Mode panel now uses the full card width, mobile navigation is usable, and the level ladder bars reflect the real thresholds.
+- Fixed the v3 heater shield so its wood background and foreground layers are composited before trim and pattern, preventing the weapon from showing through the shield face.
+- Fixed the awkward v3 Captain tiara and Warlord crown by removing them; the Warlord cape and shoulder mantle now carry the final-rank marker without floating above the hair.
 
 ## [0.6.4] - 2026-12-04
 
