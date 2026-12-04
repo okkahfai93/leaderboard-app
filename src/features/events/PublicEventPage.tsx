@@ -7,6 +7,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
 import { StatChip } from "@/components/StatChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
@@ -125,7 +126,8 @@ export function PublicEventPage() {
   if (authLoading || isLoading) {
     return (
       <div className="relative">
-        <div className="absolute right-4 top-4 z-10">
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <FullPageSpinner label={t("events.loadingEvent")} />
@@ -136,7 +138,8 @@ export function PublicEventPage() {
   if (!data) {
     return (
       <div className="relative mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
-        <div className="absolute right-0 top-4 z-10">
+        <div className="absolute right-0 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <EmptyState title={t("events.notFound")} description={t("events.removed")} />
@@ -154,6 +157,7 @@ export function PublicEventPage() {
       <div className="flex items-center justify-between">
         <Logo />
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <LanguageSwitcher />
           <Link to={homePath(adventure)} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
             {homeLabel(adventure)}
@@ -207,11 +211,11 @@ export function PublicEventPage() {
         <Card>
           <CardContent className="space-y-4 p-5 sm:p-6">
             {data.description && <p className="text-sm leading-relaxed text-muted-foreground">{data.description}</p>}
-            <div className="rounded-xl border border-amber-300/20 bg-amber-400/[0.05] p-4">
-              <p className="font-display text-lg font-semibold text-amber-100">
+            <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.05] p-4">
+              <p className="font-display text-lg font-semibold text-amber-800 dark:text-amber-100">
                 {isRsvpMode ? t("events.rsvpHeadcount") : t("events.joinEventPoints")}
               </p>
-              <p className="mt-1 text-sm text-amber-100/80">
+              <p className="mt-1 text-sm text-amber-800/80 dark:text-amber-100/80">
                 {isRsvpMode
                   ? t("events.rsvpHeadcountBody")
                   : t("events.joinDetailBody")}
@@ -228,7 +232,7 @@ export function PublicEventPage() {
                   ).map((stat) => (
                     <div key={stat} className="surface-muted flex items-center justify-between p-3">
                       <StatChip stat={stat as (typeof STAT_KEYS)[number]} showName />
-                      <span className="font-mono text-sm text-amber-200">
+                      <span className="font-mono text-sm text-amber-700 dark:text-amber-200">
                         +{(statPreview[stat as (typeof STAT_KEYS)[number]] ?? 0).toFixed(2)}
                       </span>
                     </div>
@@ -245,7 +249,7 @@ export function PublicEventPage() {
             )}
 
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300/80" />
+              <Sparkles className="h-3.5 w-3.5 text-amber-600/80 dark:text-amber-300/80" />
               {t("events.rsvpOnlyNote")}
             </p>
           </CardContent>
@@ -255,7 +259,7 @@ export function PublicEventPage() {
           <CardContent className="space-y-4 p-5 sm:p-5">
             {joined ? (
               <div className="space-y-3 text-center">
-                <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-300" />
+                <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-700 dark:text-emerald-300" />
                 <h2 className="font-display text-xl font-semibold">{t("events.youJoined")}</h2>
                 <p className="text-sm text-muted-foreground">
                   {t("events.yourBasePoints")}
@@ -269,7 +273,7 @@ export function PublicEventPage() {
               </div>
             ) : revoked ? (
               <div className="space-y-3 text-center">
-                <X className="mx-auto h-9 w-9 text-red-300" />
+                <X className="mx-auto h-9 w-9 text-red-700 dark:text-red-300" />
                 <h2 className="font-display text-lg font-semibold">{t("events.pointsRemoved")}</h2>
                 <p className="text-sm text-muted-foreground">
                   {t("events.revokedBody")}

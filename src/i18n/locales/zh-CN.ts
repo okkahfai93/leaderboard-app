@@ -10,6 +10,13 @@ const zhCN = {
     english: "English",
     chinese: "简体中文",
   },
+  theme: {
+    label: "主题",
+    light: "浅色",
+    dark: "深色",
+    switchToLight: "切换到浅色主题",
+    switchToDark: "切换到深色主题",
+  },
   common: {
     save: "保存",
     saving: "保存中…",

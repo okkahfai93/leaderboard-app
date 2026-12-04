@@ -129,7 +129,7 @@ export function ParticipantsPage() {
       </div>
 
       {!CORRECTION_ENABLED && (
-        <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t("organizer.correctionPaused")}</span>
         </div>
@@ -170,7 +170,7 @@ export function ParticipantsPage() {
             <p className="text-sm text-muted-foreground">{t("organizer.noAwardsRecorded")}</p>
           ) : (
             activeAwards.map((row) => (
-              <div key={row.award.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <div key={row.award.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/40 p-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {row.profile?.display_name ?? t("organizer.unknownMember")}
@@ -181,7 +181,7 @@ export function ParticipantsPage() {
                     {formatDateTime(row.award.created_at)}
                   </p>
                 </div>
-                <span className="font-mono text-sm text-amber-200">+{row.award.points}</span>
+                <span className="font-mono text-sm text-amber-700 dark:text-amber-200">+{row.award.points}</span>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -330,7 +330,7 @@ function ParticipantCard({
     <Card>
       <CardContent className="space-y-3 p-4 sm:p-4">
         <div className="flex items-start gap-3">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border bg-muted/60">
             {adventure ? (
               <Avatar seed={row.character?.avatar_seed} stage={row.character?.stage} stats={row.character?.stat_totals} />
             ) : (
@@ -368,7 +368,7 @@ function ParticipantCard({
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+        <div className="space-y-2 rounded-xl border border-border/70 bg-muted/40 p-3">
           <div className="flex items-center justify-between">
             <p className="eyebrow">{t("common.titles")}</p>
             <span className="text-[11px] text-muted-foreground">
@@ -387,7 +387,7 @@ function ParticipantCard({
               {activeTitles.map((award) => (
                 <span
                   key={award.award.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-100"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-800 dark:border-amber-300/20 dark:text-amber-100"
                 >
                   <Crown className="h-3.5 w-3.5" />
                   {award.title ? localizedTitleName(award.title) : t("organizer.titleLabel")} · +{award.award.points}
@@ -398,7 +398,7 @@ function ParticipantCard({
                       : ""}
                   <button
                     type="button"
-                    className="ml-1 text-amber-200/70 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-amber-200/70"
+                    className="ml-1 text-amber-700/70 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-amber-700/70 dark:text-amber-200/70 dark:hover:text-red-300 dark:disabled:hover:text-amber-200/70"
                     disabled={!CORRECTION_ENABLED}
                     title={!CORRECTION_ENABLED ? t("organizer.correctionComingSoon") : undefined}
                     onClick={() =>
@@ -480,7 +480,7 @@ function ParticipantCard({
         </div>
 
         {isSelf && (
-          <p className="text-right text-[11px] text-amber-300/90">
+          <p className="text-right text-[11px] text-amber-700/90 dark:text-amber-300/90">
             {t("organizer.organizerCannotSelf")}
           </p>
         )}
@@ -509,7 +509,7 @@ function ParticipantCard({
           <AlertDialogContent className="max-w-md">
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2">
-                <Undo2 className="h-4 w-4 text-red-300" />{" "}
+                <Undo2 className="h-4 w-4 text-red-700 dark:text-red-300" />{" "}
                 {t("organizer.undoJoinTitle", {
                   name: row.profile.display_name || t("organizer.thisMember"),
                 })}
@@ -521,7 +521,7 @@ function ParticipantCard({
                 })}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            {undoError && <p className="text-sm text-red-300">{undoError}</p>}
+            {undoError && <p className="text-sm text-red-700 dark:text-red-300">{undoError}</p>}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={undoing}>{t("common.cancel")}</AlertDialogCancel>
               <AlertDialogAction
@@ -628,7 +628,7 @@ function AddTitleDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-cyan-300" /> {t("organizer.addTitleDialog")}
+            <Award className="h-4 w-4 text-cyan-700 dark:text-cyan-300" /> {t("organizer.addTitleDialog")}
           </DialogTitle>
           <DialogDescription>
             {t("organizer.addTitleBudget", {
@@ -715,7 +715,7 @@ function AddTitleDialog({
             </>
           )}
 
-          {error && <p className="text-sm text-red-300">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving || !canAssign}>
@@ -777,7 +777,7 @@ function RevokeDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <RotateCcw className="h-4 w-4 text-red-300" />{" "}
+            <RotateCcw className="h-4 w-4 text-red-700 dark:text-red-300" />{" "}
             {target?.kind === "points" ? t("organizer.removeParticipation") : t("organizer.removeTitle")}
           </DialogTitle>
           <DialogDescription>
@@ -795,7 +795,7 @@ function RevokeDialog({
             onChange={(event) => setReason(event.target.value)}
             maxLength={300}
           />
-          {error && <p className="text-sm text-red-300">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="destructive" onClick={() => void submit()} disabled={busy}>

@@ -3,13 +3,21 @@ import { useTranslation } from "react-i18next";
 import { STAT_META, statTotal } from "@/lib/scoring";
 import { statName, statShort } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
+import { useTheme } from "@/features/theme/theme-context";
 import { cn } from "@/lib/utils";
 
+function useStatColor(stat: StatCode): string {
+  const { theme } = useTheme();
+  const meta = STAT_META[stat];
+  return theme === "dark" ? meta.color : meta.lightColor;
+}
+
 export function StatDot({ stat, className }: { stat: StatCode; className?: string }) {
+  const color = useStatColor(stat);
   return (
     <span
       className={cn("inline-block h-2 w-2 rounded-full", className)}
-      style={{ backgroundColor: STAT_META[stat].color }}
+      style={{ backgroundColor: color }}
       aria-hidden
     />
   );
@@ -26,11 +34,11 @@ export function StatChip({
   showName?: boolean;
   className?: string;
 }) {
-  const meta = STAT_META[stat];
+  const color = useStatColor(stat);
   return (
     <span
       className={cn("stat-chip", className)}
-      style={{ borderColor: `${meta.color}55`, color: meta.color, backgroundColor: `${meta.color}12` }}
+      style={{ borderColor: `${color}55`, color, backgroundColor: `${color}12` }}
     >
       <StatDot stat={stat} />
       {showName ? statName(stat) : statShort(stat)}
@@ -65,22 +73,22 @@ export function StatMeter({
   max: number;
   children?: ReactNode;
 }) {
-  const meta = STAT_META[stat];
+  const color = useStatColor(stat);
   const percent = Math.max(4, Math.min(100, Math.round((value / Math.max(max, 1)) * 100)));
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="flex items-center gap-1.5 font-semibold" style={{ color: meta.color }}>
+        <span className="flex items-center gap-1.5 font-semibold" style={{ color }}>
           <StatDot stat={stat} />
           {statShort(stat)}
           <span className="font-normal text-muted-foreground">{statName(stat)}</span>
         </span>
         <span className="font-mono text-foreground/90">{value.toFixed(2)}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full transition-all duration-500"
-          style={{ width: `${percent}%`, backgroundColor: meta.color, opacity: 0.85 }}
+          style={{ width: `${percent}%`, backgroundColor: color, opacity: 0.85 }}
         />
       </div>
       {children}

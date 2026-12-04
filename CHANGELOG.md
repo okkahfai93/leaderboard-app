@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The app now defaults to a light, white-based theme, with a persistent toggle that lets members switch back to the dark theme.
+
 ### Changed
 
 - Tightened the pilot overview page: merged overlapping sections into seven, removed dead styles and the duplicate workflow feed, and added navigation, focus styles, a skip link, section scroll offsets, and page metadata.

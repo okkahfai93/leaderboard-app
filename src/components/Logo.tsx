@@ -19,8 +19,8 @@ export function Logo({
 
   return (
     <Link to={to ?? homePath(adventure)} className={cn("group inline-flex items-center gap-2.5", className)}>
-      <span className="relative grid h-9 w-9 place-items-center rounded-xl border border-amber-300/30 bg-amber-400/10">
-        <Sparkles className="h-5 w-5 text-amber-300 transition-transform group-hover:rotate-12" />
+      <span className="relative grid h-9 w-9 place-items-center rounded-xl border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/30 dark:bg-amber-400/10">
+        <Sparkles className="h-5 w-5 text-amber-600 transition-transform group-hover:rotate-12 dark:text-amber-300" />
         <span className="absolute inset-0 rounded-xl bg-amber-400/10 blur-md" aria-hidden />
       </span>
       {!compact && (

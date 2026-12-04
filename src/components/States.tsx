@@ -32,7 +32,7 @@ export function FullPageSpinner({ label }: { label?: string }) {
   return (
     <div className="grid min-h-[55vh] place-items-center">
       <div className="flex flex-col items-center gap-3 text-muted-foreground">
-        <Loader2 className="h-7 w-7 animate-spin text-amber-300" />
+        <Loader2 className="h-7 w-7 animate-spin text-amber-600 dark:text-amber-300" />
         <p className="text-sm">{label ?? t("states.loading")}</p>
       </div>
     </div>
@@ -52,7 +52,7 @@ export function EmptyState({
 }) {
   return (
     <div className="surface grid place-items-center px-6 py-12 text-center">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.03] text-muted-foreground">
+      <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl border border-border bg-muted/50 text-muted-foreground">
         {icon ?? <Inbox className="h-6 w-6" />}
       </div>
       <h3 className="font-display text-lg font-semibold">{title}</h3>

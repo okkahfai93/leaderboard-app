@@ -38,7 +38,7 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
         <div className="min-w-0 flex-1 space-y-2">
           <p className="eyebrow">{t("joinQr.publicJoin")}</p>
           <p className="font-display text-base font-semibold tracking-wide">{name}</p>
-          <p className="break-all rounded-lg bg-white/[0.04] px-2 py-1.5 font-mono text-[11px] text-muted-foreground">
+          <p className="break-all rounded-lg bg-muted/40 px-2 py-1.5 font-mono text-[11px] text-muted-foreground">
             {url}
           </p>
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
@@ -91,7 +91,7 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
         <div className="mx-auto rounded-2xl bg-white p-4">
           <QRCodeSVG value={url} size={240} bgColor="#ffffff" fgColor="#0b1020" level="M" />
         </div>
-        <p className="break-all rounded-lg bg-white/[0.04] px-3 py-2 font-mono text-xs text-muted-foreground">
+        <p className="break-all rounded-lg bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground">
           {url}
         </p>
         <div className="flex justify-between gap-2">

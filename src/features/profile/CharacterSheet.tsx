@@ -48,15 +48,15 @@ function NextStageHint({ stage }: { stage: string }) {
   const { t } = useTranslation();
   if (stage === "awakened") {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-cyan-300/20 bg-cyan-400/[0.06] px-3 py-2.5 text-xs text-cyan-100/90">
-        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+      <div className="flex items-start gap-2 rounded-xl border border-cyan-400/30 bg-cyan-400/[0.06] px-3 py-2.5 text-xs text-cyan-800 dark:border-cyan-300/20 dark:text-cyan-100/90">
+        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-700 dark:text-cyan-300" />
         {t("profile.nextStageAwakened")}
       </div>
     );
   }
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-xs text-amber-100/90">
-      <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+    <div className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2.5 text-xs text-amber-800 dark:border-amber-300/20 dark:text-amber-100/90">
+      <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300" />
       {t("profile.nextStageLocked")}
     </div>
   );
@@ -66,7 +66,7 @@ function TitlesSection({ titles }: { titles: Array<Title & { awarded_at?: string
   const { t } = useTranslation();
   if (titles.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-white/10 px-3 py-4 text-center text-xs text-muted-foreground">
+      <div className="rounded-xl border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
         {t("profile.titlesEmpty")}
       </div>
     );
@@ -141,7 +141,7 @@ export function CharacterSheet({
     return (
       <Card>
         <CardContent className="space-y-3 p-6 sm:p-6 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-amber-300" />
+          <Sparkles className="mx-auto h-8 w-8 text-amber-600 dark:text-amber-300" />
           <h3 className="font-display text-lg font-semibold">{t("profile.noCharacterSeason")}</h3>
           <p className="text-sm text-muted-foreground">
             {t("profile.noCharacterSeasonBody")}
@@ -161,11 +161,11 @@ export function CharacterSheet({
   return (
     <Card className="overflow-hidden">
       <div className="grid gap-0 md:grid-cols-[240px_1fr]">
-        <div className="relative grid place-items-center border-b border-white/10 bg-gradient-to-b from-white/[0.055] to-transparent p-5 md:border-b-0 md:border-r">
+        <div className="relative grid place-items-center border-b border-border bg-gradient-to-b from-muted/70 to-transparent p-5 md:border-b-0 md:border-r">
           <div className="relative aspect-[4/5] w-full max-w-[190px]">
             <Avatar seed={character.avatar_seed} stage={character.stage} stats={stats} />
             <div className="absolute inset-x-0 bottom-0 flex justify-center">
-              <Badge variant="default" className="border-amber-300/30 bg-amber-400/15 text-amber-200">
+              <Badge variant="default" className="border-amber-400/40 bg-amber-400/15 text-amber-800 dark:border-amber-300/30 dark:text-amber-200">
                 <Flame className="mr-1 h-3 w-3" /> {t("profile.levelValue", { level: character.level })}
               </Badge>
             </div>
@@ -176,7 +176,7 @@ export function CharacterSheet({
               {stageLabel(character.stage)} · {season.label}
             </p>
             <div className="mt-3 flex items-center justify-center gap-3 text-sm">
-              <span className="flex items-center gap-1 font-mono text-amber-200">
+              <span className="flex items-center gap-1 font-mono text-amber-700 dark:text-amber-200">
                 <Trophy className="h-3.5 w-3.5" /> {character.positive_points} {t("profile.pts")}
               </span>
               {typeof rank === "number" && (
@@ -308,9 +308,9 @@ export function CharacterCard({
   const displayName = snapshot?.display_name ?? profile.display_name;
 
   return (
-    <Card className="overflow-hidden border-amber-300/20">
+    <Card className="overflow-hidden border-amber-400/40 dark:border-amber-300/20">
       <div className="grid gap-0 md:grid-cols-[240px_1fr]">
-        <div className="relative grid place-items-center border-b border-white/10 bg-gradient-to-b from-amber-400/[0.08] to-transparent p-5 md:border-b-0 md:border-r">
+        <div className="relative grid place-items-center border-b border-border bg-gradient-to-b from-amber-400/[0.08] to-transparent p-5 md:border-b-0 md:border-r">
           <div className="relative aspect-[4/5] w-full max-w-[190px]">
             <Avatar
               seed={snapshot?.avatar_seed ?? character.avatar_seed}
@@ -318,7 +318,7 @@ export function CharacterCard({
               stats={stats}
             />
             <div className="absolute inset-x-0 bottom-0 flex justify-center">
-              <Badge variant="default" className="border-amber-300/30 bg-amber-400/15 text-amber-200">
+              <Badge variant="default" className="border-amber-400/40 bg-amber-400/15 text-amber-800 dark:border-amber-300/30 dark:text-amber-200">
                 {t("profile.retiredLabel")} · {season.label}
               </Badge>
             </div>
@@ -360,7 +360,7 @@ export function CharacterCard({
                 titles.map((title) => (
                   <span
                     key={title}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-100"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-800 dark:border-amber-300/20 dark:text-amber-100"
                   >
                     <Crown className="h-3.5 w-3.5" />
                     {title}
@@ -374,7 +374,7 @@ export function CharacterCard({
           </p>
         </div>
       </div>
-      <div className="border-t border-white/10 px-5 py-3 text-center text-xs text-muted-foreground sm:px-6">
+      <div className="border-t border-border px-5 py-3 text-center text-xs text-muted-foreground sm:px-6">
         {t("profile.focus", {
           stat: statShort(focus),
           seed: character.avatar_seed?.slice(0, 8) ?? "—",
@@ -401,7 +401,7 @@ export function SeasonCard({
   const events = snapshot?.attended_events ?? attendedEvents;
 
   return (
-    <Card className="border-amber-300/20">
+    <Card className="border-amber-400/40 dark:border-amber-300/20">
       <CardHeader>
         <p className="eyebrow">{t("profile.finalStanding")}</p>
         <CardTitle className="mt-1 text-xl">{displayName}</CardTitle>

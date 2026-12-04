@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   clearPostAuthRedirect,
   hasPostAuthRedirect,
@@ -55,7 +56,8 @@ export function CallbackPage() {
   if (loading) {
     return (
       <div className="relative">
-        <div className="absolute right-4 top-4 z-10">
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <FullPageSpinner label={t("auth.completingSignIn")} />
@@ -66,7 +68,8 @@ export function CallbackPage() {
   if (hasError) {
     return (
       <div className="relative mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
-        <div className="absolute right-0 top-4 z-10">
+        <div className="absolute right-0 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <Card className="w-full">
@@ -102,12 +105,13 @@ export function CallbackPage() {
   if (session) {
     return (
       <div className="relative mx-auto grid min-h-[60vh] max-w-md place-items-center px-4">
-        <div className="absolute right-0 top-4 z-10">
+        <div className="absolute right-0 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <Card className="w-full text-center">
           <CardContent className="space-y-3 pt-6">
-            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-300" />
+            <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700 dark:text-emerald-300" />
             <h1 className="font-display text-xl font-semibold">{t("auth.youAreIn")}</h1>
             <p className="text-sm text-muted-foreground">{t("auth.openingSeason")}</p>
           </CardContent>

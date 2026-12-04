@@ -20,7 +20,7 @@ export function AchievementPreviewButton() {
       variant="outline"
       size="sm"
       onClick={() => celebrateAchievement(PREVIEW_CELEBRATION)}
-      className="fixed bottom-24 left-4 z-40 border-amber-300/20 bg-background/80 text-amber-200 backdrop-blur md:bottom-6"
+      className="fixed bottom-24 left-4 z-40 border-amber-400/40 bg-background/80 text-amber-700 backdrop-blur dark:border-amber-300/20 dark:text-amber-200 md:bottom-6"
     >
       <Trophy className="h-4 w-4" />
       {t("achievements.preview")}

@@ -44,9 +44,9 @@ function OccurrenceRow({
   const content = (
     <div
       className={cn(
-        "flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 transition-colors",
-        current && "border-amber-300/30 bg-amber-400/[0.06]",
-        !current && "hover:border-amber-300/20 hover:bg-white/[0.04]",
+        "flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 transition-colors",
+        current && "border-amber-400/40 bg-amber-400/[0.08] dark:border-amber-300/30",
+        !current && "hover:border-amber-400/40 hover:bg-muted/60 dark:hover:border-amber-300/20",
       )}
     >
       <div className="min-w-0 space-y-0.5">

@@ -71,7 +71,7 @@ export function MagicLinkForm({
   if (sentTo) {
     return (
       <div className="space-y-3 text-center">
-        <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+        <span className="mx-auto grid h-10 w-10 place-items-center rounded-full bg-emerald-400/15 text-emerald-700 dark:text-emerald-300">
           <MailCheck className="h-5 w-5" />
         </span>
         <div>

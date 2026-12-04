@@ -8,6 +8,13 @@ const en = {
     english: "English",
     chinese: "简体中文",
   },
+  theme: {
+    label: "Theme",
+    light: "Light",
+    dark: "Dark",
+    switchToLight: "Switch to light theme",
+    switchToDark: "Switch to dark theme",
+  },
   common: {
     save: "Save",
     saving: "Saving…",

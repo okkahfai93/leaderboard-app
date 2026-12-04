@@ -29,7 +29,7 @@ export function OrganizerLayout() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <CalendarCog className="h-3.5 w-3.5 text-amber-300" />
+        <CalendarCog className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
         {t("organizer.console")}
       </div>
       <nav className="-mx-1 flex gap-1 overflow-x-auto pb-1">
@@ -42,8 +42,8 @@ export function OrganizerLayout() {
               cn(
                 "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? "bg-white/10 text-foreground"
-                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )
             }
           >

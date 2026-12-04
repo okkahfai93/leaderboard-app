@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AppVersion } from "@/components/AppVersion";
@@ -19,7 +20,8 @@ export function JoinPage() {
   if (loading || isLoading) {
     return (
       <div className="relative">
-        <div className="absolute right-4 top-4 z-10">
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <FullPageSpinner label={t("auth.loadingCommunity")} />
@@ -30,7 +32,8 @@ export function JoinPage() {
   if (error || !settings) {
     return (
       <div className="relative mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
-        <div className="absolute right-0 top-4 z-10">
+        <div className="absolute right-0 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <Card className="w-full">
@@ -52,7 +55,8 @@ export function JoinPage() {
   if (slug && settings.slug !== slug) {
     return (
       <div className="relative mx-auto grid min-h-[70vh] max-w-lg place-items-center px-4">
-        <div className="absolute right-0 top-4 z-10">
+        <div className="absolute right-0 top-4 z-10 flex items-center gap-1">
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
         <Card className="w-full text-center">

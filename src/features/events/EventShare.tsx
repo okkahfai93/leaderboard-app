@@ -35,7 +35,7 @@ function ShareLink({
       <div className="mx-auto rounded-2xl bg-white p-4">
         <QRCodeSVG value={url} size={220} bgColor="#ffffff" fgColor="#0b1020" level="M" />
       </div>
-      <p className="break-all rounded-lg bg-white/[0.04] px-3 py-2 font-mono text-xs text-muted-foreground">
+      <p className="break-all rounded-lg bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground">
         {url}
       </p>
       <div className="flex flex-wrap justify-between gap-2">
@@ -111,7 +111,7 @@ export function EventShare({
                 </p>
               </ShareLink>
             ) : (
-              <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-5 text-center">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-5 text-center">
                 <Lock className="mx-auto h-7 w-7 text-muted-foreground" />
                 <p className="font-display text-base font-semibold">{t("events.joinUnlocks")}</p>
                 <p className="text-sm text-muted-foreground">
