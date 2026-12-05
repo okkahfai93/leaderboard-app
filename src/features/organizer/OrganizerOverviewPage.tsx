@@ -134,7 +134,7 @@ export function OrganizerOverviewPage() {
                     eventGroups.map((group) => {
                       const event = group.focusEvent;
                       return (
-                        <div key={group.key} className="flex items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                        <div key={group.key} className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/40 p-3">
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium">{event.title}</p>
                             <p className="text-[11px] text-muted-foreground">
@@ -178,9 +178,9 @@ export function OrganizerOverviewPage() {
                     <Link
                       key={link.to}
                       to={link.to}
-                      className="group flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.05]"
+                      className="group flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 p-3 transition-colors hover:bg-muted/60"
                     >
-                      <link.icon className="h-4 w-4 shrink-0 text-amber-300" />
+                      <link.icon className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">{t(link.labelKey)}</span>
                         <span className="block text-[11px] text-muted-foreground">{t(link.bodyKey)}</span>
@@ -200,12 +200,12 @@ export function OrganizerOverviewPage() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {leaderboard?.slice(0, 5).map((entry) => (
-                  <div key={entry.character.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2">
+                  <div key={entry.character.id} className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/40 px-3 py-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="w-7 font-mono text-xs text-muted-foreground">{formatOrdinal(entry.rank)}</span>
                       <span className="truncate text-sm">{entry.profile.display_name}</span>
                     </div>
-                    <span className="font-mono text-sm text-amber-200">{entry.character.positive_points} {t("common.pts")}</span>
+                    <span className="font-mono text-sm text-amber-700 dark:text-amber-200">{entry.character.positive_points} {t("common.pts")}</span>
                   </div>
                 ))}
               </CardContent>
@@ -243,11 +243,11 @@ function ChecklistItem({
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 rounded-xl border border-white/5 px-3 py-2.5 text-sm transition-colors hover:bg-white/[0.04] ${last ? "" : ""}`}
+      className={`flex items-center gap-3 rounded-xl border border-border/70 px-3 py-2.5 text-sm transition-colors hover:bg-muted/40 ${last ? "" : ""}`}
     >
       <span
         className={`grid h-5 w-5 place-items-center rounded-full border text-[10px] ${
-          done ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-300" : "border-white/15 text-muted-foreground"
+          done ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-700 dark:text-emerald-300" : "border-border text-muted-foreground"
         }`}
       >
         {done ? "✓" : ""}

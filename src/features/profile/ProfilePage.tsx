@@ -102,8 +102,8 @@ export function ProfilePage() {
         />
       )}
 
-      <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2.5 text-xs text-muted-foreground">
-        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300/80" />
+      <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/40 px-3 py-2.5 text-xs text-muted-foreground">
+        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600/80 dark:text-amber-300/80" />
         {adventure ? (
           <p>{t("profile.presentationNote")}</p>
         ) : (

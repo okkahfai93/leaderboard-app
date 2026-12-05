@@ -4,6 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Community Quest — Pilot build overview</title>
+<meta name="description" content="A 12-week community season that tests whether visible character growth increases participation beyond a points-only leaderboard." />
+<meta property="og:title" content="Community Quest — Pilot build overview" />
+<meta property="og:description" content="Grow a character, not just a rank. A 12-week community season with points, stats, levels, titles, and seasonal cards." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#060a16" />
+<link rel="icon" href="assets/app-icon-master.jpg" />
 <style>
   :root{
     --bg:#060a16;
@@ -19,14 +26,12 @@
     --violet:#a78bfa;
     --red:#ff8a5c;
     --blue:#6cb8ff;
-    --green:#7ee787;
-    --pink:#ff8fd1;
     --radius:18px;
     --max:1160px;
     --shadow:0 24px 60px rgba(0,0,0,.45);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
   body{
     margin:0;
     background:
@@ -50,6 +55,14 @@
   }
   .wrap{width:min(var(--max), calc(100% - 40px));margin:0 auto;position:relative;z-index:1}
   a{color:inherit}
+  :where(a,button):focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+  #main:focus{outline:none}
+  .skip-link{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    padding:10px 16px;border-radius:10px;background:var(--gold);color:#20160a;
+    font-weight:700;font-size:.85rem;text-decoration:none;transition:top .2s;
+  }
+  .skip-link:focus{top:12px}
   h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.12;letter-spacing:-.015em;margin:0}
   h1{font-size:clamp(2.5rem,6vw,4.7rem);font-weight:600}
   h2{font-size:clamp(1.8rem,3.4vw,2.7rem);font-weight:600}
@@ -136,7 +149,7 @@
   .mode-switch{width:64px;height:34px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.05);position:relative;cursor:pointer;transition:.25s;padding:0}
   .mode-switch span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#5ff0d0,#3fc7ad);box-shadow:0 0 16px rgba(95,240,208,.45);transition:.25s}
   .mode-switch[aria-checked="false"] span{left:34px;background:linear-gradient(145deg,#ffd479,#e0a74a);box-shadow:0 0 16px rgba(255,212,121,.4)}
-  .mode-panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mode-panels{display:grid;grid-template-columns:1fr;gap:16px}
   .mode-panel{border:1px solid var(--line);border-radius:14px;background:rgba(8,13,30,.55);padding:18px;min-height:250px}
   .mode-panel.hidden{display:none}
   .mode-panel h3{font-size:.95rem;margin-bottom:4px}
@@ -164,7 +177,6 @@
   .g2{grid-template-columns:1fr 1fr}
   .g3{grid-template-columns:repeat(3,1fr)}
   .g4{grid-template-columns:repeat(4,1fr)}
-  .g5{grid-template-columns:repeat(5,1fr)}
   .card{
     background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
     padding:22px;position:relative;overflow:hidden;transition:.25s;
@@ -224,18 +236,8 @@
   .ops-card .icon-tile{margin:0;width:52px;height:52px}
   .ops-card ul{margin:10px 0 0;padding-left:17px;color:var(--muted);font-size:.84rem}
   .ops-card li{margin:5px 0}
-  .feed{border:1px solid var(--line);border-radius:16px;background:rgba(8,13,30,.55);overflow:hidden}
-  .feed-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted)}
-  .feed-item{padding:14px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start}
-  .feed-item:last-child{border-bottom:0}
-  .feed-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-  .feed-item b{font-size:.86rem;display:block}
-  .feed-item span{font-size:.78rem;color:var(--muted)}
-  .feed-item .when{font-size:.68rem;color:#7e8bb0;margin-top:3px;font-family:ui-monospace,monospace}
 
-  /* tournament */
-  .bracket{border:1px solid var(--line);border-radius:16px;background:rgba(8,13,30,.55);padding:20px;overflow:hidden}
-  .bracket svg{width:100%;height:auto}
+  /* season lifecycle */
   .format-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
   .format{padding:14px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:.2s}
   .format:hover{border-color:var(--line2);background:rgba(255,255,255,.045)}
@@ -330,14 +332,14 @@
   .phase.later .ok{color:var(--violet)}
 
   /* metrics */
-  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
   .metric{padding:18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025)}
   .metric b{font-family:"Iowan Old Style",Georgia,serif;font-size:1.8rem;color:var(--gold);display:block;line-height:1.1}
   .metric span{font-size:.76rem;color:var(--muted);display:block;margin-top:6px}
 
   /* closing */
   .closing{
-    margin:20px 0 80px;padding:52px 40px;border-radius:26px;text-align:center;position:relative;overflow:hidden;
+    margin:20px 0 0;padding:52px 40px;border-radius:26px;text-align:center;position:relative;overflow:hidden;
     background:
       radial-gradient(500px 240px at 20% 0%,rgba(167,139,250,.22),transparent 60%),
       radial-gradient(500px 240px at 85% 100%,rgba(95,240,208,.16),transparent 60%),
@@ -347,7 +349,7 @@
   .closing h2{max-width:16ch;margin:12px auto 16px}
   .closing p{color:var(--muted);max-width:58ch;margin:0 auto 26px}
   .closing .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  footer{border-top:1px solid var(--line);padding:26px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
   footer .sq{display:flex;align-items:center;gap:8px}
 
   .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
@@ -357,7 +359,6 @@
     .hero{grid-template-columns:1fr;min-height:auto;padding-top:54px}
     .hero-art{min-height:360px}
     .g4{grid-template-columns:repeat(2,1fr)}
-    .g5{grid-template-columns:repeat(2,1fr)}
     .evo-grid{grid-template-columns:repeat(2,1fr)}
     .format-grid{grid-template-columns:repeat(3,1fr)}
     .metric-grid{grid-template-columns:repeat(2,1fr)}
@@ -369,15 +370,30 @@
     .phase .when{top:23px;left:auto;right:14px;transform:none}
   }
   @media (max-width:760px){
+    html{scroll-padding-top:116px}
     .wrap{width:calc(100% - 28px)}
-    .nav-links{display:none}
-    .g2,.g3,.ops-grid,.g5{grid-template-columns:1fr}
+    .nav-inner{flex-wrap:wrap;gap:0;padding:10px 0}
+    .nav-links{
+      order:3;flex-wrap:nowrap;width:100%;overflow-x:auto;
+      margin-top:8px;padding-bottom:4px;scrollbar-width:none;
+    }
+    .nav-links::-webkit-scrollbar{display:none}
+    .nav-links a{white-space:nowrap;padding:6px 9px;font-size:.8rem}
+    .tag{display:none}
+    .g2,.g3,.ops-grid{grid-template-columns:1fr}
     .sheet{grid-template-columns:1fr}
     .sheet-art{min-height:200px}
     .gen-grid{grid-template-columns:repeat(2,1fr)}
     .format-grid{grid-template-columns:repeat(2,1fr)}
+    .level-ladder{gap:3px;height:150px}
+    .rung span{font-size:.52rem;bottom:-22px}
+    .rung:nth-child(even) span{display:none}
     .phase .when{display:none}
     .hero-meta{gap:18px}
+    .float-chip{font-size:.7rem;padding:6px 9px}
+    .fc1{top:12%;left:0}
+    .fc2{top:40%;right:0}
+    .fc3{bottom:12%;left:0}
     section{padding:56px 0}
     .closing{padding:38px 22px}
   }
@@ -389,6 +405,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <nav class="nav">
   <div class="wrap nav-inner">
     <div class="brand">
@@ -398,43 +416,40 @@
     <div class="nav-links">
       <a href="#idea">Idea</a>
       <a href="#modes">Modes</a>
-      <a href="#stats">Stats</a>
-      <a href="#evolve">Evolution</a>
+      <a href="#progression">Progression</a>
       <a href="#events">Events</a>
-      <a href="#season">Season</a>
-      <a href="#art">Art</a>
       <a href="#roadmap">Roadmap</a>
       <a class="v2" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Live app ↗</a>
     </div>
-    <span class="tag v2">Pilot build · v0.6.4</span>
+    <span class="tag v2">Pilot build · v0.7.1</span>
   </div>
 </nav>
 
-<div class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <section class="hero" id="top">
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Levels unlock titles and an avatar that visibly evolves across six stages, from Novice to Awakened. Organizers can now run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves from Novice to Apprentice in the pilot, with four later forms — Adept to Awakened — still in design. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
-        <a class="btn btn-ghost" href="#stats">Explore what's built</a>
+        <a class="btn btn-ghost" href="#progression">Explore what's built</a>
         <a class="btn btn-ghost" href="#ask">Read the pilot ask</a>
       </div>
       <div class="hero-meta">
         <div><b>4</b><span>Core stats</span></div>
-        <div><b>6</b><span>Visible stages</span></div>
-        <div><b>1</b><span>Pilot season</span></div>
+        <div><b>6</b><span>Planned stages</span></div>
+        <div><b>2</b><span>Live avatar forms</span></div>
         <div><b>∞</b><span>Procedural looks</span></div>
       </div>
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Adept · Lv 5</span></div>
+        <div class="stage-label"><span class="stage-pill">Apprentice · Lv 3</span></div>
         <div id="heroAvatar"></div>
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
-      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 5 reached</div>
+      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 3 reached</div>
       <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: Host · +2 CHA</div>
     </div>
   </section>
@@ -463,22 +478,8 @@
         <h3>Progress has a face</h3>
         <p>An avatar that changes shape is memorable in a way a points total never is. Evolution moments get shared.</p>
       </div>
-      <div class="card reveal">
-        <div class="kicker">Many valid paths</div>
-        <h3>Every activity counts</h3>
-        <p>Sports, games, study, volunteering, and community life each have a stat to grow and a look to earn.</p>
-      </div>
-      <div class="card reveal">
-        <div class="kicker">Fair onboarding</div>
-        <h3>Everyone starts at 1</h3>
-        <p>New members begin with a clear first quest and a fast first level-up — not at the bottom of a table of veterans.</p>
-      </div>
-      <div class="card reveal">
-        <div class="kicker">Seasonal rhythm</div>
-        <h3>Fresh races, permanent growth</h3>
-        <p>The seasonal ladder resets so newcomers can compete. At season close, each character is retired into an immutable card that keeps its final level, stats, and evolved form.</p>
-      </div>
     </div>
+    <p class="muted reveal" style="margin-top:20px;max-width:70ch;font-size:.92rem">Every activity counts — sports, games, study, volunteering, and community life each have a stat to grow. New members start at Level 1 with a fast first level-up, and each season closes by retiring every character into an immutable card that keeps its final level, stats, and evolved form.</p>
   </section>
 
   <div class="divider"></div>
@@ -505,10 +506,10 @@
           <p>Stats, levels, titles, and the avatar are visible for members who opt in.</p>
           <div class="mode-person" style="margin-top:14px">
             <div id="modeAvatar"></div>
-            <div><b>Maya Chen</b><span>Lv 6 · Charisma build</span></div>
+            <div><b>Maya Chen</b><span>Lv 4 · Charisma build</span></div>
           </div>
-          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">CHA</span><span class="track"><span class="fill" style="width:100%"></span></span><span class="mono">10</span></div>
-          <div class="mode-mini-row" style="--c:var(--blue)"><span class="mono" style="width:34px">INT</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="mono">5</span></div>
+          <div class="mode-mini-row" style="--c:var(--gold)"><span class="mono" style="width:34px">CHA</span><span class="track"><span class="fill" style="width:60%"></span></span><span class="mono">6</span></div>
+          <div class="mode-mini-row" style="--c:var(--blue)"><span class="mono" style="width:34px">INT</span><span class="track"><span class="fill" style="width:30%"></span></span><span class="mono">3</span></div>
           <div class="mode-note">Progression is stored continuously. Turning the layer on never changes awards or rank.</div>
         </div>
         <div class="mode-panel" id="modeOff">
@@ -531,11 +532,11 @@
 
   <div class="divider"></div>
 
-  <section id="stats">
+  <section id="progression">
     <div class="sec-head reveal">
-      <span class="eyebrow">Stats</span>
-      <h2>Four pillars. Every event feeds one.</h2>
-      <p>STR, DEX, INT, and CHA are season-scoped and derived from the same award ledger as points. The mapping is configurable by organizers; stats never affect rank, seeding, or eligibility.</p>
+      <span class="eyebrow">Progression</span>
+      <h2>One currency. Four stats. A ladder you can audit.</h2>
+      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. STR, DEX, INT, and CHA are season-scoped and come from the same award ledger as points. Joining is the only member action that earns points; RSVPs and automatic cosmetic titles are worth zero. Stats never affect rank, seeding, or eligibility.</p>
     </div>
     <div class="grid g4" id="statGrid"></div>
 
@@ -549,43 +550,35 @@
             <div class="sheet-name">Maya Chen</div>
             <div class="muted" style="font-size:.8rem">Charisma build · Season 1</div>
           </div>
-          <div class="lvl">Lv 6 · 74 pts</div>
+          <div class="lvl">Lv 4 · 38 pts</div>
         </div>
-        <div class="bar-row" data-stat="str"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">3</span></div>
-        <div class="bar-row" data-stat="dex"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">4</span></div>
-        <div class="bar-row" data-stat="int"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">5</span></div>
-        <div class="bar-row" data-stat="cha"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">10</span></div>
+        <div class="bar-row" data-stat="str"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">2</span></div>
+        <div class="bar-row" data-stat="dex"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">3</span></div>
+        <div class="bar-row" data-stat="int"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">3</span></div>
+        <div class="bar-row" data-stat="cha"><span class="name"></span><span class="track"><span class="fill"></span></span><span class="val">6</span></div>
         <div style="margin-top:20px">
           <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)">
-            <span>Progress to Level 7</span><span class="mono">74 / 80 pts</span>
+            <span>Progress to Level 5</span><span class="mono">38 / 50 pts</span>
           </div>
-          <div class="track xp-track"><span class="fill xp-fill" data-w="93"></span></div>
+          <div class="track xp-track"><span class="fill xp-fill" data-w="76"></span></div>
         </div>
         <div class="chips" style="margin-top:18px">
-          <span class="chip"><b>8</b> events</span>
+          <span class="chip"><b>3</b> events</span>
           <span class="chip"><b>2</b> titles</span>
-          <span class="chip"><b>Adept</b> stage</span>
+          <span class="chip"><b>Apprentice</b> stage</span>
           <span class="chip">Build: <b>Charisma</b></span>
         </div>
       </div>
     </div>
-  </section>
 
-  <div class="divider"></div>
-
-  <section id="exp">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Progression</span>
-      <h2>One currency. A rulebook you can audit.</h2>
-      <p>Points are awarded once and everything else is derived from them — level, stats, titles, and avatar. Joining is the only member action that earns points; RSVPs and automatic cosmetic titles are worth zero. Organizers can add up to two manual titles, including the all-stats Helper. Every award traces back to a published rule and an auditable action.</p>
-    </div>
-    <div class="grid g2">
+    <div class="grid g2" style="margin-top:18px">
       <div class="exp-list reveal" id="expList"></div>
       <div class="card reveal">
         <div class="kicker">Level curve (pilot)</div>
         <h3>Fast early, capped at 10</h3>
         <p>Early levels arrive quickly for new members. The pilot curve tops out at Level 10, and the thresholds are published and tunable between seasons.</p>
-        <div class="level-ladder" id="levelLadder"></div>
+        <div class="level-ladder" id="levelLadder" style="margin-bottom:30px"></div>
+        <p class="muted" style="font-size:.74rem;margin:-4px 0 4px">Bar height is the cumulative points needed to reach that level.</p>
         <div class="chips">
           <span class="chip">Lv 1 · <b>Novice</b></span>
           <span class="chip">Lv 3 · <b>Apprentice</b></span>
@@ -596,22 +589,39 @@
         </div>
       </div>
     </div>
-  </section>
 
-  <div class="divider"></div>
+    <div class="divider" style="margin:34px 0"></div>
 
-  <section id="evolve">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Visual growth</span>
-      <h2>Six stages, one shared ladder.</h2>
-      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Apprentice</strong> (Lv 3), <strong>Adept</strong> (Lv 5, 16 stats), <strong>Veteran</strong> (Lv 7, 24), <strong>Champion</strong> (Lv 9, 31), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build at the same level.</p>
-      <p class="muted" style="font-size:.82rem;margin-top:10px">The full ladder is live in the pilot. Later stages are designed in <a href="AVATAR_ART.md" style="color:var(--teal)">Avatar and Visual Progression</a>, and final artist-designed art can replace these procedural previews without changing progression.</p>
+    <div class="sec-head reveal" style="margin-bottom:26px">
+      <span class="eyebrow">Visual growth · design preview</span>
+      <h2>Six designed stages, two forms in the pilot.</h2>
+      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Apprentice</strong> (Lv 3), <strong>Adept</strong> (Lv 5, 16 stats), <strong>Veteran</strong> (Lv 7, 24), <strong>Champion</strong> (Lv 9, 31), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). Only Novice and Apprentice avatar forms render in the pilot build; the later four below are design previews. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
       <div class="card reveal"><div class="kicker">Strength growth</div><h3>Bulkier, sturdier</h3><p>Heavier build, shoulder gear, a confident planted stance.</p></div>
       <div class="card reveal"><div class="kicker">Dexterity / Intelligence</div><h3>Sharper, calmer</h3><p>Lighter gear, tools, books, and a focused or hands-on bearing.</p></div>
       <div class="card reveal"><div class="kicker">Charisma growth</div><h3>Open, magnetic</h3><p>Expressive posture, social accents, and a presence that grows with the stat.</p></div>
+    </div>
+
+    <div class="proc" style="margin-top:22px">
+      <div class="card reveal">
+        <div class="kicker">Procedural generation · design exploration</div>
+        <h3>Infinite variations inside a style guide.</h3>
+        <p style="margin-top:8px">A deterministic seed from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence changes gear; Charisma changes presence and expression. The same member always gets the same result, and final artist-designed art can replace these procedural forms without changing progression.</p>
+        <div class="chips">
+          <span class="chip"><b>Seed</b> stable</span>
+          <span class="chip"><b>SVG</b> lightweight</span>
+          <span class="chip"><b>6</b> planned stages</span>
+          <span class="chip"><b>Designer</b> overrides</span>
+          <span class="chip"><b>Final art</b> drops in</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="genBtn" type="button">Generate new characters</button>
+        </div>
+        <p class="muted" style="font-size:.76rem;margin-top:14px">Preview only: generation stays inside the style guide and parts library, and milestone stages can be replaced by hand-crafted art. The <a href="AVATAR_ART.md" style="color:var(--teal)">avatar design</a> owns the full ladder.</p>
+      </div>
+      <div class="gen-grid reveal" id="genGrid"></div>
     </div>
   </section>
 
@@ -621,7 +631,7 @@
     <div class="sec-head reveal">
       <span class="eyebrow">Event operations</span>
       <h2>Event operations, kept thin.</h2>
-      <p>The pilot keeps only what the loop needs: RSVP, joining events, recurring series, optional titles, achievement celebrations, app-wide feedback, and automatically running seasons. Tournaments, per-event feedback, and announcements are deferred.</p>
+      <p>The pilot keeps only what the loop needs: RSVP, joining, recurring series, optional titles, achievement celebrations, app-wide feedback, and automatically running seasons. Tournaments, per-event feedback, and announcements are deferred.</p>
     </div>
     <div class="grid ops-grid">
       <div class="card ops-card reveal" data-icon="rsvp">
@@ -634,6 +644,7 @@
             <li>Organizer headcount at a glance</li>
             <li>Each recurring occurrence keeps its own RSVP</li>
             <li>RSVPs never award points by themselves</li>
+            <li>RSVP-only members appear in a separate RSVP list, not with participants</li>
           </ul>
         </div>
       </div>
@@ -641,12 +652,13 @@
         <div class="icon-tile"></div>
         <div>
           <h3>Join &amp; participation</h3>
-          <p>Joining is the point-earning action. Members join from a public event page with name, Google, or email.</p>
+          <p>Joining is the point-earning action. Members join from a public event page with name, Google, or email, and get a full-screen celebration.</p>
           <ul>
             <li>Base 10 points awarded immediately and idempotently</li>
             <li>Join link and QR unlock when the event starts</li>
-            <li>Signed-in visitors auto-join from the join link</li>
-            <li>New members auto-join after authentication</li>
+            <li>Signed-in visitors auto-join; new members auto-join after auth</li>
+            <li>Celebration with confetti, chime, and level-up callouts, queued for rapid joins</li>
+            <li>Sound preference persists and can be muted</li>
           </ul>
         </div>
       </div>
@@ -659,6 +671,9 @@
             <li>Common titles: Helper (+1, all stats) and Host (+2, CHA)</li>
             <li>Combined title cap of +6; 16 points per event</li>
             <li>Legacy titles are archived, not deleted</li>
+            <li>Organizers can assign titles to themselves after joining</li>
+            <li>RSVP-only members cannot receive titles</li>
+            <li>Newly awarded titles celebrate on the member's next sign-in</li>
             <li>Organizers can undo an accidental join and its event points</li>
             <li>Correction revoke/restore is temporarily disabled and coming soon</li>
           </ul>
@@ -677,134 +692,45 @@
           </ul>
         </div>
       </div>
-      <div class="card ops-card reveal" data-icon="sparkle">
-        <div class="icon-tile"></div>
-        <div>
-          <h3>Join celebration</h3>
-          <p>A full-screen celebration fires on a new join, with confetti, a chime, and level-up callouts.</p>
-          <ul>
-            <li>Queued for rapid back-to-back joins</li>
-            <li>Sound preference persists and can be muted</li>
-            <li>Development-only preview for organizers</li>
-          </ul>
-        </div>
-      </div>
       <div class="card ops-card reveal" data-icon="news">
         <div class="icon-tile"></div>
         <div>
           <h3>Auto season rollover</h3>
           <p><span class="mono">pg_cron</span> closes expired seasons every five minutes, retires characters, and starts the next 12-week season.</p>
           <ul>
-            <li>Character Card in Adventure Mode</li>
-            <li>Season Card in Standard Mode</li>
-            <li>Titles and retired cards persist</li>
-          </ul>
-        </div>
-      </div>
-      <div class="card ops-card reveal" data-icon="inbox">
-        <div class="icon-tile"></div>
-        <div>
-          <h3>Feedback inbox</h3>
-          <p>Signed-in members and name-only guests can send app-wide feedback from any page.</p>
-          <ul>
-            <li>Captures the current page path</li>
-            <li>Admins read a read-only inbox</li>
-            <li>Per-event ratings stay deferred</li>
+            <li>Character Card in Adventure Mode; Season Card in Standard</li>
+            <li>Final rank, points, stats, and stage frozen</li>
+            <li>Titles and retired cards persist; rollover is idempotent</li>
           </ul>
         </div>
       </div>
       <div class="card ops-card reveal" data-icon="shield">
         <div class="icon-tile"></div>
         <div>
-          <h3>Admin controls</h3>
-          <p>A SQL-managed admin list sits above organizers and controls the active season dates.</p>
+          <h3>Admin, users &amp; feedback</h3>
+          <p>A SQL-managed admin list sits above organizers, controls season dates, manages a feedback inbox and public feedback link, and browses a user directory with editable member settings and 360 detail.</p>
           <ul>
             <li><span class="mono">admin_emails</span> promotes and demotes profiles</li>
             <li>Confirmed email or linked Google promotes to organizer</li>
             <li>Only admins edit season name, start, and end</li>
             <li>Organizers manage only the events they created</li>
-            <li>Admins can permanently delete an event or whole series with full points cleanup</li>
-            <li>Role changes take effect on the next request</li>
+            <li>Admins can permanently delete an event or series with full points cleanup</li>
+            <li>Admins search users by name or email, filter by role and account type, and see current-season points and rank</li>
+            <li>360 detail covers identity, progression, season history, titles, events, awards, feedback, and recent audit; admins can edit display names and attach or replace a confirmed login email</li>
+            <li>Members and guests send feedback from any page or the public shareable feedback link</li>
+            <li>Signed-out visitors submit anonymously through a name-only guest session with optional contact email</li>
+            <li>Up to 3 private screenshots per submission, visible to admins through signed URLs</li>
+            <li>Admins resolve feedback with a note, move it to the archive, or restore it to open</li>
           </ul>
         </div>
       </div>
     </div>
-    <div class="feed reveal" style="margin-top:18px">
-      <div class="feed-head"><span>Pilot workflow</span><span class="tag">Built today</span></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco1"></div><div><b>Season started</b><span><span class="mono">pg_cron</span> opens a 12-week season with level thresholds and per-event stat profiles.</span><div class="when">System · auto rollover</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco2"></div><div><b>Events &amp; series published</b><span>Organizers publish one-off or recurring events with calendar scheduling and share the RSVP link.</span><div class="when">Organizer · during season</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco3"></div><div><b>Member joins</b><span>10 base points, stats, and level update immediately, with a celebration and up to two titles to follow.</span><div class="when">Member · at event start</div></div></div>
-      <div class="feed-item"><div class="feed-ico" id="feedIco4"></div><div><b>Season rolls over</b><span>The database freezes standings and retired cards, then opens the next 12-week season.</span><div class="when">System · every five minutes check</div></div></div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <section id="season">
-    <div class="sec-head reveal">
+    <div class="sec-head reveal" style="margin:40px 0 20px;max-width:none">
       <span class="eyebrow">Season lifecycle</span>
       <h2>Run, roll over, preserve.</h2>
-      <p>The pilot supports one active season at a time: the database starts and closes it automatically, organizers publish one-off or recurring events and collect RSVPs, and members join to earn points. Each season ends in immutable cards before the next one begins.</p>
+      <p>One active season at a time: the database opens a 12-week season, organizers publish events and collect RSVPs, members join to earn points, and season close freezes standings into immutable cards before the next season begins.</p>
     </div>
     <div class="format-grid reveal" id="formatGrid"></div>
-    <div class="grid g2" style="margin-top:18px">
-      <div class="card reveal">
-        <div class="kicker">Organizer console</div>
-        <h3>Run the season in one place</h3>
-        <p>Season date controls, events, per-event stats, joins, feedback, and undo-join actions share one audited console.</p>
-        <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
-          <li>Publish one-off or recurring events inside the auto-running season</li>
-          <li>Build series with a calendar picker and live occurrence preview</li>
-          <li>Set primary and secondary stats per event</li>
-          <li>Review joins, undo accidental joins, and assign up to two titles</li>
-          <li>Assign Helper (+1, all stats) or Host (+2, CHA)</li>
-          <li>Undo a mistaken join and its event points</li>
-          <li>Admins extend or rename the active season</li>
-          <li>Every write is recorded in the audit log</li>
-        </ul>
-      </div>
-      <div class="card reveal">
-        <div class="kicker">Season rollover</div>
-        <h3>Freeze, don't delete</h3>
-        <p><span class="mono">pg_cron</span> rollover computes final standings every five minutes and retires each character into a snapshot. History stays readable.</p>
-        <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:.86rem;line-height:1.9">
-          <li>Character Card for Adventure Mode</li>
-          <li>Season Card for Standard Mode</li>
-          <li>Final rank, points, stats, and stage frozen</li>
-          <li>Titles and retired cards persist</li>
-          <li>Rollover is idempotent and safe to retry</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <section id="art">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Asset strategy</span>
-      <h2>Procedural avatars are in the build.</h2>
-      <p>A deterministic generator composes an SVG avatar from the member's seed and strongest stat. Final artist-designed progression art can replace the generated forms later without blocking the pilot.</p>
-    </div>
-    <div class="proc">
-      <div class="card reveal">
-        <div class="kicker">Procedural generation</div>
-        <h3>Infinite variations, six stages.</h3>
-        <p style="margin-top:8px">A seed derived from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence changes gear; Charisma changes presence and expression. The same member always gets the same result.</p>
-        <div class="chips">
-          <span class="chip"><b>Seed</b> stable</span>
-          <span class="chip"><b>SVG</b> lightweight</span>
-          <span class="chip"><b>6</b> visible stages</span>
-          <span class="chip"><b>Designer</b> overrides</span>
-          <span class="chip"><b>Final art</b> drops in</span>
-        </div>
-        <div class="actions">
-          <button class="btn btn-primary" id="genBtn" type="button">Generate new characters</button>
-        </div>
-        <p class="muted" style="font-size:.76rem;margin-top:14px">Guardrails: generation stays inside the style guide and parts library, output is cached, and milestone stages can be replaced by hand-crafted art.</p>
-      </div>
-      <div class="gen-grid reveal" id="genGrid"></div>
-    </div>
   </section>
 
   <div class="divider"></div>
@@ -821,22 +747,18 @@
         <div class="road-node">1</div>
         <div class="pnum">Phase 1 · Pilot essentials</div>
         <h3>Run a real season</h3>
-        <p>Profiles, four stats, points, levels, six stages, character sheet, seasonal ladder, RSVP, one-off and recurring events, join links, titles, celebrations, feedback, admin roles, and auto-running seasons.</p>
+        <p>Profiles, four stats, points, levels, character sheet, seasonal ladder, RSVP, one-off and recurring events, join links, titles, celebrations, feedback, admin roles, and auto-running seasons.</p>
         <ul class="phase-list">
           <li>Guest-first join, Google-first auth, magic link, and auto-join</li>
           <li>English and Simplified Chinese UI with a persisted language switch</li>
           <li>Admin season dates, events, per-event stats, and roles</li>
+          <li>Admin user directory with search, role/account filters, editable name/email, and 360 detail</li>
           <li>Calendar scheduling and recurring series with edit scopes</li>
-          <li>Join-based awards with audit and undo join</li>
-          <li>Organizer-scoped event ownership and admin permanent delete with points cleanup</li>
-          <li>Helper and Host titles, including all-stats Helper</li>
-          <li>Full-screen join and level-up celebration</li>
+          <li>Join-based awards with audit and undo join, plus Helper and Host titles</li>
           <li>Standard Mode default with opt-in Adventure Mode</li>
-          <li>Shareable RSVP and join links with QR codes</li>
-          <li>App-wide feedback with an admin inbox</li>
-          <li>Character and Season Cards at automatic rollover</li>
+          <li>Shareable RSVP, join, and public feedback links; feedback archive; and Character/Season Cards at rollover</li>
         </ul>
-        <div class="status shipped">Shipped · v0.6.4</div>
+        <div class="status shipped">Shipped · v0.7.1</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
       </article>
       <article class="phase next reveal">
@@ -876,28 +798,20 @@
 
   <div class="divider"></div>
 
-  <section id="metrics">
+  <section id="ask">
     <div class="sec-head reveal">
-      <span class="eyebrow">Measurement</span>
+      <span class="eyebrow">Measurement &amp; the ask</span>
       <h2>What the pilot must prove.</h2>
       <p>Targets are starting points, recalibrated after the pilot season.</p>
     </div>
     <div class="metric-grid reveal">
       <div class="metric"><b>50%</b><span>Registered members take part in at least one event per season</span></div>
       <div class="metric"><b>60%</b><span>Active members return the following season</span></div>
-      <div class="metric"><b>40%</b><span>Members view or customize their character weekly</span></div>
+      <div class="metric"><b>40%</b><span>Members view their character weekly</span></div>
       <div class="metric"><b>70%</b><span>Members say the leaderboard improved connection</span></div>
-      <div class="metric"><b>75%</b><span>Members say progression and scoring feel fair</span></div>
-      <div class="metric"><b>70%</b><span>Members can explain how to raise a stat</span></div>
-      <div class="metric"><b>40%</b><span>Members view their retired card after season close</span></div>
-      <div class="metric"><b>50%</b><span>Members try both modes or keep a chosen mode</span></div>
+      <div class="metric"><b>50%</b><span>Members keep a chosen mode or try the other</span></div>
     </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <section id="ask">
-    <div class="closing reveal">
+    <div class="closing reveal" style="margin-top:22px">
       <span class="eyebrow" style="justify-content:center">The ask</span>
       <h2>The pilot build is ready. Run one season.</h2>
       <p>Does growing a character bring people back more reliably than chasing a rank? Run one focused pilot with some members in Standard Mode and review the results against these targets.</p>
@@ -908,12 +822,12 @@
       </div>
     </div>
   </section>
+</main>
 
-  <footer>
-    <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-    <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.6.4; visuals are procedural previews and final designs are pending.</div>
-  </footer>
-</div>
+<footer class="wrap">
+  <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
+  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.1; later avatar stages are design previews.</div>
+</footer>
 
 <script>
 (function(){
@@ -953,7 +867,7 @@
     return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true">'+inner+'</svg>';
   }
 
-  function buildAvatar(seedStr, stage, focus){
+  function buildAvatar(seedStr, stage, focus, decorative){
     stage = stage == null ? 0 : stage;
     focus = focus || "str";
     var meta = STATS[focus] || STATS.str;
@@ -968,7 +882,10 @@
     var auraOpacity = focus === "cha" ? 0.14 + stage*0.02 : 0.06 + stage*0.012;
     var auraCount = Math.max(1, Math.min(4, stage));
     var parts = [];
-    parts.push('<svg viewBox="0 0 200 250" role="img" aria-label="Procedurally generated character at stage '+stage+'">');
+    var a11y = decorative
+      ? 'aria-hidden="true" focusable="false"'
+      : 'role="img" aria-label="Procedurally generated character at stage '+stage+'"';
+    parts.push('<svg viewBox="0 0 200 250" '+a11y+'>');
     parts.push('<defs><radialGradient id="ag'+hash(seedStr)+stage+'" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="'+c+'" stop-opacity="0.5"/><stop offset="100%" stop-color="'+c+'" stop-opacity="0"/></radialGradient></defs>');
     for(var a=0;a<auraCount;a++){
       parts.push('<circle cx="100" cy="128" r="'+(70+a*13)+'" fill="none" stroke="'+c+'" stroke-width="1" opacity="'+(auraOpacity*(1-a*0.18)).toFixed(3)+'"/>');
@@ -1037,11 +954,13 @@
         '<div class="examples">'+esc(s.examples)+'</div>'+
       '</div>';
     }).join("");
-    grid.querySelectorAll(".stat-card").forEach(function(el){ io.observe(el); });
+    grid.querySelectorAll(".stat-card").forEach(function(el){
+      if(io) io.observe(el); else el.classList.add("in");
+    });
   }
 
   function mountSheetBars(){
-    var vals = {str:3,dex:4,int:5,cha:10};
+    var vals = {str:2,dex:3,int:3,cha:6};
     var max = 10;
     document.querySelectorAll(".bar-row[data-stat]").forEach(function(row){
       var k = row.getAttribute("data-stat");
@@ -1058,9 +977,9 @@
 
   function mountHero(){
     var hero = document.getElementById("heroAvatar");
-    if(hero){ hero.innerHTML = buildAvatar("maya-apprentice", 2, "cha"); }
+    if(hero){ hero.innerHTML = buildAvatar("maya-apprentice", 1, "cha"); }
     var sheet = document.getElementById("sheetAvatar");
-    if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 2, "cha"); }
+    if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 1, "cha"); }
     var bm = document.getElementById("brandMark");
     if(bm){ bm.innerHTML = statIcon("cha",18); }
   }
@@ -1084,10 +1003,11 @@
   function mountLadder(){
     var box = document.getElementById("levelLadder");
     if(!box) return;
-    var levels = ["1","2","3","5","7","9","10"];
-    var hs = [18,24,34,50,68,82,90];
-    box.innerHTML = levels.map(function(l, i){
-      return '<div class="rung" style="height:'+hs[i]+'px"><span>Lv '+l+'</span></div>';
+    var thresholds = [0,10,20,35,50,65,80,95,110,120];
+    var max = thresholds[thresholds.length-1];
+    box.innerHTML = thresholds.map(function(pts, i){
+      var pct = max ? Math.round(8 + (pts/max)*92) : 8;
+      return '<div class="rung" style="height:'+pct+'%"><span>Lv '+(i+1)+'</span></div>';
     }).join("");
   }
 
@@ -1103,7 +1023,8 @@
       {name:"Awakened", req:"Lv 10 · 34 stats · 12 joins", focus:"cha"}
     ];
     grid.innerHTML = stages.map(function(st, i){
-      return '<div class="evo'+(i>=4?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+esc(st.req)+'</div></div>';
+      var req = i >= 2 ? esc(st.req) + ' · design preview' : esc(st.req) + ' · live';
+      return '<div class="evo'+(i===5?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus, true)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+req+'</div></div>';
     }).join("");
   }
 
@@ -1111,25 +1032,17 @@
     var icons = {
       rsvp:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/>',
       check:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 12 2.5 2.5L16 9"/>',
-      feedback:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
       award:'<circle cx="12" cy="9" r="5"/><path d="m8.5 13-2 7 5.5-3 5.5 3-2-7"/>',
-      inbox:'<path d="M4 5h16v14H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>',
       shield:'<path d="M12 3 20 6v6c0 4-3.5 7-8 9-4.5-2-8-5-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
       repeat:'<path d="M4 9V7a3 3 0 0 1 3-3h10"/><path d="m14 1 3 3-3 3"/><path d="M20 15v2a3 3 0 0 1-3 3H7"/><path d="m10 23-3-3 3-3"/>',
-      sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
       news:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
     };
     document.querySelectorAll(".ops-card").forEach(function(card){
       var k = card.getAttribute("data-icon");
       var tile = card.querySelector(".icon-tile");
-      var color = k==="news"?"#ffd479":k==="award"?"#ffd479":k==="sparkle"?"#ffd479":k==="repeat"?"#a78bfa":k==="feedback"||k==="inbox"?"#a78bfa":k==="check"?"#5ff0d0":k==="shield"?"#6cb8ff":"#6cb8ff";
+      var color = k==="news"?"#ffd479":k==="award"?"#ffd479":k==="repeat"?"#a78bfa":k==="check"?"#5ff0d0":"#6cb8ff";
       if(tile && icons[k]){ tile.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="'+ color +'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>'; }
     });
-    var f1 = document.getElementById("feedIco1"), f2 = document.getElementById("feedIco2"), f3 = document.getElementById("feedIco3"), f4 = document.getElementById("feedIco4");
-    if(f1) f1.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffd479" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
-    if(f2) f2.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6cb8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7v7H4zM13 11h7v7h-7zM7.5 13v4h5.5"/></svg>';
-    if(f3) f3.innerHTML = statIcon("cha",18);
-    if(f4) f4.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V7a3 3 0 0 1 3-3h10"/><path d="m14 1 3 3-3 3"/><path d="M20 15v2a3 3 0 0 1-3 3H7"/><path d="m10 23-3-3 3-3"/></svg>';
   }
 
   function mountFormats(){
@@ -1160,13 +1073,13 @@
       }
     }
     grid.innerHTML = genSeeds.map(function(g){
-      return '<div class="gen">'+buildAvatar(g.seed, g.stage, g.focus)+'<div class="seed">'+g.seed.slice(0,8)+'</div></div>';
+      return '<div class="gen">'+buildAvatar(g.seed, g.stage, g.focus, true)+'<div class="seed">'+g.seed.slice(0,8)+'</div></div>';
     }).join("");
   }
 
   function mountMode(){
     var av = document.getElementById("modeAvatar");
-    if(av){ av.innerHTML = buildAvatar("maya-mode", 2, "cha"); }
+    if(av){ av.innerHTML = buildAvatar("maya-mode", 1, "cha", true); }
     var toggle = document.getElementById("modeToggle");
     var state = document.getElementById("modeState");
     var on = document.getElementById("modeOn");
@@ -1186,12 +1099,18 @@
   }
 
   // reveal on scroll
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
-    });
-  }, {threshold:0.12});
-  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  var io = null;
+  var reveals = document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window){
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:0.12});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add("in"); });
+  }
 
   mountStats();
   mountSheetBars();

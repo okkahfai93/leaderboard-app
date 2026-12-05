@@ -123,6 +123,7 @@ export interface ProfileTitle {
   event_id: string | null;
   awarded_at: string;
   awarded_by: string | null;
+  celebrated_at: string | null;
 }
 
 export interface Character {
@@ -210,16 +211,189 @@ export interface AppFeedback {
   profile_id: string;
   message: string;
   page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
   created_at: string;
 }
 
+export type FeedbackView = "open" | "archive";
+
 export interface AdminAppFeedbackRow {
+  id: string;
+  profile_id: string;
+  message: string;
+  page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolver_name: string | null;
+  resolution_note: string | null;
+  submitter_name: string;
+  submitter_email: string | null;
+}
+
+export type AdminUserDirectorySort = "name" | "joined" | "points" | "last_seen";
+export type AdminUserIdentityFilter = "all" | "guest" | "permanent";
+
+export interface AdminUserDirectoryParams {
+  search?: string;
+  role?: AppRole | null;
+  identity?: AdminUserIdentityFilter;
+  sort?: AdminUserDirectorySort;
+  limit?: number;
+  offset?: number;
+}
+
+export interface AdminUserDirectoryRow {
+  id: string;
+  display_name: string;
+  role: AppRole;
+  adventure_mode: boolean;
+  joined_as_guest: boolean;
+  profile_created_at: string;
+  account_created_at: string | null;
+  email: string | null;
+  email_confirmed_at: string | null;
+  is_anonymous: boolean;
+  providers: string[];
+  last_sign_in_at: string | null;
+  current_season_id: string | null;
+  current_season_label: string | null;
+  positive_points: number | null;
+  level: number | null;
+  stage: string | null;
+  season_rank: number | null;
+  total_count: number;
+}
+
+export interface AdminUserDirectoryResult {
+  rows: AdminUserDirectoryRow[];
+  total: number;
+}
+
+export interface AdminUserIdentity {
+  email: string | null;
+  email_confirmed_at: string | null;
+  is_anonymous: boolean;
+  providers: string[];
+  last_sign_in_at: string | null;
+  account_created_at: string | null;
+}
+
+export interface AdminUserCurrentSeason {
+  season: Season | null;
+  character: Character | null;
+  rank: number | null;
+  attended_events: number;
+}
+
+export interface AdminUserSeasonHistoryRow {
+  season_id: string;
+  season_label: string;
+  season_name: string;
+  season_status: SeasonStatus;
+  starts_at: string;
+  ends_at: string;
+  character_id: string;
+  status: CharacterStatus;
+  positive_points: number;
+  points_final: number | null;
+  level: number;
+  stage: string;
+  rank_final: number | null;
+  total_stat_points: number;
+  stat_totals: StatTotals;
+  retired_at: string | null;
+  snapshot: CharacterSnapshot | null;
+}
+
+export interface AdminUserTitleRow {
+  profile_title_id: string;
+  title_id: string;
+  code: string;
+  name: string;
+  kind: TitleKind;
+  bonus_points: number;
+  stat_mode: TitleStatMode;
+  stat_code: StatCode | null;
+  event_id: string | null;
+  event_title: string | null;
+  season_id: string;
+  season_label: string;
+  awarded_at: string;
+  awarded_by: string | null;
+  awarded_by_name: string | null;
+}
+
+export interface AdminUserEventRow {
+  event_id: string;
+  event_title: string;
+  season_id: string;
+  season_label: string;
+  starts_at: string;
+  ends_at: string;
+  status: EventStatus;
+  rsvp_status: RsvpStatus | null;
+  attendance_status: AttendanceStatus;
+  joined_at: string;
+}
+
+export interface AdminUserAwardRow {
+  award_id: string;
+  source: AwardSource;
+  points: number;
+  created_at: string;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+  event_id: string | null;
+  event_title: string | null;
+  title_id: string | null;
+  title_name: string | null;
+  character_id: string;
+  season_id: string;
+  awarded_by: string | null;
+  awarded_by_name: string | null;
+}
+
+export interface AdminUserFeedbackRow {
   id: string;
   message: string;
   page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
   created_at: string;
-  submitter_name: string;
-  submitter_email: string | null;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolver_name: string | null;
+  resolution_note: string | null;
+}
+
+export interface AdminUserAuditRow {
+  id: string;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  metadata: Json;
+  created_at: string;
+  actor_id: string | null;
+  actor_name: string | null;
+}
+
+export interface AdminUserDetail {
+  profile: Profile;
+  identity: AdminUserIdentity;
+  current_season: AdminUserCurrentSeason;
+  season_history: AdminUserSeasonHistoryRow[];
+  titles: AdminUserTitleRow[];
+  event_history: AdminUserEventRow[];
+  awards: AdminUserAwardRow[];
+  feedback: AdminUserFeedbackRow[];
+  recent_audit: AdminUserAuditRow[];
 }
 
 export interface AwardAttendanceResult {
@@ -425,17 +599,62 @@ export type Database = {
         Args: { p_event_id: string; p_profile_id: string; p_title_id: string };
         Returns: EventTitleAssignment;
       };
+      acknowledge_profile_titles: {
+        Args: { p_profile_title_ids: string[] };
+        Returns: number;
+      };
       character_progression: {
         Args: { p_character_id: string };
         Returns: CharacterProgression;
       };
       submit_app_feedback: {
-        Args: { p_message: string; p_page_path?: string | null };
+        Args: {
+          p_message: string;
+          p_page_path?: string | null;
+          p_contact_email?: string | null;
+          p_image_paths?: string[];
+        };
         Returns: AppFeedback;
       };
       admin_app_feedback: {
-        Args: Record<string, never>;
+        Args: { p_view?: FeedbackView };
         Returns: AdminAppFeedbackRow[];
+      };
+      admin_resolve_feedback: {
+        Args: { p_feedback_id: string; p_note?: string | null };
+        Returns: AppFeedback;
+      };
+      admin_reopen_feedback: {
+        Args: { p_feedback_id: string };
+        Returns: AppFeedback;
+      };
+      admin_update_member_profile: {
+        Args: { p_profile_id: string; p_display_name: string };
+        Returns: Profile;
+      };
+      admin_finalize_member_email: {
+        Args: {
+          p_profile_id: string;
+          p_actor_id: string;
+          p_old_email: string | null;
+          p_new_email: string;
+        };
+        Returns: Profile;
+      };
+      admin_user_directory: {
+        Args: {
+          p_search?: string | null;
+          p_role?: AppRole | null;
+          p_identity?: string;
+          p_sort?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: AdminUserDirectoryRow[];
+      };
+      admin_user_detail: {
+        Args: { p_profile_id: string };
+        Returns: AdminUserDetail | null;
       };
       create_event_series: {
         Args: {

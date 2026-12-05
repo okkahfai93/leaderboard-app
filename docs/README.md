@@ -13,6 +13,7 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 5 | [Diagrams](diagrams/) | Architecture, data model, award flow, and delivery shape. | Supporting reference |
 | 6 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
 | 7 | [Product overview](overview.html) | A visual overview of the product story for presentations. | Supporting presentation |
+| 8 | [Titles Catalog](TITLES.md) | Every title the pilot ships, its kind, bonus, scope, award rules, and source of truth. | As-built reference |
 
 ## Plans
 
@@ -26,6 +27,7 @@ Implementation plans live in `.kilo/plans/` and are working documents. They are 
 | How does progression behave? | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
 | How do avatars and visual progression work? | [Avatar and Visual Progression](AVATAR_ART.md) |
 | What is implemented today? | [Root README](../README.md) |
+| What titles exist and how are they awarded? | [Titles Catalog](TITLES.md) |
 | What does adding a sign-in provider require? | [OAuth Provider Setup](OAUTH_PROVIDERS.md) |
 | How is the system shaped? | [Diagrams](diagrams/) |
 

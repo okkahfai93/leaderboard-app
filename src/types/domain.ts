@@ -11,6 +11,7 @@ import type {
   Season,
   StatCode,
   Title,
+  TitleKind,
 } from "@/types/db";
 
 export interface LeaderboardEntry {
@@ -35,6 +36,18 @@ export interface AttendeeRow {
   participant: EventParticipant;
   profile: Profile;
   character: Character | null;
+}
+
+export interface PendingTitleCelebration {
+  profile_title_id: string;
+  title_id: string;
+  title_code: string;
+  title_name: string;
+  title_kind: TitleKind;
+  bonus_points: number;
+  event_id: string | null;
+  event_title: string | null;
+  awarded_at: string;
 }
 
 export interface EventDetail {

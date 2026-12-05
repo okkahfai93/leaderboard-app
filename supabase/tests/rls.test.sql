@@ -119,20 +119,36 @@ select ok(
   'authenticated cannot insert app feedback directly'
 );
 select ok(
-  not has_function_privilege('anon', 'public.submit_app_feedback(text,text)', 'EXECUTE'),
+  not has_function_privilege('anon', 'public.submit_app_feedback(text,text,text,text[])', 'EXECUTE'),
   'anon cannot execute submit_app_feedback'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.submit_app_feedback(text,text)', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.submit_app_feedback(text,text,text,text[])', 'EXECUTE'),
   'authenticated can execute submit_app_feedback'
 );
 select ok(
-  not has_function_privilege('anon', 'public.admin_app_feedback()', 'EXECUTE'),
+  not has_function_privilege('anon', 'public.admin_app_feedback(text)', 'EXECUTE'),
   'anon cannot execute admin_app_feedback'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.admin_app_feedback()', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.admin_app_feedback(text)', 'EXECUTE'),
   'authenticated can execute admin_app_feedback'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.admin_resolve_feedback(uuid,text)', 'EXECUTE'),
+  'authenticated can execute admin_resolve_feedback'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.admin_reopen_feedback(uuid)', 'EXECUTE'),
+  'authenticated can execute admin_reopen_feedback'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.admin_update_member_profile(uuid,text)', 'EXECUTE'),
+  'authenticated can execute admin_update_member_profile'
+);
+select ok(
+  not has_function_privilege('authenticated', 'public.admin_finalize_member_email(uuid,uuid,text,text)', 'EXECUTE'),
+  'authenticated cannot execute admin_finalize_member_email'
 );
 select ok(
   not has_function_privilege('anon', 'public.undo_event_join(uuid,uuid)', 'EXECUTE'),

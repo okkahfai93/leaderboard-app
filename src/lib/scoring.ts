@@ -3,11 +3,11 @@ import { stageName } from "@/i18n/catalog";
 
 export const STAT_KEYS: StatCode[] = ["str", "dex", "int", "cha"];
 
-export const STAT_META: Record<StatCode, { color: string }> = {
-  str: { color: "#ff8a5c" },
-  dex: { color: "#5ff0d0" },
-  int: { color: "#6cb8ff" },
-  cha: { color: "#ffd479" },
+export const STAT_META: Record<StatCode, { color: string; lightColor: string }> = {
+  str: { color: "#ff8a5c", lightColor: "#c2410c" },
+  dex: { color: "#5ff0d0", lightColor: "#0f766e" },
+  int: { color: "#6cb8ff", lightColor: "#1d4ed8" },
+  cha: { color: "#ffd479", lightColor: "#a16207" },
 };
 
 export const DEFAULT_STAT_VALUE = 1;
@@ -61,16 +61,6 @@ export const STAGE_THRESHOLDS: Array<{
   { stage: "champion", minLevel: 9, minTotalStat: 31, minEvents: 0 },
   { stage: "awakened", minLevel: 10, minTotalStat: 34, minEvents: 12 },
 ];
-
-export const COMMON_TITLE_BONUSES: Record<string, number> = {
-  helper: 1,
-  host: 2,
-};
-
-export const COMMON_TITLE_STATS: Record<string, StatCode | "all"> = {
-  helper: "all",
-  host: "cha",
-};
 
 export function statTotal(stats: Partial<StatTotals> | null | undefined, stat: StatCode): number {
   return Number(stats?.[stat] ?? 0);

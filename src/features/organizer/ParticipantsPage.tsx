@@ -15,12 +15,22 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { EventStatusPill } from "@/features/events/EventCard";
+import { splitAttendees } from "@/features/events/splitAttendees";
 import { Avatar } from "@/features/profile/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { StatChip } from "@/components/StatChip";
 import { TitleLegend } from "@/components/TitleChip";
 import { EmptyState, ErrorState, FullPageSpinner, Spinner } from "@/components/States";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,7 +44,13 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -49,7 +65,13 @@ import {
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { localizedTitleName, statShort } from "@/i18n/catalog";
-import { STAT_KEYS, TITLES_PER_EVENT_MAX, TITLE_POINTS_PER_EVENT_MAX, canAddTitle, stageLabel } from "@/lib/scoring";
+import {
+  STAT_KEYS,
+  TITLES_PER_EVENT_MAX,
+  TITLE_POINTS_PER_EVENT_MAX,
+  canAddTitle,
+  stageLabel,
+} from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { AttendeeRow, EventAwardRow } from "@/types/domain";
 import type { StatCode, Title } from "@/types/db";
@@ -98,10 +120,17 @@ export function ParticipantsPage() {
   }
 
   const { event, attendees, titles } = detail;
-  const activeAwards = (awards ?? []).filter((row) => !row.award.revoked_at && row.award.source !== "auto");
-  const revokedAwards = (awards ?? []).filter((row) => row.award.revoked_at && row.award.source !== "auto");
+  const { participants, rsvps } = splitAttendees(attendees);
+  const activeAwards = (awards ?? []).filter(
+    (row) => !row.award.revoked_at && row.award.source !== "auto",
+  );
+  const revokedAwards = (awards ?? []).filter(
+    (row) => row.award.revoked_at && row.award.source !== "auto",
+  );
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
-  const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
+  const joinedCount = attendees.filter(
+    (row) => row.participant.attendance_status === "attended",
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -129,7 +158,7 @@ export function ParticipantsPage() {
       </div>
 
       {!CORRECTION_ENABLED && (
-        <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
+        <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>{t("organizer.correctionPaused")}</span>
         </div>
@@ -137,32 +166,65 @@ export function ParticipantsPage() {
 
       {adventure && <TitleLegend />}
 
-      <div className="grid gap-3">
-        {attendees.length === 0 && (
-          <EmptyState
-            title={t("organizer.noParticipants")}
-            description={t("organizer.noParticipantsBody")}
-            icon={<Users className="h-6 w-6" />}
-          />
+      <div className="space-y-6">
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("organizer.participantsHeading")}
+            </h2>
+            <Badge variant="muted">{participants.length}</Badge>
+          </div>
+          {participants.length === 0 ? (
+            <EmptyState
+              title={t("organizer.noParticipants")}
+              description={t("organizer.noParticipantsBody")}
+              icon={<Users className="h-6 w-6" />}
+            />
+          ) : (
+            <div className="grid gap-3">
+              {participants.map((row) => (
+                <ParticipantCard
+                  key={row.participant.id}
+                  row={row}
+                  titles={titles}
+                  awards={awards ?? []}
+                  isSelf={row.profile.id === session?.user.id}
+                  onRefresh={refreshAll}
+                  onRevoke={setRevoking}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {rsvps.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("organizer.rsvpsHeading")}
+              </h2>
+              <Badge variant="muted">{rsvps.length}</Badge>
+            </div>
+            <div className="grid gap-3">
+              {rsvps.map((row) => (
+                <RsvpCard
+                  key={row.participant.id}
+                  row={row}
+                  isSelf={row.profile.id === session?.user.id}
+                />
+              ))}
+            </div>
+          </section>
         )}
-        {attendees.map((row) => (
-          <ParticipantCard
-            key={row.participant.id}
-            row={row}
-            titles={titles}
-            awards={awards ?? []}
-            isSelf={row.profile.id === session?.user.id}
-            onRefresh={refreshAll}
-            onRevoke={setRevoking}
-          />
-        ))}
       </div>
 
       <Card>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CardTitle className="text-base">{t("organizer.awardsFromEvent")}</CardTitle>
-            <Badge variant="muted">{t("organizer.activeCount", { count: activeAwards.length })}</Badge>
+            <Badge variant="muted">
+              {t("organizer.activeCount", { count: activeAwards.length })}
+            </Badge>
           </div>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -170,18 +232,25 @@ export function ParticipantsPage() {
             <p className="text-sm text-muted-foreground">{t("organizer.noAwardsRecorded")}</p>
           ) : (
             activeAwards.map((row) => (
-              <div key={row.award.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+              <div
+                key={row.award.id}
+                className="flex flex-wrap items-center gap-2 rounded-xl border border-border/70 bg-muted/40 p-3"
+              >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     {row.profile?.display_name ?? t("organizer.unknownMember")}
                     {row.title ? ` · ${localizedTitleName(row.title)}` : ""}
                   </p>
                   <p className="text-[11px] text-muted-foreground">
-                    {row.award.source === "attendance" ? t("organizer.participation") : t("organizer.titleLabel")} · {row.award.points} {t("common.pts")} ·{" "}
-                    {formatDateTime(row.award.created_at)}
+                    {row.award.source === "attendance"
+                      ? t("organizer.participation")
+                      : t("organizer.titleLabel")}{" "}
+                    · {row.award.points} {t("common.pts")} · {formatDateTime(row.award.created_at)}
                   </p>
                 </div>
-                <span className="font-mono text-sm text-amber-200">+{row.award.points}</span>
+                <span className="font-mono text-sm text-amber-700 dark:text-amber-200">
+                  +{row.award.points}
+                </span>
                 <Button
                   size="sm"
                   variant="ghost"
@@ -219,12 +288,20 @@ export function ParticipantsPage() {
               <Separator className="my-3" />
               <p className="eyebrow">{t("organizer.revokedHistory")}</p>
               {revokedAwards.map((row) => (
-                <div key={row.award.id} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
+                <div
+                  key={row.award.id}
+                  className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground"
+                >
                   <span className="truncate">
                     {row.profile?.display_name ?? t("organizer.unknown")} ·{" "}
-                    {row.award.source === "attendance" ? t("organizer.participation") : t("organizer.titleLabel")} · {row.award.points} {t("common.pts")}
+                    {row.award.source === "attendance"
+                      ? t("organizer.participation")
+                      : t("organizer.titleLabel")}{" "}
+                    · {row.award.points} {t("common.pts")}
                   </span>
-                  <span className="shrink-0 italic">{row.award.revoked_reason ?? t("organizer.revokedFallback")}</span>
+                  <span className="shrink-0 italic">
+                    {row.award.revoked_reason ?? t("organizer.revokedFallback")}
+                  </span>
                 </div>
               ))}
             </>
@@ -236,6 +313,55 @@ export function ParticipantsPage() {
         <RevokeDialog target={revoking} onClose={() => setRevoking(null)} onRevoked={refreshAll} />
       )}
     </div>
+  );
+}
+
+function RsvpCard({ row, isSelf }: { row: AttendeeRow; isSelf: boolean }) {
+  const { t } = useTranslation();
+  const adventure = useAdventureMode();
+  const rsvpLabel =
+    row.participant.rsvp_status === "going"
+      ? t("organizer.rsvpGoing")
+      : row.participant.rsvp_status === "not_going"
+        ? t("organizer.rsvpNotGoing")
+        : t("organizer.rsvpNone");
+  const rsvpVariant =
+    row.participant.rsvp_status === "going"
+      ? "success"
+      : row.participant.rsvp_status === "not_going"
+        ? "muted"
+        : "outline";
+
+  return (
+    <Card>
+      <CardContent className="flex items-center gap-3 p-4">
+        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border bg-muted/60">
+          {adventure ? (
+            <Avatar
+              seed={row.character?.avatar_seed}
+              stage={row.character?.stage}
+              stats={row.character?.stat_totals}
+            />
+          ) : (
+            <div className="grid h-full w-full place-items-center text-xs font-semibold text-muted-foreground">
+              {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
+            </div>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate text-sm font-semibold">
+              {row.profile.display_name || t("organizer.unnamedMember")}
+            </p>
+            {isSelf && <Badge variant="muted">{t("common.you")}</Badge>}
+            <Badge variant={rsvpVariant}>{rsvpLabel}</Badge>
+          </div>
+        </div>
+        {row.participant.attendance_status === "no_show" && (
+          <EventStatusPill status={row.participant.attendance_status} />
+        )}
+      </CardContent>
+    </Card>
   );
 }
 
@@ -272,7 +398,7 @@ function ParticipantCard({
   const activeTitles = memberAwards.filter(
     (award) => award.award.source === "title" && !award.award.revoked_at,
   );
-  const joined = Boolean(attendanceAward);
+  const joined = row.participant.attendance_status === "attended" && Boolean(attendanceAward);
   const canUndoJoin = Boolean(attendanceAward || revokedAttendance);
   const joinedPoints =
     (attendanceAward?.award.points ?? 0) +
@@ -330,9 +456,13 @@ function ParticipantCard({
     <Card>
       <CardContent className="space-y-3 p-4 sm:p-4">
         <div className="flex items-start gap-3">
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-white/10 bg-white/[0.03]">
+          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border bg-muted/60">
             {adventure ? (
-              <Avatar seed={row.character?.avatar_seed} stage={row.character?.stage} stats={row.character?.stat_totals} />
+              <Avatar
+                seed={row.character?.avatar_seed}
+                stage={row.character?.stage}
+                stats={row.character?.stat_totals}
+              />
             ) : (
               <div className="grid h-full w-full place-items-center text-xs font-semibold text-muted-foreground">
                 {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
@@ -341,10 +471,14 @@ function ParticipantCard({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="truncate text-sm font-semibold">{row.profile.display_name || t("organizer.unnamedMember")}</p>
+              <p className="truncate text-sm font-semibold">
+                {row.profile.display_name || t("organizer.unnamedMember")}
+              </p>
               {isSelf && <Badge variant="muted">{t("common.you")}</Badge>}
               <EventStatusPill status={row.participant.attendance_status} />
-              {row.participant.rsvp_status === "going" && !joined && <Badge variant="muted">{t("organizer.goingNotJoined")}</Badge>}
+              {row.participant.rsvp_status === "going" && !joined && (
+                <Badge variant="muted">{t("organizer.goingNotJoined")}</Badge>
+              )}
             </div>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
               {adventure
@@ -368,71 +502,75 @@ function ParticipantCard({
           </div>
         </div>
 
-        <div className="space-y-2 rounded-xl border border-white/5 bg-white/[0.02] p-3">
-          <div className="flex items-center justify-between">
-            <p className="eyebrow">{t("common.titles")}</p>
-            <span className="text-[11px] text-muted-foreground">
-              {t("organizer.titleSlots", {
-                used: activeTitles.length,
-                max: TITLES_PER_EVENT_MAX,
-                points: activeTitles.reduce((sum, award) => sum + award.award.points, 0),
-                maxPoints: TITLE_POINTS_PER_EVENT_MAX,
-              })}
-            </span>
-          </div>
-          {activeTitles.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{t("organizer.noTitlesAssigned")}</p>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {activeTitles.map((award) => (
-                <span
-                  key={award.award.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-100"
-                >
-                  <Crown className="h-3.5 w-3.5" />
-                  {award.title ? localizedTitleName(award.title) : t("organizer.titleLabel")} · +{award.award.points}
-                  {award.title?.stat_mode === "all"
-                    ? ` ${t("catalog.allStats")}`
-                    : award.title?.stat_code
-                      ? ` ${statShort(award.title.stat_code)}`
-                      : ""}
-                  <button
-                    type="button"
-                    className="ml-1 text-amber-200/70 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-amber-200/70"
-                    disabled={!CORRECTION_ENABLED}
-                    title={!CORRECTION_ENABLED ? t("organizer.correctionComingSoon") : undefined}
-                    onClick={() =>
-                      onRevoke({
-                        awardId: award.award.id,
-                        name: row.profile.display_name || t("organizer.thisMember"),
-                        kind: "title",
-                      })
-                    }
-                    aria-label={
-                      !CORRECTION_ENABLED
-                        ? t("organizer.correctionComingSoon")
-                        : t("organizer.removeTitleAria", {
-                            title: award.title ? localizedTitleName(award.title) : t("organizer.titleLabel"),
-                          })
-                    }
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
+        {joined ? (
+          <div className="space-y-2 rounded-xl border border-border/70 bg-muted/40 p-3">
+            <div className="flex items-center justify-between">
+              <p className="eyebrow">{t("common.titles")}</p>
+              <span className="text-[11px] text-muted-foreground">
+                {t("organizer.titleSlots", {
+                  used: activeTitles.length,
+                  max: TITLES_PER_EVENT_MAX,
+                  points: activeTitles.reduce((sum, award) => sum + award.award.points, 0),
+                  maxPoints: TITLE_POINTS_PER_EVENT_MAX,
+                })}
+              </span>
             </div>
-          )}
-        </div>
+            {activeTitles.length === 0 ? (
+              <p className="text-xs text-muted-foreground">{t("organizer.noTitlesAssigned")}</p>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {activeTitles.map((award) => (
+                  <span
+                    key={award.award.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/[0.07] px-2.5 py-1 text-xs text-amber-800 dark:border-amber-300/20 dark:text-amber-100"
+                  >
+                    <Crown className="h-3.5 w-3.5" />
+                    {award.title ? localizedTitleName(award.title) : t("organizer.titleLabel")} · +
+                    {award.award.points}
+                    {award.title?.stat_mode === "all"
+                      ? ` ${t("catalog.allStats")}`
+                      : award.title?.stat_code
+                        ? ` ${statShort(award.title.stat_code)}`
+                        : ""}
+                    <button
+                      type="button"
+                      className="ml-1 text-amber-700/70 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:text-amber-700/70 dark:text-amber-200/70 dark:hover:text-red-300 dark:disabled:hover:text-amber-200/70"
+                      disabled={!CORRECTION_ENABLED}
+                      title={!CORRECTION_ENABLED ? t("organizer.correctionComingSoon") : undefined}
+                      onClick={() =>
+                        onRevoke({
+                          awardId: award.award.id,
+                          name: row.profile.display_name || t("organizer.thisMember"),
+                          kind: "title",
+                        })
+                      }
+                      aria-label={
+                        !CORRECTION_ENABLED
+                          ? t("organizer.correctionComingSoon")
+                          : t("organizer.removeTitleAria", {
+                              title: award.title
+                                ? localizedTitleName(award.title)
+                                : t("organizer.titleLabel"),
+                            })
+                      }
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">{t("organizer.titlesRequireJoin")}</p>
+        )}
 
         <div className="flex flex-wrap justify-end gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!joined || isSelf}
-            onClick={() => setAddOpen(true)}
-          >
-            <Plus className="h-3.5 w-3.5" /> {t("organizer.addTitle")}
-          </Button>
+          {joined && (
+            <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}>
+              <Plus className="h-3.5 w-3.5" /> {t("organizer.addTitle")}
+            </Button>
+          )}
           {canUndoJoin && (
             <Button
               size="sm"
@@ -448,7 +586,8 @@ function ParticipantCard({
           {revokedAttendance &&
             (CORRECTION_ENABLED ? (
               <Button size="sm" variant="gold" disabled={busy} onClick={() => void restore()}>
-                {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />} {t("organizer.restorePoints")}
+                {busy ? <Spinner /> : <UserPlus className="h-3.5 w-3.5" />}{" "}
+                {t("organizer.restorePoints")}
               </Button>
             ) : (
               <Button
@@ -479,25 +618,21 @@ function ParticipantCard({
           )}
         </div>
 
-        {isSelf && (
-          <p className="text-right text-[11px] text-amber-300/90">
-            {t("organizer.organizerCannotSelf")}
-          </p>
+        {joined && (
+          <AddTitleDialog
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            eventId={row.participant.event_id}
+            profileId={row.profile.id}
+            memberName={row.profile.display_name || t("organizer.thisMember")}
+            titles={titles}
+            activeTitles={activeTitles.map((award) => ({
+              id: award.title?.id ?? award.award.id,
+              bonus_points: award.award.points,
+            }))}
+            onDone={onRefresh}
+          />
         )}
-
-        <AddTitleDialog
-          open={addOpen}
-          onOpenChange={setAddOpen}
-          eventId={row.participant.event_id}
-          profileId={row.profile.id}
-          memberName={row.profile.display_name || t("organizer.thisMember")}
-          titles={titles}
-          activeTitles={activeTitles.map((award) => ({
-            id: award.title?.id ?? award.award.id,
-            bonus_points: award.award.points,
-          }))}
-          onDone={onRefresh}
-        />
 
         <AlertDialog
           open={undoOpen}
@@ -509,7 +644,7 @@ function ParticipantCard({
           <AlertDialogContent className="max-w-md">
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2">
-                <Undo2 className="h-4 w-4 text-red-300" />{" "}
+                <Undo2 className="h-4 w-4 text-red-700 dark:text-red-300" />{" "}
                 {t("organizer.undoJoinTitle", {
                   name: row.profile.display_name || t("organizer.thisMember"),
                 })}
@@ -521,7 +656,7 @@ function ParticipantCard({
                 })}
               </AlertDialogDescription>
             </AlertDialogHeader>
-            {undoError && <p className="text-sm text-red-300">{undoError}</p>}
+            {undoError && <p className="text-sm text-red-700 dark:text-red-300">{undoError}</p>}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={undoing}>{t("common.cancel")}</AlertDialogCancel>
               <AlertDialogAction
@@ -580,7 +715,9 @@ function AddTitleDialog({
   const selectedPoints = mode === "custom" ? Number(points) : (selected?.bonus_points ?? 0);
   const candidate = { bonus_points: Number.isFinite(selectedPoints) ? selectedPoints : 0 };
   const canAssign =
-    remainingSlots > 0 && canAddTitle(activeTitles, candidate) && (mode === "custom" || Boolean(selected));
+    remainingSlots > 0 &&
+    canAddTitle(activeTitles, candidate) &&
+    (mode === "custom" || Boolean(selected));
 
   async function submit() {
     setError(null);
@@ -628,7 +765,8 @@ function AddTitleDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-cyan-300" /> {t("organizer.addTitleDialog")}
+            <Award className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />{" "}
+            {t("organizer.addTitleDialog")}
           </DialogTitle>
           <DialogDescription>
             {t("organizer.addTitleBudget", {
@@ -663,7 +801,11 @@ function AddTitleDialog({
                   {titles.map((title) => (
                     <SelectItem key={title.id} value={title.id}>
                       {localizedTitleName(title)} · +{title.bonus_points}
-                      {title.stat_mode === "all" ? ` ${t("catalog.allStats")}` : title.stat_code ? ` ${statShort(title.stat_code)}` : ""}
+                      {title.stat_mode === "all"
+                        ? ` ${t("catalog.allStats")}`
+                        : title.stat_code
+                          ? ` ${statShort(title.stat_code)}`
+                          : ""}
                       {title.kind === "event" ? ` · ${t("organizer.titleLabel")}` : ""}
                     </SelectItem>
                   ))}
@@ -715,11 +857,12 @@ function AddTitleDialog({
             </>
           )}
 
-          {error && <p className="text-sm text-red-300">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving || !canAssign}>
-            {saving ? <Spinner /> : <Award className="h-4 w-4" />} {saving ? t("organizer.assigning") : t("organizer.assignTitle")}
+            {saving ? <Spinner /> : <Award className="h-4 w-4" />}{" "}
+            {saving ? t("organizer.assigning") : t("organizer.assignTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -777,8 +920,10 @@ function RevokeDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <RotateCcw className="h-4 w-4 text-red-300" />{" "}
-            {target?.kind === "points" ? t("organizer.removeParticipation") : t("organizer.removeTitle")}
+            <RotateCcw className="h-4 w-4 text-red-700 dark:text-red-300" />{" "}
+            {target?.kind === "points"
+              ? t("organizer.removeParticipation")
+              : t("organizer.removeTitle")}
           </DialogTitle>
           <DialogDescription>
             {target?.kind === "points"
@@ -795,12 +940,16 @@ function RevokeDialog({
             onChange={(event) => setReason(event.target.value)}
             maxLength={300}
           />
-          {error && <p className="text-sm text-red-300">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="destructive" onClick={() => void submit()} disabled={busy}>
             {busy ? <Spinner /> : <RotateCcw className="h-4 w-4" />}
-            {busy ? t("organizer.removing") : target?.kind === "points" ? t("organizer.removeParticipation") : t("organizer.removeTitle")}
+            {busy
+              ? t("organizer.removing")
+              : target?.kind === "points"
+                ? t("organizer.removeParticipation")
+                : t("organizer.removeTitle")}
           </Button>
         </DialogFooter>
       </DialogContent>

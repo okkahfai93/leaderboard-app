@@ -4,10 +4,20 @@ import { useAchievementCelebrationStore } from "@/stores/achievementCelebration"
 const SOUND_PREFERENCE_KEY = "community-quest-achievement-sound";
 
 const firstCelebration = {
+  kind: "join" as const,
   eventTitle: "Community Game Night",
   points: 10,
   levelUp: false,
   level: 2,
+};
+
+const titleCelebration = {
+  kind: "title" as const,
+  profileTitleId: "profile-title-1",
+  titleName: "Helper",
+  titleKind: "common" as const,
+  eventTitle: "Community Game Night",
+  points: 2,
 };
 
 const store = useAchievementCelebrationStore;
@@ -58,5 +68,22 @@ describe("achievement celebration store", () => {
     store.getState().setSoundEnabled(true);
     expect(store.getState().soundEnabled).toBe(true);
     expect(window.localStorage.getItem(SOUND_PREFERENCE_KEY)).toBe("1");
+  });
+
+  it("supports title celebrations in the same queue", () => {
+    store.getState().celebrateAchievement(titleCelebration);
+
+    expect(store.getState().current).toMatchObject(titleCelebration);
+    expect(store.getState().queue).toEqual([]);
+  });
+
+  it("clears current and queued celebrations", () => {
+    store.getState().celebrateAchievement(firstCelebration);
+    store.getState().celebrateAchievement(titleCelebration);
+
+    store.getState().clearAchievements();
+
+    expect(store.getState().current).toBeNull();
+    expect(store.getState().queue).toEqual([]);
   });
 });

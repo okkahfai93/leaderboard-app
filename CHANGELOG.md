@@ -7,6 +7,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-05
+
+### Added
+
+- Admins can edit a member's display name and attach or replace the member's login email from the user detail page; a confirmed email promotes the account to organizer, or admin when the address is in `admin_emails`.
+- Added a public feedback link at `/feedback/public` for signed-in members and name-only anonymous visitors, with an admin share/QR dialog on the feedback inbox.
+- Feedback now accepts up to 3 screenshots (PNG, JPEG, WebP; 5 MB each) stored in a private Supabase Storage bucket and shown to admins through signed URLs.
+- Admins can resolve feedback with an optional note, move it to an Archive tab, and restore it to Open; resolve and restore actions are audited.
+- Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
+- Added a [Titles Catalog](docs/TITLES.md) documenting every shipped title, its kind, bonus, scope, award rules, and database source of truth.
+- Join and event links can now be shared through the native share sheet on supported devices, with WhatsApp, Telegram, email, and copy-link fallbacks elsewhere.
+
+### Changed
+
+- Feedback submissions now support an optional contact email and image paths; the admin inbox and 360 user detail show contact email, images, and resolution state.
+- The admin feedback inbox now has Open and Archive views; resolved entries no longer appear in the open list.
+- QR codes now gently pulse to draw attention, and the motion is disabled when reduced motion is preferred.
+- Organizers can assign event titles to themselves after joining the event.
+- Organizer event views now list RSVP-only responses separately from participants.
+- Consolidated the top navigation into a Home hub with Events and Leaderboard tabs. The header now shows Home, Profile/Character, and Organizer, with Feedback in the account menu and footer, and the mobile bottom bar uses three role-aware items.
+- Title kind labels, icons, colors, bonus ranges, and grouping now come from one shared reference (`src/lib/titles.ts`) used by the title chip, legend, and profile titles section.
+
+### Fixed
+
+- RSVP-only participants can no longer be assigned titles, including when an inconsistent participant row still has an active attendance award.
+- Large QR codes are now centred inside the share and enlarge dialogs instead of sitting slightly left.
+
+### Security
+
+- Admin email attachment uses a JWT-verified Edge Function with the service-role key, blocks OAuth-managed and other admin accounts, refuses to remove the last admin, and audits the old and new addresses.
+- Feedback resolution and member profile edits are admin-checked RPCs; feedback images use a private bucket with caller-folder uploads and admin-only signed reads.
+
+## [0.7.0] - 2026-12-05
+
+### Added
+
+- Admins can browse a read-only user directory with search by name or email, role and account filters, sorting, pagination, and an admin-only email column.
+- Admins can open a read-only 360 user detail view with identity and sign-in providers, current character and season history, titles, event and award history, feedback submissions, and recent audit entries.
+- The app now defaults to a light, white-based theme, with a persistent toggle that lets members switch back to the dark theme.
+- Added a `sprite-tier-generation` skill and helper scripts for compositing consistent LPC avatar gear ladders and a looping 180° idle turntable from one locked body, hair, and pose.
+- Added a card-only bespoke Warlord sprite to the v3 avatar reference: a hand-authored 64×64 category-layer build over the locked LPC body, face, and hair, with gilded plate, gorget, pauldrons, tassets, greaves, a gold-rimmed heater shield, a gold arming sword, and a red cape.
+- Documented all 16 stat-pair paths and the parallel Recruit–Warlord gear ladder in `docs/AVATAR_ART.md`, including tier titles, meanings, and visual gear, weapon, shield, and cape traits.
+
+### Changed
+
+- Tightened the pilot overview page: merged overlapping sections into seven, removed dead styles and the duplicate workflow feed, and added navigation, focus styles, a skip link, section scroll offsets, and page metadata.
+- Corrected the overview to say only Novice and Apprentice avatar forms ship in the pilot, with the four later stages labeled as design previews.
+- Reworked the v3 avatar reference around one LPC-based gear ladder with a locked body, hairstyle, pose, arming-sword shape, and heater-shield design. The sword now improves from ceramic/bone through bronze, iron, steel, and silver to gold instead of changing type; the shield is absent at Recruit, plain wood at Trooper, then gains an iron, steel, silver, or gold rim and a cross at Captain and Warlord. The first five tiers are LPC composites; the Warlord is a bespoke 64×64 category-layer build over the same body, face, and hair, with gilded plate and a red cape with a gold-edged shoulder mantle. Tier sprites now render at 128 px so the upgrades read clearly.
+- Updated the `sprite-tier-generation` skill with the LPC palette recolor rules, ElizaWy body, animation, and palette ramp guides, the arming-sword material ladder, heater-shield layer order, LPC zPos sorting, and the Warlord cape/mantle guidance.
+
+### Removed
+
+- Removed the Warlord 180° idle turntable from the v3 avatar reference; the Warlord card now uses the bespoke front-view sprite. The historical `warlord-idle.gif` asset remains unreferenced.
+
+### Fixed
+
+- The overview's Adventure Mode panel now uses the full card width, mobile navigation is usable, and the level ladder bars reflect the real thresholds.
+- Fixed the v3 heater shield so its wood background and foreground layers are composited before trim and pattern, preventing the weapon from showing through the shield face.
+- Fixed the awkward v3 Captain tiara and Warlord crown by removing them; the Warlord cape and shoulder mantle now carry the final-rank marker without floating above the hair.
+
 ## [0.6.4] - 2026-12-04
 
 ### Added
@@ -236,4 +296,6 @@ First tagged release: the Community Quest pilot MVP.
 [0.6.2]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.1...v0.6.2
 [0.6.3]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.2...v0.6.3
 [0.6.4]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.3...v0.6.4
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.4...HEAD
+[0.7.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.4...v0.7.0
+[0.7.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.0...v0.7.1
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.1...HEAD

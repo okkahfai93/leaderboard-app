@@ -1,10 +1,15 @@
 import useSWR, { mutate } from "swr";
 import i18n from "@/i18n";
+import { localizedTitleName } from "@/i18n/catalog";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
   AdminAppFeedbackRow,
   AdminDeleteEventResult,
+  AdminUserDetail,
+  AdminUserDirectoryParams,
+  AdminUserDirectoryResult,
+  AdminUserDirectoryRow,
   AppFeedback,
   AwardAttendanceResult,
   Character,
@@ -14,6 +19,7 @@ import type {
   EventRow,
   EventSeries,
   EventTitleAssignment,
+  FeedbackView,
   JoinEventResult,
   LevelThreshold,
   Profile,
@@ -25,7 +31,15 @@ import type {
   Title,
   UndoJoinResult,
 } from "@/types/db";
-import type { AttendeeRow, EventAwardRow, EventDetail, EventOccurrence, EventWithRelations, LeaderboardEntry } from "@/types/domain";
+import type {
+  AttendeeRow,
+  EventAwardRow,
+  EventDetail,
+  EventOccurrence,
+  EventWithRelations,
+  LeaderboardEntry,
+  PendingTitleCelebration,
+} from "@/types/domain";
 
 export type EventAccess = "member" | "organizer" | "admin";
 
@@ -47,7 +61,9 @@ export const swrKeys = {
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
-  adminFeedback: "admin-app-feedback",
+  adminFeedback: (view: FeedbackView) => `admin-app-feedback:${view}`,
+  adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
+  adminUser: (profileId: string) => `admin-user:${profileId}`,
 };
 
 export async function fetchSettings(): Promise<CommunitySettings> {
@@ -505,6 +521,64 @@ export async function markAttendance(
   return unwrap(data, error);
 }
 
+export async function fetchPendingTitleCelebrations(
+  profileId: string,
+): Promise<PendingTitleCelebration[]> {
+  const { data: assignments, error } = await supabase
+    .from("profile_titles")
+    .select("id, title_id, event_id, awarded_at")
+    .eq("profile_id", profileId)
+    .is("celebrated_at", null)
+    .order("awarded_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  if (!assignments?.length) return [];
+
+  const titleIds = [...new Set(assignments.map((row) => row.title_id))];
+  const eventIds = [
+    ...new Set(assignments.map((row) => row.event_id).filter((id): id is string => Boolean(id))),
+  ];
+
+  const [{ data: titles, error: titleError }, { data: events, error: eventError }] =
+    await Promise.all([
+      supabase.from("titles").select("id, code, name, kind, bonus_points").in("id", titleIds),
+      eventIds.length
+        ? supabase.from("events").select("id, title").in("id", eventIds)
+        : Promise.resolve({ data: [] as Array<{ id: string; title: string }>, error: null }),
+    ]);
+  if (titleError) throw new Error(titleError.message);
+  if (eventError) throw new Error(eventError.message);
+
+  const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
+  const eventMap = new Map((events ?? []).map((event) => [event.id, event.title]));
+
+  return assignments
+    .map((row) => {
+      const title = titleMap.get(row.title_id);
+      if (!title) return null;
+      return {
+        profile_title_id: row.id,
+        title_id: title.id,
+        title_code: title.code,
+        title_name: localizedTitleName(title),
+        title_kind: title.kind,
+        bonus_points: title.bonus_points,
+        event_id: row.event_id,
+        event_title: row.event_id ? (eventMap.get(row.event_id) ?? null) : null,
+        awarded_at: row.awarded_at,
+      };
+    })
+    .filter((item): item is PendingTitleCelebration => item !== null);
+}
+
+export async function acknowledgeProfileTitles(profileTitleIds: string[]): Promise<number> {
+  if (profileTitleIds.length === 0) return 0;
+  const { data, error } = await supabase.rpc("acknowledge_profile_titles", {
+    p_profile_title_ids: profileTitleIds,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
 // Mutations -----------------------------------------------------------------
 
 export async function ensureProfile(): Promise<Profile> {
@@ -614,18 +688,120 @@ export async function fetchCharacterProgression(
   return unwrap(data, error);
 }
 
-export async function fetchAdminAppFeedback(): Promise<AdminAppFeedbackRow[]> {
-  const { data, error } = await supabase.rpc("admin_app_feedback");
+export async function fetchAdminAppFeedback(
+  view: FeedbackView = "open",
+): Promise<AdminAppFeedbackRow[]> {
+  const { data, error } = await supabase.rpc("admin_app_feedback", { p_view: view });
   return unwrap(data, error);
+}
+
+export async function resolveAppFeedback(
+  feedbackId: string,
+  note?: string | null,
+): Promise<AppFeedback> {
+  const { data, error } = await supabase.rpc("admin_resolve_feedback", {
+    p_feedback_id: feedbackId,
+    p_note: note?.trim() || null,
+  });
+  return unwrap(data, error);
+}
+
+export async function reopenAppFeedback(feedbackId: string): Promise<AppFeedback> {
+  const { data, error } = await supabase.rpc("admin_reopen_feedback", {
+    p_feedback_id: feedbackId,
+  });
+  return unwrap(data, error);
+}
+
+export async function updateMemberDisplayName(
+  profileId: string,
+  displayName: string,
+): Promise<Profile> {
+  const { data, error } = await supabase.rpc("admin_update_member_profile", {
+    p_profile_id: profileId,
+    p_display_name: displayName,
+  });
+  return unwrap(data, error);
+}
+
+export async function attachMemberEmail(profileId: string, email: string): Promise<Profile> {
+  const { data, error } = await supabase.functions.invoke<{ profile?: Profile; error?: string }>(
+    "admin-member-email",
+    { body: { profileId, email: email.trim().toLowerCase() } },
+  );
+
+  if (error) {
+    let message = error.message;
+    const context = (error as { context?: Response }).context;
+    if (context) {
+      try {
+        const payload = (await context.json()) as { error?: string };
+        if (payload.error) message = payload.error;
+      } catch {
+        // Keep the SDK message when the function body is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+
+  if (!data?.profile) {
+    throw new Error(data?.error ?? i18n.t("common.noData"));
+  }
+  return data.profile;
+}
+
+export async function fetchFeedbackImageUrls(
+  paths: string[],
+): Promise<Record<string, string>> {
+  if (paths.length === 0) return {};
+  const { data, error } = await supabase.storage
+    .from("feedback-images")
+    .createSignedUrls(paths, 3600);
+  if (error) throw new Error(error.message);
+
+  return Object.fromEntries(
+    (data ?? [])
+      .filter((item) => item.signedUrl && !item.error)
+      .map((item) => [item.path, item.signedUrl as string]),
+  );
+}
+
+export async function fetchAdminUserDirectory(
+  params: AdminUserDirectoryParams = {},
+): Promise<AdminUserDirectoryResult> {
+  const { data, error } = await supabase.rpc("admin_user_directory", {
+    p_search: params.search?.trim() || null,
+    p_role: params.role ?? null,
+    p_identity: params.identity ?? "all",
+    p_sort: params.sort ?? "name",
+    p_limit: params.limit ?? 25,
+    p_offset: params.offset ?? 0,
+  });
+  const rows = unwrap(data, error) as AdminUserDirectoryRow[];
+  return { rows, total: rows[0]?.total_count ?? 0 };
+}
+
+export async function fetchAdminUserDetail(
+  profileId: string,
+): Promise<AdminUserDetail | null> {
+  const { data, error } = await supabase.rpc("admin_user_detail", {
+    p_profile_id: profileId,
+  });
+  if (error) throw new Error(error.message);
+  return (data as AdminUserDetail | null) ?? null;
 }
 
 export async function submitAppFeedback(input: {
   message: string;
   pagePath?: string | null;
+  contactEmail?: string | null;
+  imagePaths?: string[];
 }): Promise<AppFeedback> {
   const { data, error } = await supabase.rpc("submit_app_feedback", {
     p_message: input.message,
     p_page_path: input.pagePath ?? null,
+    p_contact_email: input.contactEmail?.trim() || null,
+    p_image_paths: input.imagePaths ?? [],
   });
   return unwrap(data, error);
 }
@@ -822,6 +998,18 @@ export function invalidateSeason(seasonId: string) {
   void mutate(swrKeys.events(seasonId));
 }
 
+export function invalidateAdminFeedback() {
+  void mutate(swrKeys.adminFeedback("open"));
+  void mutate(swrKeys.adminFeedback("archive"));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-user:"));
+}
+
+export function invalidateAdminMember(profileId: string) {
+  void mutate(swrKeys.adminUser(profileId));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-users:"));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-app-feedback:"));
+}
+
 // SWR hooks -----------------------------------------------------------------
 
 const staticSwrOptions = {
@@ -835,6 +1023,10 @@ const liveSwrOptions = {
 
 const detailSwrOptions = {
   refreshInterval: config.refreshIntervalMs,
+  keepPreviousData: false,
+};
+
+const adminDetailSwrOptions = {
   keepPreviousData: false,
 };
 
@@ -916,10 +1108,36 @@ export function useHistory(characterId: string | null | undefined) {
   );
 }
 
-export function useAdminAppFeedback() {
+export function useAdminAppFeedback(view: FeedbackView = "open") {
   return useSWR(
-    isSupabaseConfigured ? swrKeys.adminFeedback : null,
-    fetchAdminAppFeedback,
+    isSupabaseConfigured ? swrKeys.adminFeedback(view) : null,
+    () => fetchAdminAppFeedback(view),
     liveSwrOptions,
+  );
+}
+
+export function useFeedbackImageUrls(paths: string[]) {
+  return useSWR(
+    isSupabaseConfigured && paths.length > 0
+      ? `feedback-images:${paths.join("|")}`
+      : null,
+    () => fetchFeedbackImageUrls(paths),
+    { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 45 * 60 * 1000 },
+  );
+}
+
+export function useAdminUserDirectory(params: AdminUserDirectoryParams) {
+  return useSWR(
+    isSupabaseConfigured ? swrKeys.adminUsers(params) : null,
+    () => fetchAdminUserDirectory(params),
+    staticSwrOptions,
+  );
+}
+
+export function useAdminUserDetail(profileId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && profileId ? swrKeys.adminUser(profileId) : null,
+    () => fetchAdminUserDetail(profileId!),
+    adminDetailSwrOptions,
   );
 }

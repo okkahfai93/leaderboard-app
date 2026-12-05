@@ -2,21 +2,21 @@ import { useState } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  CalendarDays,
   ChevronDown,
+  House,
   LayoutDashboard,
   LogOut,
   MessageSquare,
   Send,
   ShieldCheck,
   Sparkles,
-  Trophy,
   UserRound,
   X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
 import { CharacterBootstrap } from "@/features/profile/CharacterBootstrap";
 import { Button } from "@/components/ui/button";
@@ -30,12 +30,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
-import { homeLabel, homePath } from "@/lib/modeHome";
+import { homePath } from "@/lib/modeHome";
 
 function navClass(active: boolean) {
   return cn(
     "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-    active ? "bg-white/10 text-foreground" : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+    active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
   );
 }
 
@@ -64,36 +64,20 @@ export function AppLayout() {
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
   const profileLabel = adventure ? t("nav.character") : t("nav.profile");
   const ProfileIcon = adventure ? Sparkles : UserRound;
-  const homeLinks = [
-    {
-      to: homePath(adventure),
-      label: homeLabel(adventure),
-      icon: adventure ? Trophy : CalendarDays,
-    },
-    {
-      to: homePath(!adventure),
-      label: homeLabel(!adventure),
-      icon: adventure ? CalendarDays : Trophy,
-    },
-  ];
+  const onSeasonHome =
+    location.pathname === "/events" ||
+    location.pathname.startsWith("/events/") ||
+    location.pathname === "/leaderboard";
   const mainLinks = [
-    ...homeLinks,
-    { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
+    { to: homePath(adventure), label: t("nav.home"), icon: House, season: true },
+    { to: "/me", label: profileLabel, icon: ProfileIcon, season: false },
   ];
   const mobileLinks = [
-    {
-      to: homePath(adventure),
-      label: adventure ? t("nav.board") : t("nav.events"),
-      icon: adventure ? Trophy : CalendarDays,
-    },
-    {
-      to: homePath(!adventure),
-      label: adventure ? t("nav.events") : t("nav.board"),
-      icon: adventure ? CalendarDays : Trophy,
-    },
-    { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
+    { to: homePath(adventure), label: t("nav.home"), icon: House, season: true },
+    { to: "/me", label: profileLabel, icon: ProfileIcon, season: false },
+    isOrganizer
+      ? { to: "/organizer", label: t("nav.organizer"), icon: LayoutDashboard, season: false }
+      : { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare, season: false },
   ];
   const showFeedbackPrompt =
     Boolean(session) &&
@@ -104,12 +88,16 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       <CharacterBootstrap />
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-background/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Logo />
           <nav className="hidden items-center gap-0.5 md:flex">
             {mainLinks.map((link) => (
-              <NavLink key={link.to} to={link.to} className={({ isActive }) => navClass(isActive)}>
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) => navClass(link.season ? onSeasonHome : isActive)}
+              >
                 <link.icon className="h-4 w-4" />
                 {link.label}
               </NavLink>
@@ -122,6 +110,7 @@ export function AppLayout() {
             )}
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LanguageSwitcher />
             {!session ? (
               <Button asChild variant="outline" size="sm">
@@ -130,9 +119,9 @@ export function AppLayout() {
             ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1.5 pr-2 text-left transition-colors hover:bg-white/[0.06]">
-                    <span className="relative h-8 w-8 overflow-hidden rounded-lg border border-amber-300/20 bg-amber-400/10">
-                      <span className="grid h-full w-full place-items-center font-display text-sm font-semibold text-amber-200">
+                  <button className="flex items-center gap-2 rounded-xl border border-border bg-muted/40 p-1.5 pr-2 text-left transition-colors hover:bg-muted/70">
+                    <span className="relative h-8 w-8 overflow-hidden rounded-lg border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/20 dark:bg-amber-400/10">
+                      <span className="grid h-full w-full place-items-center font-display text-sm font-semibold text-amber-700 dark:text-amber-200">
                         {initial}
                       </span>
                     </span>
@@ -154,13 +143,11 @@ export function AppLayout() {
                       {adventure ? t("layout.myCharacter") : t("layout.myProfile")}
                     </Link>
                   </DropdownMenuItem>
-                  {homeLinks.map((link) => (
-                    <DropdownMenuItem key={link.to} asChild>
-                      <Link to={link.to}>
-                        <link.icon className="mr-2 h-4 w-4" /> {link.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuItem asChild>
+                    <Link to={homePath(adventure)}>
+                      <House className="mr-2 h-4 w-4" /> {t("nav.home")}
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/feedback">
                       <MessageSquare className="mr-2 h-4 w-4" /> {t("layout.sendFeedback")}
@@ -174,7 +161,7 @@ export function AppLayout() {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => void signOut()} className="text-red-300 focus:text-red-200">
+                  <DropdownMenuItem onSelect={() => void signOut()} className="text-red-700 focus:text-red-800 dark:text-red-300 dark:focus:text-red-200">
                     <LogOut className="mr-2 h-4 w-4" /> {t("nav.signOut")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -187,9 +174,9 @@ export function AppLayout() {
       <main className="safe-bottom mx-auto max-w-6xl px-4 pb-24 pt-6 md:pb-12">
         <Outlet />
         {showFeedbackPrompt && (
-          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-300/20 bg-amber-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4 dark:border-amber-300/20 dark:bg-amber-400/[0.06] sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-amber-200">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-400/40 bg-amber-400/10 text-amber-700 dark:border-amber-300/20 dark:bg-amber-400/10 dark:text-amber-200">
                 <MessageSquare className="h-4 w-4" />
               </span>
               <div>
@@ -217,7 +204,7 @@ export function AppLayout() {
             </div>
           </div>
         )}
-        <footer className="mt-10 border-t border-white/5 pt-4 text-center text-[11px] text-muted-foreground">
+        <footer className="mt-10 border-t border-border/70 pt-4 text-center text-[11px] text-muted-foreground">
           <p>
             {adventure ? t("layout.footerAdventure") : t("layout.footerStandard")}
           </p>
@@ -229,8 +216,8 @@ export function AppLayout() {
       </main>
 
       {session && (
-        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 backdrop-blur-xl md:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl md:hidden">
+          <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
             {mobileLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -238,7 +225,9 @@ export function AppLayout() {
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-colors",
-                    isActive ? "text-amber-300" : "text-muted-foreground",
+                    (link.season ? onSeasonHome : isActive)
+                      ? "text-amber-700 dark:text-amber-300"
+                      : "text-muted-foreground",
                   )
                 }
               >

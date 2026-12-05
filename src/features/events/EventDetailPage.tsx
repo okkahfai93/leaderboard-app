@@ -20,6 +20,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { EventShare } from "@/features/events/EventShare";
 import { EventStatusPill } from "@/features/events/EventCard";
 import { SeriesOccurrenceList } from "@/features/events/SeriesOccurrenceList";
+import { splitAttendees } from "@/features/events/splitAttendees";
 import { Avatar } from "@/features/profile/Avatar";
 import { PageHeader } from "@/components/PageHeader";
 import { StatChip } from "@/components/StatChip";
@@ -60,9 +61,7 @@ export function EventDetailPage() {
     setBusy(status);
     try {
       await rsvpEvent(data.event.id, status);
-      toast.success(
-        status === "going" ? t("events.rsvpSavedGoing") : t("events.rsvpSavedCantGo"),
-      );
+      toast.success(status === "going" ? t("events.rsvpSavedGoing") : t("events.rsvpSavedCantGo"));
       await Promise.all([refresh(), mutate(swrKeys.events(data.event.season_id))]);
     } catch (cause) {
       toast.error(t("events.rsvpSaveFailed"), {
@@ -88,17 +87,14 @@ export function EventDetailPage() {
         toast.info(t("events.alreadyJoined"));
       } else {
         celebrateAchievement({
+          kind: "join",
           eventTitle: data.event.title,
           points: result.points,
           levelUp: result.level_up,
           level: result.character.level,
         });
       }
-      await Promise.all([
-        refresh(),
-        mutate(swrKeys.events(data.event.season_id)),
-        invalidateAll(),
-      ]);
+      await Promise.all([refresh(), mutate(swrKeys.events(data.event.season_id)), invalidateAll()]);
     } catch (cause) {
       toast.error(t("events.joinFailed"), {
         description: cause instanceof Error ? cause.message : undefined,
@@ -111,15 +107,20 @@ export function EventDetailPage() {
   if (isLoading) return <FullPageSpinner label={t("events.loadingEvent")} />;
   if (error) return <ErrorState message={error.message} onRetry={() => void refresh()} />;
   if (!data) {
-    return (
-      <EmptyState
-        title={t("events.notFound")}
-        description={t("events.removed")}
-      />
-    );
+    return <EmptyState title={t("events.notFound")} description={t("events.removed")} />;
   }
 
-  const { event, series, series_group, participation, attendees, titles, attendance_award, occurrences } = data;
+  const {
+    event,
+    series,
+    series_group,
+    participation,
+    attendees,
+    titles,
+    attendance_award,
+    occurrences,
+  } = data;
+  const { participants, rsvps } = splitAttendees(attendees);
   const seriesInfo = series_group ?? series;
   const joined = participation?.attendance_status === "attended" && !attendance_award?.revoked_at;
   const revoked = Boolean(attendance_award?.revoked_at);
@@ -134,7 +135,9 @@ export function EventDetailPage() {
   const statPreview = computeStatDelta(10, statProfile);
   const rsvp = participation?.rsvp_status;
   const goingCount = attendees.filter((row) => row.participant.rsvp_status === "going").length;
-  const joinedCount = attendees.filter((row) => row.participant.attendance_status === "attended").length;
+  const joinedCount = attendees.filter(
+    (row) => row.participant.attendance_status === "attended",
+  ).length;
   const recurrence = seriesInfo ? describeRecurrence(seriesInfo.rrule) : null;
   const showRecurrence = Boolean(seriesInfo) && hasRepeatPattern(seriesInfo!.rrule);
   const statEyebrow = event.primary_stat
@@ -150,13 +153,7 @@ export function EventDetailPage() {
       </Button>
 
       <PageHeader
-        eyebrow={
-          adventure
-            ? statEyebrow
-            : event.primary_stat
-              ? undefined
-              : t("events.general")
-        }
+        eyebrow={adventure ? statEyebrow : event.primary_stat ? undefined : t("events.general")}
         title={event.title}
         description={
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -213,38 +210,44 @@ export function EventDetailPage() {
                 )}
               </div>
 
-              {event.description && <p className="text-sm leading-relaxed text-muted-foreground">{event.description}</p>}
+              {event.description && (
+                <p className="text-sm leading-relaxed text-muted-foreground">{event.description}</p>
+              )}
 
               <Separator />
 
               {canJoin && (
-                <Button variant="gold" size="lg" className="w-full" disabled={busy !== null} onClick={() => void join()}>
+                <Button
+                  variant="gold"
+                  size="lg"
+                  className="w-full"
+                  disabled={busy !== null}
+                  onClick={() => void join()}
+                >
                   {busy === "join" ? <Spinner /> : <Plus className="h-4 w-4" />}
                   {t("events.joinEventPoints")}
                 </Button>
               )}
 
               {notStarted && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-100">
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-800 dark:border-amber-300/20 dark:text-amber-100">
+                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                   <p>{t("events.joinOpensAtStart")}</p>
                 </div>
               )}
 
               {joined && (
-                <div className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-100">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-800 dark:border-emerald-400/20 dark:text-emerald-100">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                   <p>
-                    {adventure
-                      ? t("events.joinedAdventureBody")
-                      : t("events.joinedStandardBody")}
+                    {adventure ? t("events.joinedAdventureBody") : t("events.joinedStandardBody")}
                   </p>
                 </div>
               )}
 
               {revoked && (
-                <div className="flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-100">
-                  <X className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-800 dark:border-red-400/20 dark:text-red-100">
+                  <X className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300" />
                   <p>
                     {t("events.revokedBody")}
                     {attendance_award?.revoked_reason
@@ -258,22 +261,25 @@ export function EventDetailPage() {
                 <div>
                   <div className="mb-2 flex items-center justify-between">
                     <p className="eyebrow">{t("events.statGrowthPreview")}</p>
-                    <span className="text-xs text-muted-foreground">{t("events.baseConversion")}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("events.baseConversion")}
+                    </span>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {(event.primary_stat
                       ? ([event.primary_stat, event.secondary_stat].filter(Boolean) as string[])
                       : STAT_KEYS
-                    ).map(
-                      (stat) => (
-                        <div key={stat} className="surface-muted flex items-center justify-between p-3">
-                          <StatChip stat={stat as (typeof STAT_KEYS)[number]} showName />
-                          <span className="font-mono text-sm text-amber-200">
-                            +{(statPreview[stat as (typeof STAT_KEYS)[number]] ?? 0).toFixed(2)}
-                          </span>
-                        </div>
-                      ),
-                    )}
+                    ).map((stat) => (
+                      <div
+                        key={stat}
+                        className="surface-muted flex items-center justify-between p-3"
+                      >
+                        <StatChip stat={stat as (typeof STAT_KEYS)[number]} showName />
+                        <span className="font-mono text-sm text-amber-700 dark:text-amber-200">
+                          +{(statPreview[stat as (typeof STAT_KEYS)[number]] ?? 0).toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
                     {event.primary_stat
@@ -308,9 +314,7 @@ export function EventDetailPage() {
                         {t("events.cantGo")}
                       </Button>
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      {t("events.rsvpNoPoints")}
-                    </p>
+                    <p className="mt-2 text-xs text-muted-foreground">{t("events.rsvpNoPoints")}</p>
                   </div>
                 </>
               )}
@@ -330,47 +334,101 @@ export function EventDetailPage() {
                   <CardTitle className="text-base">{t("events.participants")}</CardTitle>
                   <div className="flex gap-1.5">
                     <Badge variant="muted">{t("events.goingCount", { count: goingCount })}</Badge>
-                    <Badge variant="success">{t("events.joinedCount", { count: joinedCount })}</Badge>
+                    <Badge variant="success">
+                      {t("events.joinedCount", { count: joinedCount })}
+                    </Badge>
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-2">
-                {attendees.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">{t("events.noAttendees")}</p>
-                ) : (
-                  attendees.map((row) => (
-                    <div key={row.participant.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-2.5">
-                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/10">
-                        {adventure ? (
-                          <Avatar
-                            seed={row.character?.avatar_seed}
-                            stage={row.character?.stage}
-                            stats={row.character?.stat_totals}
-                          />
-                        ) : (
-                          <div className="grid h-full w-full place-items-center bg-white/[0.03] text-xs font-semibold text-muted-foreground">
-                            {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
-                          </div>
-                        )}
+              <CardContent className="space-y-4">
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <p className="eyebrow">{t("events.participants")}</p>
+                    <Badge variant="muted">{participants.length}</Badge>
+                  </div>
+                  {participants.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">{t("events.noAttendees")}</p>
+                  ) : (
+                    participants.map((row) => (
+                      <div
+                        key={row.participant.id}
+                        className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 p-2.5"
+                      >
+                        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border">
+                          {adventure ? (
+                            <Avatar
+                              seed={row.character?.avatar_seed}
+                              stage={row.character?.stage}
+                              stats={row.character?.stat_totals}
+                            />
+                          ) : (
+                            <div className="grid h-full w-full place-items-center bg-muted/60 text-xs font-semibold text-muted-foreground">
+                              {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{row.profile.display_name}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {row.participant.attendance_status === "attended"
+                              ? t("events.joined")
+                              : row.participant.rsvp_status === "going"
+                                ? t("events.goingNotJoined")
+                                : row.participant.rsvp_status === "not_going"
+                                  ? t("events.cantGo")
+                                  : t("events.noRsvp")}
+                          </p>
+                        </div>
+                        <EventStatusPill status={row.participant.attendance_status} />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{row.profile.display_name}</p>
-                        <p className="text-[11px] text-muted-foreground">
-                          {row.participant.attendance_status === "attended"
-                            ? t("events.joined")
-                            : row.participant.rsvp_status === "going"
+                    ))
+                  )}
+                </section>
+
+                {rsvps.length > 0 && (
+                  <section className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="eyebrow">{t("events.rsvps")}</p>
+                      <Badge variant="muted">{rsvps.length}</Badge>
+                    </div>
+                    {rsvps.map((row) => (
+                      <div
+                        key={row.participant.id}
+                        className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 p-2.5"
+                      >
+                        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border">
+                          {adventure ? (
+                            <Avatar
+                              seed={row.character?.avatar_seed}
+                              stage={row.character?.stage}
+                              stats={row.character?.stat_totals}
+                            />
+                          ) : (
+                            <div className="grid h-full w-full place-items-center bg-muted/60 text-xs font-semibold text-muted-foreground">
+                              {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{row.profile.display_name}</p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {row.participant.rsvp_status === "going"
                               ? t("events.goingNotJoined")
                               : row.participant.rsvp_status === "not_going"
                                 ? t("events.cantGo")
                                 : t("events.noRsvp")}
-                        </p>
+                          </p>
+                        </div>
+                        <EventStatusPill status={row.participant.attendance_status} />
                       </div>
-                      <EventStatusPill status={row.participant.attendance_status} />
-                    </div>
-                  ))
+                    ))}
+                  </section>
                 )}
+
                 <Button asChild variant="outline" size="sm" className="w-full">
-                  <Link to={`/organizer/participants/${event.id}`}>{t("events.openParticipants")}</Link>
+                  <Link to={`/organizer/participants/${event.id}`}>
+                    {t("events.openParticipants")}
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
@@ -384,12 +442,13 @@ export function EventDetailPage() {
                 <CardTitle className="text-base">{t("events.titleOptions")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  {t("events.titleOptionsBody")}
-                </p>
+                <p className="text-sm text-muted-foreground">{t("events.titleOptionsBody")}</p>
                 <div className="space-y-1.5">
                   {titles.map((title) => (
-                    <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-xs">
+                    <div
+                      key={title.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2 text-xs"
+                    >
                       <span className="truncate">{localizedTitleName(title)}</span>
                       <span className="font-mono text-muted-foreground">
                         +{title.bonus_points}{" "}
@@ -410,7 +469,8 @@ export function EventDetailPage() {
           <Card>
             <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-muted-foreground">
               <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Clock3 className="h-3.5 w-3.5 text-amber-300" /> {t("events.howScoringWorks")}
+                <Clock3 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />{" "}
+                {t("events.howScoringWorks")}
               </p>
               <p>{t("events.scoringBase")}</p>
               <p>{t("events.scoringRevoke")}</p>
@@ -418,9 +478,9 @@ export function EventDetailPage() {
           </Card>
 
           {adventure && profile?.adventure_mode && (
-            <Card className="border-amber-300/20 bg-amber-400/[0.04]">
-              <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-amber-100/90">
-                <p className="flex items-center gap-1.5 font-semibold text-amber-200">
+            <Card className="border-amber-400/40 bg-amber-400/[0.04] dark:border-amber-300/20">
+              <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-amber-800/90 dark:text-amber-100/90">
+                <p className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
                   <Sparkles className="h-3.5 w-3.5" /> {t("events.adventureMode")}
                 </p>
                 <p>{t("events.adventureBody")}</p>

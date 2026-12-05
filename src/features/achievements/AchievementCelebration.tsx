@@ -4,6 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Trophy, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { acknowledgeProfileTitles } from "@/lib/api";
 import { playAchievementChime } from "@/lib/achievementSound";
 import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
 
@@ -46,6 +47,14 @@ export function AchievementCelebration() {
     return () => window.clearTimeout(timer);
   }, [currentId, dismissAchievement]);
 
+  const currentProfileTitleId =
+    current?.kind === "title" && !current.preview ? current.profileTitleId : null;
+
+  useEffect(() => {
+    if (!currentProfileTitleId) return;
+    void acknowledgeProfileTitles([currentProfileTitleId]).catch(() => undefined);
+  }, [currentProfileTitleId]);
+
   return (
     <DialogPrimitive.Root
       open={Boolean(current)}
@@ -55,7 +64,10 @@ export function AchievementCelebration() {
     >
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-[100] bg-[radial-gradient(circle_at_50%_35%,rgba(251,191,36,0.16),rgba(2,6,23,0.88)_45%,rgba(2,6,23,0.96))] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[100] overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[100] overflow-hidden"
+        >
           {CONFETTI_PIECES.map((piece, index) => (
             <span
               key={`${currentId ?? "idle"}-${index}`}
@@ -78,39 +90,58 @@ export function AchievementCelebration() {
         {current && (
           <DialogPrimitive.Content
             key={current.id}
-            className="achievement-card fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-amber-300/30 bg-slate-950 bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.14),rgba(15,23,42,0)_42%)] p-6 pb-8 text-center shadow-[0_30px_120px_-30px_rgba(251,191,36,0.55)] outline-none"
+            className="achievement-card fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-amber-400/40 bg-card bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.18),transparent_42%)] p-6 pb-8 text-center shadow-[0_30px_120px_-30px_rgba(251,191,36,0.55)] outline-none dark:border-amber-300/30"
           >
             <button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
               aria-label={soundEnabled ? t("achievements.mute") : t("achievements.unmute")}
               aria-pressed={!soundEnabled}
-              className="absolute right-4 top-4 rounded-full border border-white/10 bg-white/[0.04] p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="absolute right-4 top-4 rounded-full border border-border bg-muted/40 p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
 
             <div className="relative mx-auto mb-5 grid h-20 w-20 place-items-center">
-              <span className="achievement-ring absolute inset-0 rounded-full border border-amber-300/30 bg-amber-400/10" />
+              <span className="achievement-ring absolute inset-0 rounded-full border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/30" />
               <span className="relative grid h-16 w-16 place-items-center rounded-full border border-amber-200/40 bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 shadow-[0_0_40px_-6px_rgba(251,191,36,0.85)]">
                 <Trophy className="h-8 w-8" />
               </span>
             </div>
 
-            <p className="eyebrow text-amber-300/80">{t("achievements.eyebrow")}</p>
-            <DialogPrimitive.Title className="mt-2 font-display text-3xl font-semibold tracking-wide text-amber-100">
+            <p className="eyebrow text-amber-700/80 dark:text-amber-300/80">
+              {current.kind === "title" && current.titleKind !== "auto"
+                ? t("achievements.titleEyebrow")
+                : t("achievements.eyebrow")}
+            </p>
+            <DialogPrimitive.Title className="mt-2 font-display text-3xl font-semibold tracking-wide text-amber-800 dark:text-amber-100">
               {t("achievements.heading")}
             </DialogPrimitive.Title>
             <DialogPrimitive.Description asChild>
               <div className="mt-3 space-y-3">
-                <p className="line-clamp-2 text-balance text-base text-foreground">
-                  {t("achievements.joined", { title: current.eventTitle })}
-                </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-200">
-                  +{current.points} {t("common.points")}
-                </span>
-                {current.levelUp && (
-                  <p className="text-sm font-medium text-amber-300">
+                {current.kind === "join" ? (
+                  <p className="line-clamp-2 text-balance text-base text-foreground">
+                    {t("achievements.joined", { title: current.eventTitle })}
+                  </p>
+                ) : (
+                  <>
+                    <p className="line-clamp-2 text-balance text-base text-foreground">
+                      {t("achievements.titleEarned", { title: current.titleName })}
+                    </p>
+                    {current.eventTitle && (
+                      <p className="text-sm text-muted-foreground">
+                        {t("achievements.titleForEvent", { event: current.eventTitle })}
+                      </p>
+                    )}
+                  </>
+                )}
+                {current.points > 0 && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-sm font-semibold text-amber-800 dark:border-amber-300/30 dark:text-amber-200">
+                    +{current.points} {t("common.points")}
+                  </span>
+                )}
+                {current.kind === "join" && current.levelUp && (
+                  <p className="text-sm font-medium text-amber-700 dark:text-amber-300">
                     {t("achievements.levelUp", { level: current.level })}
                   </p>
                 )}

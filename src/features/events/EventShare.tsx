@@ -4,6 +4,7 @@ import { Copy, Lock, QrCode, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ShareLinkButton } from "@/components/ShareLinkButton";
 import {
   Dialog,
   DialogContent,
@@ -17,12 +18,16 @@ import { eventHasStarted, eventShareUrl, eventStartLabel, type EventShareMode } 
 
 function ShareLink({
   mode,
+  title,
+  text,
   url,
   copied,
   onCopy,
   children,
 }: {
   mode: EventShareMode;
+  title: string;
+  text: string;
   url: string;
   copied: EventShareMode | null;
   onCopy: (mode: EventShareMode, url: string) => void;
@@ -32,16 +37,17 @@ function ShareLink({
   return (
     <div className="space-y-3">
       {children}
-      <div className="mx-auto rounded-2xl bg-white p-4">
+      <div className="mx-auto w-fit qr-breathe rounded-2xl bg-white p-4">
         <QRCodeSVG value={url} size={220} bgColor="#ffffff" fgColor="#0b1020" level="M" />
       </div>
-      <p className="break-all rounded-lg bg-white/[0.04] px-3 py-2 font-mono text-xs text-muted-foreground">
+      <p className="break-all rounded-lg bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground">
         {url}
       </p>
       <div className="flex flex-wrap justify-between gap-2">
         <Button variant="outline" onClick={() => onCopy(mode, url)}>
           <Copy className="h-4 w-4" /> {copied === mode ? t("common.copied") : t("common.copyLink")}
         </Button>
+        <ShareLinkButton url={url} title={t("events.shareTitle", { title })} text={text} />
         <Button variant="secondary" onClick={() => window.open(url, "_blank", "noopener")}>
           <QrCode className="h-4 w-4" /> {t("events.openPage")}
         </Button>
@@ -97,7 +103,14 @@ export function EventShare({
             <TabsTrigger value="join">{t("events.joinBadge")}</TabsTrigger>
           </TabsList>
           <TabsContent value="rsvp" className="pt-3">
-            <ShareLink mode="rsvp" url={rsvpUrl} copied={copied} onCopy={(mode, url) => void copy(mode, url)}>
+            <ShareLink
+              mode="rsvp"
+              title={title}
+              text={t("events.shareRsvpText", { title })}
+              url={rsvpUrl}
+              copied={copied}
+              onCopy={(mode, url) => void copy(mode, url)}
+            >
               <p className="text-sm text-muted-foreground">
                 {t("events.rsvpLinkDescription")}
               </p>
@@ -105,13 +118,20 @@ export function EventShare({
           </TabsContent>
           <TabsContent value="join" className="pt-3">
             {joinUnlocked ? (
-              <ShareLink mode="join" url={joinUrl} copied={copied} onCopy={(mode, url) => void copy(mode, url)}>
+              <ShareLink
+                mode="join"
+                title={title}
+                text={t("events.shareJoinText", { title })}
+                url={joinUrl}
+                copied={copied}
+                onCopy={(mode, url) => void copy(mode, url)}
+              >
                 <p className="text-sm text-muted-foreground">
                   {t("events.joinLinkDescription")}
                 </p>
               </ShareLink>
             ) : (
-              <div className="space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-5 text-center">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-5 text-center">
                 <Lock className="mx-auto h-7 w-7 text-muted-foreground" />
                 <p className="font-display text-base font-semibold">{t("events.joinUnlocks")}</p>
                 <p className="text-sm text-muted-foreground">

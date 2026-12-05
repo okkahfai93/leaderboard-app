@@ -315,7 +315,7 @@ export function OrganizerEventsPage() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                        className="text-red-700 hover:bg-red-500/10 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200"
                         onClick={() => setPurging(event)}
                       >
                         <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deletePermanently")}
@@ -324,11 +324,11 @@ export function OrganizerEventsPage() {
                   </div>
                 </CardContent>
                 {expanded && group.isSeries && (
-                  <CardContent className="space-y-2 border-t border-white/5 p-4 pt-3 sm:p-5 sm:pt-3">
+                  <CardContent className="space-y-2 border-t border-border/70 p-4 pt-3 sm:p-5 sm:pt-3">
                     {group.events.map((occurrence) => (
                       <div
                         key={occurrence.id}
-                        className="flex flex-col gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3 sm:flex-row sm:items-center sm:justify-between"
+                        className="flex flex-col gap-2 rounded-xl border border-border/70 bg-muted/40 p-3 sm:flex-row sm:items-center sm:justify-between"
                       >
                         <div className="min-w-0 space-y-1">
                           <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -367,7 +367,7 @@ export function OrganizerEventsPage() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="text-red-300 hover:bg-red-500/10 hover:text-red-200"
+                              className="text-red-700 hover:bg-red-500/10 hover:text-red-800 dark:text-red-300 dark:hover:text-red-200"
                               onClick={() => setPurging(occurrence)}
                             >
                               <Trash2 className="h-3.5 w-3.5" /> {t("organizer.deletePermanently")}
@@ -711,7 +711,7 @@ function QuickEventDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-amber-300" /> {t("organizer.quickEventTitle")}
+            <Zap className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t("organizer.quickEventTitle")}
           </DialogTitle>
           <DialogDescription>
             {t("organizer.quickEventDescription")}
@@ -737,7 +737,7 @@ function QuickEventDialog({
               onChange={setDate}
             />
           </div>
-          {error && <p className="text-sm text-red-300">{error}</p>}
+          {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving}>
@@ -962,7 +962,7 @@ function EventForm({
           </Select>
         </div>
       </div>
-      {statError && <p className="text-sm text-red-300">{statError}</p>}
+      {statError && <p className="text-sm text-red-700 dark:text-red-300">{statError}</p>}
       <p className="text-xs text-muted-foreground">
         {t("organizer.previewAt10")}{" "}
         {Object.entries(preview).length === 0 ? (
@@ -1040,7 +1040,7 @@ function EventForm({
           </Select>
         </div>
       )}
-      {error && <p className="text-sm text-red-300">{error}</p>}
+      {error && <p className="text-sm text-red-700 dark:text-red-300">{error}</p>}
       <DialogFooter>
         <Button type="submit" variant="gold" disabled={saving}>
           <CheckCircle2 className="h-4 w-4" /> {saving ? t("organizer.saving") : submitLabel}
@@ -1147,9 +1147,9 @@ function RecurrenceFields({
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+    <div className="space-y-3 rounded-xl border border-border/70 bg-muted/40 p-3">
       <div className="flex items-center gap-2">
-        <Repeat className="h-4 w-4 text-amber-300" />
+        <Repeat className="h-4 w-4 text-amber-600 dark:text-amber-300" />
         <p className="text-sm font-medium">{t("organizer.repeat")}</p>
       </div>
       <div className="space-y-1.5">
@@ -1213,8 +1213,8 @@ function RecurrenceFields({
                       className={cn(
                         "rounded-lg border px-2.5 py-1.5 text-xs transition-colors",
                         active
-                          ? "border-amber-300/40 bg-amber-300/15 text-amber-100"
-                          : "border-white/10 bg-white/[0.02] text-muted-foreground hover:bg-white/[0.05]",
+                          ? "border-amber-400/40 bg-amber-400/15 text-amber-800 dark:border-amber-300/40 dark:bg-amber-300/15 dark:text-amber-100"
+                          : "border-border bg-muted/40 text-muted-foreground hover:bg-muted/60",
                       )}
                     >
                       {label}
@@ -1336,10 +1336,10 @@ function RecurrenceFields({
             )}
           </div>
 
-          <div className="rounded-lg border border-white/5 bg-white/[0.02] p-2 text-xs text-muted-foreground">
+          <div className="rounded-lg border border-border/70 bg-muted/40 p-2 text-xs text-muted-foreground">
             <p className="font-medium text-foreground">{describeRecurrence(settings)}</p>
             {previewError ? (
-              <p className="mt-1 text-red-300">{previewError}</p>
+              <p className="mt-1 text-red-700 dark:text-red-300">{previewError}</p>
             ) : preview ? (
               <>
                 <p className="mt-1">
@@ -1354,7 +1354,7 @@ function RecurrenceFields({
                   </p>
                 )}
                 {preview.truncated && (
-                  <p className="mt-1 text-amber-300">
+                  <p className="mt-1 text-amber-700 dark:text-amber-300">
                     {t("organizer.truncated")}
                   </p>
                 )}

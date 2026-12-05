@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AuthPanel } from "@/features/auth/AuthPanel";
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
 import { Card, CardContent } from "@/components/ui/card";
 import { config } from "@/lib/config";
@@ -25,7 +26,8 @@ export function AuthPage({
 
   return (
     <div className="relative grid min-h-[calc(100vh-5rem)] place-items-center px-4 py-10">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-1">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
       <div className="w-full max-w-sm space-y-6">
@@ -64,14 +66,14 @@ export function AuthPage({
               {isLogin ? (
                 <>
                   {t("auth.newHere")}{" "}
-                  <Link to={`/join/${slug}`} className="text-amber-300 underline-offset-4 hover:underline">
+                  <Link to={`/join/${slug}`} className="text-amber-700 underline-offset-4 hover:underline dark:text-amber-300">
                     {t("auth.joinWithName")}
                   </Link>
                 </>
               ) : (
                 <>
                   {t("auth.alreadyMember")}{" "}
-                  <Link to="/login" className="text-amber-300 underline-offset-4 hover:underline">
+                  <Link to="/login" className="text-amber-700 underline-offset-4 hover:underline dark:text-amber-300">
                     {t("auth.signIn")}
                   </Link>
                 </>

@@ -83,7 +83,7 @@ export function DateTimePicker({
           disabled={disabled}
           aria-label={ariaLabel}
           className={cn(
-            "h-11 w-full justify-start rounded-xl border-white/10 bg-white/[0.04] px-3 text-left text-base font-normal shadow-sm hover:bg-white/[0.06] sm:text-sm",
+            "h-11 w-full justify-start rounded-xl border-border bg-muted/40 px-3 text-left text-base font-normal shadow-sm hover:bg-muted/60 sm:text-sm",
             !display && "text-muted-foreground",
             className,
           )}
@@ -94,7 +94,7 @@ export function DateTimePicker({
           </span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto rounded-xl border-white/10 p-0">
+      <PopoverContent align="start" className="w-auto rounded-xl border-border p-0">
         <Calendar
           mode="single"
           selected={selected}
@@ -103,7 +103,7 @@ export function DateTimePicker({
           autoFocus
         />
         {mode === "datetime" && (
-          <div className="flex items-center justify-between gap-3 border-t border-white/10 p-3">
+          <div className="flex items-center justify-between gap-3 border-t border-border p-3">
             <div className="flex items-center gap-2">
               <Clock3 className="h-4 w-4 text-muted-foreground" />
               <Input
