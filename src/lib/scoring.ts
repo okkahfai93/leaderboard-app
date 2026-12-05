@@ -62,16 +62,6 @@ export const STAGE_THRESHOLDS: Array<{
   { stage: "awakened", minLevel: 10, minTotalStat: 34, minEvents: 12 },
 ];
 
-export const COMMON_TITLE_BONUSES: Record<string, number> = {
-  helper: 1,
-  host: 2,
-};
-
-export const COMMON_TITLE_STATS: Record<string, StatCode | "all"> = {
-  helper: "all",
-  host: "cha",
-};
-
 export function statTotal(stats: Partial<StatTotals> | null | undefined, stat: StatCode): number {
   return Number(stats?.[stat] ?? 0);
 }

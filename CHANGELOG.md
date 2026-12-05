@@ -10,12 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
+- Added a [Titles Catalog](docs/TITLES.md) documenting every shipped title, its kind, bonus, scope, award rules, and database source of truth.
 
 ### Changed
 
 - Organizers can assign event titles to themselves after joining the event.
 - Organizer event views now list RSVP-only responses separately from participants.
 - Consolidated the top navigation into a Home hub with Events and Leaderboard tabs. The header now shows Home, Profile/Character, and Organizer, with Feedback in the account menu and footer, and the mobile bottom bar uses three role-aware items.
+- Title kind labels, icons, colors, bonus ranges, and grouping now come from one shared reference (`src/lib/titles.ts`) used by the title chip, legend, and profile titles section.
 
 ### Fixed
 

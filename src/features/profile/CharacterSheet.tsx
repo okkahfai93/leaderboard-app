@@ -15,6 +15,7 @@ import { Avatar } from "@/features/profile/Avatar";
 import { AdventureToggle } from "@/features/profile/AdventureToggle";
 import { StatChip, StatMeter } from "@/components/StatChip";
 import { TitleChip } from "@/components/TitleChip";
+import { TITLE_KIND_META, TITLE_KINDS } from "@/lib/titles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -72,11 +73,11 @@ function TitlesSection({ titles }: { titles: Array<Title & { awarded_at?: string
     );
   }
 
-  const groups: Array<{ key: Title["kind"]; label: string; items: typeof titles }> = [
-    { key: "common", label: t("common.titles"), items: titles.filter((title) => title.kind === "common") },
-    { key: "event", label: t("profile.eventTitles"), items: titles.filter((title) => title.kind === "event") },
-    { key: "auto", label: t("common.achievements"), items: titles.filter((title) => title.kind === "auto") },
-  ];
+  const groups = TITLE_KINDS.map((kind) => ({
+    key: kind,
+    label: t(TITLE_KIND_META[kind].groupKey),
+    items: titles.filter((title) => title.kind === kind),
+  }));
 
   return (
     <div className="space-y-2.5">
