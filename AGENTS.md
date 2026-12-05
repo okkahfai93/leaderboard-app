@@ -7,6 +7,7 @@
 - Add entries under the `## [Unreleased]` section, or under a new version/section header when the work is a release. Each header uses `## [version] - YYYY-MM-DD` (for example, `## [0.5.0] - 2026-12-03`).
 - Categorize entries by change type using the standard headings, in this order: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`. Include only the headings that apply.
 - Write each entry as a concise, user-facing summary of the change, one bullet per change, without repeating the bullet style used by the task tracker.
+- Only log changes that affect the app itself. Do not add entries for non-app work such as generated assets (e.g. avatar PNGs) or other internal/tooling artifacts.
 
 ## Release
 

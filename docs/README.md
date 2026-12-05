@@ -4,16 +4,18 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 
 ## Read in this order
 
-| Order | Document | What it answers | Status |
-| --- | --- | --- | --- |
-| 1 | [Product Requirements Document](PRD.md) | What the product must do, for whom, with which release gates, plus the product narrative and pilot ask. | Normative source of truth |
-| 2 | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) | How points, stats, level, characters, retirement, and Adventure Mode work. | Normative design specification |
-| 3 | [Avatar and Visual Progression](AVATAR_ART.md) | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together. | Design specification; final art pending |
-| 4 | [Pilot implementation](../README.md) | What is built and runnable today. | As-built reference |
-| 5 | [Diagrams](diagrams/) | Architecture, data model, award flow, and delivery shape. | Supporting reference |
-| 6 | [OAuth Provider Setup](OAUTH_PROVIDERS.md) | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in. | Supporting reference |
-| 7 | [Product overview](overview.html) | A visual overview of the product story for presentations. | Supporting presentation |
-| 8 | [Titles Catalog](TITLES.md) | Every title the pilot ships, its kind, bonus, scope, award rules, and source of truth. | As-built reference |
+| Order | Document                                                 | What it answers                                                                                                                             | Status                                  |
+| ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 1     | [Product Requirements Document](PRD.md)                  | What the product must do, for whom, with which release gates, plus the product narrative and pilot ask.                                     | Normative source of truth               |
+| 2     | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) | How points, stats, level, characters, retirement, and Adventure Mode work.                                                                  | Normative design specification          |
+| 3     | [Avatar and Visual Progression](AVATAR_ART.md)           | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together.                                         | Design specification; final art pending |
+| 4     | [Path Codex](avatar/PATH_CODEX.md)                       | The 12 path identities, categories, tier titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
+| 5     | [Animation](avatar/ANIMATION.md)                         | Animation states, per-path signatures, tier VFX, frame and direction rules, and motion prompts.                                             | Design reference; prompt context        |
+| 6     | [Pilot implementation](../README.md)                     | What is built and runnable today.                                                                                                           | As-built reference                      |
+| 7     | [Diagrams](diagrams/)                                    | Architecture, data model, award flow, and delivery shape.                                                                                   | Supporting reference                    |
+| 8     | [OAuth Provider Setup](OAUTH_PROVIDERS.md)               | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in.        | Supporting reference                    |
+| 9     | [Product overview](overview.html)                        | A visual overview of the product story for presentations.                                                                                   | Supporting presentation                 |
+| 10    | [Titles Catalog](TITLES.md)                              | Every title the pilot ships, its kind, bonus, scope, award rules, and source of truth.                                                      | As-built reference                      |
 
 ## Plans
 
@@ -21,39 +23,42 @@ Implementation plans live in `.kilo/plans/` and are working documents. They are 
 
 ## Source of truth
 
-| Question | Authoritative document |
-| --- | --- |
-| What are we building, and why? | [PRD](PRD.md) |
-| How does progression behave? | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
-| How do avatars and visual progression work? | [Avatar and Visual Progression](AVATAR_ART.md) |
-| What is implemented today? | [Root README](../README.md) |
-| What titles exist and how are they awarded? | [Titles Catalog](TITLES.md) |
-| What does adding a sign-in provider require? | [OAuth Provider Setup](OAUTH_PROVIDERS.md) |
-| How is the system shaped? | [Diagrams](diagrams/) |
+| Question                                                                 | Authoritative document                                   |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| What are we building, and why?                                           | [PRD](PRD.md)                                            |
+| How does progression behave?                                             | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
+| How do avatars and visual progression work?                              | [Avatar and Visual Progression](AVATAR_ART.md)           |
+| What are the path identities, tier titles, and sprite/animation prompts? | [Path Codex](avatar/PATH_CODEX.md)                       |
+| How should avatar animations behave?                                     | [Animation](avatar/ANIMATION.md)                         |
+| What is implemented today?                                               | [Root README](../README.md)                              |
+| What titles exist and how are they awarded?                              | [Titles Catalog](TITLES.md)                              |
+| What does adding a sign-in provider require?                             | [OAuth Provider Setup](OAUTH_PROVIDERS.md)               |
+| How is the system shaped?                                                | [Diagrams](diagrams/)                                    |
 
 When documents disagree, use this precedence:
 
 1. **PRD** for required behavior and scope.
 2. **Adventure Progression Design** for progression rules.
 3. **Avatar and Visual Progression** for art and avatar behavior.
-4. **Root README** for as-built behavior.
+4. **Path Codex and Animation** for path, sprite, and motion prompt detail.
+5. **Root README** for as-built behavior.
 
 Update the PRD first when requirements change, then the design documents, then code. The PRD is the only place where product scope is decided.
 
 ## Terminology
 
-| Term | Canonical meaning |
-| --- | --- |
-| **Points** | The only competitive currency. Points are season-scoped and drive standings, tiebreakers, and rank. |
-| **EXP** | The Adventure Mode display label for points in narrative and member-facing copy. It is not a second ledger and never changes rank independently of points. |
-| **Stats** | Season-scoped STR, DEX, INT, and CHA values derived from the same award ledger as points. They are cosmetic and never affect standings, seeding, or eligibility. |
-| **Character** | One season-scoped progression record per member: points, stats, derived level, stage, avatar, and seasonal badges. |
-| **Retired character** | An immutable character snapshot preserved at season close, with a season label and retired title. |
-| **Season Card** | The Standard Mode artifact shown at season close. It contains points, rank, events, badges, and retired status, but no stats, level, or avatar. |
-| **Adventure Mode** | A member-level display layer over the same awards. Turning it off hides stats, level, stage, and avatar; it never changes awards or the leaderboard. |
-| **Standard Mode** | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete on its own, not a degraded Adventure Mode. |
-| **Original leaderboard proposal** | The earlier seasonal-leaderboard direction. It is archived and out of scope; do not link to or revive it. |
-| **Pilot MVP** | The current build: one implicit community, an auto-running 12-week season, profile, events, RSVP, join-based participation awards and titles, points, stats, level, six stages, Standard/Adventure toggle, retirement cards, and an admin role. |
+| Term                              | Canonical meaning                                                                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Points**                        | The only competitive currency. Points are season-scoped and drive standings, tiebreakers, and rank.                                                                                                                                             |
+| **EXP**                           | The Adventure Mode display label for points in narrative and member-facing copy. It is not a second ledger and never changes rank independently of points.                                                                                      |
+| **Stats**                         | Season-scoped STR, DEX, INT, and CHA values derived from the same award ledger as points. They are cosmetic and never affect standings, seeding, or eligibility.                                                                                |
+| **Character**                     | One season-scoped progression record per member: points, stats, derived level, stage, avatar, and seasonal badges.                                                                                                                              |
+| **Retired character**             | An immutable character snapshot preserved at season close, with a season label and retired title.                                                                                                                                               |
+| **Season Card**                   | The Standard Mode artifact shown at season close. It contains points, rank, events, badges, and retired status, but no stats, level, or avatar.                                                                                                 |
+| **Adventure Mode**                | A member-level display layer over the same awards. Turning it off hides stats, level, stage, and avatar; it never changes awards or the leaderboard.                                                                                            |
+| **Standard Mode**                 | The operational experience with points, attendance, RSVP, roles, and the leaderboard visible. It is complete on its own, not a degraded Adventure Mode.                                                                                         |
+| **Original leaderboard proposal** | The earlier seasonal-leaderboard direction. It is archived and out of scope; do not link to or revive it.                                                                                                                                       |
+| **Pilot MVP**                     | The current build: one implicit community, an auto-running 12-week season, profile, events, RSVP, join-based participation awards and titles, points, stats, level, six stages, Standard/Adventure toggle, retirement cards, and an admin role. |
 
 ## Current pilot vs. full product
 

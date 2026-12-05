@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Split the avatar documentation into `AVATAR_ART.md`, `docs/avatar/PATH_CODEX.md`, and `docs/avatar/ANIMATION.md`, with Pathfinder-style stat meanings, 12 mixed class-inspired paths, path categories, prompt templates, animation states, and per-path signatures for generated sprites.
+
 ### Changed
 
 - Profiles now follow the viewer's Adventure/Standard preference, so Adventure Mode viewers see character sheets for every member, matching the leaderboard, while Standard Mode viewers see the standard profile for everyone.
@@ -28,7 +32,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Feedback now accepts up to 3 screenshots (PNG, JPEG, WebP; 5 MB each) stored in a private Supabase Storage bucket and shown to admins through signed URLs.
 - Admins can resolve feedback with an optional note, move it to an Archive tab, and restore it to Open; resolve and restore actions are audited.
 - Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
-- Added a [Titles Catalog](docs/TITLES.md) documenting every shipped title, its kind, bonus, scope, award rules, and database source of truth.
 - Join and event links can now be shared through the native share sheet on supported devices, with WhatsApp, Telegram, email, and copy-link fallbacks elsewhere.
 
 ### Changed
@@ -58,26 +61,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admins can browse a read-only user directory with search by name or email, role and account filters, sorting, pagination, and an admin-only email column.
 - Admins can open a read-only 360 user detail view with identity and sign-in providers, current character and season history, titles, event and award history, feedback submissions, and recent audit entries.
 - The app now defaults to a light, white-based theme, with a persistent toggle that lets members switch back to the dark theme.
-- Added a `sprite-tier-generation` skill and helper scripts for compositing consistent LPC avatar gear ladders and a looping 180° idle turntable from one locked body, hair, and pose.
-- Added a card-only bespoke Warlord sprite to the v3 avatar reference: a hand-authored 64×64 category-layer build over the locked LPC body, face, and hair, with gilded plate, gorget, pauldrons, tassets, greaves, a gold-rimmed heater shield, a gold arming sword, and a red cape.
-- Documented all 16 stat-pair paths and the parallel Recruit–Warlord gear ladder in `docs/AVATAR_ART.md`, including tier titles, meanings, and visual gear, weapon, shield, and cape traits.
-
-### Changed
-
-- Tightened the pilot overview page: merged overlapping sections into seven, removed dead styles and the duplicate workflow feed, and added navigation, focus styles, a skip link, section scroll offsets, and page metadata.
-- Corrected the overview to say only Novice and Apprentice avatar forms ship in the pilot, with the four later stages labeled as design previews.
-- Reworked the v3 avatar reference around one LPC-based gear ladder with a locked body, hairstyle, pose, arming-sword shape, and heater-shield design. The sword now improves from ceramic/bone through bronze, iron, steel, and silver to gold instead of changing type; the shield is absent at Recruit, plain wood at Trooper, then gains an iron, steel, silver, or gold rim and a cross at Captain and Warlord. The first five tiers are LPC composites; the Warlord is a bespoke 64×64 category-layer build over the same body, face, and hair, with gilded plate and a red cape with a gold-edged shoulder mantle. Tier sprites now render at 128 px so the upgrades read clearly.
-- Updated the `sprite-tier-generation` skill with the LPC palette recolor rules, ElizaWy body, animation, and palette ramp guides, the arming-sword material ladder, heater-shield layer order, LPC zPos sorting, and the Warlord cape/mantle guidance.
-
-### Removed
-
-- Removed the Warlord 180° idle turntable from the v3 avatar reference; the Warlord card now uses the bespoke front-view sprite. The historical `warlord-idle.gif` asset remains unreferenced.
-
-### Fixed
-
-- The overview's Adventure Mode panel now uses the full card width, mobile navigation is usable, and the level ladder bars reflect the real thresholds.
-- Fixed the v3 heater shield so its wood background and foreground layers are composited before trim and pattern, preventing the weapon from showing through the shield face.
-- Fixed the awkward v3 Captain tiara and Warlord crown by removing them; the Warlord cape and shoulder mantle now carry the final-rank marker without floating above the hair.
 
 ## [0.6.4] - 2026-12-04
 
@@ -89,8 +72,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Organizers can now manage only the events they created; the organizer event and overview pages show only their own events, and other organizers' events expose member-level actions only.
 - Quick events now default to all-day events, and new timed events default to the next round hour for one hour instead of 6:00 PM.
-- Deploy documentation now lists `VITE_TURNSTILE_SITE_KEY` as a required build variable whenever Supabase CAPTCHA is enabled.
-- The README now has a full environment reference separating client build variables (needed in Cloudflare) from server-side Supabase credentials, and a Cloudflare Pages deployment section.
 
 ### Fixed
 
@@ -169,7 +150,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recurring event series with daily, weekly (selectable weekdays), monthly (day-of-month or nth weekday), yearly, and custom-interval patterns, plus season-bounded or count/date endings.
 - Google Calendar-style edit and delete scopes for recurring events: this occurrence, this and following, or all future occurrences. Each occurrence keeps its own RSVP, join, attendance, points, and status, and past events are never changed or deleted.
 - Community-level recurrence time zone in `community_settings`, defaulting to `Asia/Kuala_Lumpur`, with each series snapshotting the value.
-- A destructive maintenance runbook, `supabase/scripts/purge-events-and-points.sql`, that removes seasons, events, characters, awards, and title grants while preserving auth users, profiles, feedback, settings, thresholds, and the common/auto title catalog, then creates a fresh active `S1` season.
 
 ### Changed
 
@@ -205,7 +185,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - App feedback is now a primary navigation destination on desktop and mobile, with a dismissible prompt on member pages.
-- The seed now uses `admin@example.com` for the local admin list instead of `organizer@example.com`.
 
 ### Removed
 
@@ -283,14 +262,11 @@ First tagged release: the Community Quest pilot MVP.
 - Turnstile captcha on public entry points.
 - Progression and stats schema, migrations, and integration tests covering award composition, stat rounding, caps, idempotency, revocation, and season close.
 - Cloudflare Workers static-assets deployment configuration with Supabase and community settings environment variables.
-- Project documentation: PRD, adventure progression, avatar art, OAuth providers, proposal, and pitch deck.
-- Agent skills and project rules for React, Supabase, and Postgres best practices.
 
 ### Changed
 
 - Upgraded React, Vite, and related dependencies to current versions.
 - Updated app icons.
-- Untracked local Kilo configuration from the repository.
 
 ### Fixed
 
