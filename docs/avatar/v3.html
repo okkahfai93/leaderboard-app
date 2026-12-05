@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>v3 — LPC gear ladder · Avatar art direction</title>
-<meta name="description" content="LPC characters mapped onto the twelve v2 stat pairs, with one LPC base climbing a shared cloth-to-gilded gear ladder while body, hair, face, pose, arming-sword silhouette, and heater-shield design stay consistent." />
+<title>v3 — LPC + Warlord build · Avatar art direction</title>
+<meta name="description" content="LPC characters mapped onto the twelve v2 stat pairs. The first five gear tiers are LPC composites over one locked base; the Warlord is a bespoke 64x64 category-layer build over the same LPC body, face, and hair." />
 <meta name="theme-color" content="#060a16" />
 <style>
   :root{
@@ -117,31 +117,6 @@
   .lpc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .lpc-links a{font-size:.72rem;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;color:var(--muted);text-decoration:none}
   .lpc-links a:hover{border-color:var(--gold);color:var(--gold)}
-  .idle-showcase{
-    display:flex;align-items:center;gap:24px;margin-top:18px;padding:18px;
-    background:rgba(10,16,36,.45);border:1px solid var(--line);border-radius:14px;
-  }
-  .idle-copy{flex:1;min-width:220px}
-  .idle-copy h3{
-    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
-    font-size:clamp(1.05rem,1.8vw,1.35rem);line-height:1.2;margin:6px 0 8px;font-weight:600;
-  }
-  .idle-copy .muted{font-size:.84rem}
-  .idle-stage{
-    flex:0 0 auto;width:min(320px,100%);padding:10px;background:#0a1024;
-    border:1px solid var(--line);border-radius:12px;
-    box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,212,121,.04);
-  }
-  .idle-stage img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:8px}
-  .idle-badge{
-    display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 8px;
-    border:1px solid var(--line2);border-radius:999px;font-size:.55rem;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--gold);background:rgba(255,212,121,.06);font-weight:700;
-  }
-  @media (max-width:760px){
-    .idle-showcase{flex-direction:column;align-items:stretch}
-    .idle-stage{width:100%}
-  }
   footer{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:.76rem}
   @media (max-width:900px){
     .tier-row{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -159,11 +134,13 @@
 <div class="wrap">
   <header>
     <p class="eyebrow">Design reference · v3</p>
-    <h1>v3 — LPC gear ladder</h1>
+    <h1>v3 — LPC + Warlord build</h1>
     <p class="lead">
       Twelve LPC characters map onto the same twelve stat pairs as v2. The gear ladder uses one LPC base
-      and upgrades only the kit: cloth and a bone training sword at Recruit, gilded plate, a gold arming
-      sword, and a red cape at Warlord. Body, hair, face, pose, and weapon silhouette stay identical at every tier.
+      and upgrades only the kit. The first five tiers are LPC composites, from cloth and a bone training
+      sword at Recruit through steel plate at Captain. The Warlord is a bespoke 64x64 category-layer build
+      over the same LPC body, face, and hair: gilded plate, gorget, pauldrons, tassets, greaves, a
+      gold-rimmed heater shield, a gold arming sword, and a red cape with a gold-edged mantle.
     </p>
     <a class="btn" href="v2.html">← Back to v1 / v2</a>
   </header>
@@ -184,8 +161,9 @@
       <p class="muted" style="margin-top:6px;font-size:.84rem">
         One path is shown first: Vanguard Marshal (STR/CHA). Every pairing uses the same six material steps;
         only the accent colours and crest change. The arming sword keeps its shape while its blade material
-        improves, and the heater shield appears at Trooper, then gains a metal rim and heraldry. The ladder
-        composites LPC layers onto one locked base, so the body, hair, and pose never change with the gear.
+        improves, and the heater shield appears at Trooper, then gains a metal rim and heraldry. The first
+        five tiers composite LPC layers onto one locked base; the Warlord is a bespoke 64x64 category-layer
+        build over that same LPC body, face, and hair, so the character never changes with the gear.
       </p>
       <div class="lineage-bar">
         <span class="lineage-tag">Example path</span>
@@ -194,30 +172,14 @@
       </div>
       <div class="tier-row" id="lpcTiers"></div>
 
-      <div class="idle-showcase">
-        <div class="idle-copy">
-          <p class="eyebrow">Highest tier</p>
-          <h3>Warlord idle · 180° turntable</h3>
-          <p class="muted">
-            A looping idle turn from front to right, back, and front again. The back view shows the
-            red cape and gold trim; the shoulder mantle and gold gear stay locked to the same body,
-            face, and hair.
-          </p>
-          <span class="idle-badge">12-frame idle loop · 180° turn</span>
-        </div>
-        <div class="idle-stage">
-          <img src="assets/lpc/tiers/warlord-idle.gif" alt="Animated Warlord idle turntable: front view, right side, back view showing the red cape, then back to the front" width="320" height="320" />
-        </div>
-      </div>
-
       <div class="stack">
         <div class="stack-card">
           <span class="k">Locked identity</span>
-          <span class="v">The same LPC body, skin, hair, face, and walk pose at every tier. Gear never changes the hairstyle.</span>
+          <span class="v">The same LPC body, skin, hair, face, and walk pose at every tier. The first five tiers composite LPC gear; the Warlord is a bespoke category-layer build over that same locked body, face, and hair.</span>
         </div>
         <div class="stack-card">
           <span class="k">Tiered gear</span>
-          <span class="v">Cloth → leather → reinforced leather → mail → steel → gilded plate. The arming sword keeps its shape while its material improves. The heater shield appears at Trooper, then gains an iron, steel, silver, or gold rim and a crest. The Warlord adds a red cape with a gold-edged shoulder mantle.</span>
+          <span class="v">Cloth → leather → reinforced leather → mail → steel → gilded plate. The first five tiers are LPC composites. The Warlord is hand-built in 64x64 layers: gilded plate, gorget, pauldrons, tassets, greaves, a gold-rimmed heater shield, a gold arming sword, and a red cape with a gold-edged mantle.</span>
         </div>
         <div class="stack-card">
           <span class="k">Pair accent</span>
@@ -228,9 +190,10 @@
       <div class="callout">
         <strong>Progression rule:</strong> lowest tier is cloth with a bone/ceramic training arming sword.
         Each step adds protection and improves the same sword family — bronze, iron, steel, silver, gold —
-        while the heater shield gains a metal rim and then a crest. The final tier adds a red cape with a
-        gold-edged shoulder mantle. Any pairing path follows that ladder. Only the accent colours and crest
-        change with the pair; the weapon and shield silhouettes stay fixed.
+        while the heater shield gains a metal rim and then a crest. The first five tiers are LPC composites;
+        the Warlord is a bespoke detail build, not an LPC composite, with hand-authored gilded plate, a
+        gold arming sword, and a red cape over the gold-edged mantle. Any pairing path follows that ladder.
+        Only the accent colours and crest change with the pair; the weapon and shield silhouettes stay fixed.
       </div>
 
       <p class="muted" style="margin-top:14px;font-size:.8rem">
@@ -247,8 +210,9 @@
       </div>
 
       <p class="lpc-credits">
-        All character art on this page is by the Liberated Pixel Cup contributors, composited from the
-        project's official spritesheets for this reference. Per-asset authors and licences are in the
+        The LPC body, head, and hair on this page are by the Liberated Pixel Cup contributors, composited
+        from the project's official spritesheets for this reference. The Warlord's gear layers are an
+        original bespoke build over that LPC base. Per-asset authors and licences for the LPC art are in the
         project's
         <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/master/CREDITS.csv">CREDITS.csv</a>.
       </p>
@@ -262,7 +226,9 @@
   </main>
 
   <footer>
-    Static reference page. LPC art composited for this sequence; not production assets.
+    Static reference page. LPC body, head, and hair composited for the first five tiers; the Warlord is a
+    bespoke 64x64 category-layer build over the same LPC body. LPC art is by the Liberated Pixel Cup
+    contributors; the Warlord gear layers are an original bespoke build. Not production assets.
     See <a href="../AVATAR_ART.md">../AVATAR_ART.md</a> for the source spec.
   </footer>
 </div>
@@ -312,7 +278,7 @@ const TIERS = [
   { key: "specialist", material: "Reinforced", armor: "Reinforced leather", weapon: "Iron arming sword", shield: "Iron-rimmed heater shield", cape: "No cape", swatch: "#9a6438" },
   { key: "sergeant", material: "Mail", armor: "Chain hauberk", weapon: "Steel arming sword", shield: "Steel-rimmed heater shield", cape: "No cape", swatch: "#8d97a8" },
   { key: "captain", material: "Steel", armor: "Steel plate", weapon: "Silver arming sword", shield: "Silver-rimmed heater shield with cross", cape: "No cape", swatch: "#c4cede" },
-  { key: "warlord", material: "Gilded", armor: "Gilded plate", weapon: "Gilded arming sword", shield: "Gold-rimmed heater shield with cross", cape: "Red cape with gold-edged mantle", swatch: "#e4bf63" }
+  { key: "warlord", material: "Gilded", armor: "Gilded plate", weapon: "Gilded arming sword", shield: "Gold-rimmed heater shield with cross", cape: "Red cape with gold-edged mantle", swatch: "#e4bf63", image: "assets/lpc/tiers/warlord-detail.png" }
 ];
 
 function crestMarkup(stat) {
@@ -398,7 +364,7 @@ function setupLineage() {
     return '<div class="tier-card" style="--mat:' + tier.swatch + '">' +
       '<span class="tier-num">' + index + "</span>" +
       '<svg class="tier-crest" viewBox="0 0 24 24" aria-hidden="true">' + crestMarkup(primary) + "</svg>" +
-      '<img class="tier-sprite" src="assets/lpc/tiers/' + tier.key + '.png" alt="' + alt + '" loading="lazy" />' +
+      '<img class="tier-sprite" src="' + (tier.image || ("assets/lpc/tiers/" + tier.key + ".png")) + '" alt="' + alt + '" loading="lazy" />' +
       '<span class="tier-mat">' + tier.material + "</span>" +
       '<div class="tier-rank">' + RANKS[index] + "</div>" +
       '<div class="tier-note">' + tier.armor + "<br>" + tier.weapon + "</div>" +
