@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CalendarDays, Plus } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
+import { SeasonTabs } from "@/components/SeasonTabs";
 import { EventCard } from "@/features/events/EventCard";
 import { groupEvents } from "@/features/events/groupEvents";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
@@ -25,6 +26,7 @@ export function EventsPage() {
 
   return (
     <div className="space-y-6">
+      <SeasonTabs />
       <PageHeader
         eyebrow={
           adventure
@@ -52,11 +54,7 @@ export function EventsPage() {
                 <Plus className="h-4 w-4" /> {t("events.manageEvents")}
               </Link>
             </Button>
-          ) : (
-            <Button asChild variant="outline">
-              <Link to="/leaderboard">{t("nav.leaderboard")}</Link>
-            </Button>
-          )
+          ) : undefined
         }
       />
 

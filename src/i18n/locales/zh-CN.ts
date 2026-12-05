@@ -94,7 +94,7 @@ const zhCN = {
     signIn: "登录",
     signOut: "退出登录",
     home: "首页",
-    board: "榜单",
+    eventsAndLeaderboard: "活动与排行榜",
   },
   layout: {
     myCharacter: "我的角色",

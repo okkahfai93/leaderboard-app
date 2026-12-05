@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Sparkles, Users } from "lucide-react";
+import { Sparkles, Users } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
+import { SeasonTabs } from "@/components/SeasonTabs";
 import { JoinQrButton } from "@/features/join/JoinQr";
 import { Avatar } from "@/features/profile/Avatar";
 import { StatSummary } from "@/components/StatChip";
@@ -65,6 +66,7 @@ export function LeaderboardPage() {
 
   return (
     <div className="space-y-6">
+      <SeasonTabs />
       <PageHeader
         eyebrow={
           adventure
@@ -86,14 +88,9 @@ export function LeaderboardPage() {
             : t("leaderboard.membersByPoints")
         }
         actions={
-          <>
-            {showCommunityIdentity && settings && <JoinQrButton slug={settings.slug} name={settings.name} />}
-            <Button asChild variant="outline">
-              <Link to="/events">
-                <CalendarDays className="h-4 w-4" /> {t("nav.events")}
-              </Link>
-            </Button>
-          </>
+          showCommunityIdentity && settings ? (
+            <JoinQrButton slug={settings.slug} name={settings.name} />
+          ) : undefined
         }
       />
 

@@ -92,7 +92,7 @@ const en = {
     signIn: "Sign in",
     signOut: "Sign out",
     home: "Home",
-    board: "Board",
+    eventsAndLeaderboard: "Events and leaderboard",
   },
   layout: {
     myCharacter: "My character",

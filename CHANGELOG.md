@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Organizers can assign event titles to themselves after joining the event.
 - Organizer event views now list RSVP-only responses separately from participants.
+- Consolidated the top navigation into a Home hub with Events and Leaderboard tabs. The header now shows Home, Profile/Character, and Organizer, with Feedback in the account menu and footer, and the mobile bottom bar uses three role-aware items.
 
 ### Fixed
 

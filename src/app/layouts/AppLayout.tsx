@@ -2,15 +2,14 @@ import { useState } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  CalendarDays,
   ChevronDown,
+  House,
   LayoutDashboard,
   LogOut,
   MessageSquare,
   Send,
   ShieldCheck,
   Sparkles,
-  Trophy,
   UserRound,
   X,
 } from "lucide-react";
@@ -31,7 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
-import { homeLabel, homePath } from "@/lib/modeHome";
+import { homePath } from "@/lib/modeHome";
 
 function navClass(active: boolean) {
   return cn(
@@ -65,36 +64,20 @@ export function AppLayout() {
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
   const profileLabel = adventure ? t("nav.character") : t("nav.profile");
   const ProfileIcon = adventure ? Sparkles : UserRound;
-  const homeLinks = [
-    {
-      to: homePath(adventure),
-      label: homeLabel(adventure),
-      icon: adventure ? Trophy : CalendarDays,
-    },
-    {
-      to: homePath(!adventure),
-      label: homeLabel(!adventure),
-      icon: adventure ? CalendarDays : Trophy,
-    },
-  ];
+  const onSeasonHome =
+    location.pathname === "/events" ||
+    location.pathname.startsWith("/events/") ||
+    location.pathname === "/leaderboard";
   const mainLinks = [
-    ...homeLinks,
-    { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
+    { to: homePath(adventure), label: t("nav.home"), icon: House, season: true },
+    { to: "/me", label: profileLabel, icon: ProfileIcon, season: false },
   ];
   const mobileLinks = [
-    {
-      to: homePath(adventure),
-      label: adventure ? t("nav.board") : t("nav.events"),
-      icon: adventure ? Trophy : CalendarDays,
-    },
-    {
-      to: homePath(!adventure),
-      label: adventure ? t("nav.events") : t("nav.board"),
-      icon: adventure ? CalendarDays : Trophy,
-    },
-    { to: "/me", label: profileLabel, icon: ProfileIcon },
-    { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare },
+    { to: homePath(adventure), label: t("nav.home"), icon: House, season: true },
+    { to: "/me", label: profileLabel, icon: ProfileIcon, season: false },
+    isOrganizer
+      ? { to: "/organizer", label: t("nav.organizer"), icon: LayoutDashboard, season: false }
+      : { to: "/feedback", label: t("nav.feedback"), icon: MessageSquare, season: false },
   ];
   const showFeedbackPrompt =
     Boolean(session) &&
@@ -110,7 +93,11 @@ export function AppLayout() {
           <Logo />
           <nav className="hidden items-center gap-0.5 md:flex">
             {mainLinks.map((link) => (
-              <NavLink key={link.to} to={link.to} className={({ isActive }) => navClass(isActive)}>
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) => navClass(link.season ? onSeasonHome : isActive)}
+              >
                 <link.icon className="h-4 w-4" />
                 {link.label}
               </NavLink>
@@ -156,13 +143,11 @@ export function AppLayout() {
                       {adventure ? t("layout.myCharacter") : t("layout.myProfile")}
                     </Link>
                   </DropdownMenuItem>
-                  {homeLinks.map((link) => (
-                    <DropdownMenuItem key={link.to} asChild>
-                      <Link to={link.to}>
-                        <link.icon className="mr-2 h-4 w-4" /> {link.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuItem asChild>
+                    <Link to={homePath(adventure)}>
+                      <House className="mr-2 h-4 w-4" /> {t("nav.home")}
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link to="/feedback">
                       <MessageSquare className="mr-2 h-4 w-4" /> {t("layout.sendFeedback")}
@@ -232,7 +217,7 @@ export function AppLayout() {
 
       {session && (
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 backdrop-blur-xl md:hidden">
-          <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
+          <div className="mx-auto grid max-w-md grid-cols-3 px-2 py-1.5">
             {mobileLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -240,7 +225,9 @@ export function AppLayout() {
                 className={({ isActive }) =>
                   cn(
                     "flex flex-col items-center gap-0.5 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-colors",
-                    isActive ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground",
+                    (link.season ? onSeasonHome : isActive)
+                      ? "text-amber-700 dark:text-amber-300"
+                      : "text-muted-foreground",
                   )
                 }
               >

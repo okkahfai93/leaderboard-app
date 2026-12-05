@@ -265,7 +265,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - A character retires at season close into an immutable snapshot. The account keeps titles and the retired card. Retired characters and snapshots keep the baseline they retired with.
 - Adventure Mode is a **member-level display toggle**. It changes rendered surfaces only. Points, stats, levels, awards, and retirement compute for everyone.
 - In Standard Mode the leaderboard is a flat rank/name/points list, and the season artifact shows only points, rank, and events. Adventure Mode shows the full leaderboard and Character Card.
-- Standard Mode opens on `/events` and leads navigation with events, RSVP, and profile actions; Adventure Mode opens on `/leaderboard` and leads with the leaderboard and character surfaces.
+- Standard Mode opens on `/events` and Adventure Mode opens on `/leaderboard`; both live under a single Home hub with Events and Leaderboard tabs. The header consolidates to Home, Profile/Character, and Organizer, while Feedback stays in the account menu and footer.
 - The member-level toggle is stored in `profiles.adventure_mode`; `set_adventure_mode` never touches progression tables.
 
 ## Security model
