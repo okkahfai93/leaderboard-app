@@ -62,6 +62,12 @@ const OrganizerEventsPage = lazy(() =>
 const ParticipantsPage = lazy(() =>
   import("@/features/organizer/ParticipantsPage").then((m) => ({ default: m.ParticipantsPage })),
 );
+const UserDirectoryPage = lazy(() =>
+  import("@/features/admin/UserDirectoryPage").then((m) => ({ default: m.UserDirectoryPage })),
+);
+const UserDetailPage = lazy(() =>
+  import("@/features/admin/UserDetailPage").then((m) => ({ default: m.UserDetailPage })),
+);
 
 export function App() {
   if (!isSupabaseConfigured) {
@@ -145,6 +151,22 @@ export function App() {
             <Route path="season" element={<SeasonPage />} />
             <Route path="events" element={<OrganizerEventsPage />} />
             <Route path="participants/:eventId" element={<ParticipantsPage />} />
+            <Route
+              path="admin/users"
+              element={
+                <RequireAdmin>
+                  <UserDirectoryPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/users/:profileId"
+              element={
+                <RequireAdmin>
+                  <UserDetailPage />
+                </RequireAdmin>
+              }
+            />
             <Route
               path="feedback"
               element={

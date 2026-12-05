@@ -94,6 +94,8 @@ set admin_emails = array['owner@example.com', 'ops@example.com'];
 
 An empty list means no account is an admin. The legacy `organizer_email` column has been removed, so `admin_emails` is the only admin-email setting. The seed sets `admin_emails` to `admin@example.com` for local use.
 
+The admin-only user directory and 360 detail pages read through `admin_user_directory` and `admin_user_detail`. Those RPCs are the only path to account email, sign-in providers, member feedback, and recent audit entries; both check `private.is_admin()` server-side and are not executable by anonymous callers.
+
 Community name, join slug, and the Adventure Mode default are database-managed until community management ships. The organizer console hides their editor and the community join QR unless the build sets `VITE_SHOW_COMMUNITY_IDENTITY=true`:
 
 ```sql
@@ -303,6 +305,8 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |
 | `/organizer/participants/:eventId` | Participants, titles, undo join (correction temporarily disabled) |
+| `/organizer/admin/users` | Admin-only user directory with search, filters, sorting, and pagination |
+| `/organizer/admin/users/:profileId` | Admin-only 360 user detail: identity, progression, titles, events, awards, feedback, and recent audit |
 | `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 

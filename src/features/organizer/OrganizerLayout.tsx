@@ -1,13 +1,18 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { LucideIcon } from "lucide-react";
-import { CalendarCog, CalendarRange, MessageSquare, Settings2, ShieldCheck } from "lucide-react";
+import { CalendarCog, CalendarRange, MessageSquare, Settings2, ShieldCheck, Users } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { cn } from "@/lib/utils";
 
 const links: Array<{
   to: string;
-  labelKey: "organizer.overview" | "organizer.season" | "organizer.events" | "organizer.feedback";
+  labelKey:
+    | "organizer.overview"
+    | "organizer.season"
+    | "organizer.events"
+    | "organizer.users"
+    | "organizer.feedback";
   icon: LucideIcon;
   end?: boolean;
   adminOnly?: boolean;
@@ -15,6 +20,7 @@ const links: Array<{
   { to: "/organizer", labelKey: "organizer.overview", icon: ShieldCheck, end: true },
   { to: "/organizer/season", labelKey: "organizer.season", icon: Settings2 },
   { to: "/organizer/events", labelKey: "organizer.events", icon: CalendarRange },
+  { to: "/organizer/admin/users", labelKey: "organizer.users", icon: Users, adminOnly: true },
   { to: "/organizer/feedback", labelKey: "organizer.feedback", icon: MessageSquare, adminOnly: true },
 ];
 
