@@ -334,7 +334,7 @@ Both modes receive the same awards, the same points, the same season close, and 
 | Titles | Hidden | Visible |
 | Mechanical advantage | None | None |
 
-Standard Mode is the default for new members and the community default. Gating is viewer-centric: choosing Standard hides gamified surfaces for every member the viewer sees, not only for the viewer's own record.
+Standard Mode is the default for new members and the community default. Gating is viewer-centric: choosing Standard hides gamified surfaces for every member the viewer sees, not only for the viewer's own record. An Adventure Mode viewer sees the character view for every member, including members whose own profile uses Standard Mode; a member's own mode does not gate what other viewers see.
 
 ### 7.3 Season Card and Character Card
 

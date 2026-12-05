@@ -281,7 +281,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 ## Characters and Adventure Mode
 
 - Standard Mode is the default for new members and the community default. Existing profiles keep their current `adventure_mode` value.
-- Gating is **viewer-centric**: a Standard viewer does not see stats, levels, stages, titles, achievements, or avatars for any member, including Adventure Mode members.
+- Gating is **viewer-centric**: a Standard viewer does not see stats, levels, stages, titles, achievements, or avatars for any member, including Adventure Mode members. An Adventure Mode viewer sees the character view for every member, matching the leaderboard; a member's own mode does not gate what other viewers see.
 - Stats, level, and stage are seasonal and derive from positive active awards. Every character starts at 1 in each stat (4 total baseline).
 - A character retires at season close into an immutable snapshot. The account keeps titles and the retired card. Retired characters and snapshots keep the baseline they retired with.
 - Adventure Mode is a **member-level display toggle**. It changes rendered surfaces only. Points, stats, levels, awards, and retirement compute for everyone.

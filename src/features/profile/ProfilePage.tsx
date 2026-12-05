@@ -64,11 +64,7 @@ export function ProfilePage() {
           (adventure ? t("profile.seasonMember") : t("common.member"))
         }
         description={
-          adventure
-            ? bundle.profile.adventure_mode
-              ? t("profile.adventureMember")
-              : t("profile.standardMember")
-            : t("profile.memberProfile")
+          adventure ? t("profile.memberCharacter") : t("profile.memberProfile")
         }
         actions={
           rank && (

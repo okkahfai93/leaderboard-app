@@ -467,9 +467,7 @@ const en = {
     retiredCard: "Retired card",
     seasonCharacter: "Season character",
     seasonMember: "Season member",
-    adventureMember: "Adventure Mode member. Stats, level, and avatar are visible.",
-    standardMember:
-      "Standard Mode member. Points and rank are visible; stats and avatar are private.",
+    memberCharacter: "Member profile. Points, rank, stats, level, and avatar.",
     memberProfile: "Member profile. Points and rank.",
     seasonRank: "Season rank",
     noCharacterYet: "No character yet",

@@ -117,7 +117,7 @@ export function CharacterSheet({
     return (
       <div className="space-y-4">
         {canToggle && <AdventureToggle className="sm:max-w-sm" compact />}
-        {viewerAdventure && profile.adventure_mode ? (
+        {viewerAdventure ? (
           <CharacterCard profile={profile} character={character} season={season} />
         ) : (
           <SeasonCard profile={profile} character={character} attendedEvents={attendedEvents} />
@@ -126,7 +126,7 @@ export function CharacterSheet({
     );
   }
 
-  if (!viewerAdventure || !profile.adventure_mode) {
+  if (!viewerAdventure) {
     return (
       <StandardPanel
         profile={profile}
