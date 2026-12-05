@@ -369,6 +369,8 @@ const en = {
     thisEvent: "this event",
     shareEvent: "Share event",
     shareTitle: "Share {{title}}",
+    shareRsvpSubject: "You're invited: {{title}}",
+    shareJoinSubject: "{{title}} is on now",
     shareDescription:
       "RSVP and join are separate links. Share the RSVP QR before the event and the join QR once it starts.",
     rsvpLinkDescription:
@@ -383,8 +385,8 @@ const en = {
     joinLinkCopied: "Join link copied",
     copyFailed: "Could not copy the link",
     openPage: "Open page",
-    shareRsvpText: "RSVP for {{title}}",
-    shareJoinText: "Join {{title}}",
+    shareRsvpText: "Join us for {{title}} on {{date}}. Let us know if you can make it. 👋",
+    shareJoinText: "{{title}} is on now — come join us. 🎉",
   },
   leaderboard: {
     seasonRetired: "Season retired",
@@ -598,10 +600,10 @@ const en = {
     resolvedByAt: "Resolved by {{name}} · {{date}}",
     unknownResolver: "Unknown admin",
     sharePublic: "Share public link",
-    sharePublicTitle: "Public feedback link",
+    sharePublicTitle: "We'd love your feedback",
     sharePublicDescription:
       "Anyone with this link can send feedback. Signed-in members keep their identity; visitors can submit anonymously.",
-    sharePublicText: "Share your feedback with the organizers.",
+    sharePublicText: "Got a bug or an idea? Send us a note — we read every one. 💬",
     publicLinkCopied: "Public feedback link copied",
   },
   adminUsers: {
@@ -1116,8 +1118,8 @@ const en = {
     copyJoinLink: "Copy join link",
     shareJoinQr: "Share join QR",
     publicJoinName: "Public join QR · {{name}}",
-    shareTitle: "Join {{name}}",
-    shareText: "Join {{name}} on Community Quest",
+    shareTitle: "Come join us",
+    shareText: "You're invited! Guests can join with just a name. 🤝",
     shareDescription:
       "Print this or share the link. People can join as a guest with just a name, or request an email magic link. It never embeds a secret or guest token.",
     openJoinPage: "Open join page",

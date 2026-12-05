@@ -34,6 +34,10 @@ function ShareLink({
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const shareTitle = t(
+    mode === "rsvp" ? "events.shareRsvpSubject" : "events.shareJoinSubject",
+    { title },
+  );
   return (
     <div className="space-y-3">
       {children}
@@ -47,7 +51,7 @@ function ShareLink({
         <Button variant="outline" onClick={() => onCopy(mode, url)}>
           <Copy className="h-4 w-4" /> {copied === mode ? t("common.copied") : t("common.copyLink")}
         </Button>
-        <ShareLinkButton url={url} title={t("events.shareTitle", { title })} text={text} />
+        <ShareLinkButton url={url} title={shareTitle} text={text} />
         <Button variant="secondary" onClick={() => window.open(url, "_blank", "noopener")}>
           <QrCode className="h-4 w-4" /> {t("events.openPage")}
         </Button>
@@ -106,7 +110,7 @@ export function EventShare({
             <ShareLink
               mode="rsvp"
               title={title}
-              text={t("events.shareRsvpText", { title })}
+              text={t("events.shareRsvpText", { title, date: start })}
               url={rsvpUrl}
               copied={copied}
               onCopy={(mode, url) => void copy(mode, url)}

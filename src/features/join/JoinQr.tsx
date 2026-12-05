@@ -49,8 +49,8 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
             </Button>
             <ShareLinkButton
               url={url}
-              title={t("joinQr.shareTitle", { name })}
-              text={t("joinQr.shareText", { name })}
+              title={t("joinQr.shareTitle")}
+              text={t("joinQr.shareText")}
               size="sm"
             />
             <Dialog>
@@ -74,8 +74,8 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
                   </Button>
                   <ShareLinkButton
                     url={url}
-                    title={t("joinQr.shareTitle", { name })}
-                    text={t("joinQr.shareText", { name })}
+                    title={t("joinQr.shareTitle")}
+                    text={t("joinQr.shareText")}
                     variant="secondary"
                   />
                 </div>
@@ -121,8 +121,8 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
           </Button>
           <ShareLinkButton
             url={url}
-            title={t("joinQr.shareTitle", { name })}
-            text={t("joinQr.shareText", { name })}
+            title={t("joinQr.shareTitle")}
+            text={t("joinQr.shareText")}
           />
           <Button asChild variant="secondary">
             <Link to={`/join/${slug}`}>{t("joinQr.openJoinPage")}</Link>

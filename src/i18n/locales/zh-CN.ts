@@ -359,6 +359,8 @@ const zhCN = {
     thisEvent: "此活动",
     shareEvent: "分享活动",
     shareTitle: "分享 {{title}}",
+    shareRsvpSubject: "诚邀你参加：{{title}}",
+    shareJoinSubject: "{{title}} 正在进行中",
     shareDescription:
       "RSVP 和加入是不同的链接。活动前分享 RSVP 二维码，活动开始后再分享加入二维码。",
     rsvpLinkDescription:
@@ -371,8 +373,8 @@ const zhCN = {
     joinLinkCopied: "加入链接已复制",
     copyFailed: "无法复制链接",
     openPage: "打开页面",
-    shareRsvpText: "回复 {{title}} 的 RSVP",
-    shareJoinText: "加入 {{title}}",
+    shareRsvpText: "{{date}}，来参加 {{title}} 吧。能不能来，跟我们说一声。👋",
+    shareJoinText: "{{title}} 已经开始啦，快来一起玩。🎉",
   },
   leaderboard: {
     seasonRetired: "赛季已结束",
@@ -567,10 +569,10 @@ const zhCN = {
     resolvedByAt: "由 {{name}} 解决 · {{date}}",
     unknownResolver: "未知管理员",
     sharePublic: "分享公开链接",
-    sharePublicTitle: "公开反馈链接",
+    sharePublicTitle: "想听听你的反馈",
     sharePublicDescription:
       "任何拿到链接的人都可以发送反馈。已登录成员会保留身份，访客可以匿名提交。",
-    sharePublicText: "把你的反馈分享给组织者。",
+    sharePublicText: "遇到问题或有想法？给我们留句话吧，每一条我们都会看。💬",
     publicLinkCopied: "公开反馈链接已复制",
   },
   adminUsers: {
@@ -1063,8 +1065,8 @@ const zhCN = {
     copyJoinLink: "复制加入链接",
     shareJoinQr: "分享加入二维码",
     publicJoinName: "公开加入二维码 · {{name}}",
-    shareTitle: "加入 {{name}}",
-    shareText: "加入 {{name}} 的 Community Quest",
+    shareTitle: "快来加入我们",
+    shareText: "诚邀你加入我们！只用昵称就能加入。🤝",
     shareDescription:
       "打印此二维码或分享链接。人们只需名字即可作为访客加入，也可以请求邮箱魔法链接。二维码不会包含密钥或访客令牌。",
     openJoinPage: "打开加入页面",
