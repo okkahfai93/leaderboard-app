@@ -141,6 +141,29 @@
   padding-right: 2.5rem;
 }
 
+/* QR attention pulse */
+.qr-breathe {
+  transform-origin: center;
+  animation: qr-breathe 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes qr-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qr-breathe {
+    animation: none;
+  }
+}
+
 /* Achievement celebration */
 .achievement-card {
   transform: translate(-50%, -50%);

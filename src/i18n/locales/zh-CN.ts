@@ -84,6 +84,13 @@ const zhCN = {
     pickDate: "选择日期",
     pickDateTime: "选择日期和时间",
   },
+  share: {
+    whatsApp: "WhatsApp",
+    telegram: "Telegram",
+    email: "电子邮件",
+    failed: "无法分享链接",
+    copyFailed: "无法复制链接",
+  },
   nav: {
     events: "活动",
     leaderboard: "排行榜",
@@ -364,6 +371,8 @@ const zhCN = {
     joinLinkCopied: "加入链接已复制",
     copyFailed: "无法复制链接",
     openPage: "打开页面",
+    shareRsvpText: "回复 {{title}} 的 RSVP",
+    shareJoinText: "加入 {{title}}",
   },
   leaderboard: {
     seasonRetired: "赛季已结束",
@@ -970,6 +979,8 @@ const zhCN = {
     copyJoinLink: "复制加入链接",
     shareJoinQr: "分享加入二维码",
     publicJoinName: "公开加入二维码 · {{name}}",
+    shareTitle: "加入 {{name}}",
+    shareText: "加入 {{name}} 的 Community Quest",
     shareDescription:
       "打印此二维码或分享链接。人们只需名字即可作为访客加入，也可以请求邮箱魔法链接。二维码不会包含密钥或访客令牌。",
     openJoinPage: "打开加入页面",

@@ -11,9 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
 - Added a [Titles Catalog](docs/TITLES.md) documenting every shipped title, its kind, bonus, scope, award rules, and database source of truth.
+- Join and event links can now be shared through the native share sheet on supported devices, with WhatsApp, Telegram, email, and copy-link fallbacks elsewhere.
 
 ### Changed
 
+- QR codes now gently pulse to draw attention, and the motion is disabled when reduced motion is preferred.
 - Organizers can assign event titles to themselves after joining the event.
 - Organizer event views now list RSVP-only responses separately from participants.
 - Consolidated the top navigation into a Home hub with Events and Leaderboard tabs. The header now shows Home, Profile/Character, and Organizer, with Feedback in the account menu and footer, and the mobile bottom bar uses three role-aware items.
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - RSVP-only participants can no longer be assigned titles, including when an inconsistent participant row still has an active attendance award.
+- Large QR codes are now centred inside the share and enlarge dialogs instead of sitting slightly left.
 
 ## [0.7.0] - 2026-12-05
 

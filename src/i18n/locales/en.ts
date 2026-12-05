@@ -82,6 +82,13 @@ const en = {
     pickDate: "Pick a date",
     pickDateTime: "Pick a date and time",
   },
+  share: {
+    whatsApp: "WhatsApp",
+    telegram: "Telegram",
+    email: "Email",
+    failed: "Could not share the link",
+    copyFailed: "Could not copy the link",
+  },
   nav: {
     events: "Events",
     leaderboard: "Leaderboard",
@@ -376,6 +383,8 @@ const en = {
     joinLinkCopied: "Join link copied",
     copyFailed: "Could not copy the link",
     openPage: "Open page",
+    shareRsvpText: "RSVP for {{title}}",
+    shareJoinText: "Join {{title}}",
   },
   leaderboard: {
     seasonRetired: "Season retired",
@@ -1017,6 +1026,8 @@ const en = {
     copyJoinLink: "Copy join link",
     shareJoinQr: "Share join QR",
     publicJoinName: "Public join QR · {{name}}",
+    shareTitle: "Join {{name}}",
+    shareText: "Join {{name}} on Community Quest",
     shareDescription:
       "Print this or share the link. People can join as a guest with just a name, or request an email magic link. It never embeds a secret or guest token.",
     openJoinPage: "Open join page",
