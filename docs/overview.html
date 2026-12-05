@@ -421,7 +421,7 @@
       <a href="#roadmap">Roadmap</a>
       <a class="v2" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Live app ↗</a>
     </div>
-    <span class="tag v2">Pilot build · v0.7.0</span>
+    <span class="tag v2">Pilot build · v0.7.1</span>
   </div>
 </nav>
 
@@ -708,7 +708,7 @@
         <div class="icon-tile"></div>
         <div>
           <h3>Admin, users &amp; feedback</h3>
-          <p>A SQL-managed admin list sits above organizers, controls season dates, reads an app-wide feedback inbox, and browses a read-only user directory with 360 detail.</p>
+          <p>A SQL-managed admin list sits above organizers, controls season dates, manages a feedback inbox and public feedback link, and browses a user directory with editable member settings and 360 detail.</p>
           <ul>
             <li><span class="mono">admin_emails</span> promotes and demotes profiles</li>
             <li>Confirmed email or linked Google promotes to organizer</li>
@@ -716,8 +716,11 @@
             <li>Organizers manage only the events they created</li>
             <li>Admins can permanently delete an event or series with full points cleanup</li>
             <li>Admins search users by name or email, filter by role and account type, and see current-season points and rank</li>
-            <li>Read-only 360 detail covers identity, progression, season history, titles, events, awards, feedback, and recent audit</li>
-            <li>Members and guests send feedback from any page; admins read it</li>
+            <li>360 detail covers identity, progression, season history, titles, events, awards, feedback, and recent audit; admins can edit display names and attach or replace a confirmed login email</li>
+            <li>Members and guests send feedback from any page or the public shareable feedback link</li>
+            <li>Signed-out visitors submit anonymously through a name-only guest session with optional contact email</li>
+            <li>Up to 3 private screenshots per submission, visible to admins through signed URLs</li>
+            <li>Admins resolve feedback with a note, move it to the archive, or restore it to open</li>
           </ul>
         </div>
       </div>
@@ -749,13 +752,13 @@
           <li>Guest-first join, Google-first auth, magic link, and auto-join</li>
           <li>English and Simplified Chinese UI with a persisted language switch</li>
           <li>Admin season dates, events, per-event stats, and roles</li>
-          <li>Admin user directory with search, role/account filters, and read-only 360 detail</li>
+          <li>Admin user directory with search, role/account filters, editable name/email, and 360 detail</li>
           <li>Calendar scheduling and recurring series with edit scopes</li>
           <li>Join-based awards with audit and undo join, plus Helper and Host titles</li>
           <li>Standard Mode default with opt-in Adventure Mode</li>
-          <li>Shareable RSVP and join links, feedback inbox, and Character/Season Cards at rollover</li>
+          <li>Shareable RSVP, join, and public feedback links; feedback archive; and Character/Season Cards at rollover</li>
         </ul>
-        <div class="status shipped">Shipped · v0.7.0</div>
+        <div class="status shipped">Shipped · v0.7.1</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
       </article>
       <article class="phase next reveal">
@@ -823,7 +826,7 @@
 
 <footer class="wrap">
   <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.0; later avatar stages are design previews.</div>
+  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.1; later avatar stages are design previews.</div>
 </footer>
 
 <script>

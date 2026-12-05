@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-05
+
 ### Added
 
 - Admins can edit a member's display name and attach or replace the member's login email from the user detail page; a confirmed email promotes the account to organizer, or admin when the address is in `admin_emails`.
@@ -295,4 +297,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.6.3]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.2...v0.6.3
 [0.6.4]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.3...v0.6.4
 [0.7.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.4...v0.7.0
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.0...HEAD
+[0.7.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.0...v0.7.1
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.1...HEAD
