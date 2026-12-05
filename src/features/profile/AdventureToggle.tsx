@@ -41,7 +41,7 @@ export function AdventureToggle({ className, compact = false }: { className?: st
       onClick={toggle}
       disabled={busy}
       className={cn(
-        "group flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.05] disabled:opacity-60",
+        "group flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3 text-left transition-colors hover:bg-muted/60 disabled:opacity-60",
         className,
       )}
     >
@@ -50,8 +50,8 @@ export function AdventureToggle({ className, compact = false }: { className?: st
           className={cn(
             "grid h-9 w-9 shrink-0 place-items-center rounded-xl border",
             enabled
-              ? "border-amber-300/30 bg-amber-400/10 text-amber-300"
-              : "border-white/10 bg-white/5 text-muted-foreground",
+              ? "border-amber-400/40 bg-amber-400/10 text-amber-700 dark:border-amber-300/30 dark:text-amber-300"
+              : "border-border bg-muted/60 text-muted-foreground",
           )}
         >
           {enabled ? <Sparkles className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
@@ -69,7 +69,7 @@ export function AdventureToggle({ className, compact = false }: { className?: st
       <span
         className={cn(
           "relative h-6 w-11 shrink-0 rounded-full border transition-colors",
-          enabled ? "border-amber-300/40 bg-amber-400/30" : "border-white/10 bg-white/10",
+          enabled ? "border-amber-400/50 bg-amber-400/40 dark:border-amber-300/40 dark:bg-amber-400/30" : "border-border bg-muted",
         )}
         aria-hidden
       >

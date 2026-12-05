@@ -41,11 +41,11 @@ function Calendar({
           defaultClassNames.nav,
         ),
         button_previous: cn(
-          "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] select-none items-center justify-center rounded-lg p-0 text-muted-foreground opacity-70 transition-opacity hover:bg-white/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none aria-disabled:opacity-40",
+          "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] select-none items-center justify-center rounded-lg p-0 text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none aria-disabled:opacity-40",
           defaultClassNames.button_previous,
         ),
         button_next: cn(
-          "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] select-none items-center justify-center rounded-lg p-0 text-muted-foreground opacity-70 transition-opacity hover:bg-white/10 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none aria-disabled:opacity-40",
+          "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] select-none items-center justify-center rounded-lg p-0 text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none aria-disabled:opacity-40",
           defaultClassNames.button_next,
         ),
         month_caption: cn(
@@ -57,7 +57,7 @@ function Calendar({
           defaultClassNames.dropdowns,
         ),
         dropdown_root: cn(
-          "relative rounded-lg border border-white/10",
+          "relative rounded-lg border border-border",
           defaultClassNames.dropdown_root,
         ),
         dropdown: cn("absolute inset-0 bg-popover opacity-0", defaultClassNames.dropdown),
@@ -147,9 +147,9 @@ function CalendarDayButton({
       }
       data-today={modifiers.today || undefined}
       className={cn(
-        "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] items-center justify-center rounded-lg p-0 text-sm font-normal text-foreground transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40",
+        "inline-flex h-[var(--cell-size)] w-[var(--cell-size)] items-center justify-center rounded-lg p-0 text-sm font-normal text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40",
         modifiers.outside && "text-muted-foreground/40",
-        modifiers.today && !modifiers.selected && "font-semibold text-primary",
+        modifiers.today && !modifiers.selected && "font-semibold text-amber-700 dark:text-primary",
         "data-[selected-single=true]:bg-primary data-[selected-single=true]:font-semibold data-[selected-single=true]:text-primary-foreground data-[selected-single=true]:hover:bg-primary/90",
         className,
       )}

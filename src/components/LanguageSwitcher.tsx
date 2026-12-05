@@ -46,7 +46,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           <DropdownMenuItem
             key={option.value}
             onSelect={() => setAppLanguage(option.value)}
-            className={cn(language === option.value && "bg-white/[0.06] font-medium text-foreground")}
+            className={cn(language === option.value && "bg-muted font-medium text-foreground")}
           >
             {t(option.labelKey)}
           </DropdownMenuItem>

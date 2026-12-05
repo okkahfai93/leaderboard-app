@@ -7,6 +7,7 @@ import { GuestJoinForm } from "@/features/auth/GuestJoinForm";
 import { MagicLinkForm } from "@/features/auth/MagicLinkForm";
 import { Button } from "@/components/ui/button";
 import { useCaptcha } from "@/features/auth/useCaptcha";
+import { useTheme } from "@/features/theme/theme-context";
 import { config } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ export function AuthPanel({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const { theme } = useTheme();
   const [guestOpen, setGuestOpen] = useState(!guestCollapsed);
   const [emailOpen, setEmailOpen] = useState(!emailCollapsed);
   const captcha = useCaptcha();
@@ -118,7 +120,7 @@ export function AuthPanel({
           <Turnstile
             ref={captcha.ref}
             siteKey={config.turnstileSiteKey}
-            options={{ theme: "dark" }}
+            options={{ theme: theme === "dark" ? "dark" : "light" }}
             onSuccess={captcha.setToken}
             onExpire={captcha.clear}
             onError={captcha.clear}
@@ -133,9 +135,9 @@ function Divider() {
   const { t } = useTranslation();
   return (
     <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-      <span className="h-px flex-1 bg-white/10" />
+      <span className="h-px flex-1 bg-border" />
       {t("auth.or")}
-      <span className="h-px flex-1 bg-white/10" />
+      <span className="h-px flex-1 bg-border" />
     </div>
   );
 }

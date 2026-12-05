@@ -225,15 +225,15 @@ export function EventDetailPage() {
               )}
 
               {notStarted && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-300/20 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-100">
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-3 py-2.5 text-sm text-amber-800 dark:border-amber-300/20 dark:text-amber-100">
+                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
                   <p>{t("events.joinOpensAtStart")}</p>
                 </div>
               )}
 
               {joined && (
-                <div className="flex items-start gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-100">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/[0.06] px-3 py-2.5 text-sm text-emerald-800 dark:border-emerald-400/20 dark:text-emerald-100">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
                   <p>
                     {adventure
                       ? t("events.joinedAdventureBody")
@@ -243,8 +243,8 @@ export function EventDetailPage() {
               )}
 
               {revoked && (
-                <div className="flex items-start gap-2 rounded-xl border border-red-400/20 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-100">
-                  <X className="mt-0.5 h-4 w-4 shrink-0 text-red-300" />
+                <div className="flex items-start gap-2 rounded-xl border border-red-400/30 bg-red-400/[0.06] px-3 py-2.5 text-sm text-red-800 dark:border-red-400/20 dark:text-red-100">
+                  <X className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-300" />
                   <p>
                     {t("events.revokedBody")}
                     {attendance_award?.revoked_reason
@@ -268,7 +268,7 @@ export function EventDetailPage() {
                       (stat) => (
                         <div key={stat} className="surface-muted flex items-center justify-between p-3">
                           <StatChip stat={stat as (typeof STAT_KEYS)[number]} showName />
-                          <span className="font-mono text-sm text-amber-200">
+                          <span className="font-mono text-sm text-amber-700 dark:text-amber-200">
                             +{(statPreview[stat as (typeof STAT_KEYS)[number]] ?? 0).toFixed(2)}
                           </span>
                         </div>
@@ -339,8 +339,8 @@ export function EventDetailPage() {
                   <p className="text-sm text-muted-foreground">{t("events.noAttendees")}</p>
                 ) : (
                   attendees.map((row) => (
-                    <div key={row.participant.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-2.5">
-                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-white/10">
+                    <div key={row.participant.id} className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/40 p-2.5">
+                      <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-border">
                         {adventure ? (
                           <Avatar
                             seed={row.character?.avatar_seed}
@@ -348,7 +348,7 @@ export function EventDetailPage() {
                             stats={row.character?.stat_totals}
                           />
                         ) : (
-                          <div className="grid h-full w-full place-items-center bg-white/[0.03] text-xs font-semibold text-muted-foreground">
+                          <div className="grid h-full w-full place-items-center bg-muted/60 text-xs font-semibold text-muted-foreground">
                             {(row.profile.display_name || "?").slice(0, 1).toUpperCase()}
                           </div>
                         )}
@@ -389,7 +389,7 @@ export function EventDetailPage() {
                 </p>
                 <div className="space-y-1.5">
                   {titles.map((title) => (
-                    <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-white/5 bg-white/[0.02] px-2.5 py-2 text-xs">
+                    <div key={title.id} className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2 text-xs">
                       <span className="truncate">{localizedTitleName(title)}</span>
                       <span className="font-mono text-muted-foreground">
                         +{title.bonus_points}{" "}
@@ -410,7 +410,7 @@ export function EventDetailPage() {
           <Card>
             <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-muted-foreground">
               <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Clock3 className="h-3.5 w-3.5 text-amber-300" /> {t("events.howScoringWorks")}
+                <Clock3 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" /> {t("events.howScoringWorks")}
               </p>
               <p>{t("events.scoringBase")}</p>
               <p>{t("events.scoringRevoke")}</p>
@@ -418,9 +418,9 @@ export function EventDetailPage() {
           </Card>
 
           {adventure && profile?.adventure_mode && (
-            <Card className="border-amber-300/20 bg-amber-400/[0.04]">
-              <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-amber-100/90">
-                <p className="flex items-center gap-1.5 font-semibold text-amber-200">
+            <Card className="border-amber-400/40 bg-amber-400/[0.04] dark:border-amber-300/20">
+              <CardContent className="space-y-2 p-4 sm:p-4 text-xs text-amber-800/90 dark:text-amber-100/90">
+                <p className="flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-200">
                   <Sparkles className="h-3.5 w-3.5" /> {t("events.adventureMode")}
                 </p>
                 <p>{t("events.adventureBody")}</p>

@@ -5,6 +5,10 @@ import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
   AdminAppFeedbackRow,
   AdminDeleteEventResult,
+  AdminUserDetail,
+  AdminUserDirectoryParams,
+  AdminUserDirectoryResult,
+  AdminUserDirectoryRow,
   AppFeedback,
   AwardAttendanceResult,
   Character,
@@ -48,6 +52,8 @@ export const swrKeys = {
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
   adminFeedback: "admin-app-feedback",
+  adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
+  adminUser: (profileId: string) => `admin-user:${profileId}`,
 };
 
 export async function fetchSettings(): Promise<CommunitySettings> {
@@ -619,6 +625,31 @@ export async function fetchAdminAppFeedback(): Promise<AdminAppFeedbackRow[]> {
   return unwrap(data, error);
 }
 
+export async function fetchAdminUserDirectory(
+  params: AdminUserDirectoryParams = {},
+): Promise<AdminUserDirectoryResult> {
+  const { data, error } = await supabase.rpc("admin_user_directory", {
+    p_search: params.search?.trim() || null,
+    p_role: params.role ?? null,
+    p_identity: params.identity ?? "all",
+    p_sort: params.sort ?? "name",
+    p_limit: params.limit ?? 25,
+    p_offset: params.offset ?? 0,
+  });
+  const rows = unwrap(data, error) as AdminUserDirectoryRow[];
+  return { rows, total: rows[0]?.total_count ?? 0 };
+}
+
+export async function fetchAdminUserDetail(
+  profileId: string,
+): Promise<AdminUserDetail | null> {
+  const { data, error } = await supabase.rpc("admin_user_detail", {
+    p_profile_id: profileId,
+  });
+  if (error) throw new Error(error.message);
+  return (data as AdminUserDetail | null) ?? null;
+}
+
 export async function submitAppFeedback(input: {
   message: string;
   pagePath?: string | null;
@@ -838,6 +869,10 @@ const detailSwrOptions = {
   keepPreviousData: false,
 };
 
+const adminDetailSwrOptions = {
+  keepPreviousData: false,
+};
+
 export function useSettings() {
   return useSWR(isSupabaseConfigured ? swrKeys.settings : null, fetchSettings, staticSwrOptions);
 }
@@ -921,5 +956,21 @@ export function useAdminAppFeedback() {
     isSupabaseConfigured ? swrKeys.adminFeedback : null,
     fetchAdminAppFeedback,
     liveSwrOptions,
+  );
+}
+
+export function useAdminUserDirectory(params: AdminUserDirectoryParams) {
+  return useSWR(
+    isSupabaseConfigured ? swrKeys.adminUsers(params) : null,
+    () => fetchAdminUserDirectory(params),
+    staticSwrOptions,
+  );
+}
+
+export function useAdminUserDetail(profileId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && profileId ? swrKeys.adminUser(profileId) : null,
+    () => fetchAdminUserDetail(profileId!),
+    adminDetailSwrOptions,
   );
 }

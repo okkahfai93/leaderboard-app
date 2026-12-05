@@ -4,6 +4,30 @@
 
 @layer base {
   :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 222 47% 8%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 42%;
+    --accent: 173 72% 38%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 38 92% 42%;
+    --radius: 0.75rem;
+    color-scheme: light;
+  }
+
+  .dark {
     --background: 222 47% 6%;
     --foreground: 214 32% 94%;
     --card: 222 40% 9%;
@@ -23,24 +47,27 @@
     --border: 220 28% 20%;
     --input: 220 28% 22%;
     --ring: 38 92% 60%;
-    --radius: 0.75rem;
+    color-scheme: dark;
   }
 
   * {
     @apply border-border;
   }
 
-  html {
-    color-scheme: dark;
-  }
-
   body {
     @apply min-h-screen bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, hsl(38 92% 60% / 0.12), transparent 65%),
+      radial-gradient(45rem 35rem at -10% 10%, hsl(258 55% 55% / 0.08), transparent 70%),
+      linear-gradient(180deg, hsl(0 0% 100%), hsl(210 40% 98%));
+    background-attachment: fixed;
+  }
+
+  .dark body {
     background-image:
       radial-gradient(60rem 40rem at 85% -10%, hsl(224 60% 18% / 0.9), transparent 65%),
       radial-gradient(45rem 35rem at -10% 10%, hsl(258 55% 16% / 0.55), transparent 70%),
       linear-gradient(180deg, hsl(222 47% 7%), hsl(222 47% 5%));
-    background-attachment: fixed;
   }
 
   ::selection {
@@ -50,11 +77,19 @@
 
 @layer components {
   .surface {
-    @apply rounded-2xl border border-white/10 bg-card/70 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.9)] backdrop-blur;
+    @apply rounded-2xl border border-border bg-card/80 shadow-[0_18px_60px_-38px_rgba(15,23,42,0.35)] backdrop-blur;
+  }
+
+  .dark .surface {
+    @apply border-white/10 bg-card/70 shadow-[0_18px_60px_-30px_rgba(0,0,0,0.9)];
   }
 
   .surface-muted {
-    @apply rounded-xl border border-white/5 bg-white/[0.03];
+    @apply rounded-xl border border-border/70 bg-muted/50;
+  }
+
+  .dark .surface-muted {
+    @apply border-white/5 bg-white/[0.03];
   }
 
   .eyebrow {
@@ -79,8 +114,8 @@
 
   .grid-texture {
     background-image:
-      linear-gradient(to right, hsl(0 0% 100% / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(0 0% 100% / 0.035) 1px, transparent 1px);
+      linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 

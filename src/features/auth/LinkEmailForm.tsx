@@ -56,7 +56,7 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
     const sentBody = (
       <>
         <div className="grid place-items-center text-center">
-          <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-400/15 text-emerald-300">
+          <span className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-emerald-400/15 text-emerald-700 dark:text-emerald-300">
             <MailCheck className="h-6 w-6" />
           </span>
           <h3 className="font-display text-lg font-semibold">{t("auth.confirmEmail")}</h3>
@@ -127,10 +127,10 @@ export function LinkEmailForm({ embedded = false }: { embedded?: boolean }) {
   if (embedded) return <div className="space-y-3">{formBody}</div>;
 
   return (
-    <Card id="save-progress" className="border-amber-300/20 bg-amber-400/[0.04]">
+    <Card id="save-progress" className="border-amber-400/40 bg-amber-400/[0.04] dark:border-amber-300/20">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4 text-amber-300" /> {t("auth.saveProgress")}
+          <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t("auth.saveProgress")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">{formBody}</CardContent>

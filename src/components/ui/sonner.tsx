@@ -1,16 +1,18 @@
 import { Toaster as SonnerToaster } from "sonner";
+import { useTheme } from "@/features/theme/theme-context";
 
 export function Toaster() {
+  const { theme } = useTheme();
   return (
     <SonnerToaster
-      theme="dark"
+      theme={theme}
       position="top-center"
       richColors
       closeButton
       duration={3000}
       toastOptions={{
         classNames: {
-          toast: "border-white/10 bg-card text-foreground",
+          toast: "border-border bg-card text-foreground",
           description: "text-muted-foreground",
         },
       }}

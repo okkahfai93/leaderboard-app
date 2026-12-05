@@ -35,7 +35,7 @@ export function EventCard({
 
   return (
     <Link to={`/events/${event.id}`} className="block">
-      <Card className="group h-full p-4 transition-colors hover:border-amber-300/25 hover:bg-white/[0.045] sm:p-5">
+      <Card className="group h-full p-4 transition-colors hover:border-amber-400/50 hover:bg-muted/40 dark:hover:border-amber-300/25 dark:hover:bg-white/[0.045] sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +91,7 @@ export function EventCard({
         {event.description && (
           <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{event.description}</p>
         )}
-        <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-3 text-xs text-muted-foreground">
+        <div className="mt-3 flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             {joined ? (
               <>
@@ -139,9 +139,9 @@ export function EventStatusPill({ status }: { status: string }) {
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-        status === "attended" && "bg-emerald-400/15 text-emerald-300",
-        status === "no_show" && "bg-red-400/15 text-red-300",
-        status === "registered" && "bg-white/5 text-muted-foreground",
+        status === "attended" && "bg-emerald-400/15 text-emerald-700 dark:text-emerald-300",
+        status === "no_show" && "bg-red-400/15 text-red-700 dark:text-red-300",
+        status === "registered" && "bg-muted text-muted-foreground",
       )}
     >
       {label.replace("_", " ")}

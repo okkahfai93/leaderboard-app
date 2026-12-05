@@ -130,8 +130,8 @@ export function SeasonPage() {
         }
       />
 
-      <div className="flex items-start gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-4 py-3 text-sm text-muted-foreground">
-        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+      <div className="flex items-start gap-2 rounded-xl border border-border/70 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" />
         <p>
           {completed ? t("organizer.seasonEndedNotice") : t("organizer.seasonCurrentNotice")}
         </p>
@@ -142,7 +142,7 @@ export function SeasonPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Settings2 className="h-4 w-4 text-amber-300" /> {t("organizer.communityIdentity")}
+              <Settings2 className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t("organizer.communityIdentity")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -152,14 +152,14 @@ export function SeasonPage() {
               </Field>
               <Field label={t("organizer.joinSlug")} htmlFor="community-slug" hint={t("organizer.joinSlugHint")}>
                 <Input id="community-slug" value={slug} onChange={(event) => setSlug(event.target.value.toLowerCase())} />
-                {!slugValid && <p className="text-xs text-red-300">{t("organizer.slugInvalid")}</p>}
+                {!slugValid && <p className="text-xs text-red-700 dark:text-red-300">{t("organizer.slugInvalid")}</p>}
               </Field>
             </div>
-            <div className="rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs">
+            <div className="rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs">
               <span className="text-muted-foreground">{t("organizer.joinUrl")}</span>
               <span className="break-all font-mono text-foreground">{joinPreview}</span>
             </div>
-            <label className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+            <label className="flex items-start gap-3 rounded-xl border border-border/70 bg-muted/40 p-3">
               <input
                 type="checkbox"
                 checked={adventureDefault}
@@ -180,7 +180,7 @@ export function SeasonPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarClock className="h-4 w-4 text-amber-300" /> {t("organizer.seasonWindow")}
+              <CalendarClock className="h-4 w-4 text-amber-600 dark:text-amber-300" /> {t("organizer.seasonWindow")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">

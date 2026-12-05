@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>v3 — LPC gear ladder · Avatar art direction</title>
+<meta name="description" content="LPC characters mapped onto the twelve v2 stat pairs, with one LPC base climbing a shared cloth-to-gilded gear ladder while body, hair, face, pose, arming-sword silhouette, and heater-shield design stay consistent." />
+<meta name="theme-color" content="#060a16" />
+<style>
+  :root{
+    --bg:#060a16;
+    --bg2:#0a1024;
+    --panel:rgba(18,25,50,.72);
+    --line:rgba(140,160,255,.16);
+    --line2:rgba(140,160,255,.28);
+    --text:#e9edff;
+    --muted:#98a4c9;
+    --gold:#ffd479;
+    --radius:18px;
+    --max:1080px;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 600px at 10% -8%, rgba(76,90,255,.16), transparent 60%),
+      radial-gradient(800px 500px at 92% 2%, rgba(95,240,208,.08), transparent 55%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 45%, var(--bg) 100%);
+    color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    line-height:1.6;
+  }
+  .wrap{width:min(var(--max), calc(100% - 40px));margin:0 auto;padding:48px 0 40px}
+  h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.12;letter-spacing:-.015em;margin:0}
+  h1{font-size:clamp(2rem,4.4vw,3.4rem);font-weight:600}
+  h2{font-size:clamp(1.2rem,2.4vw,1.7rem);font-weight:600}
+  p{margin:0}
+  a{color:var(--gold)}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .lead{max-width:68ch;color:var(--muted);margin-top:16px;font-size:1rem}
+  .muted{color:var(--muted)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 16px;border-radius:999px;
+    border:1px solid var(--line2);color:var(--text);text-decoration:none;font-size:.78rem;font-weight:600;
+    background:rgba(255,255,255,.04);
+  }
+  .btn:hover{border-color:var(--gold);color:var(--gold)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-top:28px}
+  .matrix-wrap{overflow-x:auto;padding-bottom:6px;margin-top:14px}
+  .col-heads-3{display:grid;grid-template-columns:112px repeat(4,minmax(140px,1fr));gap:10px;min-width:800px;margin-bottom:4px}
+  .col-head{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .matrix-3{display:grid;grid-template-columns:112px repeat(4,minmax(140px,1fr));gap:10px;min-width:800px;align-items:end}
+  .row-label{display:flex;flex-direction:column;gap:6px;padding:8px 4px 10px 0;align-self:center}
+  .row-label .role{font-size:.86rem;font-weight:700;letter-spacing:.04em}
+  .row-label .role-sub{font-size:.66rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .chip{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 10px var(--c,var(--gold))}
+  .cell{
+    background:rgba(10,16,36,.55);border:1px solid var(--line);border-radius:12px;padding:10px 8px;
+    text-align:center;position:relative;
+  }
+  .lpc-matrix .cell img{
+    width:100%;max-width:104px;height:auto;display:block;margin:0 auto;
+    image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));
+  }
+  .pair-name{font-size:.72rem;font-weight:700;letter-spacing:.03em;margin-top:7px;line-height:1.25}
+  .pair-sub{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .cell.generated img{opacity:.92}
+  .gen-tag{
+    position:absolute;top:8px;right:8px;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--gold);background:rgba(0,0,0,.55);border:1px solid rgba(255,212,121,.35);
+    border-radius:999px;padding:2px 6px;
+  }
+  .gen-crest{position:absolute;right:10px;bottom:54px;width:24px;height:24px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+  .lineage-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;
+    background:rgba(10,16,36,.45);border:1px solid var(--line);border-radius:12px;
+  }
+  .lineage-tag{display:inline-flex;align-items:center;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .lineage-meta{display:inline-flex;align-items:center;gap:7px;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .lock-note{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.66rem;color:var(--muted)}
+  .lock-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  .tier-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+  .tier-card{
+    position:relative;background:rgba(10,16,36,.55);border:1px solid var(--line);
+    border-top:3px solid var(--mat,var(--line2));
+    border-radius:12px;padding:18px 8px 10px;text-align:center;
+  }
+  .tier-card:not(:last-child)::after{
+    content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);
+    color:var(--line2);font-size:.9rem;z-index:1;
+  }
+  .tier-num{position:absolute;top:6px;left:8px;font-family:ui-monospace,Menlo,monospace;font-size:.56rem;color:var(--gold);opacity:.8}
+  .tier-crest{position:absolute;top:6px;right:6px;width:20px;height:20px;opacity:.9;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+  .tier-sprite{width:100%;max-width:128px;height:auto;display:block;margin:4px auto 0;image-rendering:pixelated;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+  .tier-mat{
+    display:inline-block;margin-top:7px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;
+    font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mat,var(--muted));
+    font-weight:700;background:rgba(0,0,0,.2);
+  }
+  .tier-rank{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+  .tier-note{font-size:.58rem;color:var(--muted);margin-top:2px;line-height:1.35}
+  .tier-chevrons{display:block;width:44px;height:12px;margin:6px auto 0}
+  .stack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+  .stack-card{background:rgba(10,16,36,.45);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stack-card .k{display:block;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .stack-card .v{display:block;margin-top:4px;font-size:.72rem;color:var(--muted);line-height:1.45}
+  .callout{
+    margin-top:20px;border-left:3px solid var(--gold);background:rgba(255,212,121,.06);
+    padding:14px 16px;border-radius:0 12px 12px 0;font-size:.84rem;color:var(--muted);
+  }
+  .callout strong{color:var(--text)}
+  .lpc-credits{color:var(--muted);font-size:.72rem;margin-top:16px}
+  .lpc-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .lpc-links a{font-size:.72rem;border:1px solid var(--line2);border-radius:999px;padding:5px 11px;color:var(--muted);text-decoration:none}
+  .lpc-links a:hover{border-color:var(--gold);color:var(--gold)}
+  .idle-showcase{
+    display:flex;align-items:center;gap:24px;margin-top:18px;padding:18px;
+    background:rgba(10,16,36,.45);border:1px solid var(--line);border-radius:14px;
+  }
+  .idle-copy{flex:1;min-width:220px}
+  .idle-copy h3{
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    font-size:clamp(1.05rem,1.8vw,1.35rem);line-height:1.2;margin:6px 0 8px;font-weight:600;
+  }
+  .idle-copy .muted{font-size:.84rem}
+  .idle-stage{
+    flex:0 0 auto;width:min(320px,100%);padding:10px;background:#0a1024;
+    border:1px solid var(--line);border-radius:12px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,212,121,.04);
+  }
+  .idle-stage img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:8px}
+  .idle-badge{
+    display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 8px;
+    border:1px solid var(--line2);border-radius:999px;font-size:.55rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--gold);background:rgba(255,212,121,.06);font-weight:700;
+  }
+  @media (max-width:760px){
+    .idle-showcase{flex-direction:column;align-items:stretch}
+    .idle-stage{width:100%}
+  }
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:.76rem}
+  @media (max-width:900px){
+    .tier-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .tier-card::after{display:none}
+    .stack{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .wrap{padding-top:32px}
+    .tier-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lock-note{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Design reference · v3</p>
+    <h1>v3 — LPC gear ladder</h1>
+    <p class="lead">
+      Twelve LPC characters map onto the same twelve stat pairs as v2. The gear ladder uses one LPC base
+      and upgrades only the kit: cloth and a bone training sword at Recruit, gilded plate, a gold arming
+      sword, and a red cape at Warlord. Body, hair, face, pose, and weapon silhouette stay identical at every tier.
+    </p>
+    <a class="btn" href="v2.html">← Back to v1 / v2</a>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2>Twelve pairs</h2>
+      <p class="muted" style="margin-top:6px;font-size:.84rem">
+        Different LPC archetypes, not one character. The matrix is a vocabulary reference; the gear ladder
+        below is the lineage: one body, one pose, six gear tiers.
+      </p>
+      <div class="matrix-wrap">
+        <div class="col-heads-3" id="lpcPairHeads"></div>
+        <div class="matrix-3 lpc-matrix" id="lpcPairMatrix"></div>
+      </div>
+
+      <h2 style="margin-top:30px">Gear ladder — Recruit to Warlord</h2>
+      <p class="muted" style="margin-top:6px;font-size:.84rem">
+        One path is shown first: Vanguard Marshal (STR/CHA). Every pairing uses the same six material steps;
+        only the accent colours and crest change. The arming sword keeps its shape while its blade material
+        improves, and the heater shield appears at Trooper, then gains a metal rim and heraldry. The ladder
+        composites LPC layers onto one locked base, so the body, hair, and pose never change with the gear.
+      </p>
+      <div class="lineage-bar">
+        <span class="lineage-tag">Example path</span>
+        <span class="lineage-meta" id="lineageMeta"></span>
+        <span class="lock-note"><span class="lock-dot"></span>Body, hair, face, and pose stay fixed</span>
+      </div>
+      <div class="tier-row" id="lpcTiers"></div>
+
+      <div class="idle-showcase">
+        <div class="idle-copy">
+          <p class="eyebrow">Highest tier</p>
+          <h3>Warlord idle · 180° turntable</h3>
+          <p class="muted">
+            A looping idle turn from front to right, back, and front again. The back view shows the
+            red cape and gold trim; the shoulder mantle and gold gear stay locked to the same body,
+            face, and hair.
+          </p>
+          <span class="idle-badge">12-frame idle loop · 180° turn</span>
+        </div>
+        <div class="idle-stage">
+          <img src="assets/lpc/tiers/warlord-idle.gif" alt="Animated Warlord idle turntable: front view, right side, back view showing the red cape, then back to the front" width="320" height="320" />
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="stack-card">
+          <span class="k">Locked identity</span>
+          <span class="v">The same LPC body, skin, hair, face, and walk pose at every tier. Gear never changes the hairstyle.</span>
+        </div>
+        <div class="stack-card">
+          <span class="k">Tiered gear</span>
+          <span class="v">Cloth → leather → reinforced leather → mail → steel → gilded plate. The arming sword keeps its shape while its material improves. The heater shield appears at Trooper, then gains an iron, steel, silver, or gold rim and a crest. The Warlord adds a red cape with a gold-edged shoulder mantle.</span>
+        </div>
+        <div class="stack-card">
+          <span class="k">Pair accent</span>
+          <span class="v">Primary trim, secondary stripe, and crest. The pair colours the kit; it does not change the weapon shape, shield design, or tier order.</span>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Progression rule:</strong> lowest tier is cloth with a bone/ceramic training arming sword.
+        Each step adds protection and improves the same sword family — bronze, iron, steel, silver, gold —
+        while the heater shield gains a metal rim and then a crest. The final tier adds a red cape with a
+        gold-edged shoulder mantle. Any pairing path follows that ladder. Only the accent colours and crest
+        change with the pair; the weapon and shield silhouettes stay fixed.
+      </div>
+
+      <p class="muted" style="margin-top:14px;font-size:.8rem">
+        Mapping is illustrative, not canonical: LPC's vocabulary is historical/fantasy, and there is no modern
+        rifleman, plate carrier, or radio in the catalog. Where LPC has no direct analogue (the diagonal
+        same-stat pairs), the pair matrix composites a base archetype with a generated crest. Modern gear would
+        need custom sheets added through <span class="mono">sheet_definitions</span>.
+      </p>
+
+      <div class="callout">
+        <strong>Field Corps vs LPC:</strong> LPC wins on full-body equipment coverage and ready-made animation
+        frames (walk, slash, thrust, shoot, climb, run, idle). The v2 Field Corps direction wins on modern
+        military styling and stat-pair identity. LPC is pixel/RPG art; v2 is vector and contemporary.
+      </div>
+
+      <p class="lpc-credits">
+        All character art on this page is by the Liberated Pixel Cup contributors, composited from the
+        project's official spritesheets for this reference. Per-asset authors and licences are in the
+        project's
+        <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/master/CREDITS.csv">CREDITS.csv</a>.
+      </p>
+      <div class="lpc-links">
+        <a href="https://liberatedpixelcup.github.io/Universal-LPC-Spritesheet-Character-Generator/">Open the LPC generator</a>
+        <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator">LPC repository</a>
+        <a href="https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator/blob/master/CONTRIBUTING.md">Add custom accessories</a>
+        <a href="https://github.com/ElizaWy/LPC">ElizaWy LPC expansion</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Static reference page. LPC art composited for this sequence; not production assets.
+    See <a href="../AVATAR_ART.md">../AVATAR_ART.md</a> for the source spec.
+  </footer>
+</div>
+
+<script>
+const TRIM = { str: "#ff8a5c", dex: "#5ff0d0", int: "#6cb8ff", cha: "#ffd479" };
+const CLASS = { str: "Vanguard", dex: "Scout", int: "Signals", cha: "Commander" };
+const STAT_LABEL = { str: "Strength", dex: "Dexterity", int: "Intelligence", cha: "Charisma" };
+const RANKS = ["Recruit", "Trooper", "Specialist", "Sergeant", "Captain", "Warlord"];
+const PAIR_NAME = {
+  "str-dex": "Vanguard Outrider",
+  "str-int": "Vanguard Warden",
+  "str-cha": "Vanguard Marshal",
+  "dex-str": "Scout Duelist",
+  "dex-int": "Scout Pathfinder",
+  "dex-cha": "Scout Envoy",
+  "int-str": "Signals Breacher",
+  "int-dex": "Signals Infiltrator",
+  "int-cha": "Signals Consul",
+  "cha-str": "Commander Bulwark",
+  "cha-dex": "Commander Fixer",
+  "cha-int": "Commander Strategist"
+};
+const LPC_ARCHETYPE = {
+  "str-dex": { name: "Footman", note: "Warhammer · round shield" },
+  "str-int": { name: "Shield Knight", note: "Great helm · tower shield" },
+  "str-cha": { name: "Crusader", note: "Cross shield · mace" },
+  "dex-str": { name: "Skirmisher", note: "Bow · dagger" },
+  "dex-int": { name: "Pathfinder", note: "Hooded cloak · bow" },
+  "dex-cha": { name: "Golden Archer", note: "Bow · bright garb" },
+  "int-str": { name: "Battlemage", note: "Gold plate · staff" },
+  "int-dex": { name: "Shadowcaster", note: "Dark cloak · focus" },
+  "int-cha": { name: "Scholar", note: "Book · shield" },
+  "cha-str": { name: "Warlord", note: "Horned helm · axe" },
+  "cha-dex": { name: "Fixer", note: "Black hat · blade" },
+  "cha-int": { name: "Strategist", note: "Top hat · cane" }
+};
+const LPC_SAME = {
+  str: { name: "Juggernaut", base: "str-int" },
+  dex: { name: "Ghost", base: "dex-int" },
+  int: { name: "Oracle", base: "int-cha" },
+  cha: { name: "Sovereign", base: "cha-int" }
+};
+const TIERS = [
+  { key: "recruit", material: "Cloth", armor: "Cloth tunic", weapon: "Bone training sword", shield: "No shield", cape: "No cape", swatch: "#b7a47b" },
+  { key: "trooper", material: "Leather", armor: "Leather jerkin", weapon: "Bronze arming sword", shield: "Wood heater shield", cape: "No cape", swatch: "#a68f5f" },
+  { key: "specialist", material: "Reinforced", armor: "Reinforced leather", weapon: "Iron arming sword", shield: "Iron-rimmed heater shield", cape: "No cape", swatch: "#9a6438" },
+  { key: "sergeant", material: "Mail", armor: "Chain hauberk", weapon: "Steel arming sword", shield: "Steel-rimmed heater shield", cape: "No cape", swatch: "#8d97a8" },
+  { key: "captain", material: "Steel", armor: "Steel plate", weapon: "Silver arming sword", shield: "Silver-rimmed heater shield with cross", cape: "No cape", swatch: "#c4cede" },
+  { key: "warlord", material: "Gilded", armor: "Gilded plate", weapon: "Gilded arming sword", shield: "Gold-rimmed heater shield with cross", cape: "Red cape with gold-edged mantle", swatch: "#e4bf63" }
+];
+
+function crestMarkup(stat) {
+  const color = TRIM[stat];
+  if (stat === "str") {
+    return '<rect x="5" y="5" width="14" height="14" rx="2" fill="' + color + '" stroke="#0a1024" stroke-width="1.5"/><path d="M8 12 l4 -3 l4 3" fill="none" stroke="#0a1024" stroke-width="1.6"/>';
+  }
+  if (stat === "dex") {
+    return '<path d="M12 3 L21 12 L12 21 L3 12 Z" fill="' + color + '" stroke="#0a1024" stroke-width="1.5"/><path d="M8 12 h8" stroke="#0a1024" stroke-width="1.4"/>';
+  }
+  if (stat === "int") {
+    return '<circle cx="12" cy="12" r="8.5" fill="' + color + '" stroke="#0a1024" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="#0a1024" opacity="0.55"/>';
+  }
+  return '<path d="M12 2 l2.6 6.2 l6.7 0.6 l-5.1 4.4 l1.6 6.5 l-5.8 -3.4 l-5.8 3.4 l1.6 -6.5 l-5.1 -4.4 l6.7 -0.6 z" fill="' + color + '" stroke="#0a1024" stroke-width="1.2"/>';
+}
+
+function chevronsSvg(count, color) {
+  const step = 6;
+  const start = 20 - ((count - 1) * step) / 2 - 2.5;
+  let chevrons = "";
+  for (let i = 0; i < count; i += 1) {
+    const x = start + i * step;
+    chevrons += '<path d="M' + x.toFixed(1) + ' 8 l3 -4 l3 4" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  return '<svg class="tier-chevrons" viewBox="0 0 40 12" aria-hidden="true">' + chevrons + "</svg>";
+}
+
+function setupLpcPairs() {
+  const heads = document.getElementById("lpcPairHeads");
+  const grid = document.getElementById("lpcPairMatrix");
+  if (!heads || !grid) return;
+
+  const stats = ["str", "dex", "int", "cha"];
+  heads.innerHTML = "<div></div>" + stats.map(function (stat) {
+    return '<div class="col-head">Secondary · ' + STAT_LABEL[stat] + "</div>";
+  }).join("");
+
+  grid.innerHTML = stats.map(function (primary) {
+    let cells = "";
+    stats.forEach(function (second) {
+      if (second === primary) {
+        const same = LPC_SAME[primary];
+        cells += '<div class="cell generated">' +
+          '<img src="assets/lpc/pairs/' + same.base + '.png" alt="LPC ' + same.name + ' generated crest analogue" loading="lazy" />' +
+          '<span class="gen-tag">generated</span>' +
+          '<svg class="gen-crest" viewBox="0 0 24 24" aria-hidden="true">' + crestMarkup(primary) + "</svg>" +
+          '<div class="pair-name">' + same.name + "</div>" +
+          '<div class="pair-sub">' + CLASS[primary] + " × " + CLASS[primary] + " · generated crest</div>" +
+          "</div>";
+        return;
+      }
+      const key = primary + "-" + second;
+      const archetype = LPC_ARCHETYPE[key];
+      cells += '<div class="cell">' +
+        '<img src="assets/lpc/pairs/' + key + '.png" alt="LPC ' + archetype.name + " analogue for " + PAIR_NAME[key] + '" loading="lazy" />' +
+        '<div class="pair-name">' + PAIR_NAME[key] + "</div>" +
+        '<div class="pair-sub">' + archetype.name + " · " + archetype.note + "</div>" +
+        "</div>";
+    });
+    return '<div class="row-label"><span class="role">' + CLASS[primary] + '</span><span class="role-sub">Primary ' + STAT_LABEL[primary] + '</span><span class="chip"><span class="dot" style="--c:' + TRIM[primary] + '"></span>' + primary.toUpperCase() + "</span></div>" + cells;
+  }).join("");
+}
+
+function setupLineage() {
+  const row = document.getElementById("lpcTiers");
+  const meta = document.getElementById("lineageMeta");
+  if (!row) return;
+
+  const key = "str-cha";
+  const stats = key.split("-");
+  const primary = stats[0];
+  const secondary = stats[1];
+  const trim = TRIM[primary];
+
+  if (meta) {
+    meta.innerHTML = '<span class="dot" style="--c:' + trim + '"></span>' + PAIR_NAME[key] +
+      ' · ' + primary.toUpperCase() + ' / ' + secondary.toUpperCase() + ' · ' +
+      STAT_LABEL[primary] + ' + ' + STAT_LABEL[secondary];
+  }
+
+  row.innerHTML = TIERS.map(function (tier, index) {
+    const alt = PAIR_NAME[key] + " at " + RANKS[index] + " tier: " + tier.armor + ", " + tier.weapon + ", " + tier.shield + (tier.cape !== "No cape" ? ", " + tier.cape : "");
+    return '<div class="tier-card" style="--mat:' + tier.swatch + '">' +
+      '<span class="tier-num">' + index + "</span>" +
+      '<svg class="tier-crest" viewBox="0 0 24 24" aria-hidden="true">' + crestMarkup(primary) + "</svg>" +
+      '<img class="tier-sprite" src="assets/lpc/tiers/' + tier.key + '.png" alt="' + alt + '" loading="lazy" />' +
+      '<span class="tier-mat">' + tier.material + "</span>" +
+      '<div class="tier-rank">' + RANKS[index] + "</div>" +
+      '<div class="tier-note">' + tier.armor + "<br>" + tier.weapon + "</div>" +
+      chevronsSvg(index + 1, trim) +
+      "</div>";
+  }).join("");
+}
+
+setupLpcPairs();
+setupLineage();
+</script>
+</body>
+</html>

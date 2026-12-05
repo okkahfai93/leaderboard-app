@@ -27,7 +27,7 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="grid min-h-screen place-items-center px-4">
           <div className="surface max-w-md space-y-3 p-6 text-center">
-            <AlertTriangle className="mx-auto h-8 w-8 text-red-300" />
+            <AlertTriangle className="mx-auto h-8 w-8 text-red-700 dark:text-red-300" />
             <h1 className="font-display text-xl font-semibold">{i18n.t("errorBoundary.title")}</h1>
             <p className="text-sm text-muted-foreground">{this.state.error.message}</p>
             <Button onClick={() => window.location.reload()} variant="outline">

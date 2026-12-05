@@ -61,8 +61,8 @@ export function EventsPage() {
       />
 
       {settings?.name && (
-        <div className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/[0.02] px-3 py-2 text-xs text-muted-foreground">
-          <CalendarDays className="h-3.5 w-3.5 text-amber-300" />
+        <div className="flex items-center gap-2 rounded-xl border border-border/70 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <CalendarDays className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
           {t("events.registrationOpen", { name: settings.name })}
         </div>
       )}

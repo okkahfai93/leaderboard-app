@@ -24,10 +24,10 @@ export function AccountCard() {
   const showGuestActions = isAnonymous && !googleLinked;
 
   return (
-    <Card id="save-progress" className="border-white/10 bg-white/[0.02]">
+    <Card id="save-progress" className="border-border bg-muted/40">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <ShieldCheck className="h-4 w-4 text-emerald-300" /> {t("auth.account")}
+          <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-300" /> {t("auth.account")}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -70,7 +70,7 @@ export function AccountCard() {
         </div>
 
         {showGuestActions && (
-          <div className="space-y-3 border-t border-white/5 pt-4">
+          <div className="space-y-3 border-t border-border/70 pt-4">
             <p className="text-sm text-muted-foreground">
               {t("auth.linkAccountBody")}
             </p>

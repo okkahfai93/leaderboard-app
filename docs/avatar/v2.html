@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Avatar art direction — v1 comparison, v2 Field Corps, v3 LPC</title>
+<meta name="description" content="v1 shipped-generator comparison, the v2 Field Corps pair-stat direction, and a link to the v3 LPC sample." />
+<meta name="theme-color" content="#060a16" />
+<style>
+  :root{
+    --bg:#060a16;
+    --bg2:#0a1024;
+    --panel:rgba(18,25,50,.72);
+    --panel2:rgba(24,33,64,.55);
+    --line:rgba(140,160,255,.16);
+    --line2:rgba(140,160,255,.28);
+    --text:#e9edff;
+    --muted:#98a4c9;
+    --gold:#ffd479;
+    --teal:#5ff0d0;
+    --red:#ff8a5c;
+    --blue:#6cb8ff;
+    --radius:18px;
+    --max:1160px;
+    --shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 600px at 10% -8%, rgba(76,90,255,.16), transparent 60%),
+      radial-gradient(800px 500px at 92% 2%, rgba(95,240,208,.08), transparent 55%),
+      radial-gradient(700px 700px at 60% 108%, rgba(167,139,250,.10), transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 45%, var(--bg) 100%);
+    color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:linear-gradient(rgba(140,160,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,160,255,.045) 1px,transparent 1px);
+    background-size:46px 46px;
+    mask-image:radial-gradient(ellipse at 50% 1%, #000 0%, transparent 72%);
+    pointer-events:none;z-index:0;
+  }
+  .wrap{width:min(var(--max), calc(100% - 40px));margin:0 auto;position:relative;z-index:1}
+  h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;line-height:1.12;letter-spacing:-.015em;margin:0}
+  h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:600}
+  h2{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:600}
+  h3{font-size:1.06rem;letter-spacing:0}
+  p{margin:0}
+  a{color:inherit}
+  .muted{color:var(--muted)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;margin:0;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--gold);font-weight:700;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  header{padding:72px 0 40px}
+  header .lead{max-width:62ch;color:var(--muted);margin-top:18px;font-size:1.02rem}
+  .hero{
+    display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:38px;
+  }
+  .hero-card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .hero-card.new{border-color:rgba(255,212,121,.34)}
+  .hero-card .kicker{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  .hero-card h3{margin:0;font-size:1.1rem}
+  .hero-canvas{display:grid;place-items:center;padding:8px 0 4px}
+  .hero-canvas svg{width:min(210px,68vw);height:auto;filter:drop-shadow(0 18px 26px rgba(0,0,0,.45))}
+  .hero-card .note{color:var(--muted);font-size:.86rem}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line2);background:rgba(255,255,255,.03);
+    font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .pill.new{border-color:rgba(255,212,121,.4);color:var(--gold)}
+  main{padding-bottom:80px}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+  .section-head p{max-width:72ch;color:var(--muted);margin-top:10px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .card .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  .card .figure{display:grid;place-items:center}
+  .card svg{width:100%;height:auto;max-width:108px}
+  .card .stat-name{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:10px}
+  .card .stat-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+  .fig-caption{font-size:.68rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+    font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--gold));box-shadow:0 0 10px var(--c,var(--gold))}
+  .matrix-wrap{overflow-x:auto;padding-bottom:6px}
+  .row-label{display:flex;flex-direction:column;gap:6px;padding:8px 4px 10px 0;align-self:center}
+  .row-label .role{font-size:.86rem;font-weight:700;letter-spacing:.04em}
+  .row-label .role-sub{font-size:.66rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .cell{
+    background:rgba(10,16,36,.55);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;
+    position:relative;
+  }
+  .cell svg{width:100%;height:auto;max-width:96px;display:block;margin:0 auto}
+  .col-head{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .col-heads-3{display:grid;grid-template-columns:112px repeat(4,minmax(140px,1fr));gap:10px;min-width:800px;margin-bottom:4px}
+  .matrix-3{display:grid;grid-template-columns:112px repeat(4,minmax(140px,1fr));gap:10px;min-width:800px;align-items:end}
+  .matrix-3 .cell svg{max-width:108px}
+  .matrix-3 .cell.empty{display:grid;place-content:center;min-height:180px;opacity:.55;text-align:center}
+  .pair-name{font-size:.78rem;font-weight:700;letter-spacing:.03em;margin-top:7px;line-height:1.25}
+  .pair-sub{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+  .two{display:inline-flex;align-items:center;gap:4px;margin-top:6px}
+  .two .dot{width:7px;height:7px}
+  .spotlight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+  .spotlight .cell{padding:16px 12px}
+  .spotlight .cell svg{max-width:150px}
+  .spotlight .pair-name{font-size:.94rem}
+  .spotlight .pair-sub{font-size:.66rem}
+  .kit-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+  .kit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(10,16,36,.45);font-size:.72rem;color:var(--muted)}
+  .kit .k{display:flex;align-items:center;gap:7px;font-size:.74rem;font-weight:700;color:var(--text);margin-bottom:3px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .legend .item{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .swatch{width:14px;height:14px;border-radius:4px;background:var(--c);border:1px solid rgba(255,255,255,.18)}
+  .layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+  .layer{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(10,16,36,.45)}
+  .layer .n{font-family:ui-monospace,Menlo,monospace;font-size:.66rem;color:var(--gold);letter-spacing:.1em}
+  .layer .t{font-size:.86rem;font-weight:600;margin-top:3px}
+  .layer .d{font-size:.74rem;color:var(--muted);margin-top:4px}
+  .compare-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.82rem}
+  .compare-table th,.compare-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .compare-table th{color:var(--muted);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .compare-table td:first-child{color:var(--muted);width:20%}
+  .callout{
+    margin-top:20px;border-left:3px solid var(--gold);background:rgba(255,212,121,.06);
+    padding:14px 16px;border-radius:0 12px 12px 0;font-size:.84rem;color:var(--muted);
+  }
+  .callout strong{color:var(--text)}
+  footer{border-top:1px solid var(--line);padding:26px 0 60px;color:var(--muted);font-size:.78rem}
+  .avatar-svg{display:block;overflow:visible}
+  @keyframes avatarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes auraSpin{to{transform:rotate(360deg)}}
+  @keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:.3}}
+  @keyframes ringPulse{0%,100%{opacity:.32}50%{opacity:.55}}
+  @keyframes visorPulse{0%,100%{opacity:.92}50%{opacity:.6}}
+  @keyframes armIdleLeft{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+  @keyframes armIdleRight{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+  @keyframes headIdle{0%,100%{transform:rotate(0)}35%{transform:rotate(-2.4deg)}70%{transform:rotate(1.6deg)}}
+  .arm,.head,.figure-pose{transform-box:fill-box;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .arm-left{transform-origin:75% 6%}
+  .arm-right{transform-origin:25% 6%}
+  .head{transform-origin:50% 94%}
+  .figure-pose{transform-origin:50% 100%}
+  .pose-ready .arm-left{transform:rotate(-24deg)}
+  .pose-ready .arm-right{transform:rotate(17deg)}
+  .pose-ready .head{transform:rotate(-5deg)}
+  .pose-ready .figure-pose{transform:rotate(-1.6deg)}
+  @media (prefers-reduced-motion: no-preference){
+    .avatar-svg{animation:avatarFloat 6s ease-in-out infinite;will-change:transform}
+    .cell:nth-child(even) .avatar-svg{animation-delay:-2.6s}
+    .cell:nth-child(3n) .avatar-svg{animation-delay:-4.2s}
+    .aura-dash{animation:auraSpin 36s linear infinite;transform-box:fill-box;transform-origin:center}
+    .aura-glow{animation:glowPulse 5s ease-in-out infinite}
+    .aura-ring{animation:ringPulse 5.6s ease-in-out infinite}
+    .visor-glow{animation:visorPulse 3.4s ease-in-out infinite}
+    .arm-left .arm-idle{transform-box:fill-box;transform-origin:75% 6%;animation:armIdleLeft 5.4s ease-in-out infinite}
+    .arm-right .arm-idle{transform-box:fill-box;transform-origin:25% 6%;animation:armIdleRight 5.4s ease-in-out infinite}
+    .head-idle{transform-box:fill-box;transform-origin:50% 94%;animation:headIdle 6.2s ease-in-out infinite}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .arm,.head,.figure-pose{transition:none}
+  }
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+  }
+  .cell{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .cell:not(.empty):hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 16px 34px rgba(0,0,0,.4)}
+  .reel{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:26px;align-items:center}
+  .reel-canvas{
+    position:relative;min-height:360px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255,212,121,.10), transparent 62%),
+      linear-gradient(180deg, rgba(14,21,44,.75), rgba(8,13,30,.75));
+  }
+  .reel-canvas::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background:repeating-linear-gradient(0deg, rgba(140,160,255,.05) 0 1px, transparent 1px 24px);
+  }
+  .reel-layer{
+    position:absolute;inset:0;display:grid;place-items:center;padding:18px;
+    opacity:0;transform:translateY(10px) scale(.97);
+    transition:opacity .5s ease,transform .5s ease;
+  }
+  .reel-layer.on{opacity:1;transform:none}
+  .reel-layer svg{width:min(300px,70vw);height:auto;filter:drop-shadow(0 22px 30px rgba(0,0,0,.45))}
+  .reel-rank{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700}
+  .reel-name{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:clamp(1.4rem,2.6vw,1.9rem);margin-top:4px;line-height:1.15}
+  .reel-sub{color:var(--muted);font-size:.82rem;margin-top:6px}
+  .reel-pips{display:flex;gap:7px;margin:18px 0 16px}
+  .reel-pips button{
+    width:26px;height:26px;border-radius:50%;border:1px solid var(--line2);background:rgba(255,255,255,.03);
+    color:var(--muted);font-size:.62rem;font-family:ui-monospace,Menlo,monospace;cursor:pointer;transition:all .2s ease;
+  }
+  .reel-pips button:hover{border-color:var(--gold);color:var(--gold)}
+  .reel-pips button.active{background:var(--gold);color:#20160a;border-color:var(--gold)}
+  .reel-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{
+    appearance:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);
+    border-radius:999px;padding:8px 16px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s ease;
+  }
+  .btn:hover{border-color:var(--gold);color:var(--gold)}
+  .btn.primary{background:var(--gold);color:#20160a;border-color:var(--gold)}
+  .reel-controls label{display:flex;align-items:center;gap:7px;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .reel-controls select{
+    background:#0d1428;color:var(--text);border:1px solid var(--line2);border-radius:9px;
+    padding:7px 9px;font:inherit;font-size:.76rem;text-transform:none;letter-spacing:0;
+  }
+  .reel-note{margin-top:14px;color:var(--muted);font-size:.74rem}
+  @media (max-width:800px){.reel{grid-template-columns:1fr}.reel-canvas{min-height:320px}}
+  @media (max-width:900px){
+    .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .kit-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    header{padding-top:48px}
+    .hero{grid-template-columns:1fr}
+    .spotlight{grid-template-columns:1fr}
+    .layers{grid-template-columns:1fr}
+    .kit-list{grid-template-columns:1fr}
+    .compare-table{font-size:.76rem}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Design reference · not wired into the app</p>
+    <h1>Avatar art direction: v1 comparison, v2 Field Corps, v3 LPC</h1>
+    <p class="lead">
+      The <a href="#v1">v1 section</a> keeps the shipped single-stat generator for comparison. The
+      <a href="#v2">v2 section</a> is the paired-stat direction: the top two stats map to kit, trim, posture,
+      and insignia across twelve pairs. The <a href="v3.html">v3 LPC sample</a> now lives on its own page.
+    </p>
+
+    <div class="hero">
+      <div class="hero-card new">
+        <div class="kicker">
+          <h3>Vanguard Outrider</h3>
+          <span class="pill new">STR / DEX</span>
+        </div>
+        <div class="hero-canvas" id="heroPairA"></div>
+        <p class="note">
+          Primary Strength selects the Vanguard silhouette; secondary Dexterity adds the wrist strap, thigh
+          rig, angled stance, and diamond badge.
+        </p>
+      </div>
+      <div class="hero-card new">
+        <div class="kicker">
+          <h3>Vanguard Marshal</h3>
+          <span class="pill new">STR / CHA</span>
+        </div>
+        <div class="hero-canvas" id="heroPairB"></div>
+        <p class="note">
+          Same Vanguard base; secondary Charisma swaps in the brassard, ribbon bar, open stance, and star
+          badge.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="v1">
+      <div class="section-head">
+        <div>
+          <h2>v1 — shipped generator (comparison)</h2>
+          <p>
+            Kept only for comparison: the strongest stat tints one navy humanoid, with Novice and Apprentice
+            as the only shipped stages. The v2 pair system below replaces this single-stat look.
+          </p>
+        </div>
+        <span class="pill">v1</span>
+      </div>
+      <div class="panel">
+        <div class="grid-4" id="oldGrid"></div>
+        <div class="legend" id="oldLegend"></div>
+      </div>
+    </section>
+
+    <section id="v2">
+      <div class="section-head">
+        <div>
+          <h2>v2 — Field Corps: stat pairing</h2>
+          <p>
+            The top two stats form an ordered pair. The primary sets the silhouette and rank; the secondary
+            adds a kit attachment, a second trim colour, a posture modifier, and a distinct insignia shape.
+            Twelve ordered pairs, so the same primary reads differently depending on the secondary.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="pill new">Proposed</span>
+          <a class="btn" href="v3.html">Open v3 LPC →</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Same primary, different secondary</h3>
+        <p class="muted" style="margin-top:6px;font-size:.84rem">
+          Vanguard Outrider (STR/DEX) versus Vanguard Marshal (STR/CHA) versus Signals Infiltrator (INT/DEX).
+          The secondary is legible from the attachment and badge shape, not colour alone.
+        </p>
+        <div class="spotlight" id="pairSpotlight" style="margin-top:18px"></div>
+
+        <h3 style="margin-top:26px">Pose lab</h3>
+        <p class="muted" style="margin-top:6px;font-size:.84rem">
+          Idle sway is automatic. Use the button or click the figure to hold a ready pose; change the pair and
+          stage to compare.
+        </p>
+        <div class="reel" style="margin-top:16px">
+          <div class="reel-canvas">
+            <div class="reel-layer on" id="poseLayer"></div>
+          </div>
+          <div>
+            <div class="reel-rank" id="poseRank">Sergeant · stage 3</div>
+            <div class="reel-name" id="poseName">Vanguard Outrider</div>
+            <div class="reel-sub" id="poseSub">Primary Strength · Secondary Dexterity</div>
+            <div class="reel-pips" id="posePips"></div>
+            <div class="reel-controls">
+              <button class="btn primary" id="poseToggle" type="button">Ready pose</button>
+              <label>Primary <select id="posePrimary"></select></label>
+              <label>Secondary <select id="poseSecondary"></select></label>
+              <label>Stage <select id="poseStage"></select></label>
+            </div>
+            <p class="reel-note">Click any Field Corps figure to toggle the ready pose.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top:26px">Twelve pairs</h3>
+        <div class="matrix-wrap" style="margin-top:20px">
+          <div class="col-heads-3" id="pairHeads"></div>
+          <div class="matrix-3" id="pairMatrix"></div>
+        </div>
+
+        <div class="kit-list" id="pairKits"></div>
+
+        <p class="muted" style="margin-top:16px;font-size:.8rem">
+          Pattern reference: Volcano Princess career endings combine a dominant stat with secondary-stat and
+          activity thresholds (for example General needs STR plus INT, sword, science, and kills). We reuse the
+          conjunction rule, not the scale: four stats, one pair, one rank ladder.
+        </p>
+
+        <div class="callout">
+          <strong>Resolution:</strong> rank stats descending, take the top two. If the secondary clears the
+          stage's pair threshold, show the designation and full secondary kit; otherwise show the primary class
+          only. Stages never depend on the pair. Designations are derived cosmetics, so no schema change.
+        </div>
+
+        <div class="callout">
+          <strong>Layer stack:</strong> base · fatigues · armour · webbing · role kit · insignia/rank patch ·
+          headgear · face/visor · aura · frame. Body palette stays military neutral; stat colour is trim and
+          insignia only.
+        </div>
+      </div>
+    </section>
+
+    <section id="v3">
+      <div class="section-head">
+        <div>
+          <h2>v3 — LPC sample</h2>
+          <p>The LPC full-body comparison now lives on its own page so the pair work stays focused.</p>
+        </div>
+        <span class="pill">v3</span>
+      </div>
+      <div class="panel">
+        <p class="muted" style="font-size:.9rem">
+          Open <a href="v3.html">v3.html</a> for the LPC pair matrix, tier ladder, and generated crests.
+        </p>
+      </div>
+    </section>
+
+    <section id="direction">
+      <div class="section-head">
+        <div>
+          <h2>v2 vs v3 LPC</h2>
+          <p>Two directions: a purpose-built vector system and a pixel paper-doll catalog.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <table class="compare-table">
+          <thead>
+            <tr><th>Aspect</th><th>v2 Field Corps</th><th>v3 LPC</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Output</td>
+              <td>Vector SVG, full body, stat-paired.</td>
+              <td>Pixel sprites composed from a layered catalog.</td>
+            </tr>
+            <tr>
+              <td>Stats</td>
+              <td>Top two stats map to twelve ordered pairs.</td>
+              <td>Twelve illustrative archetype mappings.</td>
+            </tr>
+            <tr>
+              <td>Ranks</td>
+              <td>Six-stage rank ladder with generated insignia.</td>
+              <td>Six LPC archetypes with generated chevrons.</td>
+            </tr>
+            <tr>
+              <td>Animation</td>
+              <td>CSS idle sway and ready pose.</td>
+              <td>LPC frame sheets (walk, slash, run, and more).</td>
+            </tr>
+            <tr>
+              <td>Modern military gear</td>
+              <td>Purpose-built Field Corps styling.</td>
+              <td>Historical/fantasy; needs custom sheets.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="layers">
+          <div class="layer"><div class="n">01</div><div class="t">Base + fatigues</div><div class="d">Silhouette, build, camo. Seeded, stage-scaled.</div></div>
+          <div class="layer"><div class="n">02</div><div class="t">Armour + webbing</div><div class="d">Plate, chest rig, pouches, belt. Rank adds weight and scuffs.</div></div>
+          <div class="layer"><div class="n">03</div><div class="t">Role kit</div><div class="d">Vanguard plate, Scout cloak, Signals rig, Commander sash.</div></div>
+          <div class="layer"><div class="n">04</div><div class="t">Insignia</div><div class="d">Chevrons and unit patches keyed to the stage index.</div></div>
+          <div class="layer"><div class="n">05</div><div class="t">Headgear + face</div><div class="d">Cap, helmet, peaked cap, ornate helm; visor or goggles.</div></div>
+          <div class="layer"><div class="n">06</div><div class="t">Aura + frame</div><div class="d">Command ring at Captain, personal standard and frame at Warlord.</div></div>
+        </div>
+        <div class="callout">
+          <strong>Implementation note:</strong> <span class="mono">avatarStageValue()</span> currently maps only
+          <span class="mono">apprentice → 2</span>, so later stages render as Novice. Applying this direction means
+          extending that map and the part lookup, and renaming display ranks through
+          <span class="mono">catalog.stages.*</span> rather than changing stored stage strings.
+        </div>
+      </div>
+    </section>
+
+    <section id="guardrails">
+      <div class="section-head">
+        <div>
+          <h2>Guardrails for the new direction</h2>
+          <p>These belong in section 5.4 of the art document.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="layers">
+          <div class="layer"><div class="n">A</div><div class="t">No real insignia</div><div class="d">No real-world unit patches, flags, or modern military branding.</div></div>
+          <div class="layer"><div class="n">B</div><div class="t">No aimed weapons</div><div class="d">Shields, radios, tools, and standards are fine; nothing pointed at the viewer.</div></div>
+          <div class="layer"><div class="n">C</div><div class="t">Contrast checked</div><div class="d">Camo plus trim must clear contrast against the app surface, not just the dark card.</div></div>
+          <div class="layer"><div class="n">D</div><div class="t">Reduced motion</div><div class="d">Rank reveal and aura pulses respect prefers-reduced-motion.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Static reference page. v1 mirrors the shipped single-stat generator; v2 figures are vector design
+    exploration. The v3 LPC sample is in <a href="v3.html">v3.html</a>. Open
+    <a class="mono" href="../AVATAR_ART.md">../AVATAR_ART.md</a> for the source spec.
+  </footer>
+</div>
+
+<script>
+const TRIM = { str: "#ff8a5c", dex: "#5ff0d0", int: "#6cb8ff", cha: "#ffd479" };
+const CLASS = { str: "Vanguard", dex: "Scout", int: "Signals", cha: "Commander" };
+const STAT_LABEL = { str: "Strength", dex: "Dexterity", int: "Intelligence", cha: "Charisma" };
+const RANKS = ["Recruit", "Trooper", "Specialist", "Sergeant", "Captain", "Warlord"];
+const PAIR_NAME = {
+  "str-dex": "Vanguard Outrider",
+  "str-int": "Vanguard Warden",
+  "str-cha": "Vanguard Marshal",
+  "dex-str": "Scout Duelist",
+  "dex-int": "Scout Pathfinder",
+  "dex-cha": "Scout Envoy",
+  "int-str": "Signals Breacher",
+  "int-dex": "Signals Infiltrator",
+  "int-cha": "Signals Consul",
+  "cha-str": "Commander Bulwark",
+  "cha-dex": "Commander Fixer",
+  "cha-int": "Commander Strategist"
+};
+const SECONDARY_KIT = {
+  str: "Gauntlet + extra shoulder plate",
+  dex: "Wrist strap + thigh rig, angled stance",
+  int: "Shoulder lens + forearm slate",
+  cha: "Brassard + ribbon bar"
+};
+const MIL = {
+  fatigue: "#4c5238",
+  fatigue2: "#3c4230",
+  camo1: "#353b29",
+  camo2: "#5a6144",
+  armor: "#2b3140",
+  armor2: "#1f242e",
+  webbing: "#20242b",
+  boot: "#15181d",
+  visor: "#9fe8ff",
+  strap: "#2a2f26"
+};
+
+const counter = { n: 0 };
+
+function hashString(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function mulberry32(seed) {
+  let state = seed;
+  return function () {
+    state |= 0;
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function oldAvatar(options) {
+  const stat = options.stat;
+  const stage = options.stage;
+  const seed = options.seed || "demo";
+  const uid = "o" + (++counter.n);
+  const trim = TRIM[stat];
+  const random = mulberry32(hashString(seed + "|" + stage + "|" + stat));
+  const wobble = function (amount) { return (random() * 2 - 1) * amount; };
+  const scale = 0.86 + stage * 0.035;
+  const bulk = stat === "str" ? 1 + stage * 0.06 : 0.94 + stage * 0.02;
+  const bodyWidth = 46 * bulk + wobble(3);
+  const bodyHeight = 62 + stage * 4;
+  const headRadius = 18 + (stat === "int" ? 1.4 : 0) + wobble(1);
+  const shoulderShift = wobble(2.4);
+  const auraCount = stage === 0 ? 1 : 3;
+  const bodyTop = 112 - bodyHeight * 0.04;
+  const headY = 92 - stage * 0.4;
+  const armWidth = 10 + bulk * 2;
+
+  let aura = "";
+  for (let index = 0; index < auraCount; index += 1) {
+    aura += '<circle cx="100" cy="126" r="' + (68 + index * 13) + '" fill="none" stroke="' + trim + '" stroke-width="1" opacity="' + (0.2 - index * 0.05).toFixed(2) + '"/>';
+  }
+
+  let skirt = "";
+  if (stage >= 1) {
+    skirt = '<path d="M' + (100 - bodyWidth * 0.72) + ' 150 L' + (100 - bodyWidth * 1.03) + ' 214 L' + (100 - bodyWidth * 0.36) + ' 214 L100 170 L' + (100 + bodyWidth * 0.36) + ' 214 L' + (100 + bodyWidth * 1.03) + ' 214 L' + (100 + bodyWidth * 0.72) + ' 150 Z" fill="#141c38" stroke="' + trim + '" stroke-opacity="0.55" stroke-width="1"/>';
+  }
+
+  let pauldrons = "";
+  if (stat === "str" && stage >= 1) {
+    pauldrons = '<path d="M' + (100 - bodyWidth / 2 - 4) + ' 118 q 14 -10 26 2 l -6 12 q -10 -6 -18 0 z" fill="' + trim + '" opacity="0.78"/><path d="M' + (100 + bodyWidth / 2 + 4) + ' 118 q -14 -10 -26 2 l 6 12 q 10 -6 18 0 z" fill="' + trim + '" opacity="0.78"/>';
+  }
+
+  let headExtra = "";
+  if (stat === "dex") {
+    headExtra += '<path d="M' + (100 - headRadius - 2) + ' 108 q -18 10 -26 26 q 16 2 24 -10 z" fill="' + trim + '" opacity="0.72"/>';
+  }
+  if (stat === "int") {
+    headExtra += '<g transform="translate(' + (100 + bodyWidth / 2 + 16) + ' 136) rotate(-12)"><rect x="-9" y="-11" width="18" height="22" rx="2" fill="#1b2548" stroke="' + trim + '" stroke-width="1.4"/><line x1="0" y1="-11" x2="0" y2="11" stroke="' + trim + '" stroke-width="1"/></g>';
+  }
+  if (stat === "cha") {
+    headExtra += '<ellipse cx="100" cy="' + (66 - stage * 0.4) + '" rx="' + (headRadius + 6) + '" ry="4" fill="none" stroke="' + trim + '" stroke-width="2.2" opacity="0.9"/><circle cx="' + (100 - headRadius - 14) + '" cy="72" r="2" fill="' + trim + '"/><circle cx="' + (100 + headRadius + 12) + '" cy="80" r="1.6" fill="' + trim + '"/>';
+  }
+
+  let crest = "";
+  if (stage >= 2) {
+    crest = '<path d="M84 74 l5 -10 l5 10 l6 -8 l2 12 z" fill="' + trim + '" opacity="0.95"/><circle cx="' + (100 - bodyWidth / 2 - 10) + '" cy="140" r="2" fill="' + trim + '" opacity="0.85"/><circle cx="' + (100 + bodyWidth / 2 + 12) + '" cy="156" r="2.4" fill="' + trim + '" opacity="0.85"/><circle cx="100" cy="128" r="96" fill="none" stroke="' + trim + '" stroke-width="1.2" stroke-dasharray="4 10" opacity="0.45"/>';
+  }
+
+  return '<svg class="avatar-svg" viewBox="0 0 200 250" role="img" aria-label="' + STAT_LABEL[stat] + ' ' + (stage === 0 ? "Novice" : "Apprentice") + ' avatar">' +
+    '<defs><radialGradient id="aura-' + uid + '" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="' + trim + '" stop-opacity="0.46"/><stop offset="100%" stop-color="' + trim + '" stop-opacity="0"/></radialGradient></defs>' +
+    aura +
+    '<circle cx="100" cy="128" r="86" fill="url(#aura-' + uid + ')" opacity="0.6"/>' +
+    '<ellipse cx="100" cy="226" rx="' + (46 + stage * 2) + '" ry="7" fill="#000" opacity="0.35"/>' +
+    '<g transform="translate(100 222) scale(' + scale + ') translate(-100 -222)">' +
+    skirt +
+    '<rect x="' + (100 - bodyWidth * 0.34) + '" y="176" width="' + (bodyWidth * 0.24) + '" height="34" rx="7" fill="#141c38" stroke="#2a3560" stroke-width="1"/>' +
+    '<rect x="' + (100 + bodyWidth * 0.1) + '" y="176" width="' + (bodyWidth * 0.24) + '" height="34" rx="7" fill="#141c38" stroke="#2a3560" stroke-width="1"/>' +
+    '<rect x="' + (100 - bodyWidth / 2 + shoulderShift) + '" y="' + bodyTop + '" width="' + bodyWidth + '" height="' + bodyHeight + '" rx="' + (bodyWidth * 0.32) + '" fill="#182144" stroke="' + trim + '" stroke-width="1.6" stroke-opacity="0.8"/>' +
+    '<path d="M' + (100 - bodyWidth * 0.26) + ' 124 H' + (100 + bodyWidth * 0.26) + ' L' + (100 + bodyWidth * 0.16) + ' 152 H' + (100 - bodyWidth * 0.16) + ' Z" fill="' + trim + '" opacity="0.17"/>' +
+    '<circle cx="100" cy="126" r="' + (3 + stage * 0.5) + '" fill="' + trim + '" opacity="0.9"/>' +
+    '<rect x="' + (100 - bodyWidth / 2 - armWidth * 0.72) + '" y="120" width="' + armWidth + '" height="' + (48 + stage * 2) + '" rx="' + (armWidth / 2) + '" fill="#182144" stroke="' + trim + '" stroke-width="1.2" stroke-opacity="0.5" transform="rotate(8 ' + (100 - bodyWidth / 2) + ' 124)"/>' +
+    '<rect x="' + (100 + bodyWidth / 2 - armWidth * 0.28) + '" y="120" width="' + armWidth + '" height="' + (48 + stage * 2) + '" rx="' + (armWidth / 2) + '" fill="#182144" stroke="' + trim + '" stroke-width="1.2" stroke-opacity="0.5" transform="rotate(-8 ' + (100 + bodyWidth / 2) + ' 124)"/>' +
+    pauldrons +
+    '<circle cx="100" cy="' + headY + '" r="' + headRadius + '" fill="#1b2548" stroke="' + trim + '" stroke-width="1.6" stroke-opacity="0.85"/>' +
+    '<path d="M' + (100 - headRadius) + ' 88 q ' + headRadius + ' -' + (headRadius + 5) + ' ' + (headRadius * 2) + ' 0" fill="' + trim + '" opacity="0.3"/>' +
+    '<circle cx="93" cy="' + headY + '" r="2" fill="#dff6ff"/><circle cx="107" cy="' + headY + '" r="2" fill="#dff6ff"/>' +
+    headExtra +
+    crest +
+    '</g></svg>';
+}
+
+function newAvatar(options) {
+  const stat = options.stat;
+  const stage = options.stage;
+  const seed = options.seed || "demo";
+  const uid = "n" + (++counter.n);
+  const trim = TRIM[stat];
+  const random = mulberry32(hashString(seed + "|" + stage + "|" + stat + "|field"));
+  const secondary = options.secondary && options.secondary !== stat ? options.secondary : null;
+  const trim2 = secondary ? TRIM[secondary] : trim;
+  const specialised = Boolean(secondary) && stage >= 2;
+  const posture = secondary === "dex" ? -2.4 : secondary === "int" ? -0.9 : 0;
+  const cx = 100;
+  const bulk = stat === "str" ? 1.14 : stat === "dex" ? 0.82 : stat === "cha" ? 1.04 : 0.92;
+  const scale = 0.93 + stage * 0.013;
+  const torsoW = 56 * bulk + stage * 1.6;
+  const torsoX = cx - torsoW / 2;
+  const torsoY = 112 - stage * 0.6;
+  const torsoH = 74 + stage * 2.4;
+  const headR = 15 + stage * 0.22;
+  const headY = 93 - stage * 0.3;
+  const shoulderY = torsoY + 3;
+  const bottom = torsoY + torsoH;
+  const neck = '<rect x="' + (cx - 5) + '" y="' + (headY + headR - 4).toFixed(1) + '" width="10" height="' + Math.max(6, torsoY - (headY + headR) + 6).toFixed(1) + '" rx="2" fill="#3a4130"/>';
+
+  let camo = "";
+  for (let index = 0; index < 7; index += 1) {
+    const px = torsoX + 4 + random() * (torsoW - 8);
+    const py = torsoY + 6 + random() * (torsoH - 12);
+    const rx = 5 + random() * 9;
+    const ry = 3 + random() * 6;
+    const fill = random() > 0.55 ? MIL.camo1 : MIL.camo2;
+    const rotate = (random() * 90 - 45).toFixed(0);
+    camo += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="' + fill + '" opacity="0.5" transform="rotate(' + rotate + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')"/>';
+  }
+
+  const defs = '<defs><radialGradient id="glow-' + uid + '" cx="50%" cy="42%" r="60%"><stop offset="0%" stop-color="' + trim + '" stop-opacity="0.32"/><stop offset="100%" stop-color="' + trim + '" stop-opacity="0"/></radialGradient><clipPath id="torso-' + uid + '"><rect x="' + torsoX.toFixed(1) + '" y="' + torsoY.toFixed(1) + '" width="' + torsoW.toFixed(1) + '" height="' + torsoH.toFixed(1) + '" rx="10"/></clipPath></defs>';
+
+  let aura = "";
+  if (stage >= 4) {
+    aura = '<circle class="aura-glow" cx="' + cx + '" cy="142" r="' + (96 + (stage - 4) * 5) + '" fill="url(#glow-' + uid + ')"/>' +
+      '<circle class="aura-ring" cx="' + cx + '" cy="142" r="' + (86 + (stage - 4) * 4) + '" fill="none" stroke="' + trim + '" stroke-width="1" opacity="0.3"/>' +
+      '<circle class="aura-dash" cx="' + cx + '" cy="142" r="' + (78 + (stage - 4) * 4) + '" fill="none" stroke="' + trim + '" stroke-width="1" stroke-dasharray="2 7" opacity="0.45"/>';
+  } else {
+    aura = '<circle class="aura-glow" cx="' + cx + '" cy="142" r="80" fill="url(#glow-' + uid + ')" opacity="0.55"/>';
+  }
+
+  let back = "";
+  if (stat === "str" && stage >= 2) {
+    back += '<g transform="rotate(-10 42 152)"><rect x="24" y="112" width="36" height="70" rx="15" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '" stroke-width="1.5"/><rect x="31" y="122" width="22" height="40" rx="8" fill="none" stroke="' + trim + '" stroke-width="1.4" opacity="0.9"/><circle cx="42" cy="152" r="5" fill="' + trim + '" opacity="0.8"/></g>';
+  }
+  if (stat === "dex" && stage >= 1) {
+    back += '<path d="M' + (torsoX + 6).toFixed(1) + ' ' + (torsoY + 2).toFixed(1) + ' Q' + (torsoX - 22).toFixed(1) + ' ' + (torsoY + 46).toFixed(1) + ' ' + (torsoX - 14).toFixed(1) + ' ' + (bottom + 16).toFixed(1) + ' L' + (torsoX + 10).toFixed(1) + ' ' + (bottom + 6).toFixed(1) + ' Z" fill="' + MIL.camo1 + '" stroke="' + (stage >= 3 ? trim : MIL.strap) + '" stroke-width="' + (stage >= 3 ? 1.6 : 1) + '"/>';
+    back += '<path d="M' + (torsoX + torsoW - 6).toFixed(1) + ' ' + (torsoY + 2).toFixed(1) + ' Q' + (torsoX + torsoW + 22).toFixed(1) + ' ' + (torsoY + 46).toFixed(1) + ' ' + (torsoX + torsoW + 14).toFixed(1) + ' ' + (bottom + 16).toFixed(1) + ' L' + (torsoX + torsoW - 10).toFixed(1) + ' ' + (bottom + 6).toFixed(1) + ' Z" fill="' + MIL.camo2 + '" stroke="' + (stage >= 3 ? trim : MIL.strap) + '" stroke-width="' + (stage >= 3 ? 1.6 : 1) + '"/>';
+  }
+  if (stat === "int" && stage >= 1) {
+    back += '<rect x="' + (torsoX + torsoW + 2).toFixed(1) + '" y="' + (torsoY + 2).toFixed(1) + '" width="22" height="44" rx="6" fill="' + MIL.armor2 + '" stroke="' + MIL.armor + '"/>' +
+      '<line x1="' + (torsoX + torsoW + 18).toFixed(1) + '" y1="' + (torsoY + 2).toFixed(1) + '" x2="' + (torsoX + torsoW + 26).toFixed(1) + '" y2="' + (torsoY - 32).toFixed(1) + '" stroke="' + MIL.armor + '" stroke-width="2.4"/>' +
+      '<circle cx="' + (torsoX + torsoW + 26).toFixed(1) + '" cy="' + (torsoY - 34).toFixed(1) + '" r="2.6" fill="' + trim + '"/>';
+  }
+  if ((stat === "cha" && stage >= 4) || stage === 5) {
+    const poleX = torsoX + torsoW + 22;
+    back += '<line x1="' + poleX.toFixed(1) + '" y1="46" x2="' + poleX.toFixed(1) + '" y2="206" stroke="#5b6373" stroke-width="3"/>' +
+      '<path d="M' + poleX.toFixed(1) + ' 54 l34 6 l-6 16 l-28 -6 z" fill="' + trim + '" opacity="0.85" stroke="' + MIL.armor2 + '"/>';
+  }
+
+  const legs = '<rect x="84" y="' + (bottom - 6).toFixed(1) + '" width="12" height="34" rx="4" fill="' + MIL.armor2 + '"/>' +
+    '<rect x="104" y="' + (bottom - 6).toFixed(1) + '" width="12" height="34" rx="4" fill="' + MIL.armor2 + '"/>' +
+    '<rect x="81" y="' + (bottom + 22).toFixed(1) + '" width="18" height="11" rx="3" fill="' + MIL.boot + '"/>' +
+    '<rect x="101" y="' + (bottom + 22).toFixed(1) + '" width="18" height="11" rx="3" fill="' + MIL.boot + '"/>';
+
+  const torso = '<rect x="' + torsoX.toFixed(1) + '" y="' + torsoY.toFixed(1) + '" width="' + torsoW.toFixed(1) + '" height="' + torsoH.toFixed(1) + '" rx="10" fill="' + MIL.fatigue + '" stroke="' + MIL.strap + '" stroke-width="1.2"/>' +
+    '<g clip-path="url(#torso-' + uid + ')">' + camo + '</g>' +
+    (stage >= 1 ? '<path d="M' + (torsoX + 7).toFixed(1) + ' ' + (torsoY + 2).toFixed(1) + ' H' + (torsoX + torsoW - 7).toFixed(1) + ' L' + (torsoX + torsoW - 11).toFixed(1) + ' ' + (torsoY + torsoH * 0.58).toFixed(1) + ' H' + (torsoX + 11).toFixed(1) + ' Z" fill="' + MIL.webbing + '" opacity="0.75"/>' : '') +
+    '<rect x="' + (torsoX - 1).toFixed(1) + '" y="' + (bottom - 9).toFixed(1) + '" width="' + (torsoW + 2).toFixed(1) + '" height="8" rx="3" fill="' + MIL.webbing + '" stroke="' + MIL.strap + '"/>' +
+    '<rect x="' + (cx - 4) + '" y="' + (bottom - 9).toFixed(1) + '" width="8" height="8" rx="1.5" fill="' + MIL.armor + '"/>';
+
+  const armLen = 56 + stage * 1.6;
+  const leftArmBase = '<rect x="' + (torsoX - 11).toFixed(1) + '" y="' + (shoulderY + 5).toFixed(1) + '" width="11" height="' + armLen.toFixed(1) + '" rx="5" fill="' + MIL.fatigue + '" stroke="' + MIL.armor2 + '" stroke-width="1"/>' +
+    '<rect x="' + (torsoX - 11).toFixed(1) + '" y="' + (shoulderY + 5 + armLen - 8).toFixed(1) + '" width="11" height="9" rx="3" fill="' + MIL.boot + '"/>';
+  const rightArmBase = '<rect x="' + (torsoX + torsoW).toFixed(1) + '" y="' + (shoulderY + 5).toFixed(1) + '" width="11" height="' + armLen.toFixed(1) + '" rx="5" fill="' + MIL.fatigue + '" stroke="' + MIL.armor2 + '" stroke-width="1"/>' +
+    '<rect x="' + (torsoX + torsoW).toFixed(1) + '" y="' + (shoulderY + 5 + armLen - 8).toFixed(1) + '" width="11" height="9" rx="3" fill="' + MIL.boot + '"/>';
+
+  let pauldrons = "";
+  if ((stat === "str" && stage >= 1) || stage >= 2) {
+    pauldrons = '<path d="M' + (torsoX + 3).toFixed(1) + ' ' + shoulderY.toFixed(1) + ' q-13 1 -16 13 l18 4 q6 -10 5 -17 z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '" stroke-width="1.2"/>' +
+      '<path d="M' + (torsoX + torsoW - 3).toFixed(1) + ' ' + shoulderY.toFixed(1) + ' q13 1 16 13 l-18 4 q-6 -10 -5 -17 z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '" stroke-width="1.2"/>';
+    if (stat === "str") {
+      pauldrons += '<path d="M' + (torsoX + 4).toFixed(1) + ' ' + (shoulderY + 5).toFixed(1) + ' l-12 4" stroke="' + trim + '" stroke-width="2" opacity="0.85"/>' +
+        '<path d="M' + (torsoX + torsoW - 4).toFixed(1) + ' ' + (shoulderY + 5).toFixed(1) + ' l12 4" stroke="' + trim + '" stroke-width="2" opacity="0.85"/>';
+    }
+  }
+
+  let chest = "";
+  if (stat === "str" && stage >= 1) {
+    chest = '<path d="M' + (torsoX + 11).toFixed(1) + ' ' + (torsoY + 10).toFixed(1) + ' H' + (torsoX + torsoW - 11).toFixed(1) + ' L' + (torsoX + torsoW - 16).toFixed(1) + ' ' + (torsoY + torsoH * 0.62).toFixed(1) + ' H' + (torsoX + 16).toFixed(1) + ' Z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '" stroke-width="1.2" opacity="0.95"/>' +
+      '<line x1="' + cx + '" y1="' + (torsoY + 12).toFixed(1) + '" x2="' + cx + '" y2="' + (torsoY + torsoH * 0.58).toFixed(1) + '" stroke="' + trim + '" stroke-width="2" opacity="0.85"/>' +
+      '<circle cx="' + cx + '" cy="' + (torsoY + 30).toFixed(1) + '" r="4" fill="' + trim + '" opacity="0.9"/>';
+  }
+  if (stat === "dex" && stage >= 1) {
+    chest = '<path d="M' + (torsoX + 8).toFixed(1) + ' ' + (torsoY + 2).toFixed(1) + ' L' + (torsoX + torsoW - 16).toFixed(1) + ' ' + (bottom - 12).toFixed(1) + '" stroke="' + MIL.strap + '" stroke-width="6" opacity="0.9"/>' +
+      '<rect x="' + (torsoX + torsoW - 22).toFixed(1) + '" y="' + (torsoY + 34).toFixed(1) + '" width="11" height="16" rx="2" fill="' + MIL.armor2 + '" stroke="' + MIL.strap + '"/>' +
+      '<circle cx="' + (torsoX + torsoW - 16).toFixed(1) + '" cy="' + (torsoY + 30).toFixed(1) + '" r="2.5" fill="' + trim + '"/>';
+  }
+  if (stat === "int" && stage >= 1) {
+    chest = '<rect x="' + (torsoX + 14).toFixed(1) + '" y="' + (torsoY + 22).toFixed(1) + '" width="' + (torsoW - 28).toFixed(1) + '" height="20" rx="4" fill="' + MIL.armor2 + '" stroke="' + MIL.armor + '"/>' +
+      '<circle cx="' + (torsoX + 20).toFixed(1) + '" cy="' + (torsoY + 32).toFixed(1) + '" r="2" fill="' + trim + '"/>' +
+      '<circle cx="' + (torsoX + 26).toFixed(1) + '" cy="' + (torsoY + 32).toFixed(1) + '" r="2" fill="' + trim + '" opacity="0.7"/>' +
+      '<circle cx="' + (torsoX + 32).toFixed(1) + '" cy="' + (torsoY + 32).toFixed(1) + '" r="2" fill="' + trim + '" opacity="0.45"/>';
+    if (stage >= 2) {
+      chest += '<rect x="' + (torsoX - 6).toFixed(1) + '" y="' + (bottom - 26).toFixed(1) + '" width="12" height="16" rx="2" fill="' + MIL.armor + '" stroke="' + trim + '" stroke-width="1"/>';
+    }
+  }
+  if (stat === "cha" && stage >= 1) {
+    chest = '<path d="M' + (torsoX + 9).toFixed(1) + ' ' + (torsoY + 4).toFixed(1) + ' L' + (torsoX + torsoW - 8).toFixed(1) + ' ' + (bottom - 10).toFixed(1) + '" stroke="' + MIL.armor2 + '" stroke-width="11" opacity="0.55"/>' +
+      '<path d="M' + (torsoX + 9).toFixed(1) + ' ' + (torsoY + 4).toFixed(1) + ' L' + (torsoX + torsoW - 8).toFixed(1) + ' ' + (bottom - 10).toFixed(1) + '" stroke="' + trim + '" stroke-width="7" opacity="0.85"/>';
+    for (let index = 0; index < stage; index += 1) {
+      chest += '<circle cx="' + (torsoX + 16 + (index % 2) * 7).toFixed(1) + '" cy="' + (torsoY + 24 + Math.floor(index / 2) * 8).toFixed(1) + '" r="2.6" fill="' + trim + '" stroke="' + MIL.armor2 + '" stroke-width="0.6"/>';
+    }
+  }
+
+  let coat = "";
+  if (stat === "cha" && stage >= 3) {
+    coat = '<path d="M' + (torsoX + 5).toFixed(1) + ' ' + (bottom - 10).toFixed(1) + ' l-8 ' + (22 + stage * 3) + ' l20 -6 z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '"/>' +
+      '<path d="M' + (torsoX + torsoW - 5).toFixed(1) + ' ' + (bottom - 10).toFixed(1) + ' l8 ' + (22 + stage * 3) + ' l-20 -6 z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '"/>';
+  }
+
+  let chevrons = "";
+  for (let index = 0; index < stage; index += 1) {
+    const yy = torsoY + 20 + index * 6;
+    chevrons += '<path d="M' + (torsoX + torsoW - 22).toFixed(1) + ' ' + yy.toFixed(1) + ' l5 -5 l5 5" fill="none" stroke="' + trim + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  let stripes = "";
+  if (stage >= 3) {
+    stripes = '<line x1="' + (torsoX - 10).toFixed(1) + '" y1="' + (shoulderY + 18).toFixed(1) + '" x2="' + (torsoX - 2).toFixed(1) + '" y2="' + (shoulderY + 18).toFixed(1) + '" stroke="' + trim + '" stroke-width="2" opacity="0.8"/>' +
+      '<line x1="' + (torsoX - 10).toFixed(1) + '" y1="' + (shoulderY + 23).toFixed(1) + '" x2="' + (torsoX - 2).toFixed(1) + '" y2="' + (shoulderY + 23).toFixed(1) + '" stroke="' + trim + '" stroke-width="2" opacity="0.8"/>';
+  }
+
+  let scuffs = "";
+  if (stage >= 3) {
+    scuffs = '<g fill="' + MIL.armor2 + '" opacity="0.7">' +
+      '<rect x="' + (torsoX + 18).toFixed(1) + '" y="' + (torsoY + 58).toFixed(1) + '" width="7" height="2" rx="1" transform="rotate(-24 ' + (torsoX + 18).toFixed(1) + ' ' + (torsoY + 58).toFixed(1) + ')"/>' +
+      '<rect x="' + (torsoX + torsoW - 26).toFixed(1) + '" y="' + (torsoY + 16).toFixed(1) + '" width="6" height="2" rx="1" transform="rotate(30 ' + (torsoX + torsoW - 26).toFixed(1) + ' ' + (torsoY + 16).toFixed(1) + ')"/>' +
+      '</g>';
+  }
+
+  let secondaryBodyKit = "";
+  let secondaryArmLeft = "";
+  let secondaryArmRight = "";
+  if (specialised && secondary === "str") {
+    secondaryBodyKit += '<path d="M' + (torsoX + torsoW - 3).toFixed(1) + ' ' + (shoulderY + 2).toFixed(1) + ' q14 1 17 13 l-20 4 q-5 -10 -3 -16 z" fill="' + MIL.armor + '" stroke="' + trim2 + '" stroke-width="1.4"/>';
+    secondaryArmRight += '<rect x="' + (torsoX + torsoW).toFixed(1) + '" y="' + (shoulderY + 5 + armLen - 18).toFixed(1) + '" width="13" height="15" rx="3" fill="' + MIL.armor + '" stroke="' + trim2 + '" stroke-width="1.2"/>' +
+      '<line x1="' + (torsoX + torsoW + 2).toFixed(1) + '" y1="' + (shoulderY + 5 + armLen - 14).toFixed(1) + '" x2="' + (torsoX + torsoW + 11).toFixed(1) + '" y2="' + (shoulderY + 5 + armLen - 17).toFixed(1) + '" stroke="' + trim2 + '" stroke-width="1.6"/>';
+  } else if (specialised && secondary === "dex") {
+    secondaryArmLeft += '<rect x="' + (torsoX - 11).toFixed(1) + '" y="' + (shoulderY + 5 + armLen - 23).toFixed(1) + '" width="11" height="4" fill="' + trim2 + '" opacity="0.95"/>';
+    secondaryBodyKit += '<rect x="' + (cx - 18) + '" y="' + (bottom + 1).toFixed(1) + '" width="10" height="13" rx="2" fill="' + MIL.armor2 + '" stroke="' + trim2 + '" stroke-width="1.2"/>' +
+      '<line x1="' + (cx - 18) + '" y1="' + (bottom + 7).toFixed(1) + '" x2="' + (cx - 8) + '" y2="' + (bottom + 7).toFixed(1) + '" stroke="' + trim2 + '" stroke-width="1.3"/>' +
+      '<path d="M' + (torsoX + 11).toFixed(1) + ' ' + (bottom - 4).toFixed(1) + ' l9 0" stroke="' + trim2 + '" stroke-width="2" opacity="0.75"/>';
+  } else if (specialised && secondary === "int") {
+    secondaryBodyKit += '<circle cx="' + (torsoX + 3).toFixed(1) + '" cy="' + (shoulderY + 1).toFixed(1) + '" r="4.6" fill="' + MIL.armor2 + '" stroke="' + trim2 + '" stroke-width="1.6"/>' +
+      '<circle cx="' + (torsoX + 3).toFixed(1) + '" cy="' + (shoulderY + 1).toFixed(1) + '" r="1.6" fill="' + trim2 + '"/>';
+    secondaryArmLeft += '<rect x="' + (torsoX - 11).toFixed(1) + '" y="' + (shoulderY + 5 + armLen - 22).toFixed(1) + '" width="10" height="8" rx="1.5" fill="' + MIL.armor2 + '" stroke="' + trim2 + '"/>';
+  } else if (specialised && secondary === "cha") {
+    secondaryArmRight += '<rect x="' + (torsoX + torsoW).toFixed(1) + '" y="' + (shoulderY + 19).toFixed(1) + '" width="11" height="6" fill="' + trim2 + '" opacity="0.95"/>' +
+      '<rect x="' + (torsoX + torsoW + 8).toFixed(1) + '" y="' + (shoulderY + 19).toFixed(1) + '" width="3" height="6" fill="' + MIL.armor2 + '"/>';
+    secondaryBodyKit += '<path d="M' + (torsoX + torsoW - 4).toFixed(1) + ' ' + (torsoY + 2).toFixed(1) + ' q12 12 4 26" fill="none" stroke="' + trim2 + '" stroke-width="2" opacity="0.85"/>' +
+      '<rect x="' + (torsoX + 12).toFixed(1) + '" y="' + (torsoY + 6).toFixed(1) + '" width="12" height="3" rx="1" fill="' + trim2 + '" opacity="0.9"/>' +
+      '<rect x="' + (torsoX + 12).toFixed(1) + '" y="' + (torsoY + 11).toFixed(1) + '" width="8" height="2.4" rx="1" fill="' + trim2 + '" opacity="0.65"/>';
+  }
+
+  const arms = '<g class="arm arm-left"><g class="arm-idle">' + leftArmBase + secondaryArmLeft + '</g></g>' +
+    '<g class="arm arm-right"><g class="arm-idle">' + rightArmBase + secondaryArmRight + '</g></g>';
+
+  let badge = "";
+  if (specialised) {
+    const bx = torsoX + torsoW - 15;
+    const by = torsoY + 8;
+    if (secondary === "str") {
+      badge = '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="7" height="7" rx="1" fill="' + trim2 + '" stroke="' + MIL.armor2 + '" stroke-width="0.7"/>';
+  } else if (specialised && secondary === "dex") {
+      badge = '<path d="M' + (bx + 3.5).toFixed(1) + ' ' + (by - 1).toFixed(1) + ' l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="' + trim2 + '" stroke="' + MIL.armor2 + '" stroke-width="0.7"/>';
+  } else if (specialised && secondary === "int") {
+      badge = '<circle cx="' + (bx + 3.5).toFixed(1) + '" cy="' + (by + 3.5).toFixed(1) + '" r="3.6" fill="' + trim2 + '" stroke="' + MIL.armor2 + '" stroke-width="0.7"/>';
+  } else if (specialised && secondary === "cha") {
+      badge = '<path d="M' + (bx + 3.5).toFixed(1) + ' ' + (by - 1.5).toFixed(1) + ' l1.6 3 l3.4 0.5 l-2.5 2.4 l0.6 3.4 l-3.1 -1.6 l-3.1 1.6 l0.6 -3.4 l-2.5 -2.4 l3.4 -0.5 z" fill="' + trim2 + '" stroke="' + MIL.armor2 + '" stroke-width="0.6"/>';
+    }
+  }
+
+  let secondaryHead = "";
+  if (specialised && secondary === "str") {
+    secondaryHead = '<path d="M' + (cx + 1).toFixed(1) + ' ' + (headY - headR + 1).toFixed(1) + ' h' + (headR - 2).toFixed(1) + '" stroke="' + trim2 + '" stroke-width="2.4" stroke-linecap="round"/>';
+  } else if (specialised && secondary === "dex") {
+    secondaryHead = '<rect x="' + (cx + headR - 2).toFixed(1) + '" y="' + (headY + 1).toFixed(1) + '" width="3" height="7" rx="1" fill="' + trim2 + '"/>';
+  } else if (specialised && secondary === "int") {
+    secondaryHead = '<circle cx="' + (cx + 5) + '" cy="' + headY.toFixed(1) + '" r="3.2" fill="none" stroke="' + trim2 + '" stroke-width="1.7"/>';
+  } else if (specialised && secondary === "cha") {
+    secondaryHead = '<path d="M' + cx + ' ' + (headY - 8).toFixed(1) + ' l2.5 3.5 l-2.5 3.5 l-2.5 -3.5 z" fill="' + trim2 + '"/>';
+  }
+
+  let headBack = neck;
+  if (stat === "dex" && stage >= 1) {
+    headBack = '<path d="M' + (cx - headR - 5).toFixed(1) + ' ' + (headY + 4).toFixed(1) + ' q0 -' + (headR + 10) + ' ' + (headR + 5) + ' -' + (headR + 10) + ' q' + (headR + 5) + ' 0 ' + (headR + 5) + ' ' + (headR + 10) + ' l-5 13 h-' + (headR * 2 - 3) + ' z" fill="' + MIL.camo1 + '" stroke="' + MIL.strap + '"/>';
+  }
+
+  let head = '<circle cx="' + cx + '" cy="' + headY.toFixed(1) + '" r="' + headR.toFixed(1) + '" fill="#3a4130" stroke="#20242b" stroke-width="1.2"/>';
+  if (stage === 0) {
+    head += '<path d="M' + (cx - headR).toFixed(1) + ' ' + (headY - 2).toFixed(1) + ' a ' + headR.toFixed(1) + ' ' + headR.toFixed(1) + ' 0 0 1 ' + (headR * 2).toFixed(1) + ' 0 l0 2 h-' + (headR * 2).toFixed(1) + ' z" fill="' + MIL.fatigue + '" stroke="' + MIL.strap + '" stroke-width="1"/>' +
+      '<rect x="' + (cx - headR - 1).toFixed(1) + '" y="' + (headY - 1).toFixed(1) + '" width="' + (headR * 2 + 2).toFixed(1) + '" height="3" rx="1.5" fill="' + MIL.armor2 + '"/>';
+  } else if (stage < 4) {
+    head += '<path d="M' + (cx - headR - 1).toFixed(1) + ' ' + (headY - 1).toFixed(1) + ' a ' + (headR + 1).toFixed(1) + ' ' + (headR + 1).toFixed(1) + ' 0 0 1 ' + ((headR + 1) * 2).toFixed(1) + ' 0 l0 5 h-' + ((headR + 1) * 2).toFixed(1) + ' z" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '"/>' +
+      '<rect x="' + (cx - headR - 2).toFixed(1) + '" y="' + (headY + 3).toFixed(1) + '" width="' + (headR * 2 + 4).toFixed(1) + '" height="3" rx="1.5" fill="' + MIL.armor2 + '"/>';
+  } else {
+    head += '<ellipse cx="' + cx + '" cy="' + (headY - 8).toFixed(1) + '" rx="' + (headR + 3).toFixed(1) + '" ry="5" fill="' + MIL.armor + '" stroke="' + MIL.armor2 + '"/>' +
+      '<path d="M' + (cx - headR - 2).toFixed(1) + ' ' + (headY - 6).toFixed(1) + ' h' + ((headR + 2) * 2).toFixed(1) + ' l-2 7 h-' + ((headR - 2) * 2).toFixed(1) + ' z" fill="' + MIL.armor + '"/>' +
+      '<rect x="' + (cx - headR - 3).toFixed(1) + '" y="' + headY.toFixed(1) + '" width="' + (headR * 2 + 6).toFixed(1) + '" height="3.4" rx="1.7" fill="' + MIL.armor2 + '"/>';
+  }
+
+  let headDetails = "";
+  if (stage === 0) {
+    headDetails = '<g class="visor-glow"><circle cx="93" cy="' + headY.toFixed(1) + '" r="1.7" fill="' + MIL.visor + '"/><circle cx="107" cy="' + headY.toFixed(1) + '" r="1.7" fill="' + MIL.visor + '"/></g>';
+  } else {
+    headDetails = '<g class="visor-glow"><rect x="' + (cx - 9) + '" y="' + (headY - 2).toFixed(1) + '" width="18" height="6" rx="3" fill="' + MIL.visor + '" opacity="0.9"/></g>';
+  }
+  if (stat === "dex" && stage >= 2) {
+    headDetails += '<circle cx="' + (cx - 6) + '" cy="' + (headY + 1).toFixed(1) + '" r="3.2" fill="none" stroke="' + trim + '" stroke-width="1.6"/><circle cx="' + (cx + 6) + '" cy="' + (headY + 1).toFixed(1) + '" r="3.2" fill="none" stroke="' + trim + '" stroke-width="1.6"/>';
+  }
+  if (stat === "int" && stage >= 1) {
+    headDetails += '<path d="M' + (cx - headR - 1).toFixed(1) + ' ' + (headY - 2).toFixed(1) + ' a ' + (headR + 2).toFixed(1) + ' ' + (headR + 2).toFixed(1) + ' 0 0 1 ' + (headR * 2 + 4).toFixed(1) + ' 0" fill="none" stroke="' + trim + '" stroke-width="1.6" opacity="0.85"/>' +
+      '<circle cx="' + (cx + headR + 2).toFixed(1) + '" cy="' + (headY + 1).toFixed(1) + '" r="2.4" fill="' + trim + '"/>';
+  }
+  if (stat === "int" && stage >= 2) {
+    headDetails += '<line x1="' + (cx + headR).toFixed(1) + '" y1="' + (headY - 12).toFixed(1) + '" x2="' + (cx + headR + 8).toFixed(1) + '" y2="' + (headY - 24).toFixed(1) + '" stroke="' + MIL.armor + '" stroke-width="1.8"/>' +
+      '<circle cx="' + (cx + headR + 8).toFixed(1) + '" cy="' + (headY - 25).toFixed(1) + '" r="2" fill="' + trim + '"/>';
+  }
+  if (stat === "cha" && stage >= 2) {
+    headDetails += '<path d="M' + cx + ' ' + (headY - 7).toFixed(1) + ' l3 4 l-3 4 l-3 -4 z" fill="' + trim + '"/>';
+  }
+  if (stage === 5) {
+    headDetails += '<path d="M' + (cx - 2) + ' ' + (headY - 13).toFixed(1) + ' l2 -15 l2 15 z" fill="' + trim + '"/>';
+  }
+  if ((stat === "str" || stat === "cha") && stage >= 1 && stage < 4) {
+    headDetails += '<path d="M' + (cx - headR).toFixed(1) + ' ' + (headY - 2).toFixed(1) + ' h' + (headR * 2).toFixed(1) + '" stroke="' + MIL.armor2 + '" stroke-width="2.4"/>';
+  }
+
+  let frame = "";
+  if (stage === 5) {
+    frame = '<g fill="none" stroke="' + trim + '" stroke-width="1.4" opacity="0.8">' +
+      '<path d="M18 44 v-16 h16"/><path d="M182 44 v-16 h-16"/><path d="M18 206 v16 h16"/><path d="M182 206 v16 h-16"/>' +
+      '</g>';
+  }
+
+  const designation = specialised ? PAIR_NAME[stat + "-" + secondary] : CLASS[stat];
+
+  return '<svg class="avatar-svg" viewBox="0 0 200 250" role="img" aria-label="' + designation + ' ' + RANKS[stage] + ' avatar">' +
+    defs + aura +
+    '<ellipse cx="100" cy="226" rx="' + (44 + stage * 2) + '" ry="6" fill="#000" opacity="0.35"/>' +
+    '<g transform="translate(100 226) scale(' + scale + ') translate(-100 -226) rotate(' + posture + ' 100 226)">' +
+    '<g class="figure-pose">' +
+    back + legs + torso + arms + pauldrons + chest + coat + chevrons + stripes + scuffs + secondaryBodyKit + badge + headBack +
+    '<g class="head"><g class="head-idle">' + head + headDetails + secondaryHead + '</g></g>' +
+    '</g></g>' + frame + '</svg>';
+}
+
+function figureCard(label, svg) {
+  return '<div class="card">' +
+    '<div class="pair">' + svg + '</div>' +
+    '<div class="stat-name">' + label + '</div>' +
+    '<div class="stat-sub">Single-stat tint</div>' +
+    '</div>';
+}
+
+function render() {
+  document.getElementById("heroPairA").innerHTML = newAvatar({ stat: "str", secondary: "dex", stage: 4, seed: "hero-str" });
+  document.getElementById("heroPairB").innerHTML = newAvatar({ stat: "str", secondary: "cha", stage: 4, seed: "hero-str" });
+
+  const oldGrid = document.getElementById("oldGrid");
+  oldGrid.innerHTML = ["str", "dex", "int", "cha"].map(function (stat) {
+    const pair = '<div class="figure"><div class="fig-caption">Novice</div>' + oldAvatar({ stat: stat, stage: 0, seed: "demo-" + stat }) + '</div>' +
+      '<div class="figure"><div class="fig-caption">Apprentice</div>' + oldAvatar({ stat: stat, stage: 2, seed: "demo-" + stat }) + '</div>';
+    return figureCard(STAT_LABEL[stat], pair);
+  }).join("");
+
+  const oldLegend = document.getElementById("oldLegend");
+  oldLegend.innerHTML = ["str", "dex", "int", "cha"].map(function (stat) {
+    return '<span class="item"><span class="swatch" style="--c:' + TRIM[stat] + '"></span>' + STAT_LABEL[stat] + ' accent</span>';
+  }).join("");
+
+  const statOrder = ["str", "dex", "int", "cha"];
+
+  const pairHeads = document.getElementById("pairHeads");
+  pairHeads.innerHTML = '<div></div>' + statOrder.map(function (stat) {
+    return '<div class="col-head">Secondary · ' + STAT_LABEL[stat] + '</div>';
+  }).join("");
+
+  const pairMatrix = document.getElementById("pairMatrix");
+  pairMatrix.innerHTML = statOrder.map(function (primary) {
+    let cells = "";
+    statOrder.forEach(function (second) {
+      if (second === primary) {
+        cells += '<div class="cell empty">' +
+          '<div class="pair-name">No pair</div>' +
+          '<div class="pair-sub">' + CLASS[primary] + ' needs a secondary</div>' +
+          '</div>';
+        return;
+      }
+      const name = PAIR_NAME[primary + "-" + second];
+      cells += '<div class="cell">' +
+        newAvatar({ stat: primary, secondary: second, stage: 3, seed: "demo-pair-" + primary }) +
+        '<div class="pair-name">' + name + '</div>' +
+        '<div class="pair-sub">' + RANKS[3] + ' · ' + CLASS[primary] + ' / ' + STAT_LABEL[second] + '</div>' +
+        '<span class="two"><span class="dot" style="--c:' + TRIM[primary] + '"></span><span class="dot" style="--c:' + TRIM[second] + '"></span></span>' +
+        '</div>';
+    });
+    return '<div class="row-label"><span class="role">' + CLASS[primary] + '</span><span class="role-sub">Primary ' + STAT_LABEL[primary] + '</span><span class="chip"><span class="dot" style="--c:' + TRIM[primary] + '"></span>' + primary.toUpperCase() + '</span></div>' + cells;
+  }).join("");
+
+  const spotlight = document.getElementById("pairSpotlight");
+  spotlight.innerHTML = [["str", "dex"], ["str", "cha"], ["int", "dex"]].map(function (pair) {
+    return '<div class="cell">' +
+      newAvatar({ stat: pair[0], secondary: pair[1], stage: 4, seed: "demo-spot-" + pair[0] }) +
+      '<div class="pair-name">' + PAIR_NAME[pair[0] + "-" + pair[1]] + '</div>' +
+      '<div class="pair-sub">Primary ' + STAT_LABEL[pair[0]] + ' · Secondary ' + STAT_LABEL[pair[1]] + '</div>' +
+      '<span class="two"><span class="dot" style="--c:' + TRIM[pair[0]] + '"></span><span class="dot" style="--c:' + TRIM[pair[1]] + '"></span></span>' +
+      '</div>';
+  }).join("");
+
+  const pairKits = document.getElementById("pairKits");
+  pairKits.innerHTML = ["str", "dex", "int", "cha"].map(function (stat) {
+    return '<div class="kit"><div class="k"><span class="swatch" style="--c:' + TRIM[stat] + '"></span>' + STAT_LABEL[stat] + ' secondary</div>' + SECONDARY_KIT[stat] + '</div>';
+  }).join("");
+}
+
+function setupPoseLab() {
+  const layer = document.getElementById("poseLayer");
+  const rankEl = document.getElementById("poseRank");
+  const nameEl = document.getElementById("poseName");
+  const subEl = document.getElementById("poseSub");
+  const pips = document.getElementById("posePips");
+  const toggle = document.getElementById("poseToggle");
+  const primarySelect = document.getElementById("posePrimary");
+  const secondarySelect = document.getElementById("poseSecondary");
+  const stageSelect = document.getElementById("poseStage");
+  if (!layer || !rankEl || !nameEl || !subEl || !pips || !toggle || !primarySelect || !secondarySelect || !stageSelect) return;
+
+  const stats = ["str", "dex", "int", "cha"];
+  const state = { primary: "str", secondary: "dex", stage: 3 };
+
+  function fill(select, values, selected, labels) {
+    select.innerHTML = values.map(function (value, index) {
+      const label = labels ? labels[index] : STAT_LABEL[value];
+      return '<option value="' + value + '"' + (String(value) === String(selected) ? " selected" : "") + ">" + label + "</option>";
+    }).join("");
+  }
+
+  function syncSecondary() {
+    const values = stats.filter(function (stat) { return stat !== state.primary; });
+    if (values.indexOf(state.secondary) === -1) state.secondary = values[0];
+    fill(secondarySelect, values, state.secondary);
+  }
+
+  function setToggleLabel(ready) {
+    toggle.textContent = ready ? "Relax" : "Ready pose";
+    toggle.setAttribute("aria-pressed", ready ? "true" : "false");
+  }
+
+  function renderPose(animate) {
+    const previous = layer.querySelector("svg");
+    const wasReady = previous ? previous.classList.contains("pose-ready") : false;
+    layer.innerHTML = newAvatar({ stat: state.primary, secondary: state.secondary, stage: state.stage, seed: "pose-" + state.primary });
+    const node = layer.querySelector("svg");
+    if (node && wasReady) node.classList.add("pose-ready");
+    setToggleLabel(wasReady);
+    rankEl.textContent = RANKS[state.stage] + " · stage " + state.stage;
+    nameEl.textContent = PAIR_NAME[state.primary + "-" + state.secondary];
+    subEl.textContent = "Primary " + STAT_LABEL[state.primary] + " · Secondary " + STAT_LABEL[state.secondary];
+    Array.prototype.forEach.call(pips.children, function (button, index) {
+      button.classList.toggle("active", index === state.stage);
+      button.setAttribute("aria-pressed", index === state.stage ? "true" : "false");
+    });
+    if (animate) {
+      layer.classList.remove("on");
+      void layer.offsetWidth;
+      layer.classList.add("on");
+    }
+  }
+
+  fill(primarySelect, stats, state.primary);
+  syncSecondary();
+  fill(stageSelect, [0, 1, 2, 3, 4, 5], state.stage, RANKS);
+
+  pips.innerHTML = RANKS.map(function (rank, index) {
+    return '<button type="button" data-stage="' + index + '" aria-label="' + rank + '">' + (index + 1) + "</button>";
+  }).join("");
+
+  primarySelect.addEventListener("change", function (event) {
+    state.primary = event.target.value;
+    syncSecondary();
+    renderPose(true);
+  });
+  secondarySelect.addEventListener("change", function (event) {
+    state.secondary = event.target.value;
+    renderPose(true);
+  });
+  stageSelect.addEventListener("change", function (event) {
+    state.stage = Number(event.target.value);
+    renderPose(true);
+  });
+  pips.addEventListener("click", function (event) {
+    const button = event.target.closest("button");
+    if (!button || !pips.contains(button)) return;
+    state.stage = Number(button.getAttribute("data-stage"));
+    stageSelect.value = String(state.stage);
+    renderPose(true);
+  });
+  toggle.addEventListener("click", function () {
+    const node = layer.querySelector("svg");
+    if (!node) return;
+    const ready = !node.classList.contains("pose-ready");
+    node.classList.toggle("pose-ready", ready);
+    setToggleLabel(ready);
+  });
+
+  renderPose(false);
+}
+
+function setupReveal() {
+  if (!("IntersectionObserver" in window)) return;
+  const targets = document.querySelectorAll(".hero-card, section .panel, .section-head");
+  Array.prototype.forEach.call(targets, function (element) { element.classList.add("reveal"); });
+  const observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.1 });
+  Array.prototype.forEach.call(targets, function (element) { observer.observe(element); });
+}
+
+document.addEventListener("click", function (event) {
+  const target = event.target;
+  if (!target || typeof target.closest !== "function") return;
+  if (target.closest("button, select, label, option")) return;
+  const svg = target.closest(".avatar-svg");
+  if (!svg) return;
+  svg.classList.toggle("pose-ready");
+  const layer = document.getElementById("poseLayer");
+  const toggle = document.getElementById("poseToggle");
+  if (layer && toggle && layer.contains(svg)) {
+    const ready = svg.classList.contains("pose-ready");
+    toggle.textContent = ready ? "Relax" : "Ready pose";
+    toggle.setAttribute("aria-pressed", ready ? "true" : "false");
+  }
+});
+
+render();
+setupPoseLab();
+setupReveal();
+</script>
+</body>
+</html>

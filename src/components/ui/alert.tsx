@@ -7,10 +7,10 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-white/10 bg-white/[0.04] text-foreground",
-        destructive: "border-red-500/30 bg-red-500/10 text-red-200 [&>svg]:text-red-300",
-        warning: "border-amber-500/30 bg-amber-500/10 text-amber-100 [&>svg]:text-amber-300",
-        success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-100 [&>svg]:text-emerald-300",
+        default: "border-border bg-muted/40 text-foreground",
+        destructive: "border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-200 [&>svg]:text-red-700 dark:[&>svg]:text-red-300",
+        warning: "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-100 [&>svg]:text-amber-700 dark:[&>svg]:text-amber-300",
+        success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-100 [&>svg]:text-emerald-700 dark:[&>svg]:text-emerald-300",
       },
     },
     defaultVariants: { variant: "default" },
