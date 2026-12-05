@@ -72,7 +72,7 @@ function PublicFeedbackShare() {
           <DialogDescription>{t("feedback.sharePublicDescription")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="mx-auto w-fit rounded-2xl bg-white p-4">
+          <div className="mx-auto w-fit qr-breathe rounded-2xl bg-white p-4">
             <QRCodeSVG value={url} size={200} bgColor="#ffffff" fgColor="#0b1020" level="M" />
           </div>
           <p className="break-all rounded-lg bg-muted/40 px-3 py-2 font-mono text-xs text-muted-foreground">

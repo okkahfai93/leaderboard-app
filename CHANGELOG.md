@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Profiles now follow the viewer's Adventure/Standard preference, so Adventure Mode viewers see character sheets for every member, matching the leaderboard, while Standard Mode viewers see the standard profile for everyone.
 - The optional feedback contact email is now shown only to signed-out visitors and guests; signed-in members send feedback with their account identity.
 
+### Fixed
+
+- The public feedback share QR now uses the same gentle attention pulse as the join and event QR codes.
+
 ## [0.7.1] - 2026-12-05
 
 ### Added
