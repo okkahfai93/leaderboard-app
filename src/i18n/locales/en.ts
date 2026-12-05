@@ -570,6 +570,9 @@ const en = {
     adminDescription:
       "Review member feedback. Resolve items to move them into the archive.",
     refresh: "Refresh",
+    showing: "Showing {{from}}–{{to}} of {{total}}",
+    previous: "Previous",
+    next: "Next",
     openTab: "Open",
     archiveTab: "Archive",
     emptyTitle: "No open feedback",

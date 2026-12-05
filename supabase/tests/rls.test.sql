@@ -127,11 +127,11 @@ select ok(
   'authenticated can execute submit_app_feedback'
 );
 select ok(
-  not has_function_privilege('anon', 'public.admin_app_feedback(text)', 'EXECUTE'),
+  not has_function_privilege('anon', 'public.admin_app_feedback(text,integer,integer)', 'EXECUTE'),
   'anon cannot execute admin_app_feedback'
 );
 select ok(
-  has_function_privilege('authenticated', 'public.admin_app_feedback(text)', 'EXECUTE'),
+  has_function_privilege('authenticated', 'public.admin_app_feedback(text,integer,integer)', 'EXECUTE'),
   'authenticated can execute admin_app_feedback'
 );
 select ok(

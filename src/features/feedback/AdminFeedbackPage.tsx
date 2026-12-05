@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -41,6 +41,8 @@ import {
 import { publicFeedbackUrl } from "@/lib/feedback-share";
 import { formatDateTime } from "@/lib/format";
 import type { AdminAppFeedbackRow, FeedbackView } from "@/types/db";
+
+const PAGE_SIZE = 25;
 
 function PublicFeedbackShare() {
   const { t } = useTranslation();
@@ -113,12 +115,28 @@ function ContactLine({ entry }: { entry: AdminAppFeedbackRow }) {
 export function AdminFeedbackPage() {
   const { t } = useTranslation();
   const [view, setView] = useState<FeedbackView>("open");
-  const { data, error, isLoading, mutate } = useAdminAppFeedback(view);
+  const [page, setPage] = useState(0);
+  const { data, error, isLoading, mutate } = useAdminAppFeedback(view, {
+    limit: PAGE_SIZE,
+    offset: page * PAGE_SIZE,
+  });
   const [resolveTarget, setResolveTarget] = useState<AdminAppFeedbackRow | null>(null);
   const [resolveNote, setResolveNote] = useState("");
   const [resolving, setResolving] = useState(false);
   const [reopenTarget, setReopenTarget] = useState<AdminAppFeedbackRow | null>(null);
   const [reopening, setReopening] = useState(false);
+
+  const rows = data?.rows ?? [];
+  const total = data?.total ?? 0;
+  const from = total === 0 ? 0 : page * PAGE_SIZE + 1;
+  const to = Math.min((page + 1) * PAGE_SIZE, total);
+  const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+
+  useEffect(() => {
+    if (!isLoading && data && page > lastPage) {
+      setPage(lastPage);
+    }
+  }, [data, isLoading, page, lastPage]);
 
   async function confirmResolve() {
     if (!resolveTarget) return;
@@ -176,7 +194,13 @@ export function AdminFeedbackPage() {
         }
       />
 
-      <Tabs value={view} onValueChange={(next) => setView(next as FeedbackView)}>
+      <Tabs
+        value={view}
+        onValueChange={(next) => {
+          setView(next as FeedbackView);
+          setPage(0);
+        }}
+      >
         <TabsList>
           <TabsTrigger value="open">
             <MessageSquare className="mr-1.5 h-3.5 w-3.5" /> {t("feedback.openTab")}
@@ -190,7 +214,7 @@ export function AdminFeedbackPage() {
           {isLoading && !data && <LoadingBlock rows={4} />}
           {error && !data && <ErrorState message={error.message} onRetry={() => void mutate()} />}
 
-          {data && data.length === 0 && (
+          {data && total === 0 && (
             <EmptyState
               title={emptyTitle}
               description={emptyBody}
@@ -198,9 +222,9 @@ export function AdminFeedbackPage() {
             />
           )}
 
-          {data && data.length > 0 && (
+          {data && total > 0 && (
             <div className="space-y-3">
-              {data.map((entry) => (
+              {rows.map((entry) => (
                 <Card key={entry.id}>
                   <CardContent className="space-y-3 p-4 sm:p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -263,6 +287,32 @@ export function AdminFeedbackPage() {
                   </CardContent>
                 </Card>
               ))}
+            </div>
+          )}
+
+          {data && total > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-muted-foreground">
+                {t("feedback.showing", { from, to, total })}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={page === 0}
+                  onClick={() => setPage((current) => Math.max(0, current - 1))}
+                >
+                  {t("feedback.previous")}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={(page + 1) * PAGE_SIZE >= total}
+                  onClick={() => setPage((current) => current + 1)}
+                >
+                  {t("feedback.next")}
+                </Button>
+              </div>
             </div>
           )}
         </TabsContent>

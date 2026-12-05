@@ -4,6 +4,8 @@ import { localizedTitleName } from "@/i18n/catalog";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
+  AdminAppFeedbackParams,
+  AdminAppFeedbackResult,
   AdminAppFeedbackRow,
   AdminDeleteEventResult,
   AdminUserDetail,
@@ -61,7 +63,8 @@ export const swrKeys = {
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
-  adminFeedback: (view: FeedbackView) => `admin-app-feedback:${view}`,
+  adminFeedback: (view: FeedbackView, limit = 25, offset = 0) =>
+    `admin-app-feedback:${view}:${limit}:${offset}`,
   adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
   adminUser: (profileId: string) => `admin-user:${profileId}`,
 };
@@ -690,9 +693,15 @@ export async function fetchCharacterProgression(
 
 export async function fetchAdminAppFeedback(
   view: FeedbackView = "open",
-): Promise<AdminAppFeedbackRow[]> {
-  const { data, error } = await supabase.rpc("admin_app_feedback", { p_view: view });
-  return unwrap(data, error);
+  params: AdminAppFeedbackParams = {},
+): Promise<AdminAppFeedbackResult> {
+  const { data, error } = await supabase.rpc("admin_app_feedback", {
+    p_view: view,
+    p_limit: params.limit ?? 25,
+    p_offset: params.offset ?? 0,
+  });
+  const rows = unwrap(data, error) as AdminAppFeedbackRow[];
+  return { rows, total: rows[0]?.total_count ?? 0 };
 }
 
 export async function resolveAppFeedback(
@@ -999,8 +1008,7 @@ export function invalidateSeason(seasonId: string) {
 }
 
 export function invalidateAdminFeedback() {
-  void mutate(swrKeys.adminFeedback("open"));
-  void mutate(swrKeys.adminFeedback("archive"));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-app-feedback:"));
   void mutate((key) => typeof key === "string" && key.startsWith("admin-user:"));
 }
 
@@ -1019,6 +1027,11 @@ const staticSwrOptions = {
 const liveSwrOptions = {
   refreshInterval: config.refreshIntervalMs,
   keepPreviousData: true,
+};
+
+const archiveSwrOptions = {
+  keepPreviousData: true,
+  revalidateOnFocus: false,
 };
 
 const detailSwrOptions = {
@@ -1108,11 +1121,16 @@ export function useHistory(characterId: string | null | undefined) {
   );
 }
 
-export function useAdminAppFeedback(view: FeedbackView = "open") {
+export function useAdminAppFeedback(
+  view: FeedbackView = "open",
+  params: AdminAppFeedbackParams = {},
+) {
+  const limit = params.limit ?? 25;
+  const offset = params.offset ?? 0;
   return useSWR(
-    isSupabaseConfigured ? swrKeys.adminFeedback(view) : null,
-    () => fetchAdminAppFeedback(view),
-    liveSwrOptions,
+    isSupabaseConfigured ? swrKeys.adminFeedback(view, limit, offset) : null,
+    () => fetchAdminAppFeedback(view, { limit, offset }),
+    view === "archive" ? archiveSwrOptions : liveSwrOptions,
   );
 }
 

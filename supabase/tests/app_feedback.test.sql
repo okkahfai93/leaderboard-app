@@ -11,6 +11,7 @@ declare
   v_feedback public.app_feedback;
   v_admin_row record;
   v_count integer;
+  v_total integer;
 begin
   update public.community_settings
     set admin_emails = array['feedback-admin@example.invalid'];
@@ -189,6 +190,28 @@ begin
   select count(*) into v_count from public.admin_app_feedback('archive');
   if v_count <> 0 then
     raise exception 'Admin archive saw % feedback rows, expected 0', v_count;
+  end if;
+
+  -- Pagination slices rows while total_count reports the full view.
+  select count(*), max(total_count) into v_count, v_total
+    from public.admin_app_feedback('open', 2, 0);
+  if v_count <> 2 or v_total <> 3 then
+    raise exception 'First page saw % rows with total %, expected 2 and 3', v_count, v_total;
+  end if;
+
+  select count(*) into v_count from public.admin_app_feedback('open', 2, 2);
+  if v_count <> 1 then
+    raise exception 'Second page saw % rows, expected 1', v_count;
+  end if;
+
+  select count(*) into v_count from public.admin_app_feedback('open', 2, 10);
+  if v_count <> 0 then
+    raise exception 'Out-of-range page saw % rows, expected 0', v_count;
+  end if;
+
+  select count(*) into v_count from public.admin_app_feedback('open', 0, 0);
+  if v_count <> 1 then
+    raise exception 'Zero limit saw % rows, expected clamp to 1', v_count;
   end if;
 
   begin

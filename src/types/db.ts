@@ -221,6 +221,11 @@ export interface AppFeedback {
 
 export type FeedbackView = "open" | "archive";
 
+export interface AdminAppFeedbackParams {
+  limit?: number;
+  offset?: number;
+}
+
 export interface AdminAppFeedbackRow {
   id: string;
   profile_id: string;
@@ -235,6 +240,12 @@ export interface AdminAppFeedbackRow {
   resolution_note: string | null;
   submitter_name: string;
   submitter_email: string | null;
+  total_count: number;
+}
+
+export interface AdminAppFeedbackResult {
+  rows: AdminAppFeedbackRow[];
+  total: number;
 }
 
 export type AdminUserDirectorySort = "name" | "joined" | "points" | "last_seen";
@@ -617,7 +628,7 @@ export type Database = {
         Returns: AppFeedback;
       };
       admin_app_feedback: {
-        Args: { p_view?: FeedbackView };
+        Args: { p_view?: FeedbackView; p_limit?: number; p_offset?: number };
         Returns: AdminAppFeedbackRow[];
       };
       admin_resolve_feedback: {
