@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a `sprite-tier-generation` skill and helper scripts for compositing consistent LPC avatar gear ladders and a looping 180° idle turntable from one locked body, hair, and pose.
 - Added a Warlord idle turntable to the v3 avatar reference, showing the front, right side, and back view with the red cape in a 12-frame animated GIF.
 - Added a high-detail 64×64 Warlord redraw handoff under `docs/avatar/handoff/warlord-detail/` with reference boards, style guidance, and prompts for an external image-generation agent.
+- Documented all 16 stat-pair paths and the parallel Recruit–Warlord gear ladder in `docs/AVATAR_ART.md`, including tier titles, meanings, and visual gear, weapon, shield, and cape traits.
 
 ### Changed
 
