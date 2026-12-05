@@ -7,13 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- Split the avatar documentation into `AVATAR_ART.md`, `docs/avatar/PATH_CODEX.md`, and `docs/avatar/ANIMATION.md`, with Pathfinder-style stat meanings, 12 mixed class-inspired paths, path categories, prompt templates, animation states, and per-path signatures for generated sprites.
-
 ### Changed
 
-- Sprite prompt templates in the Path Codex now generate one character and one pose per image on a flat green chroma-key field, with explicit view and pose, canvas and pixel-scale placeholders, a frame-by-frame animation workflow, and a corrected negative prompt.
 - Profiles now follow the viewer's Adventure/Standard preference, so Adventure Mode viewers see character sheets for every member, matching the leaderboard, while Standard Mode viewers see the standard profile for everyone.
 - The optional feedback contact email is now shown only to signed-out visitors and guests; signed-in members send feedback with their account identity.
 - Share messages now use a warmer community tone, with the event date included on RSVP invites and a single body emoji per message.
