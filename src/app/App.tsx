@@ -34,6 +34,11 @@ const PublicEventPage = lazy(() =>
 const FeedbackPage = lazy(() =>
   import("@/features/feedback/FeedbackPage").then((m) => ({ default: m.FeedbackPage })),
 );
+const PublicFeedbackPage = lazy(() =>
+  import("@/features/feedback/PublicFeedbackPage").then((m) => ({
+    default: m.PublicFeedbackPage,
+  })),
+);
 const AdminFeedbackPage = lazy(() =>
   import("@/features/feedback/AdminFeedbackPage").then((m) => ({ default: m.AdminFeedbackPage })),
 );
@@ -86,6 +91,7 @@ export function App() {
         <Route path="/join/:slug" element={<JoinPage />} />
         <Route path="/e/:eventId" element={<PublicEventPage />} />
         <Route path="/e/:eventId/:mode" element={<PublicEventPage />} />
+        <Route path="/feedback/public" element={<PublicFeedbackPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/auth/callback" element={<CallbackPage />} />
 

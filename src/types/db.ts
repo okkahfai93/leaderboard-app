@@ -211,14 +211,28 @@ export interface AppFeedback {
   profile_id: string;
   message: string;
   page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
   created_at: string;
 }
 
+export type FeedbackView = "open" | "archive";
+
 export interface AdminAppFeedbackRow {
   id: string;
+  profile_id: string;
   message: string;
   page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
   created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolver_name: string | null;
+  resolution_note: string | null;
   submitter_name: string;
   submitter_email: string | null;
 }
@@ -350,7 +364,13 @@ export interface AdminUserFeedbackRow {
   id: string;
   message: string;
   page_path: string | null;
+  contact_email: string | null;
+  image_paths: string[];
   created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+  resolver_name: string | null;
+  resolution_note: string | null;
 }
 
 export interface AdminUserAuditRow {
@@ -588,12 +608,38 @@ export type Database = {
         Returns: CharacterProgression;
       };
       submit_app_feedback: {
-        Args: { p_message: string; p_page_path?: string | null };
+        Args: {
+          p_message: string;
+          p_page_path?: string | null;
+          p_contact_email?: string | null;
+          p_image_paths?: string[];
+        };
         Returns: AppFeedback;
       };
       admin_app_feedback: {
-        Args: Record<string, never>;
+        Args: { p_view?: FeedbackView };
         Returns: AdminAppFeedbackRow[];
+      };
+      admin_resolve_feedback: {
+        Args: { p_feedback_id: string; p_note?: string | null };
+        Returns: AppFeedback;
+      };
+      admin_reopen_feedback: {
+        Args: { p_feedback_id: string };
+        Returns: AppFeedback;
+      };
+      admin_update_member_profile: {
+        Args: { p_profile_id: string; p_display_name: string };
+        Returns: Profile;
+      };
+      admin_finalize_member_email: {
+        Args: {
+          p_profile_id: string;
+          p_actor_id: string;
+          p_old_email: string | null;
+          p_new_email: string;
+        };
+        Returns: Profile;
       };
       admin_user_directory: {
         Args: {

@@ -11,7 +11,7 @@ The implementation follows `docs/ADVENTURE_PROGRESSION.md`. The full documentati
 - React 19 + Vite + TypeScript
 - Tailwind CSS + shadcn-style Radix primitives
 - SWR for data fetching and focus/interval revalidation
-- Supabase Postgres, Auth (Google, email magic link, and name-only guest sessions), and RLS
+- Supabase Postgres, Auth (Google, email magic link, and name-only guest sessions), Storage (private feedback images), and RLS
 - Cloudflare Workers (Static Assets) for the SPA
 
 ## Quick start
@@ -81,7 +81,7 @@ Google is a special case worth noting: the browser only calls `signInWithOAuth({
 
 Non-anonymous sign-ups (email magic link or Google) are `organizer` accounts. Name-only guest sessions are `member`. A member with a permanent identity — a confirmed email or a linked Google account — is promoted to `organizer`, including existing accounts that were verified before this rule existed. Anonymous guests with no permanent identity stay `member`.
 
-This automatic promotion is temporary. A future release may replace it with manual promotion or an application-and-approval flow.
+This automatic promotion is temporary. A future release may replace it with an application-and-approval flow. Admins can also attach or replace a member's login email manually from **Users → user detail**; the email is marked confirmed immediately, the account becomes permanent, and the role is reconciled to organizer (or admin when the email is in `admin_emails`). OAuth-managed emails and other admins' emails are protected.
 
 Admins sit above organizers. The authoritative admin list is `community_settings.admin_emails text[]`, managed directly by SQL. A non-anonymous sign-up whose email matches the list becomes `admin`; updating the list promotes and demotes existing profiles through a trigger. Organizers and admins both use the organizer console, but only admins can edit the current season name, start, and end.
 
@@ -94,7 +94,19 @@ set admin_emails = array['owner@example.com', 'ops@example.com'];
 
 An empty list means no account is an admin. The legacy `organizer_email` column has been removed, so `admin_emails` is the only admin-email setting. The seed sets `admin_emails` to `admin@example.com` for local use.
 
-The admin-only user directory and 360 detail pages read through `admin_user_directory` and `admin_user_detail`. Those RPCs are the only path to account email, sign-in providers, member feedback, and recent audit entries; both check `private.is_admin()` server-side and are not executable by anonymous callers.
+The admin-only user directory and 360 detail pages read through `admin_user_directory` and `admin_user_detail`. Those RPCs are the read path for account email, sign-in providers, member feedback, and recent audit entries; both check `private.is_admin()` server-side and are not executable by anonymous callers. Email changes use the separate `admin-member-email` Edge Function.
+
+#### Admin member email attach
+
+Attaching an email uses the Supabase Admin API, which requires the service-role key and therefore cannot run in the SPA. The `admin-member-email` Edge Function verifies the caller's JWT and admin role, blocks OAuth-managed and other admin accounts, calls `auth.admin.updateUserById({ email, email_confirm: true })`, then runs `admin_finalize_member_email` to reconcile the role and write an audit entry. `admin_finalize_member_email` is executable only by `service_role` and refuses to remove the last admin.
+
+Apply the migrations first, then deploy the function once per Supabase project and after changes:
+
+```bash
+supabase functions deploy admin-member-email
+```
+
+For local development, run `supabase functions serve admin-member-email` alongside `supabase start`. Supabase injects `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`), and `SUPABASE_SERVICE_ROLE_KEY` into Edge Functions; never copy the service-role key into the SPA or `VITE_*` variables.
 
 Community name, join slug, and the Adventure Mode default are database-managed until community management ships. The organizer console hides their editor and the community join QR unless the build sets `VITE_SHOW_COMMUNITY_IDENTITY=true`:
 
@@ -185,7 +197,16 @@ The public join QR opens a name-only guest option first. Guest entry uses Supaba
 - Local config enables `auth.enable_anonymous_sign_ins`.
 - Hosted projects must enable **Authentication → Providers → Anonymous sign-ins**.
 - Anonymous guests use the `authenticated` database role, so existing RLS and RPCs apply unchanged.
-- A guest session is stored on that device. Guest claiming/merge is still out of scope, so guests who need a portable identity should use Google or the email link instead.
+- A guest session is stored on that device. Guest claiming/merge is still out of scope, so guests who need a portable identity should use Google or the email link instead. Admins can attach an email manually from the user detail page.
+
+### Public feedback, images, and archive
+
+- `/feedback` is the signed-in feedback form. `/feedback/public` is the shareable public link; admins can copy it or show its QR from **Organizer → Feedback**.
+- A signed-out visitor enters a display name and an optional contact email. Submitting creates a name-only anonymous session through the same CAPTCHA-protected path as guest join, then writes feedback through `submit_app_feedback`.
+- Feedback accepts up to 3 images (PNG, JPEG, or WebP, 5 MB each). Objects live in the private `feedback-images` bucket at `<auth.uid()>/<uuid>.<ext>`; admins view short-lived signed URLs. Upload and delete are limited to the owner's folder; read is limited to the owner or `private.is_admin()`.
+- Admins resolve feedback with an optional note. Resolved entries move to the Archive tab; restoring clears the resolution fields and returns the item to Open. Every resolve and restore writes an audit entry.
+- `admin_app_feedback('open' | 'archive')` is the only read path. The Open and Archive filters run server-side so resolved rows cannot crowd open rows out of the 200-row limit.
+- The `feedback-images` bucket is created by migration and needs no manual dashboard setup. Storage costs apply to uploaded images; keep the bucket/file limits in place.
 
 ### CAPTCHA (Turnstile)
 
@@ -282,7 +303,8 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
   - `character_progression`, `character_attended_events`
   - `set_adventure_mode`
 - `public_event_preview` is a security-definer read granted to anonymous visitors. It exposes event details and counts only, never attendee names, emails, or award ids.
-- App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`.
+- App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`. Admin resolve/reopen RPCs and `admin_update_member_profile` also check `private.is_admin()`. Email identity changes go through the `admin-member-email` Edge Function and a `service_role`-only finalizer.
+- Feedback images live in the private `feedback-images` bucket. Authenticated uploads/deletes are scoped to the caller's uid folder; reads are limited to the owner or admins through signed URLs.
 - `community_settings.admin_emails` is never selectable or updatable by `anon` or `authenticated`; only SQL changes it. Season updates use column grants on `name`, `starts_at`, and `ends_at` plus an admin-only RLS policy.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
 - Organizers manage events through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
@@ -304,13 +326,14 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/me` | Own profile or character, toggle, award history |
 | `/profile/:id` | Member profile or character card |
 | `/feedback` | Submit app feedback; readable only by admins |
+| `/feedback/public` | Public feedback link for signed-in or anonymous visitors, with optional images |
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |
 | `/organizer/participants/:eventId` | Participants, separate RSVP list, titles, undo join (correction temporarily disabled) |
 | `/organizer/admin/users` | Admin-only user directory with search, filters, sorting, and pagination |
-| `/organizer/admin/users/:profileId` | Admin-only 360 user detail: identity, progression, titles, events, awards, feedback, and recent audit |
-| `/organizer/feedback` | Admin-only app feedback inbox (read-only) |
+| `/organizer/admin/users/:profileId` | Admin-only 360 user detail: identity, editable name/email, progression, titles, events, awards, feedback, and recent audit |
+| `/organizer/feedback` | Admin-only app feedback inbox with Open/Archive, resolution notes, images, and public-link sharing |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 
 ## Deploying to Cloudflare
@@ -338,7 +361,7 @@ If you deploy the same SPA to Pages rather than Workers:
 
 ## Out of scope for this MVP
 
-No guest claiming/merge, OAuth providers beyond Google, tournaments, brackets, match scoring, event feedback, announcements, waitlists, plus-ones, reminders, personal QR codes, projector mode, realtime standings, full badge catalog, manual season creation, group selection, group-scoped leaderboards, human-readable event slugs, multiple communities, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
+No automatic guest claiming/merge (admins can attach an email manually), OAuth providers beyond Google, tournaments, brackets, match scoring, event feedback, announcements, waitlists, plus-ones, reminders, personal QR codes, projector mode, realtime standings, full badge catalog, manual season creation, group selection, group-scoped leaderboards, human-readable event slugs, multiple communities, or diminishing returns/stat caps. Fields such as `secondary_share`, `conversion_rate`, `stat_profile`, `dedupe_key`, and `stage_thresholds` are present so those rules can be added later without a data migration.
 
 ## Project layout
 
@@ -351,13 +374,14 @@ src/
     join/         public join page and QR
     leaderboard/  seasonal standings
     events/       schedule, detail, public event landing, share
-    feedback/     member feedback form and admin-only inbox
+    feedback/     member/public feedback forms, images, admin inbox with archive
     profile/      character sheet, cards, avatar, toggle
     organizer/    season, events, participants
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
 supabase/
-  migrations/     schema, helpers, RPCs, RLS
+  functions/      Edge Functions (admin-member-email)
+  migrations/     schema, helpers, RPCs, RLS, storage bucket/policies
   seed.sql        community, auto-running season, titles, events
   tests/          pgTAP and integration SQL
 ```

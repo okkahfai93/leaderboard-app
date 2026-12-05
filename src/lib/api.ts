@@ -19,6 +19,7 @@ import type {
   EventRow,
   EventSeries,
   EventTitleAssignment,
+  FeedbackView,
   JoinEventResult,
   LevelThreshold,
   Profile,
@@ -60,7 +61,7 @@ export const swrKeys = {
   character: (profileId: string, seasonId: string) => `character:${profileId}:${seasonId}`,
   history: (characterId: string) => `history:${characterId}`,
   eventAwards: (eventId: string) => `event-awards:${eventId}`,
-  adminFeedback: "admin-app-feedback",
+  adminFeedback: (view: FeedbackView) => `admin-app-feedback:${view}`,
   adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
   adminUser: (profileId: string) => `admin-user:${profileId}`,
 };
@@ -687,9 +688,82 @@ export async function fetchCharacterProgression(
   return unwrap(data, error);
 }
 
-export async function fetchAdminAppFeedback(): Promise<AdminAppFeedbackRow[]> {
-  const { data, error } = await supabase.rpc("admin_app_feedback");
+export async function fetchAdminAppFeedback(
+  view: FeedbackView = "open",
+): Promise<AdminAppFeedbackRow[]> {
+  const { data, error } = await supabase.rpc("admin_app_feedback", { p_view: view });
   return unwrap(data, error);
+}
+
+export async function resolveAppFeedback(
+  feedbackId: string,
+  note?: string | null,
+): Promise<AppFeedback> {
+  const { data, error } = await supabase.rpc("admin_resolve_feedback", {
+    p_feedback_id: feedbackId,
+    p_note: note?.trim() || null,
+  });
+  return unwrap(data, error);
+}
+
+export async function reopenAppFeedback(feedbackId: string): Promise<AppFeedback> {
+  const { data, error } = await supabase.rpc("admin_reopen_feedback", {
+    p_feedback_id: feedbackId,
+  });
+  return unwrap(data, error);
+}
+
+export async function updateMemberDisplayName(
+  profileId: string,
+  displayName: string,
+): Promise<Profile> {
+  const { data, error } = await supabase.rpc("admin_update_member_profile", {
+    p_profile_id: profileId,
+    p_display_name: displayName,
+  });
+  return unwrap(data, error);
+}
+
+export async function attachMemberEmail(profileId: string, email: string): Promise<Profile> {
+  const { data, error } = await supabase.functions.invoke<{ profile?: Profile; error?: string }>(
+    "admin-member-email",
+    { body: { profileId, email: email.trim().toLowerCase() } },
+  );
+
+  if (error) {
+    let message = error.message;
+    const context = (error as { context?: Response }).context;
+    if (context) {
+      try {
+        const payload = (await context.json()) as { error?: string };
+        if (payload.error) message = payload.error;
+      } catch {
+        // Keep the SDK message when the function body is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+
+  if (!data?.profile) {
+    throw new Error(data?.error ?? i18n.t("common.noData"));
+  }
+  return data.profile;
+}
+
+export async function fetchFeedbackImageUrls(
+  paths: string[],
+): Promise<Record<string, string>> {
+  if (paths.length === 0) return {};
+  const { data, error } = await supabase.storage
+    .from("feedback-images")
+    .createSignedUrls(paths, 3600);
+  if (error) throw new Error(error.message);
+
+  return Object.fromEntries(
+    (data ?? [])
+      .filter((item) => item.signedUrl && !item.error)
+      .map((item) => [item.path, item.signedUrl as string]),
+  );
 }
 
 export async function fetchAdminUserDirectory(
@@ -720,10 +794,14 @@ export async function fetchAdminUserDetail(
 export async function submitAppFeedback(input: {
   message: string;
   pagePath?: string | null;
+  contactEmail?: string | null;
+  imagePaths?: string[];
 }): Promise<AppFeedback> {
   const { data, error } = await supabase.rpc("submit_app_feedback", {
     p_message: input.message,
     p_page_path: input.pagePath ?? null,
+    p_contact_email: input.contactEmail?.trim() || null,
+    p_image_paths: input.imagePaths ?? [],
   });
   return unwrap(data, error);
 }
@@ -920,6 +998,18 @@ export function invalidateSeason(seasonId: string) {
   void mutate(swrKeys.events(seasonId));
 }
 
+export function invalidateAdminFeedback() {
+  void mutate(swrKeys.adminFeedback("open"));
+  void mutate(swrKeys.adminFeedback("archive"));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-user:"));
+}
+
+export function invalidateAdminMember(profileId: string) {
+  void mutate(swrKeys.adminUser(profileId));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-users:"));
+  void mutate((key) => typeof key === "string" && key.startsWith("admin-app-feedback:"));
+}
+
 // SWR hooks -----------------------------------------------------------------
 
 const staticSwrOptions = {
@@ -1018,11 +1108,21 @@ export function useHistory(characterId: string | null | undefined) {
   );
 }
 
-export function useAdminAppFeedback() {
+export function useAdminAppFeedback(view: FeedbackView = "open") {
   return useSWR(
-    isSupabaseConfigured ? swrKeys.adminFeedback : null,
-    fetchAdminAppFeedback,
+    isSupabaseConfigured ? swrKeys.adminFeedback(view) : null,
+    () => fetchAdminAppFeedback(view),
     liveSwrOptions,
+  );
+}
+
+export function useFeedbackImageUrls(paths: string[]) {
+  return useSWR(
+    isSupabaseConfigured && paths.length > 0
+      ? `feedback-images:${paths.join("|")}`
+      : null,
+    () => fetchFeedbackImageUrls(paths),
+    { revalidateOnFocus: false, keepPreviousData: true, refreshInterval: 45 * 60 * 1000 },
   );
 }
 

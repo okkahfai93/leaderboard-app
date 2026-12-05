@@ -9,12 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Admins can edit a member's display name and attach or replace the member's login email from the user detail page; a confirmed email promotes the account to organizer, or admin when the address is in `admin_emails`.
+- Added a public feedback link at `/feedback/public` for signed-in members and name-only anonymous visitors, with an admin share/QR dialog on the feedback inbox.
+- Feedback now accepts up to 3 screenshots (PNG, JPEG, WebP; 5 MB each) stored in a private Supabase Storage bucket and shown to admins through signed URLs.
+- Admins can resolve feedback with an optional note, move it to an Archive tab, and restore it to Open; resolve and restore actions are audited.
 - Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
 - Added a [Titles Catalog](docs/TITLES.md) documenting every shipped title, its kind, bonus, scope, award rules, and database source of truth.
 - Join and event links can now be shared through the native share sheet on supported devices, with WhatsApp, Telegram, email, and copy-link fallbacks elsewhere.
 
 ### Changed
 
+- Feedback submissions now support an optional contact email and image paths; the admin inbox and 360 user detail show contact email, images, and resolution state.
+- The admin feedback inbox now has Open and Archive views; resolved entries no longer appear in the open list.
 - QR codes now gently pulse to draw attention, and the motion is disabled when reduced motion is preferred.
 - Organizers can assign event titles to themselves after joining the event.
 - Organizer event views now list RSVP-only responses separately from participants.
@@ -25,6 +31,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - RSVP-only participants can no longer be assigned titles, including when an inconsistent participant row still has an active attendance award.
 - Large QR codes are now centred inside the share and enlarge dialogs instead of sitting slightly left.
+
+### Security
+
+- Admin email attachment uses a JWT-verified Edge Function with the service-role key, blocks OAuth-managed and other admin accounts, refuses to remove the last admin, and audits the old and new addresses.
+- Feedback resolution and member profile edits are admin-checked RPCs; feedback images use a private bucket with caller-folder uploads and admin-only signed reads.
 
 ## [0.7.0] - 2026-12-05
 

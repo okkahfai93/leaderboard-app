@@ -79,8 +79,61 @@ begin
     if sqlerrm = 'Expected over-length feedback rejection' then raise; end if;
   end;
 
+  -- A member can attach a contact email and image paths owned by that member.
+  v_feedback := public.submit_app_feedback(
+    'Screenshot attached',
+    '/events',
+    'Member@Example.invalid',
+    array[v_member::text || '/shot-1.png', v_member::text || '/shot-2.jpg']
+  );
+  if v_feedback.contact_email <> 'member@example.invalid' then
+    raise exception 'Contact email was not normalized: %', v_feedback.contact_email;
+  end if;
+  if v_feedback.image_paths <> array[v_member::text || '/shot-1.png', v_member::text || '/shot-2.jpg'] then
+    raise exception 'Feedback image paths were not stored';
+  end if;
+
   begin
-    perform public.admin_app_feedback();
+    perform public.submit_app_feedback('Bad contact', null, 'not-an-email', array[]::text[]);
+    raise exception 'Expected invalid contact email rejection';
+  exception when others then
+    if sqlerrm = 'Expected invalid contact email rejection' then raise; end if;
+    if sqlerrm <> 'Contact email is invalid' then raise; end if;
+  end;
+
+  begin
+    perform public.submit_app_feedback(
+      'Other member image',
+      null,
+      null,
+      array[v_organizer::text || '/not-mine.png']
+    );
+    raise exception 'Expected foreign image path rejection';
+  exception when others then
+    if sqlerrm = 'Expected foreign image path rejection' then raise; end if;
+    if sqlerrm <> 'Feedback image paths must belong to the caller' then raise; end if;
+  end;
+
+  begin
+    perform public.submit_app_feedback(
+      'Too many images',
+      null,
+      null,
+      array[
+        v_member::text || '/1.png',
+        v_member::text || '/2.png',
+        v_member::text || '/3.png',
+        v_member::text || '/4.png'
+      ]
+    );
+    raise exception 'Expected image count rejection';
+  exception when others then
+    if sqlerrm = 'Expected image count rejection' then raise; end if;
+    if sqlerrm <> 'At most 3 feedback images are allowed' then raise; end if;
+  end;
+
+  begin
+    perform public.admin_app_feedback('open');
     raise exception 'Expected member admin-list rejection';
   exception when others then
     if sqlerrm = 'Expected member admin-list rejection' then raise; end if;
@@ -112,7 +165,7 @@ begin
   );
   execute 'set local role authenticated';
   begin
-    perform public.admin_app_feedback();
+    perform public.admin_app_feedback('open');
     raise exception 'Expected organizer admin-list rejection';
   exception when others then
     if sqlerrm = 'Expected organizer admin-list rejection' then raise; end if;
@@ -128,25 +181,49 @@ begin
   );
   execute 'set local role authenticated';
 
-  select count(*) into v_count from public.admin_app_feedback();
-  if v_count <> 2 then
-    raise exception 'Admin saw % feedback rows, expected 2', v_count;
+  select count(*) into v_count from public.admin_app_feedback('open');
+  if v_count <> 3 then
+    raise exception 'Admin saw % feedback rows, expected 3', v_count;
   end if;
 
+  select count(*) into v_count from public.admin_app_feedback('archive');
+  if v_count <> 0 then
+    raise exception 'Admin archive saw % feedback rows, expected 0', v_count;
+  end if;
+
+  begin
+    perform public.admin_app_feedback('bogus');
+    raise exception 'Expected invalid feedback view rejection';
+  exception when others then
+    if sqlerrm = 'Expected invalid feedback view rejection' then raise; end if;
+    if sqlerrm <> 'Invalid feedback view' then raise; end if;
+  end;
+
   select * into v_admin_row
-    from public.admin_app_feedback() f
-    where f.submitter_email = 'feedback-member@example.invalid'
+    from public.admin_app_feedback('open') f
+    where f.message = 'The events page is great.'
     limit 1;
   if v_admin_row.submitter_name <> 'Feedback Member'
     or v_admin_row.message <> 'The events page is great.'
     or v_admin_row.page_path <> '/events'
+    or v_admin_row.profile_id <> v_member
     or v_admin_row.created_at is null
   then
     raise exception 'Admin feedback row is missing expected data: %', row_to_json(v_admin_row);
   end if;
 
   select * into v_admin_row
-    from public.admin_app_feedback() f
+    from public.admin_app_feedback('open') f
+    where f.message = 'Screenshot attached'
+    limit 1;
+  if v_admin_row.contact_email <> 'member@example.invalid'
+    or v_admin_row.image_paths <> array[v_member::text || '/shot-1.png', v_member::text || '/shot-2.jpg']
+  then
+    raise exception 'Admin feedback row is missing contact/image data: %', row_to_json(v_admin_row);
+  end if;
+
+  select * into v_admin_row
+    from public.admin_app_feedback('open') f
     where f.submitter_name = 'Feedback Guest'
     limit 1;
   if v_admin_row.submitter_email is not null then

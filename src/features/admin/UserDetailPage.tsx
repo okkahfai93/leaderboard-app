@@ -15,6 +15,8 @@ import {
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
 import { Avatar } from "@/features/profile/Avatar";
+import { MemberEditCard } from "@/features/admin/MemberEditCard";
+import { FeedbackImages } from "@/features/feedback/FeedbackImages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -176,6 +178,8 @@ export function UserDetailPage() {
           }
         />
       </div>
+
+      <MemberEditCard profile={profile} identity={identity} onUpdated={() => void mutate()} />
 
       <div className="grid gap-4 xl:grid-cols-2">
         <SectionCard title={t("adminUsers.identityTitle")} icon={<ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-300" />}>
@@ -500,11 +504,43 @@ export function UserDetailPage() {
             <div className="space-y-2">
               {feedback.map((row) => (
                 <div key={row.id} className="rounded-xl border border-border/70 bg-muted/30 p-3">
-                  <p className="whitespace-pre-wrap text-sm">{row.message}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant={row.resolved_at ? "muted" : "success"}>
+                      {row.resolved_at ? t("feedback.resolvedBadge") : t("feedback.openBadge")}
+                    </Badge>
+                    <span className="text-xs text-muted-foreground">
+                      {formatDateTime(row.created_at)}
+                    </span>
+                  </div>
+                  <p className="mt-2 whitespace-pre-wrap text-sm">{row.message}</p>
+                  <FeedbackImages paths={row.image_paths} compact />
+                  {row.contact_email && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {t("feedback.contactEmailShort")}:{" "}
+                      <a
+                        className="underline-offset-4 hover:underline"
+                        href={`mailto:${row.contact_email}`}
+                      >
+                        {row.contact_email}
+                      </a>
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {formatDateTime(row.created_at)}
-                    {row.page_path ? ` · ${t("adminUsers.pagePath")}: ${row.page_path}` : ""}
+                    {row.page_path ? `${t("adminUsers.pagePath")}: ${row.page_path}` : ""}
                   </p>
+                  {row.resolved_at && (
+                    <div className="mt-2 space-y-1 rounded-lg border border-border/60 bg-background/40 p-2">
+                      <p className="text-xs text-muted-foreground">
+                        {t("feedback.resolvedByAt", {
+                          name: row.resolver_name ?? t("feedback.unknownResolver"),
+                          date: formatDateTime(row.resolved_at),
+                        })}
+                      </p>
+                      {row.resolution_note && (
+                        <p className="whitespace-pre-wrap text-sm">{row.resolution_note}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
               {feedback.length >= 50 && (
