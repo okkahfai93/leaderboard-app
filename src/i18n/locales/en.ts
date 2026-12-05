@@ -536,7 +536,6 @@ const en = {
     contactEmailLabel: "Contact email (optional)",
     contactEmailPlaceholder: "you@example.com",
     contactEmailHelp: "Only admins see this. Leave it blank to stay anonymous.",
-    contactEmailHelpSignedIn: "Optional. Admins can already see your account email.",
     contactEmailInvalid: "Enter a valid contact email.",
     contactEmailShort: "Contact",
     accountEmail: "Account",

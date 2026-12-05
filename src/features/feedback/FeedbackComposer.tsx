@@ -68,6 +68,13 @@ export function FeedbackComposer({
   const trimmedEmail = contactEmail.trim().toLowerCase();
   const overLimit = message.length > MAX_MESSAGE_LENGTH;
   const publicSignedOut = mode === "public" && !session;
+  const isGuest = Boolean(session?.user?.is_anonymous);
+  const showContactEmail = !session || isGuest;
+
+  useEffect(() => {
+    if (!showContactEmail) setContactEmail("");
+  }, [showContactEmail]);
+
   const canSubmit =
     trimmed.length > 0 &&
     !overLimit &&
@@ -103,7 +110,7 @@ export function FeedbackComposer({
     if (!canSubmit) return;
     setError(null);
 
-    if (trimmedEmail && (!EMAIL_RE.test(trimmedEmail) || trimmedEmail.length > 254)) {
+    if (showContactEmail && trimmedEmail && (!EMAIL_RE.test(trimmedEmail) || trimmedEmail.length > 254)) {
       setError(t("feedback.contactEmailInvalid"));
       return;
     }
@@ -157,7 +164,7 @@ export function FeedbackComposer({
       await submitAppFeedback({
         message: trimmed,
         pagePath: window.location.pathname.slice(0, 300),
-        contactEmail: trimmedEmail || null,
+        contactEmail: showContactEmail ? trimmedEmail || null : null,
         imagePaths: uploadedPaths,
       });
 
@@ -241,22 +248,22 @@ export function FeedbackComposer({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="feedback-contact-email">{t("feedback.contactEmailLabel")}</Label>
-        <Input
-          id="feedback-contact-email"
-          type="email"
-          value={contactEmail}
-          onChange={(event) => setContactEmail(event.target.value)}
-          placeholder={t("feedback.contactEmailPlaceholder")}
-          maxLength={254}
-          autoComplete="email"
-          disabled={saving}
-        />
-        <p className="text-xs text-muted-foreground">
-          {session ? t("feedback.contactEmailHelpSignedIn") : t("feedback.contactEmailHelp")}
-        </p>
-      </div>
+      {showContactEmail && (
+        <div className="space-y-2">
+          <Label htmlFor="feedback-contact-email">{t("feedback.contactEmailLabel")}</Label>
+          <Input
+            id="feedback-contact-email"
+            type="email"
+            value={contactEmail}
+            onChange={(event) => setContactEmail(event.target.value)}
+            placeholder={t("feedback.contactEmailPlaceholder")}
+            maxLength={254}
+            autoComplete="email"
+            disabled={saving}
+          />
+          <p className="text-xs text-muted-foreground">{t("feedback.contactEmailHelp")}</p>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="feedback-images">{t("feedback.imagesLabel")}</Label>

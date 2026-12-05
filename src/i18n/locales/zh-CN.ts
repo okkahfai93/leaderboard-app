@@ -508,7 +508,6 @@ const zhCN = {
     contactEmailLabel: "联系邮箱（可选）",
     contactEmailPlaceholder: "you@example.com",
     contactEmailHelp: "只有管理员可见。留空即可匿名。",
-    contactEmailHelpSignedIn: "可选。管理员已经可以看到你的账号邮箱。",
     contactEmailInvalid: "请输入有效的联系邮箱。",
     contactEmailShort: "联系邮箱",
     accountEmail: "账号邮箱",

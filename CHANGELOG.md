@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The optional feedback contact email is now shown only to signed-out visitors and guests; signed-in members send feedback with their account identity.
+
 ## [0.7.1] - 2026-12-05
 
 ### Added
