@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, Lock, QrCode, Share2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -21,16 +21,12 @@ function ShareLink({
   title,
   text,
   url,
-  copied,
-  onCopy,
   children,
 }: {
   mode: EventShareMode;
   title: string;
   text: string;
   url: string;
-  copied: EventShareMode | null;
-  onCopy: (mode: EventShareMode, url: string) => void;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -48,9 +44,6 @@ function ShareLink({
         {url}
       </p>
       <div className="flex flex-wrap justify-between gap-2">
-        <Button variant="outline" onClick={() => onCopy(mode, url)}>
-          <Copy className="h-4 w-4" /> {copied === mode ? t("common.copied") : t("common.copyLink")}
-        </Button>
         <ShareLinkButton url={url} title={shareTitle} text={text} />
         <Button variant="secondary" onClick={() => window.open(url, "_blank", "noopener")}>
           <QrCode className="h-4 w-4" /> {t("events.openPage")}
@@ -74,16 +67,13 @@ export function EventShare({
   const { t } = useTranslation();
   const rsvpUrl = useMemo(() => eventShareUrl(eventId, "rsvp"), [eventId]);
   const joinUrl = useMemo(() => eventShareUrl(eventId, "join"), [eventId]);
-  const [copied, setCopied] = useState<EventShareMode | null>(null);
   const joinUnlocked = eventHasStarted(startsAt);
   const start = eventStartLabel(startsAt);
 
   async function copy(mode: EventShareMode, url: string) {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(mode);
       toast.success(mode === "rsvp" ? t("events.rsvpLinkCopied") : t("events.joinLinkCopied"));
-      window.setTimeout(() => setCopied(null), 1500);
     } catch {
       toast.error(t("events.copyFailed"));
     }
@@ -112,8 +102,6 @@ export function EventShare({
               title={title}
               text={t("events.shareRsvpText", { title, date: start })}
               url={rsvpUrl}
-              copied={copied}
-              onCopy={(mode, url) => void copy(mode, url)}
             >
               <p className="text-sm text-muted-foreground">
                 {t("events.rsvpLinkDescription")}
@@ -127,8 +115,6 @@ export function EventShare({
                 title={title}
                 text={t("events.shareJoinText", { title })}
                 url={joinUrl}
-                copied={copied}
-                onCopy={(mode, url) => void copy(mode, url)}
               >
                 <p className="text-sm text-muted-foreground">
                   {t("events.joinLinkDescription")}

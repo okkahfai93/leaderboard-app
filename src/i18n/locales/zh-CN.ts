@@ -573,7 +573,6 @@ const zhCN = {
     sharePublicDescription:
       "任何拿到链接的人都可以发送反馈。已登录成员会保留身份，访客可以匿名提交。",
     sharePublicText: "遇到问题或有想法？给我们留句话吧，每一条我们都会看。💬",
-    publicLinkCopied: "公开反馈链接已复制",
   },
   adminUsers: {
     eyebrow: "仅管理员",
@@ -1056,13 +1055,10 @@ const zhCN = {
   },
   joinQr: {
     publicJoin: "公开加入二维码",
-    joinLinkCopied: "加入链接已复制",
-    copyFailed: "无法复制链接",
     enlarge: "放大",
     scanToJoin: "扫码加入",
     scanDescription:
       "用手机相机扫描此二维码。页面默认使用仅需名字的访客加入，成员也可以选择邮箱魔法链接。",
-    copyJoinLink: "复制加入链接",
     shareJoinQr: "分享加入二维码",
     publicJoinName: "公开加入二维码 · {{name}}",
     shareTitle: "快来加入我们",

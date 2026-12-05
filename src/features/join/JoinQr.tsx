@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Copy, QrCode } from "lucide-react";
+import { QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
@@ -16,19 +15,7 @@ export function joinUrl(slug: string): string {
 
 export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
   const url = useMemo(() => joinUrl(slug), [slug]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      toast.success(t("joinQr.joinLinkCopied"));
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error(t("joinQr.copyFailed"));
-    }
-  }
 
   return (
     <Card className="overflow-hidden">
@@ -43,10 +30,6 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
             {url}
           </p>
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-            <Button size="sm" variant="outline" onClick={copy}>
-              <Copy className="h-3.5 w-3.5" />
-              {copied ? t("common.copied") : t("common.copyLink")}
-            </Button>
             <ShareLinkButton
               url={url}
               title={t("joinQr.shareTitle")}
@@ -69,9 +52,6 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
                   <QRCodeSVG value={url} size={240} bgColor="#ffffff" fgColor="#0b1020" level="M" />
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
-                  <Button variant="outline" onClick={copy}>
-                    <Copy className="h-4 w-4" /> {t("joinQr.copyJoinLink")}
-                  </Button>
                   <ShareLinkButton
                     url={url}
                     title={t("joinQr.shareTitle")}
@@ -110,15 +90,6 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
           {url}
         </p>
         <div className="flex flex-wrap justify-between gap-2">
-          <Button
-            variant="outline"
-            onClick={() => {
-              void navigator.clipboard.writeText(url);
-              toast.success(t("joinQr.joinLinkCopied"));
-            }}
-          >
-            <Copy className="h-4 w-4" /> {t("common.copyLink")}
-          </Button>
           <ShareLinkButton
             url={url}
             title={t("joinQr.shareTitle")}

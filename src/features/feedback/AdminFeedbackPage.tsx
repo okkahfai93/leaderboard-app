@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import {
   Archive,
   CheckCircle2,
-  Copy,
   MessageSquare,
   QrCode,
   RefreshCw,
@@ -46,18 +45,6 @@ import type { AdminAppFeedbackRow, FeedbackView } from "@/types/db";
 function PublicFeedbackShare() {
   const { t } = useTranslation();
   const url = useMemo(() => publicFeedbackUrl(), []);
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      toast.success(t("feedback.publicLinkCopied"));
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      toast.error(t("events.copyFailed"));
-    }
-  }
 
   return (
     <Dialog>
@@ -79,9 +66,6 @@ function PublicFeedbackShare() {
             {url}
           </p>
           <div className="flex flex-wrap justify-between gap-2">
-            <Button variant="outline" onClick={() => void copy()}>
-              <Copy className="h-4 w-4" /> {copied ? t("common.copied") : t("common.copyLink")}
-            </Button>
             <ShareLinkButton
               url={url}
               title={t("feedback.sharePublicTitle")}

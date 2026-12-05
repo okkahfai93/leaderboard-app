@@ -604,7 +604,6 @@ const en = {
     sharePublicDescription:
       "Anyone with this link can send feedback. Signed-in members keep their identity; visitors can submit anonymously.",
     sharePublicText: "Got a bug or an idea? Send us a note — we read every one. 💬",
-    publicLinkCopied: "Public feedback link copied",
   },
   adminUsers: {
     eyebrow: "Admin only",
@@ -1109,13 +1108,10 @@ const en = {
   },
   joinQr: {
     publicJoin: "Public join QR",
-    joinLinkCopied: "Join link copied",
-    copyFailed: "Could not copy the link",
     enlarge: "Enlarge",
     scanToJoin: "Scan to join",
     scanDescription:
       "Point a phone camera at this code. The page defaults to name-only guest join, with an optional email magic link for members.",
-    copyJoinLink: "Copy join link",
     shareJoinQr: "Share join QR",
     publicJoinName: "Public join QR · {{name}}",
     shareTitle: "Come join us",

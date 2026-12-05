@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Profiles now follow the viewer's Adventure/Standard preference, so Adventure Mode viewers see character sheets for every member, matching the leaderboard, while Standard Mode viewers see the standard profile for everyone.
 - The optional feedback contact email is now shown only to signed-out visitors and guests; signed-in members send feedback with their account identity.
 - Share messages now use a warmer community tone, with the event date included on RSVP invites and a single body emoji per message.
+- Share actions are consolidated: Copy link now lives inside the share menu, and the duplicate Copy button beside Share has been removed.
 
 ### Fixed
 
