@@ -33,7 +33,7 @@ Stop and report if any prerequisite is missing:
 1. `docs/avatar/experiments/style-reference.png` exists.
 2. LPC spritesheets are available at `/tmp/kilo/lpc-repo/spritesheets`, or
    `LPC_ASSETS` points to the `spritesheets` folder.
-3. Read `.kilo/skills/sprite-tier-generation/SKILL.md` for the identity lock,
+3. Read `.agents/skills/sprite-tier-generation/SKILL.md` for the identity lock,
    palette rules, layer order, and failure modes.
 4. The current assets used for comparison exist:
    - `docs/avatar/assets/lpc/tiers/warlord.png` (LPC source)

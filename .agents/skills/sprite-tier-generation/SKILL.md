@@ -372,7 +372,7 @@ nearest named ramp rather than picking colors by eye.
 `scripts/compose_lpc_tiers.py` encodes this exact six-tier build.
 
 ```bash
-python3 .kilo/skills/sprite-tier-generation/scripts/compose_lpc_tiers.py \
+python3 .agents/skills/sprite-tier-generation/scripts/compose_lpc_tiers.py \
   --assets /path/to/lpc-repo/spritesheets \
   --out docs/avatar/assets/lpc/tiers
 ```
@@ -395,7 +395,7 @@ update every path and verify the file exists for every layer.
 `scripts/compose_lpc_idle.py` builds one looping 180-degree idle GIF for a tier:
 
 ```bash
-python3 .kilo/skills/sprite-tier-generation/scripts/compose_lpc_idle.py   --assets /path/to/lpc-repo/spritesheets   --out docs/avatar/assets/lpc/tiers/warlord-idle.gif   --tier warlord
+python3 .agents/skills/sprite-tier-generation/scripts/compose_lpc_idle.py   --assets /path/to/lpc-repo/spritesheets   --out docs/avatar/assets/lpc/tiers/warlord-idle.gif   --tier warlord
 ```
 
 It swaps every `walk` path to `idle` and uses the LPC idle sheet rows:

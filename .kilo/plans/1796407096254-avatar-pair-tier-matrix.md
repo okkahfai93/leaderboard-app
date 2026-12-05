@@ -182,7 +182,7 @@ Do not bump the package version; this is an unreleased documentation change.
 1. Render-check `docs/AVATAR_ART.md` as Markdown and confirm every table is well-formed.
 2. Confirm exactly 16 pair headings and six rows in each pair table.
 3. Cross-check all pair names, stat orders, accents, crest shapes, secondary kits, and LPC archetypes against `docs/avatar/v2.html` and `docs/avatar/v3.html`.
-4. Cross-check all six tier names and gear/weapon/shield/cape entries against the `TIERS` array in `docs/avatar/v3.html` and the recommended tier map in `.kilo/skills/sprite-tier-generation/SKILL.md`.
+4. Cross-check all six tier names and gear/weapon/shield/cape entries against the `TIERS` array in `docs/avatar/v3.html` and the recommended tier map in `.agents/skills/sprite-tier-generation/SKILL.md`.
 5. Confirm the stage table still uses Novice–Awakened and that no progression gate changed.
 6. Confirm no claim implies gear ranks grant mechanical power, affect points, or are shipped in the app.
 7. Run `npx prettier --check docs/AVATAR_ART.md CHANGELOG.md` if the formatter is available.
