@@ -221,7 +221,7 @@ supabase db query --remote -f supabase/tests/progression_integration.sql
 supabase db query --remote -f supabase/tests/admin_season_integration.sql
 ```
 
-They verify award composition, stat rounding, caps, idempotency, self-award rejection, revocation, season close, admin role assignment, auto-season rollover, and member RLS.
+They verify award composition, stat rounding, caps, idempotency, organizer self-assignment after joining, revocation, season close, admin role assignment, auto-season rollover, and member RLS.
 
 ## Scoring
 
@@ -237,8 +237,10 @@ Rules enforced in the database:
 - A member may receive up to two titles per event, with a combined title cap of +6, so one event awards at most 16 points.
 - Each manual title converts at 25%. Single-stat titles add 0.25/0.50/0.75 to that stat; the Helper title spreads its 1 point across all four stats (+0.06 each).
 - Auto titles remain 0 points and add no stats.
-- Organizers cannot assign a bonus title to themselves.
+- Organizers may assign titles to themselves after joining the event; the same per-event title caps still apply.
 - RSVP is informational only and never changes points.
+- RSVP-only members cannot receive titles and appear in a separate RSVP list on organizer event views.
+- Newly awarded titles, including automatic titles, trigger a congratulations celebration the next time the member signs in or loads the app.
 - Joining is idempotent through `dedupe_key`; a revoked participation is not revived by joining again.
 - Revocation updates the ledger row and recomputes the character from active rows.
 - Undo join deletes the event's attendance and title awards, keeps the RSVP, and recomputes the character, so the member can join again while the event is open. The revoke/restore correction flow is temporarily disabled.
@@ -271,6 +273,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - RLS on every public table, deny by default.
 - Members read leaderboard/profile data and update only their own display name and Adventure Mode flag through column grants.
 - Members insert/update RSVPs only through `rsvp_event`.
+- Members mark their own title celebrations through `acknowledge_profile_titles`, which can update only their own pending `profile_titles` rows.
 - All scoring writes go through `SECURITY DEFINER` RPCs:
   - `ensure_profile`, `ensure_character`
   - `join_event`, `rsvp_event`, `award_attendance`, `mark_attendance`
@@ -304,7 +307,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |
-| `/organizer/participants/:eventId` | Participants, titles, undo join (correction temporarily disabled) |
+| `/organizer/participants/:eventId` | Participants, separate RSVP list, titles, undo join (correction temporarily disabled) |
 | `/organizer/admin/users` | Admin-only user directory with search, filters, sorting, and pagination |
 | `/organizer/admin/users/:profileId` | Admin-only 360 user detail: identity, progression, titles, events, awards, feedback, and recent audit |
 | `/organizer/feedback` | Admin-only app feedback inbox (read-only) |

@@ -26,7 +26,7 @@ Important properties:
 - `dedupe_key` makes the award idempotent. A retried request cannot double-award.
 - Points and stats come from the same award. There is no separate EXP ledger.
 - Negative awards, such as no-shows, reduce points only and never reduce earned stats or level.
-- Organizers cannot award a bonus title to themselves through the standard flow.
+- Organizers may assign a title to themselves after joining the event; the same per-event title caps apply.
 - Season close is separate: it freezes awards, computes final standings, writes an immutable character snapshot, and retires the active character.
 
 The broader product adds a single results-published signal for bulk entry, realtime invalidation, and a polling fallback. Those are optimizations around the same ledger, not a different scoring path.

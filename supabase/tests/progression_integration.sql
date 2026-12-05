@@ -10,6 +10,7 @@ declare
   v_member3 uuid := gen_random_uuid();
   v_member4 uuid := gen_random_uuid();
   v_member5 uuid := gen_random_uuid();
+  v_member6 uuid := gen_random_uuid();
   v_viewer uuid := gen_random_uuid();
   v_guest uuid := gen_random_uuid();
   v_season uuid;
@@ -23,6 +24,9 @@ declare
   v_char public.characters;
   v_event_award uuid;
   v_host_award uuid;
+  v_member_title uuid;
+  v_org_title uuid;
+  v_ack integer;
   v_points integer;
   v_active integer;
   v_count integer;
@@ -59,6 +63,10 @@ begin
      'member5-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
      '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Eight Events"}'::jsonb,
      now(), now(), '', '', '', ''),
+    (v_member6, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+     'member6-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
+     '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"Inconsistent Participant"}'::jsonb,
+     now(), now(), '', '', '', ''),
     (v_viewer, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
      'viewer-test@example.invalid', crypt('test-password', gen_salt('bf')), now(),
      '{"provider":"email","providers":["email"]}'::jsonb, '{"display_name":"RLS Viewer"}'::jsonb,
@@ -73,7 +81,7 @@ begin
     now(), now(), '', '', '', ''
   );
 
-  if (select count(*) from public.profiles where id in (v_org, v_member, v_member2, v_member3, v_member4, v_member5, v_viewer, v_guest)) <> 8 then
+  if (select count(*) from public.profiles where id in (v_org, v_member, v_member2, v_member3, v_member4, v_member5, v_member6, v_viewer, v_guest)) <> 9 then
     raise exception 'Profile bootstrap trigger failed';
   end if;
 
@@ -89,7 +97,7 @@ begin
   -- Test users are organizers by default now; explicitly demote the members.
   update public.profiles
     set role = 'member'
-    where id in (v_member, v_member2, v_member3, v_member4, v_member5, v_viewer);
+    where id in (v_member, v_member2, v_member3, v_member4, v_member5, v_member6, v_viewer);
 
   select id into v_season from public.seasons where status = 'active' limit 1;
   select id into v_event from public.events where season_id = v_season order by starts_at limit 1;
@@ -252,10 +260,19 @@ begin
 
   begin
     perform public.assign_event_title(v_event, v_org, v_helper);
-    raise exception 'Expected self-assignment rejection';
+    raise exception 'Expected unjoined self-assignment rejection';
   exception when others then
-    if sqlerrm = 'Expected self-assignment rejection' then raise; end if;
+    if sqlerrm = 'Expected unjoined self-assignment rejection' then raise; end if;
   end;
+
+  perform public.join_event(v_event);
+  perform public.assign_event_title(v_event, v_org, v_helper);
+  if not exists (
+    select 1 from public.profile_titles
+     where profile_id = v_org and title_id = v_helper and event_id = v_event
+  ) then
+    raise exception 'Organizer self-assignment did not create a title';
+  end if;
 
   begin
     perform public.award_attendance(v_event, v_member2);
@@ -264,6 +281,75 @@ begin
     if sqlerrm = 'Expected manual base-award rejection' then raise; end if;
   end;
 
+  -- RSVP-only members cannot receive titles.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_viewer, 'role', 'authenticated', 'email', 'viewer-test@example.invalid')::text,
+    true
+  );
+  perform public.rsvp_event(v_event, 'going');
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
+    true
+  );
+
+  begin
+    perform public.assign_event_title(v_event, v_viewer, v_helper);
+    raise exception 'Expected RSVP-only title rejection';
+  exception when others then
+    if sqlerrm = 'Expected RSVP-only title rejection' then raise; end if;
+  end;
+
+  if (select attendance_status from public.event_participants where event_id = v_event and profile_id = v_viewer) <> 'registered'
+    or (select rsvp_status from public.event_participants where event_id = v_event and profile_id = v_viewer) <> 'going'
+  then
+    raise exception 'RSVP-only participant state was changed';
+  end if;
+  if exists (
+    select 1 from public.profile_titles
+     where profile_id = v_viewer and event_id = v_event
+  ) then
+    raise exception 'RSVP-only member received a title';
+  end if;
+
+  -- A legacy/inconsistent registered row with an active award is still blocked.
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member6, 'role', 'authenticated', 'email', 'member6-test@example.invalid')::text,
+    true
+  );
+  perform public.join_event(v_event);
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
+    true
+  );
+  perform public.mark_attendance(v_event, v_member6, 'registered');
+
+  if not exists (
+    select 1
+      from public.point_awards a
+      join public.characters c on c.id = a.character_id
+     where c.profile_id = v_member6
+       and a.event_id = v_event
+       and a.source = 'attendance'
+       and a.revoked_at is null
+  ) then
+    raise exception 'Expected an active attendance award for the inconsistent row test';
+  end if;
+
+  begin
+    perform public.assign_event_title(v_event, v_member6, v_helper);
+    raise exception 'Expected inconsistent-row title rejection';
+  exception when others then
+    if sqlerrm = 'Expected inconsistent-row title rejection' then raise; end if;
+    if position('Only joined members' in sqlerrm) = 0 then
+      raise exception 'Unexpected inconsistent-row error: %', sqlerrm;
+    end if;
+  end;
+
+  -- A member with no participation at all is still rejected.
   begin
     perform public.assign_event_title(v_event, v_member2, v_helper);
     raise exception 'Expected missing participation rejection';
@@ -285,6 +371,46 @@ begin
   then
     raise exception 'All-stat and CHA title deltas were wrong: %', v_char.stat_totals;
   end if;
+
+  -- Title celebrations acknowledge only the signed-in member's own rows.
+  select pt.id into v_member_title
+    from public.profile_titles pt
+   where pt.profile_id = v_member and pt.title_id = v_helper and pt.event_id = v_event;
+  select pt.id into v_org_title
+    from public.profile_titles pt
+   where pt.profile_id = v_org and pt.title_id = v_helper and pt.event_id = v_event;
+
+  if v_member_title is null or v_org_title is null then
+    raise exception 'Expected title rows for the celebration test';
+  end if;
+  if (select celebrated_at from public.profile_titles where id = v_member_title) is not null then
+    raise exception 'New title started already celebrated';
+  end if;
+
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_member, 'role', 'authenticated', 'email', 'member-test@example.invalid')::text,
+    true
+  );
+  v_ack := public.acknowledge_profile_titles(array[v_member_title, v_org_title]);
+  if v_ack <> 1 then
+    raise exception 'Expected one acknowledged title, got %', v_ack;
+  end if;
+  if (select celebrated_at from public.profile_titles where id = v_member_title) is null then
+    raise exception 'Own title was not acknowledged';
+  end if;
+  if (select celebrated_at from public.profile_titles where id = v_org_title) is not null then
+    raise exception 'Another member''s title was acknowledged';
+  end if;
+  v_ack := public.acknowledge_profile_titles(array[v_member_title]);
+  if v_ack <> 0 then
+    raise exception 'Repeated acknowledgement updated % rows', v_ack;
+  end if;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', v_org, 'role', 'authenticated', 'email', 'org-test@example.invalid')::text,
+    true
+  );
 
   begin
     perform public.assign_event_title(v_event, v_member, v_extra);

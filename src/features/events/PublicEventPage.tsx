@@ -53,6 +53,7 @@ export function PublicEventPage() {
         if (showToast) toast.info(t("events.alreadyJoined"));
       } else {
         celebrateAchievement({
+          kind: "join",
           eventTitle: data?.title ?? t("events.thisEvent"),
           points: result.points,
           levelUp: result.level_up,

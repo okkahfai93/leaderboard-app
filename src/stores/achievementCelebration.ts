@@ -3,13 +3,25 @@ import {
   readAchievementSoundPreference,
   writeAchievementSoundPreference,
 } from "@/lib/achievementSound";
+import type { TitleKind } from "@/types/db";
 
-export type AchievementCelebrationInput = {
-  eventTitle: string;
-  points: number;
-  levelUp: boolean;
-  level: number;
-};
+export type AchievementCelebrationInput =
+  | {
+      kind: "join";
+      eventTitle: string;
+      points: number;
+      levelUp: boolean;
+      level: number;
+    }
+  | {
+      kind: "title";
+      profileTitleId: string;
+      titleName: string;
+      titleKind: TitleKind;
+      eventTitle: string | null;
+      points: number;
+      preview?: boolean;
+    };
 
 export type AchievementCelebrationItem = AchievementCelebrationInput & { id: string };
 
@@ -19,6 +31,7 @@ type AchievementCelebrationState = {
   soundEnabled: boolean;
   celebrateAchievement: (input: AchievementCelebrationInput) => void;
   dismissAchievement: () => void;
+  clearAchievements: () => void;
   setSoundEnabled: (enabled: boolean) => void;
 };
 
@@ -45,6 +58,7 @@ export const useAchievementCelebrationStore = create<AchievementCelebrationState
       const [next, ...rest] = state.queue;
       return { current: next, queue: rest };
     }),
+  clearAchievements: () => set({ current: null, queue: [] }),
   setSoundEnabled: (enabled) => {
     writeAchievementSoundPreference(enabled);
     set({ soundEnabled: enabled });

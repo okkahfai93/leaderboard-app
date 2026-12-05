@@ -123,6 +123,7 @@ export interface ProfileTitle {
   event_id: string | null;
   awarded_at: string;
   awarded_by: string | null;
+  celebrated_at: string | null;
 }
 
 export interface Character {
@@ -577,6 +578,10 @@ export type Database = {
       assign_event_title: {
         Args: { p_event_id: string; p_profile_id: string; p_title_id: string };
         Returns: EventTitleAssignment;
+      };
+      acknowledge_profile_titles: {
+        Args: { p_profile_title_ids: string[] };
+        Returns: number;
       };
       character_progression: {
         Args: { p_character_id: string };

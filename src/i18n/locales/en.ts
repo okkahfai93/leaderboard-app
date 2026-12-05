@@ -308,21 +308,23 @@ const en = {
     primaryOnly: "Primary 100%.",
     generalSplit: "General events split growth evenly across all four stats.",
     rsvpHeadcount: "RSVP · headcount only",
-    rsvpNoPoints:
-      "RSVPs never change points. Only joining the event awards the base 10 points.",
+    rsvpNoPoints: "RSVPs never change points. Only joining the event awards the base 10 points.",
     goingCount: "{{count}} going",
     joinedCount: "{{count}} joined",
+    rsvps: "RSVPs",
+    noRsvps: "No RSVPs yet.",
     noAttendees: "No one has joined or RSVPed yet.",
     openParticipants: "Open participants",
     titleOptions: "Title options",
     titleOptionsBody:
       "Base participation is +10. Organizers may add up to two titles worth 1–3 points each, for at most +6.",
     howScoringWorks: "How scoring works",
-    scoringBase: "Joining awards the base 10 points once. RSVP alone never changes the leaderboard.",
-    scoringRevoke: "Organizers can undo a mistaken join and its points. Corrections are coming soon.",
+    scoringBase:
+      "Joining awards the base 10 points once. RSVP alone never changes the leaderboard.",
+    scoringRevoke:
+      "Organizers can undo a mistaken join and its points. Corrections are coming soon.",
     adventureMode: "Adventure Mode",
-    adventureBody:
-      "Joining grows the stats shown above. Titles add a small single-stat bonus.",
+    adventureBody: "Joining grows the stats shown above. Titles add a small single-stat bonus.",
     rsvpBadge: "RSVP",
     joinBadge: "Join",
     closed: "Closed",
@@ -404,10 +406,8 @@ const en = {
     loadingCharacter: "Loading character",
     loadingProfile: "Loading profile",
     nothingYet: "Nothing to show yet",
-    nothingAdventure:
-      "The organizer needs to publish a season before a character can exist.",
-    nothingStandard:
-      "The organizer needs to open a season before points and rank appear here.",
+    nothingAdventure: "The organizer needs to publish a season before a character can exist.",
+    nothingStandard: "The organizer needs to open a season before points and rank appear here.",
     myCharacter: "My character",
     myProfile: "My profile",
     characterDescription:
@@ -458,8 +458,7 @@ const en = {
     retiredCard: "Retired card",
     seasonCharacter: "Season character",
     seasonMember: "Season member",
-    adventureMember:
-      "Adventure Mode member. Stats, level, and avatar are visible.",
+    adventureMember: "Adventure Mode member. Stats, level, and avatar are visible.",
     standardMember:
       "Standard Mode member. Points and rank are visible; stats and avatar are private.",
     memberProfile: "Member profile. Points and rank.",
@@ -519,8 +518,7 @@ const en = {
     yourMessage: "Your message",
     prompt: "What would you like the organizers to know?",
     placeholder: "Ideas, bugs, or anything that would make the app better.",
-    privacy:
-      "Admins can see your display name, account email, and the page you sent this from.",
+    privacy: "Admins can see your display name, account email, and the page you sent this from.",
     sending: "Sending",
     send: "Send feedback",
     sent: "Feedback sent",
@@ -656,13 +654,17 @@ const en = {
   },
   achievements: {
     eyebrow: "Achievement unlocked",
+    titleEyebrow: "Title unlocked",
     heading: "Congratulations!",
     joined: "You joined {{title}}",
+    titleEarned: "You earned {{title}}",
+    titleForEvent: "for {{event}}",
     levelUp: "Level up · Level {{level}}",
     continue: "Continue",
     mute: "Mute celebration sound",
     unmute: "Unmute celebration sound",
     preview: "Preview achievement",
+    previewTitle: "Preview title",
   },
   organizer: {
     console: "Organizer console · one auto-running season",
@@ -695,8 +697,7 @@ const en = {
     nextRolloverBody:
       "The next 12-week season starts automatically when this one ends. Admins can extend the end date from Season.",
     quickAccess: "Quick access",
-    seasonQuickBody:
-      "The auto-running season window. Admins can adjust the current dates.",
+    seasonQuickBody: "The auto-running season window. Admins can adjust the current dates.",
     eventsQuickBody: "Publish roughly one event per week for the 12-week season.",
     currentStandings: "Current standings",
     seasonAndCommunity: "Season and community",
@@ -794,7 +795,8 @@ const en = {
       "This permanently deletes every occurrence in this series, including past ones, with their RSVPs, titles and points, then recomputes every affected member. This cannot be undone.",
     deletePermanentlyConfirm: "Delete permanently",
     deletePermanentlyDone: "Event permanently deleted",
-    deletePermanentlyDoneBody: "{{events}} events and {{participants}} RSVPs removed; points recomputed.",
+    deletePermanentlyDoneBody:
+      "{{events}} events and {{participants}} RSVPs removed; points recomputed.",
     deletePermanentlyFailed: "Could not permanently delete the event",
     noOwnedEventsDescription:
       "You can only manage events you created. Create a new event to get started.",
@@ -861,8 +863,7 @@ const en = {
     occurrences: "{{count}} occurrences · {{timeZone}}",
     occurrence: "{{count}} occurrence · {{timeZone}}",
     truncated: "Stops at the season end or the 200-occurrence limit.",
-    seriesKeepFirst:
-      "Saving with a series scope will keep only the first future occurrence.",
+    seriesKeepFirst: "Saving with a series scope will keep only the first future occurrence.",
     seriesPatternNote:
       "Repeat-pattern changes apply only when you choose This and following or All future events.",
     singleNote: "This event will be created once. Choose a frequency to create a series.",
@@ -876,8 +877,15 @@ const en = {
     noParticipants: "No participants yet",
     noParticipantsBody:
       "Share the RSVP link before the event and the join link once it starts. Joining awards points immediately.",
+    participantsHeading: "Participants",
+    rsvpsHeading: "RSVPs",
+    noRsvps: "No RSVPs yet.",
+    rsvpGoing: "Going",
+    rsvpNotGoing: "Not going",
+    rsvpNone: "No RSVP",
     notYourEventTitle: "This is not your event",
-    notYourEventBody: "You can only manage events you created. Ask an admin if you need to make changes.",
+    notYourEventBody:
+      "You can only manage events you created. Ask an admin if you need to make changes.",
     awardsFromEvent: "Awards from this event",
     activeCount: "{{count}} active",
     noAwardsRecorded: "No awards recorded yet.",
@@ -915,11 +923,10 @@ const en = {
     noTitlesAssigned: "No titles assigned.",
     titleSlots: "{{used}}/{{max}} · {{points}}/{{maxPoints}} pts",
     addTitle: "Add title",
-    organizerCannotSelf: "Organizers cannot assign a bonus title to themselves.",
+    titlesRequireJoin: "Join this event to receive titles. RSVPs alone cannot be assigned titles.",
     removeTitleAria: "Remove {{title}}",
     addTitleDialog: "Add a title",
-    addTitleBudget:
-      "{{name}} has {{slots}} title slots and {{points}} points left for this event.",
+    addTitleBudget: "{{name}} has {{slots}} title slots and {{points}} points left for this event.",
     titleSource: "Title source",
     existingTitle: "Choose an existing title",
     customTitle: "Create a custom title",
@@ -941,16 +948,14 @@ const en = {
     removeParticipation: "Remove participation",
     revokeParticipationBody:
       "This removes {{name}}'s base points and all titles for this event. They cannot rejoin; use Restore points to reverse the correction.",
-    revokeTitleBody:
-      "This removes {{name}}'s title award and recomputes the character.",
+    revokeTitleBody: "This removes {{name}}'s title award and recomputes the character.",
     auditNote: "Rows are never deleted; the revoked record stays in the audit trail.",
     reason: "Reason",
     correction: "Correction",
     reasonTooShort: "Give a reason of at least 3 characters.",
     participationRemovedToast: "Participation removed",
     titleRemovedToast: "Title removed",
-    revokePointsBody:
-      "Points, stats, level, and stage were recomputed from the ledger.",
+    revokePointsBody: "Points, stats, level, and stage were recomputed from the ledger.",
     revokeStandardBody: "Points were recomputed from the ledger.",
     revokeFailed: "Could not revoke the award.",
     removing: "Removing",
@@ -1089,8 +1094,7 @@ const en = {
     identitiesFailed: "Could not check your linked sign-in methods.",
     googleLinked: "Google linked",
     notLinked: "Not linked",
-    linkAccountBody:
-      "Link Google or add an email so this character follows you to another device.",
+    linkAccountBody: "Link Google or add an email so this character follows you to another device.",
     accountPrivacy:
       "Only you can see your email and linked sign-in methods. Your public card shows your display name, points, and titles.",
     completingSignIn: "Completing sign in",

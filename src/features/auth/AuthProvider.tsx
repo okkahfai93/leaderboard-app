@@ -12,6 +12,7 @@ import type { Session } from "@supabase/supabase-js";
 import i18n from "@/i18n";
 import { ensureProfile } from "@/lib/api";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
 import type { Profile } from "@/types/db";
 
 interface AuthContextValue {
@@ -62,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!nextSession) {
         setProfile(null);
         setError(null);
+        useAchievementCelebrationStore.getState().clearAchievements();
       }
     });
 
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     setSession(null);
     setProfile(null);
+    useAchievementCelebrationStore.getState().clearAchievements();
   }, []);
 
   const value = useMemo<AuthContextValue>(

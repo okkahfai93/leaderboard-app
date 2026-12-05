@@ -1,5 +1,6 @@
 import useSWR, { mutate } from "swr";
 import i18n from "@/i18n";
+import { localizedTitleName } from "@/i18n/catalog";
 import { supabase } from "@/lib/supabase";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import type {
@@ -29,7 +30,15 @@ import type {
   Title,
   UndoJoinResult,
 } from "@/types/db";
-import type { AttendeeRow, EventAwardRow, EventDetail, EventOccurrence, EventWithRelations, LeaderboardEntry } from "@/types/domain";
+import type {
+  AttendeeRow,
+  EventAwardRow,
+  EventDetail,
+  EventOccurrence,
+  EventWithRelations,
+  LeaderboardEntry,
+  PendingTitleCelebration,
+} from "@/types/domain";
 
 export type EventAccess = "member" | "organizer" | "admin";
 
@@ -509,6 +518,64 @@ export async function markAttendance(
     p_status: status,
   });
   return unwrap(data, error);
+}
+
+export async function fetchPendingTitleCelebrations(
+  profileId: string,
+): Promise<PendingTitleCelebration[]> {
+  const { data: assignments, error } = await supabase
+    .from("profile_titles")
+    .select("id, title_id, event_id, awarded_at")
+    .eq("profile_id", profileId)
+    .is("celebrated_at", null)
+    .order("awarded_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  if (!assignments?.length) return [];
+
+  const titleIds = [...new Set(assignments.map((row) => row.title_id))];
+  const eventIds = [
+    ...new Set(assignments.map((row) => row.event_id).filter((id): id is string => Boolean(id))),
+  ];
+
+  const [{ data: titles, error: titleError }, { data: events, error: eventError }] =
+    await Promise.all([
+      supabase.from("titles").select("id, code, name, kind, bonus_points").in("id", titleIds),
+      eventIds.length
+        ? supabase.from("events").select("id, title").in("id", eventIds)
+        : Promise.resolve({ data: [] as Array<{ id: string; title: string }>, error: null }),
+    ]);
+  if (titleError) throw new Error(titleError.message);
+  if (eventError) throw new Error(eventError.message);
+
+  const titleMap = new Map((titles ?? []).map((title) => [title.id, title]));
+  const eventMap = new Map((events ?? []).map((event) => [event.id, event.title]));
+
+  return assignments
+    .map((row) => {
+      const title = titleMap.get(row.title_id);
+      if (!title) return null;
+      return {
+        profile_title_id: row.id,
+        title_id: title.id,
+        title_code: title.code,
+        title_name: localizedTitleName(title),
+        title_kind: title.kind,
+        bonus_points: title.bonus_points,
+        event_id: row.event_id,
+        event_title: row.event_id ? (eventMap.get(row.event_id) ?? null) : null,
+        awarded_at: row.awarded_at,
+      };
+    })
+    .filter((item): item is PendingTitleCelebration => item !== null);
+}
+
+export async function acknowledgeProfileTitles(profileTitleIds: string[]): Promise<number> {
+  if (profileTitleIds.length === 0) return 0;
+  const { data, error } = await supabase.rpc("acknowledge_profile_titles", {
+    p_profile_title_ids: profileTitleIds,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
 }
 
 // Mutations -----------------------------------------------------------------

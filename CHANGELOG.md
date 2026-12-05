@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Members now see a congratulations celebration for each newly awarded title, including automatic titles, on their next sign-in or app load.
+
+### Changed
+
+- Organizers can assign event titles to themselves after joining the event.
+- Organizer event views now list RSVP-only responses separately from participants.
+
+### Fixed
+
+- RSVP-only participants can no longer be assigned titles, including when an inconsistent participant row still has an active attendance award.
+
 ## [0.7.0] - 2026-12-05
 
 ### Added
