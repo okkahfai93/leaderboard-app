@@ -21,16 +21,14 @@ It separates the **system** from the **art** so engineering can build and previe
 
 ## 2. The four stats
 
-Every character grows through four stats: Strength, Dexterity, Intelligence, and Charisma. Their meanings follow the Pathfinder archetypes, adapted to this four-stat model. They describe how a member contributes, not only how much they play. The progression numbers are owned by [Adventure Progression Design](ADVENTURE_PROGRESSION.md); this document defines how the stats read visually and how they combine into paths.
+Every character grows through four stats: Strength, Dexterity, Intelligence, and Charisma. Their meanings follow the Pathfinder archetypes, adapted to this four-stat model; the [Path Codex](avatar/PATH_CODEX.md) defines each stat's meaning. They describe how a member contributes, not only how much they play. The progression numbers are owned by [Adventure Progression Design](ADVENTURE_PROGRESSION.md); this document defines how the stats read visually and how they combine into paths.
 
-| Stat             | Code | Pathfinder-style meaning                                                                 | Accent / crest                                  |
-| ---------------- | ---- | ---------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **Strength**     | STR  | Physical power, melee force, carrying capacity, health, stamina, and endurance.          | Orange `#ff8a5c`; square crest with chevron.    |
-| **Dexterity**    | DEX  | Agility, reflexes, coordination, and precision.                                          | Teal `#5ff0d0`; diamond crest with centre line. |
-| **Intelligence** | INT  | Reasoning, memory, learned knowledge, magic potency, willpower, perception, and insight. | Blue `#6cb8ff`; circle crest with centre.       |
-| **Charisma**     | CHA  | Force of personality, persuasiveness, leadership, and presence.                          | Gold `#ffd479`; star crest.                     |
-
-These descriptions use the Pathfinder archetypes with two merges: Constitution's health, stamina, and endurance are folded into Strength, and Wisdom's willpower, perception, and insight are folded into Intelligence. Strength covers physical force; Dexterity covers agility and precision; Intelligence covers reasoning, magic potency, and insight; Charisma covers presence and persuasion. The meanings guide avatar identity; they do not add magic, combat, or scoring mechanics to the app.
+| Stat             | Code | Accent / crest                                  |
+| ---------------- | ---- | ----------------------------------------------- |
+| **Strength**     | STR  | Orange `#ff8a5c`; square crest with chevron.    |
+| **Dexterity**    | DEX  | Teal `#5ff0d0`; diamond crest with centre line. |
+| **Intelligence** | INT  | Blue `#6cb8ff`; circle crest with centre.       |
+| **Charisma**     | CHA  | Gold `#ffd479`; star crest.                     |
 
 The strongest stat is the **primary**. The second strongest is the **secondary**. Together they form an ordered stat pair written as `PRIMARY / SECONDARY`, such as `STR / DEX`. The primary stat sets the class silhouette and primary accent; the secondary stat adds a second trim colour, secondary kit, badge shape, and posture modifier. Paths always use two different stats; if the top two are tied, the system breaks the tie before selecting the path.
 
@@ -65,8 +63,8 @@ Section 2 defines the four stats and their accents; this section describes how g
 
 - **Strength growth** → physical power, health, stamina, and endurance: bulkier, sturdier build, heavier gear, confident stance.
 - **Dexterity growth** → agility and reflexes: leaner, agile build, lighter gear, movement accents.
-- **Intelligence growth** → reasoning, magic potency, willpower, perception, and insight: scholarly details, satchels, books, tools, focused expression, arcane accents.
-- **Charisma growth** → force of personality: open posture, expressive details, social and community motifs.
+- **Intelligence growth** → reasoning, learned and religious knowledge, magic potency, willpower, perception, and insight: scholarly and devotional details, satchels, books, tools, focused expression, arcane accents.
+- **Charisma growth** → force of personality, personal style, and innate magic potential: open posture, expressive details, striking looks, social and community motifs, dramatic accents.
 
 A member who grows mostly Charisma should look different from one who grows mostly Strength, even at the same level. **The avatar is a portrait of how someone contributes.**
 
@@ -122,7 +120,7 @@ Because final progression designs are pending, the app can generate character sp
 
 - A **deterministic seed** is derived from the member's profile, stats, and evolution stage. The same member always gets the same look.
 - The generator composes **layers and parameters** — silhouette, build, palette, gear, accessory, aura, frame — rather than drawing free-form.
-- Each stat biases the parameters: Strength changes build and stance, Dexterity changes posture and motion accents, Intelligence changes gear and expression, Charisma changes presence and social accents.
+- Each stat biases the parameters: Strength changes build and stance, Dexterity changes posture and motion accents, Intelligence changes gear, learning, and expression, Charisma changes presence, style, and social accents.
 - Evolution stages increase the parameter ranges, so growth is visible even when final designs are not ready.
 - Icons and badges can be generated from the same rules, giving each stat and achievement a consistent visual family.
 

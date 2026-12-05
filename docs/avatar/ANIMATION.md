@@ -7,7 +7,7 @@
 | Version       | 1.0                                                                                                                                           |
 | Status        | Design draft; motion context for generated assets                                                                                             |
 | Date          | 2026-12-05                                                                                                                                    |
-| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [LPC reference](v3.html), [Documentation index](../README.md) |
+| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [Documentation index](../README.md) |
 
 ---
 
@@ -42,8 +42,8 @@ Use one frame rate across a set. Keep the contact/release frame on the same beat
 | Path                     | Idle                           | Attack                     | Cast / ability                 | Signature VFX                        |
 | ------------------------ | ------------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
 | STR / DEX — Fighter      | Shield forward, sword low.     | Overhead cut, shield bash. | Banner plant or command shout. | Dust, banner flutter, steel glint.   |
-| STR / INT — Magus        | Blade raised, off-hand focus.  | Spellstrike slash.         | Rune circle then blade thrust. | Arcane sigils, rune trail.           |
-| STR / CHA — Paladin      | Shield planted, upright.       | Smite slam.                | Aura pulse or oath gesture.    | Gold-white halo, radiant ring.       |
+| STR / INT — Paladin      | Shield planted, upright.       | Smite slam.                | Aura pulse or oath gesture.    | Gold-white halo, radiant ring.       |
+| STR / CHA — Magus        | Blade raised, off-hand focus.  | Spellstrike slash.         | Rune circle then blade thrust. | Arcane sigils, rune trail.           |
 | DEX / STR — Rogue        | Crouched, dagger reversed.     | Dagger flurry.             | Smoke step or vanish.          | Smoke, shadow streak.                |
 | DEX / INT — Alchemist    | Bandolier check, vial ready.   | Bomb throw.                | Mutagen surge or flask toss.   | Fumes, sparks, amber splash.         |
 | DEX / CHA — Bard         | Instrument ready, rapier low.  | Rapier feint.              | Chord blast or note burst.     | Music-note glow, stage sparkle.      |

@@ -9,7 +9,7 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 1     | [Product Requirements Document](PRD.md)                  | What the product must do, for whom, with which release gates, plus the product narrative and pilot ask.                                     | Normative source of truth               |
 | 2     | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) | How points, stats, level, characters, retirement, and Adventure Mode work.                                                                  | Normative design specification          |
 | 3     | [Avatar and Visual Progression](AVATAR_ART.md)           | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together.                                         | Design specification; final art pending |
-| 4     | [Path Codex](avatar/PATH_CODEX.md)                       | The 12 path identities, categories, tier titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
+| 4     | [Path Codex](avatar/PATH_CODEX.md)                       | The four stat meanings, 12 path identities, categories, tier titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
 | 5     | [Animation](avatar/ANIMATION.md)                         | Animation states, per-path signatures, tier VFX, frame and direction rules, and motion prompts.                                             | Design reference; prompt context        |
 | 6     | [Pilot implementation](../README.md)                     | What is built and runnable today.                                                                                                           | As-built reference                      |
 | 7     | [Diagrams](diagrams/)                                    | Architecture, data model, award flow, and delivery shape.                                                                                   | Supporting reference                    |
@@ -28,7 +28,7 @@ Implementation plans live in `.kilo/plans/` and are working documents. They are 
 | What are we building, and why?                                           | [PRD](PRD.md)                                            |
 | How does progression behave?                                             | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
 | How do avatars and visual progression work?                              | [Avatar and Visual Progression](AVATAR_ART.md)           |
-| What are the path identities, tier titles, and sprite/animation prompts? | [Path Codex](avatar/PATH_CODEX.md)                       |
+| What do the stats mean, and what are the path identities, tier titles, and sprite/animation prompts? | [Path Codex](avatar/PATH_CODEX.md)                       |
 | How should avatar animations behave?                                     | [Animation](avatar/ANIMATION.md)                         |
 | What is implemented today?                                               | [Root README](../README.md)                              |
 | What titles exist and how are they awarded?                              | [Titles Catalog](TITLES.md)                              |

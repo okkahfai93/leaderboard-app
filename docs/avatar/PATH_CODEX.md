@@ -7,13 +7,13 @@
 | Version       | 1.0                                                                                                                                         |
 | Status        | Design draft; prompt context for generated assets                                                                                           |
 | Date          | 2026-12-05                                                                                                                                  |
-| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [LPC reference](v3.html), [Documentation index](../README.md) |
+| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
 ---
 
 ## 1. Purpose
 
-This document is the prompt context for generating path sprites and animations. It defines each path's class inspiration, visual categories, tier-by-tier gear and magic progression, silhouette, palette, and VFX cues.
+This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, tier-by-tier gear and magic progression, silhouette, palette, and VFX cues.
 
 Use it to keep generated assets consistent: a prompt should combine one path section, one tier row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
 
@@ -21,46 +21,111 @@ Use it to keep generated assets consistent: a prompt should combine one path sec
 
 ## 2. Prompt recipe
 
+Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
+
 1. Pick a path key such as `str-dex` and a tier from `0` to `5`.
-2. Copy the path identity, category line, prompt cues, and tier row.
-3. Add the animation state and timing from [Animation](ANIMATION.md).
-4. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
-5. Reject any result that changes the weapon family, adds a second path's signature, or uses tier-inappropriate gear.
+2. Copy the path identity, category line, prompt cues, pose, and tier row.
+3. Choose one view and one pose (or one animation frame) and state both explicitly.
+4. Generate on a flat `#00FF00` chroma-key field, then key the green to transparency in post. Image models do not reliably output an alpha channel.
+5. Add the animation state and timing from [Animation](ANIMATION.md).
+6. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
+7. Reject any result that adds a second path's signature, uses tier-inappropriate gear, adds extra characters or limbs, or drifts the palette or pixel scale.
+
+### Canvas, pixel scale, and background
+
+- Use one fixed frame size for the whole set, for example `128x128`, and state it in the prompt.
+- Prefer native `1:1` pixel art at that size. For a chunkier "big pixel" look, describe a smaller logical grid upscaled by an integer factor, for example `64x64 logical upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`, and keep that block size identical across every frame.
+- Generate on a pure flat green field (`#00FF00`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. The character must not use anything close to the key green.
+- Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 
 ### Static sprite prompt template
 
 ```text
-Generate a transparent-background 2D fantasy sprite for the {path_key} path,
-tier {tier} ({title}), inspired by {class}. {category}. Wear {gear}; wield
-{weapon}; include {magic_or_apparel}. {prompt_cues}. LPC-style proportions,
-front-facing idle, crisp silhouette, no text, no extra weapons.
+A single 2D fantasy game character sprite, one character only, one pose,
+centered on a pure flat chroma-key green field (#00FF00, uniform, no gradient,
+no vignette, no shadow, no texture). {frame_size} canvas, {pixel_scale}.
+
+CHARACTER: {path_key} path, tier {tier} ({title}), inspired by {class}. {category}.
+Wearing {gear}, wielding {weapon}, with {magic_or_apparel}. {prompt_cues}.
+
+VIEW: {view}. POSE: {pose}.
+
+Draw the character full-body, feet on a shared ground line, {weapon} fully
+separated from the body and apparel, LPC-style proportions, bold readable
+silhouette, crisp single-pixel lines, hard edges, no anti-aliasing, no blur,
+no sub-pixel detail, limited cohesive palette, shading limited to a 2-3 tone
+ramp, retro 16-bit sprite feel. Character must not use anything close to the
+green key color.
+
+Single character only - no grid, no multiple frames, no duplicates.
 ```
 
 ### Animation prompt template
 
 ```text
-Animate the same {path_key} character at tier {tier} ({title}) performing
-{state}. {motion_cue}. Preserve silhouette, gear, palette, and tier VFX.
-{loop_or_once}; {frame_count} frames; transparent background.
+A single 2D fantasy game character sprite frame for the {path_key} path,
+tier {tier} ({title}), performing {state}, frame {i} of {frame_count}:
+{frame_pose}. One character only, centered on a pure flat chroma-key green
+field (#00FF00, uniform). {frame_size} canvas, {pixel_scale}.
+
+Match the approved {path_key} tier {tier} idle exactly: same silhouette, gear,
+weapon, palette, proportions, and tier VFX. {motion_cue}.
+
+Draw the character full-body, feet on the ground line at a constant torso
+height, {weapon} fully separated from the body, LPC-style proportions, crisp
+single-pixel lines, hard edges, no anti-aliasing, no blur. Character must not
+use anything close to the green key color.
+
+Single character only - no grid, no multiple frames, no duplicates.
 ```
+
+To build an animation, generate one frame per prompt with a fixed seed and the approved tier idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run.
 
 ### Negative prompt
 
+Provide this list in the model's dedicated negative-prompt field (or `--no ...` in Midjourney). Do not paste "no ..." phrases into the positive prompt, because models tend to ignore or invert them.
+
 ```text
-no pure-stat path, no modern clothing, no science-fiction guns, no extra limbs,
-no extra weapons, no text, no background, no palette drift, no tier-inappropriate
-gear, no second path's signature VFX
+multiple characters, sprite sheet, grid, duplicate poses, extra limbs, extra
+arms, extra weapons, merged or overlapping props, narrow stance, legs together,
+skipping, hopping, jumping, floating, both feet off the ground, exaggerated
+vertical bounce, blurry, anti-aliasing, gradient background, 3D render,
+realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
+background scenery, inconsistent character, costume or palette drift,
+mismatched pixel scale, green tint on character, modern clothing,
+science-fiction guns, tier-inappropriate gear, second path's signature VFX
 ```
+
+### Placeholders
+
+- `{frame_size}`: e.g. `128x128`.
+- `{pixel_scale}`: e.g. `native 128x128 pixel art at 1:1, no upscaling`, or for a chunkier look `64x64 logical pixel art upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`.
+- `{view}`: e.g. `front-facing`, `side view facing right`, `three-quarter view at a 45-degree angle toward the front-right`.
+- `{pose}` / `{frame_pose}`: one explicit pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
+- `{i}` and `{frame_count}`: frame index and total for state animations.
 
 ---
 
-## 3. Path categories
+## 3. Stat meanings and path categories
+
+### Stat meanings
+
+| Stat             | Code | Meaning                                                                                                |
+| ---------------- | ---- | ------------------------------------------------------------------------------------------------------ |
+| **Strength**     | STR  | Physical power, melee force, carrying capacity, health, stamina, and endurance.                        |
+| **Dexterity**    | DEX  | Agility, reflexes, coordination, and precision.                                                        |
+| **Intelligence** | INT  | Reasoning, memory, learned and religious knowledge, magic potency, willpower, perception, and insight. |
+| **Charisma**     | CHA  | Force of personality, persuasiveness, leadership, presence, personal style, and innate magic potential. |
+
+The meanings follow the Pathfinder archetypes with two merges: Constitution's health, stamina, and endurance fold into Strength, and Wisdom's willpower, perception, insight, and religious devotion fold into Intelligence. Strength covers physical force; Dexterity covers agility and precision; Intelligence covers reasoning, learned and religious knowledge, magic potency, and insight; Charisma covers presence, persuasion, personal style, and innate magic potential. These meanings guide path identity and avatar appearance; they do not add magic, combat, or scoring mechanics to the app. Visual accents and crests are defined in [Avatar and Visual Progression](../AVATAR_ART.md).
+
+### Path categories
 
 | Path      | Class inspiration | Role               | Range         | Power source         | Armor  | Signature weapon       | Party role           | Mobility         |
 | --------- | ----------------- | ------------------ | ------------- | -------------------- | ------ | ---------------------- | -------------------- | ---------------- |
 | STR / DEX | Fighter           | Frontline          | Melee         | Martial              | Heavy  | Longsword + shield     | Tank / striker       | Grounded         |
-| STR / INT | Magus             | Hybrid striker     | Melee / close | Arcane               | Medium | Spellblade + spellbook | Striker / controller | Grounded         |
-| STR / CHA | Paladin           | Divine tank        | Melee         | Divine               | Heavy  | Sacred blade + aura    | Tank / support       | Grounded         |
+| STR / INT | Paladin           | Divine tank        | Melee         | Divine               | Heavy  | Sacred blade + aura    | Tank / support       | Grounded         |
+| STR / CHA | Magus             | Hybrid striker     | Melee / close | Arcane               | Medium | Spellblade + spellbook | Striker / controller | Grounded         |
 | DEX / STR | Rogue             | Stealth striker    | Melee         | Martial              | Light  | Daggers + tools        | Striker / skill      | Agile            |
 | DEX / INT | Alchemist         | Ranged controller  | Ranged        | Alchemical           | Light  | Bombs + crossbow       | Controller / striker | Agile            |
 | DEX / CHA | Bard              | Arcane support     | Mixed         | Arcane               | Light  | Instrument + rapier    | Support / controller | Agile            |
@@ -96,32 +161,9 @@ gear, no second path's signature VFX
 
 ---
 
-## 5. STR / INT — Magus
+## 5. STR / INT — Paladin
 
-**Path identity:** Magus-inspired spellblade; melee weapon plus arcane spellstrike. Primary Strength, secondary Intelligence.
-
-**Category:** Hybrid striker · melee/close · arcane · medium armor · spellblade + spellbook · striker/controller · grounded.
-
-**Prompt cues:** Sword-forward with off-hand spell focus; rune glow; blue and orange mix; arcane sigils orbit the blade.
-
-**Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
-
-**LPC base:** `avatar/assets/lpc/pairs/str-int.png` — Shield Knight (great helm, tower shield).
-
-| Tier | Title               | Meaning                          | Gear / weapon progression                             | Magic / apparel trait              |
-| ---- | ------------------- | -------------------------------- | ----------------------------------------------------- | ---------------------------------- |
-| 0    | Spellblade Initiate | Entry band; basic kit.           | Scholar robes; training blade; spellbook.             | Cantrip focus; ink-stained gloves. |
-| 1    | Spellsword          | Initiate band; first class kit.  | Armored coat; rune-marked sword; spellbook.           | Spellbook satchel; arcane chalk.   |
-| 2    | Spellstrike Magus   | Adept band; specialization.      | Mithral shirt; spellstrike blade; bonded focus.       | Rune tattoos; focus crystal.       |
-| 3    | Magus Knight        | Veteran band; advanced kit.      | Arcane half-plate; bonded sword; spell shield.        | Sigil cloak; floating runes.       |
-| 4    | Archmagus           | Elite band; masterwork kit.      | Spell-scarred mail; rune-etched sword; greater focus. | Archmage mantle; arcane crown.     |
-| 5    | Sword Sage          | Paragon band; relic and regalia. | Archmage regalia; relic spellblade; orbiting runes.   | Spell-sage robes; halo of sigils.  |
-
----
-
-## 6. STR / CHA — Paladin
-
-**Path identity:** Paladin-inspired divine champion; heavy melee, oath magic, and party support. Primary Strength, secondary Charisma.
+**Path identity:** Paladin-inspired divine champion; heavy melee, oath magic, and party support. Primary Strength, secondary Intelligence.
 
 **Category:** Divine tank · melee · divine · heavy armor · sacred blade + aura · tank/support · grounded.
 
@@ -129,7 +171,7 @@ gear, no second path's signature VFX
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
 
-**LPC base:** `avatar/assets/lpc/pairs/str-cha.png` — Crusader (cross shield, mace).
+**LPC base:** `avatar/assets/lpc/pairs/str-int.png` — Shield Knight (great helm, tower shield).
 
 | Tier | Title             | Meaning                          | Gear / weapon progression                     | Magic / apparel trait           |
 | ---- | ----------------- | -------------------------------- | --------------------------------------------- | ------------------------------- |
@@ -139,6 +181,29 @@ gear, no second path's signature VFX
 | 3    | Aura Sentinel     | Veteran band; advanced kit.      | Full plate; holy avenger; aura shield.        | Aura mantle; reliquary.         |
 | 4    | Paladin Commander | Elite band; masterwork kit.      | Gilded plate; relic blade; heraldic shield.   | Command halo; crusader cloak.   |
 | 5    | Radiant Saint     | Paragon band; relic and regalia. | Radiant plate; saint's blade; sun shield.     | Halo; gold-white regalia.       |
+
+---
+
+## 6. STR / CHA — Magus
+
+**Path identity:** Magus-inspired spellblade; melee weapon plus arcane spellstrike. Primary Strength, secondary Charisma.
+
+**Category:** Hybrid striker · melee/close · arcane · medium armor · spellblade + spellbook · striker/controller · grounded.
+
+**Prompt cues:** Sword-forward with off-hand spell focus; rune glow; blue and orange mix; arcane sigils orbit the blade.
+
+**Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
+
+**LPC base:** `avatar/assets/lpc/pairs/str-cha.png` — Crusader (cross shield, mace).
+
+| Tier | Title               | Meaning                          | Gear / weapon progression                             | Magic / apparel trait              |
+| ---- | ------------------- | -------------------------------- | ----------------------------------------------------- | ---------------------------------- |
+| 0    | Spellblade Initiate | Entry band; basic kit.           | Scholar robes; training blade; spellbook.             | Cantrip focus; ink-stained gloves. |
+| 1    | Spellsword          | Initiate band; first class kit.  | Armored coat; rune-marked sword; spellbook.           | Spellbook satchel; arcane chalk.   |
+| 2    | Spellstrike Magus   | Adept band; specialization.      | Mithral shirt; spellstrike blade; bonded focus.       | Rune tattoos; focus crystal.       |
+| 3    | Magus Knight        | Veteran band; advanced kit.      | Arcane half-plate; bonded sword; spell shield.        | Sigil cloak; floating runes.       |
+| 4    | Archmagus           | Elite band; masterwork kit.      | Spell-scarred mail; rune-etched sword; greater focus. | Archmage mantle; arcane crown.     |
+| 5    | Sword Sage          | Paragon band; relic and regalia. | Archmage regalia; relic spellblade; orbiting runes.   | Spell-sage robes; halo of sigils.  |
 
 ---
 
@@ -364,7 +429,7 @@ docs/avatar/assets/generated/paths/<path_key>/tier-<n>/<state>-<direction>.png
 docs/avatar/assets/generated/prompts/<path_key>-tier-<n>.json
 ```
 
-The final app asset contract can map these working files into `public/` without changing the prompt metadata.
+The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the tier idle as the reference, then composite the frames, and record the seed and pose in the prompt JSON so any frame can be reproduced.
 
 ---
 
@@ -376,5 +441,7 @@ The final app asset contract can map these working files into `public/` without 
 - [ ] Silhouette matches the path; no second path's signature.
 - [ ] Palette stays inside the stat accents and path colors.
 - [ ] VFX intensity matches the tier.
-- [ ] Transparent background, crisp edges, no text.
+- [ ] Generated on a flat `#00FF00` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
+- [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts.
+- [ ] Pixel scale and block size identical across frames of the same state.
 - [ ] No extra limbs, weapons, or modern/science-fiction items.
