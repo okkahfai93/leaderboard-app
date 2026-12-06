@@ -282,11 +282,14 @@ prompt never says "tier 3". Progression is carried by three things:
 3. **The VFX cue.** Tier intensity is the one progression axis a single image can
    state in words (see the VFX cue table).
 
-Titles are used only when the word is a visual role rather than a made-up rank.
-For the pilot set those are: `Minstrel`, `Grand Marshal`, `Radiant Saint`,
-`Cutpurse`, `Nightveil`, `Warlord-tier Skald titles are not`. Fold a usable
-title into `{category_sentence}` as an appositive (`a street minstrel, not yet a
-performer`); drop the rest.
+Titles are used only when the word is a visual role rather than an invented
+rank. Usable across the pilot set: `Minstrel`, `Cutpurse`, `Warlord`, `Grand
+Marshal`, `Radiant Saint`, `Battle Captain`. Not usable: `Swordarm`,
+`Smitebearer`, `Aura Sentinel`, `Spellstrike Magus`, `Formula Savant`,
+`Studied Striker`, `Mindweaver`, `Dreambinder`, `Casebreaker`, `Fatespinner`,
+`Fate Incarnate` - these name a position in a progression, not a look. Fold a
+usable title into `{category_sentence}` as an appositive (`a street minstrel,
+not yet a performer`); drop the rest.
 
 ### Static idle sprite prompt template
 
