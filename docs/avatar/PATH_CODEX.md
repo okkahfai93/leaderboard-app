@@ -889,12 +889,12 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Acolyte | Entry band; basic kit. | Robe; light warhammer; prayer book.| Holy symbol; novice vestments.| Loose robe, no shoulder mass | Hunched, heavy | None |
-| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; light shield.| Blessing charm; war sash.| Scale mail, short war sash | Upright but wary | Faint blue glint on the mace |
-| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; sacred shield.| Prayer beads; blessed gauntlets.| Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the haft |
-| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; aura shield.| Warpriest vestments; censer.| Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
-| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic maul; divine shield.| High vestments; battle banner.| Gilded plate, tabard, battle banner pole | Commanding, hands stacked | Blessing ring, censer smoke |
-| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine hammer; crusader shield.| Halo; crusader regalia.| God-forged plate, crusader regalia, halo | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
+| 0 | Acolyte | Entry band; basic kit. | Robe; light warhammer; prayer book. | Holy symbol; novice vestments. | Loose robe, no shoulder mass | Hunched, heavy | None |
+| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; light shield. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the hammer head |
+| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; sacred shield. | Prayer beads; blessed gauntlets. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the haft |
+| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; aura shield. | Warpriest vestments; censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
+| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic maul; divine shield. | High vestments; battle banner. | Gilded plate, tabard, battle banner pole | Commanding, hands stacked | Blessing ring, censer smoke |
+| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine hammer; crusader shield. | Halo; crusader regalia. | God-forged plate, crusader regalia, halo | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
 
 ---
 
@@ -914,12 +914,12 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Apprentice Clerk | Entry band; basic kit. | Notebook; dagger; light armour.| Magnifying lens; ink kit.| Plain coat, notebook only | Poised, one shoulder forward | None |
-| 1 | Field Analyst | Initiate band; first class kit. | Leather armour; rapier; hand crossbow.| Clue journal; investigator's coat.| Investigator's coat, longer line | Alert, chin level | Single lens glint |
-| 2 | Studied Striker | Adept band; specialization. | Chain shirt; precision rapier; repeating crossbow.| Studied-strike gloves; case file.| Chain shirt under a fitted coat | Settled, notebook closed | Clue pulse at the lens |
-| 3 | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; hand crossbow.| Investigator's badge; evidence satchel.| Mithral shirt, badge, evidence satchel | Confident, rapier low | Lens glint, small dot at the badge |
-| 4 | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow.| Chief's badge; command ledger.| Gold-trimmed coat, ledger, satchel | Commanding, poised | Clue pulse and badge spark |
-| 5 | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; relic rapier; truth lens.| Casebreaker's seal; grand ledger.| Long coat over mithral, seal, truth lens | Authoritative, mid-thrust | Truth-lens flare, clue spark, gold glint |
+| 0 | Apprentice Clerk | Entry band; basic kit. | Notebook; dagger; light armour. | Magnifying lens; ink kit. | Plain coat, notebook only | Poised, one shoulder forward | None |
+| 1 | Field Analyst | Initiate band; first class kit. | Leather armour; rapier; hand crossbow. | Clue journal; investigator's coat. | Investigator's coat, longer line | Alert, chin level | Single lens glint |
+| 2 | Studied Striker | Adept band; specialization. | Chain shirt; precision rapier; repeating crossbow. | Studied-strike gloves; case file. | Chain shirt under a fitted coat | Settled, notebook closed | Clue pulse at the lens |
+| 3 | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; hand crossbow. | Investigator's badge; evidence satchel. | Mithral shirt, badge, evidence satchel | Confident, rapier low | Lens glint, small dot at the badge |
+| 4 | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow. | Chief's badge; command ledger. | Gold-trimmed coat, ledger, satchel | Commanding, poised | Clue pulse and badge spark |
+| 5 | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; relic rapier; truth lens. | Casebreaker's seal; grand ledger. | Long coat over mithral, seal, truth lens | Authoritative, mid-thrust | Truth-lens flare, clue spark, gold glint |
 
 ---
 
