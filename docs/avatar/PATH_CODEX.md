@@ -473,6 +473,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Shield-forward guard; overhead cut; banner-plant command.
 
+**Category sentence ({category_sentence}):** A broad-shouldered heavily armoured front-line fighter, grounded and defensive, with a longsword and a large shield.
+
+**Tier 0 appositive:** a raw recruit still learning the sword - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Squire | Entry band; basic kit. | Padded gambeson; wooden training sword; buckler. | Unit tabard; no magic. |
@@ -493,6 +497,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Upright shield stance; halo and aura; gold and white divine glow; cape at elite tiers; calm, resolute posture.
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
+
+**Category sentence ({category_sentence}):** An upright holy warrior in heavy plate, calm and immovable, carrying a blessed blade and a tower shield.
+
+**Tier 0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -515,6 +523,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
 
+**Category sentence ({category_sentence}):** A spellblade in medium armour, sword raised with arcane focus in the off-hand, poised between steel and sorcery.
+
+**Tier 0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Spellblade Initiate | Entry band; basic kit. | Scholar robes; training blade; spellbook. | Cantrip focus; ink-stained gloves. |
@@ -535,6 +547,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Crouched light silhouette; twin daggers or dagger and short sword; teal and dark palette; smoke at the feet at higher tiers.
 
 **Motion cue:** Crouched guard; dagger flurry; smoke-step vanish.
+
+**Category sentence ({category_sentence}):** A small, wiry hooded thief in light armour, crouched and compact, knives held close and reversed.
+
+**Tier 0 appositive:** a street cutpurse working crowded markets - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -557,6 +573,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Vial-ready stance; bomb throw; mutagen surge.
 
+**Category sentence ({category_sentence}):** A goggled bomb-thrower in a strapped leather coat, bandolier across the chest, crossbow slung low.
+
+**Tier 0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Tinkerer | Entry band; basic kit. | Alchemist's kit; sling; light crossbow. | Reagent pouch; goggles. |
@@ -577,6 +597,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Instrument in one hand, rapier ready; teal and gold performance colors; note-shaped glow; stage-light sparkle.
 
 **Motion cue:** Instrument-ready; rapier feint; chord-blast cast.
+
+**Category sentence ({category_sentence}):** A light-armoured arcane support caster, agile and mobile, carrying an instrument and a rapier.
+
+**Tier 0 appositive:** a street minstrel, not yet a performer - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -599,6 +623,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Hammer-rest guard; hammer slam; blessing-ring chant.
 
+**Category sentence ({category_sentence}):** A heavy-set divine bruiser in plate, hammer grounded in front of him, prayer beads wound around one hand.
+
+**Tier 0 appositive:** a young acolyte with a mace and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Acolyte | Entry band; basic kit. | Robe; mace; prayer book. | Holy symbol; novice vestments. |
@@ -619,6 +647,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Long coat and notebook silhouette; rapier and crossbow; blue and teal palette; lens glint and clue flash.
 
 **Motion cue:** Notebook-closed guard; precision thrust; clue-flash cast.
+
+**Category sentence ({category_sentence}):** A slim investigator in a long coat, rapier angled low and a notebook held at the hip, poised rather than aggressive.
+
+**Tier 0 appositive:** a clerk with a magnifying lens and an ink kit - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -641,6 +673,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Open-palm guard; wand feint; gaze-beam ripple.
 
+**Category sentence ({category_sentence}):** A veiled psychic controller in flowing cloth, one open palm raised, gaze fixed and unsettling.
+
+**Tier 0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Charmspeaker | Entry band; basic kit. | Colourful clothes; dagger; wand. | Charm token; veiled hat. |
@@ -661,6 +697,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Fur and horn silhouette; axe ready; gold and orange rune glow; sound-wave pulse from the horn; wolf pelt at higher tiers.
 
 **Motion cue:** Horn-low guard; axe swing; war-chant pulse.
+
+**Category sentence ({category_sentence}):** A fur-clad war-chanter in medium armour, axe at the shoulder and a horn slung across the chest.
+
+**Tier 0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -683,6 +723,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Rapier flourish; riposte lunge; cape-swirl pose.
 
+**Category sentence ({category_sentence}):** A plumed duelist in light armour, hips cocked, rapier in a held flourish and a small buckler on the off side.
+
+**Tier 0 appositive:** a brash bravo in borrowed finery - append to the category sentence at tier 0 only; later tiers use their gear instead.
+
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Bravo | Entry band; basic kit. | Flashy clothes; rapier; buckler. | Plume hat; panache token. |
@@ -703,6 +747,10 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Veiled staff caster; orb in off-hand; gold and blue fate threads; floating runes and stars; calm prophetic posture.
 
 **Motion cue:** Staff-planted guard; staff sweep; fate-thread cast.
+
+**Category sentence ({category_sentence}):** A veiled divine caster in layered robes, staff planted and an orb hovering above the open palm.
+
+**Tier 0 appositive:** a wandering seer with a quarterstaff and a prophecy journal - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
