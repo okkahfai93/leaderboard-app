@@ -415,7 +415,7 @@ Identity, taken from the path's section heading and tier row:
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
 - `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
-- `{category_sentence}`: the path's category line rewritten as a sentence fragment the model can visualise, e.g. `A frontline melee fighter in heavy armour with a longsword and shield, grounded and tank-like.` Do not paste the pipe-separated category row.
+- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
 - `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
 - `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
 - `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`. Manifest and repo paths only; never render it into the prompt (see below).
