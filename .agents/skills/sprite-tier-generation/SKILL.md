@@ -10,10 +10,9 @@ of a ladder is that tier 5 looks like tier 0 after growth, not a different
 character. When LPC art is available, use LPC layers; do not substitute a
 low-resolution generated sprite.
 
-Legacy reference: the LPC-derived ladder lives under `_deprecated/avatar/` as a
-record of the approach. It is superseded by `docs/avatar/PATH_CODEX.md`, which
-specifies a native 128x128 chibi style. Do not use the deprecated art as a
-generation reference.
+Current reference: `docs/avatar/PATH_CODEX.md`, which specifies a native 128x128
+chibi style. This skill's LPC compositing procedure predates that style; treat the
+codex as authoritative for proportions, palette and poses.
 
 ## When to use
 
@@ -53,7 +52,7 @@ One base, many kits.
 
 - A local copy of the LPC spritesheets, ending at the `spritesheets` folder.
 - Pillow (`PIL`) available to Python.
-- An output folder of your choosing, kept outside `_deprecated/`.
+- An output folder of your choosing.
 
 If the LPC repo is not present:
 
@@ -408,7 +407,7 @@ default `180` ms, `--background` default `0a1024`.
 
 ## Page integration
 
-- Reference images from your own output folder, not from `_deprecated/`.
+- Reference images from your own output folder.
 - Keep one example path visible; do not generate all twelve pair ladders unless
   the user explicitly asks.
 - Add at most one animated idle turntable of the top tier. It is a showcase, not
