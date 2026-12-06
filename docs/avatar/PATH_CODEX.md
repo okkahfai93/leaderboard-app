@@ -72,6 +72,21 @@ Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, V
 
 If a path needs more than 21, drop the VFX ramp to two tones before dropping clothing tones. Silhouette and the gear ladder carry identity; VFX glow is the cheapest thing to compress.
 
+### Where each constraint is actually enforced
+
+The prompt biases; the post-process enforces. Be clear about which is which, so nobody assumes a model is counting colours or measuring outlines.
+
+| Constraint | Enforced by |
+| --- | --- |
+| 32-colour cap, exact palette | Post-process quantiser (see the post-process step) |
+| Uniform 2px outline | Manual check; a prompt cannot reliably control line weight |
+| Resolution 128x128 native | Model output setting plus a resize assertion |
+| No anti-aliasing, hard edges | Post-process alpha threshold |
+| Grey field present | Post-process corner-pixel check |
+| Subject, pose, gear, VFX | The prompt, and only the prompt |
+
+Keeping "32 colours maximum" in the prompt is deliberate: it biases the model toward flat fills, which quantise better. It is a prior, not a guarantee.
+
 ### Hex palettes
 
 The tables below are the enforceable source of truth. A colour outside these tables is drift and is rejected by the post-process quantiser. Sections 4-15 keep their prose colour names as descriptive context; the hex here wins where they disagree.
@@ -256,24 +271,19 @@ The canonical idle is always front-facing, direction code `s`. All twelve paths 
 ### Static idle sprite prompt template
 
 ```text
-A single 2D fantasy game character sprite in a static idle stance, one
-character only, centered on a flat neutral grey field (#808080, uniform, no
-gradient, no shadow, no texture). 128x128 canvas, native resolution, no
-upscaling. Modern pixel-art chibi character: 2.5 heads tall, large expressive
-head, small compact body, short limbs. Uniform 2px dark outline on every form,
-silhouette and interior alike. Cel-shaded, 3-4 tone ramps, hard step boundaries,
-no gradients, no dithering, no anti-aliasing, no blur, 32 colours maximum.
-Standing still, weight settled, no motion blur, no mid-action. No text or
-labels. Character must not use the field grey.
+A chibi pixel-art {class_lower} standing in a relaxed idle pose, centred on a
+flat grey field (#808080, no gradient or shadow). 128x128, native resolution.
+2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
+outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
+Standing still, weight settled. Character must not use the field grey.
 
 REFERENCE IMAGE: {reference_line}
 
-CHARACTER: A {class_lower}, tier {tier} ({title}). {category_sentence}
+CHARACTER: tier {tier} ({title}). {category_sentence}
 Kit: {gear}. Worn: {magic_or_apparel}.
 
-IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette, face and
-weapon not occluded, feet flat on the ground line. Weapons scaled to the chibi
-body, not realistically.
+IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette; face and
+weapon unobstructed; feet on the ground line; weapons scaled to the chibi body.
 
 COLORS: {path_palette}.
 
