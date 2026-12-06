@@ -225,7 +225,7 @@ Rules that still hold even when randomising:
 - Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible. Hair form also follows the path's style band below, so a Paladin does not roll a wild mohawk.
 - Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue inside the path's hue band, keep the three-tone structure.
 - Gender presentation randomises the body frame only. It does not change gear, weapon family, idle pose, path identity, or silhouette role. A Fighter stays a Fighter.
-- Record the rolled choice in the per-asset prompt manifest (`hair`, `gender`, `skin`; schema in section 16) so a rerun reproduces the sprite instead of resampling it.
+- The roll lands in **two** places: the prompt's `{appearance}` line, and the manifest's `hair` / `gender` / `skin` fields. Recording it only in the manifest leaves the prompt silent, and the model then invents a different face on every tier and every rerun.
 - The reference-image chain overrides randomisation. When a previous tier's approved PNG is supplied, match its hair, gender presentation, and skin exactly; randomise only at the base tier of a new path or when explicitly asked for a variant.
 
 Randomising at every tier would break the ladder: a tier 3 sprite that changes hair from its tier 2 parent is a different character. Roll once at tier 0, record it, and carry it up.
@@ -314,6 +314,7 @@ Standing still, weight settled. Character must not use the field grey.
 REFERENCE IMAGE: {reference_line}
 
 CHARACTER: {category_sentence}
+Appearance: {appearance}
 Kit: {gear}. Worn: {magic_or_apparel}.
 
 IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette; face and
@@ -416,6 +417,7 @@ Identity, taken from the path's section heading and tier row:
 - `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
+- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
 - `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
 - `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
 - `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`. Manifest and repo paths only; never render it into the prompt (see below).
