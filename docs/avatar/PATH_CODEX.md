@@ -321,6 +321,51 @@ resolves that conflict by over-armouring the recruit.
 Armour belongs to the kit line, where the tier row supplies it verbatim. Read as:
 *who this is* from the category sentence, *what they have on* from the kit.
 
+### Wear, condition and bearing
+
+Rank is not richness. A richer colour is not a higher tier; a clean, confident
+tier 0 outranks a dirty, slouched tier 5 in any real reading. Progression has
+three axes that are cheap to render and survive downscaling.
+
+**Axis 1 - condition (wear and dirt).** The lowest tiers look *used*, not poor.
+Mend patches on the elbow and knee, a frayed hem, a repaired strap, mud at the
+boot line, soot on the cuffs, a sun-bleached shoulder. Dull, desaturated
+fabric. By mid tiers the repairs disappear and the cloth is even. At the top
+there is no dirt at all - the garment is immaculate, and immaculate is itself a
+signal of rank.
+
+**Axis 2 - bearing (how the body carries itself).** Early tiers are guarded:
+shoulders slightly rounded, chin down or turned aside, weight on the back foot,
+one hand close to the body, expression uncertain. Late tiers are open and
+settled: chin level, shoulders back, weight even, hands relaxed and low,
+expression direct. Bearing is free - it costs no pixels of gear and is the
+strongest read of all.
+
+**Axis 3 - readiness.** Early tiers stand passively, gear stowed, nothing in
+motion. Late tiers stand *ready*: weight shifted forward, one hand on a grip or
+raised toward a spell, cape or mantle caught mid-settle, and the tier VFX
+active. The pose table's tier-blind posture is the *base*; the readiness
+override below is layered onto it by tier.
+
+| Tier | Condition | Bearing | Readiness |
+| --- | --- | --- | --- |
+| 0 | Mend patches, frayed hem, mud at boots, dull fabric | Guarded: chin turned aside, shoulders in, weight back | Passive. Gear stowed, hands near the body |
+| 1 | One visible repair, faded cloth, scuffed boots | Wary but upright, one shoulder forward | Passive but alert, hand resting on a strap |
+| 2 | Clean, no patches, colour evened out | Settled, chin level, feet planted | One hand on a grip, weight forward |
+| 3 | Crisp, well-fitted, small sheen on trim | Confident, shoulders square, weight even | Ready stance, weapon hand raised or poised |
+| 4 | Immaculate, strong trim read | Commanding, chin up, open posture | In-position: blade angled, focus in hand |
+| 5 | Flawless, regalia sharp and bright | Authoritative, still, unhurried | Mid-action or just after: slash arc, cast flourish, VFX at peak |
+
+The prompt carries this as `{bearing}` - one clause covering condition, posture
+and readiness. Example, tier 0: `guarded, chin turned slightly aside, shoulders
+in, a worn mend at one elbow, dull faded cloth, hands held close to the body`.
+Example, tier 5: `commanding, chin up and shoulders back, immaculate regalia
+catching light, blade raised mid-slash, arc VFX at peak`.
+
+Colour does not carry rank on its own. Keep each path's palette fixed across
+tiers - the same cloth hex at tier 5 as at tier 0, only cleaner and better cut.
+Brightening the palette to signal rank is a bug, not a feature.
+
 ### Static idle sprite prompt template
 
 ```text
