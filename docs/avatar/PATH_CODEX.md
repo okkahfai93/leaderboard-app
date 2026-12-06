@@ -218,17 +218,36 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 
 ### Randomised appearance (v1)
 
-Hair, gender presentation, and skin tone are randomised per generated sprite for v1. Fixed for now means one deterministic choice per generation call, not one choice across the set: the generator picks, and the result is locked in the prompt JSON for that asset so it can be reproduced.
+Hair form, hair hue, gender presentation and skin tone are randomised. Randomised
+means **rolled once per path**, not once per sprite and not once per tier. The
+roll is written into the prompt and the manifest, then carried unchanged up the
+ladder.
 
-Rules that still hold even when randomising:
+- Roll at tier 0 for each path: one hair form, one hue from that path's hue band,
+  one gender presentation, one skin tone.
+- Put the roll into the prompt's `{appearance}` line as plain English.
+- Put the same roll into the manifest's `hair`, `gender` and `skin` fields.
+- Copy the identical `{appearance}` sentence into every tier and every state of
+  that path. A tier 3 sprite that changes hair from its tier 2 parent is a
+  different character, and the ladder stops reading as one person growing.
+- Re-roll only when explicitly asked for a variant, which creates a separate
+  variant series rather than a new tier.
 
-- Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible. Hair form also follows the path's style band below, so a Paladin does not roll a wild mohawk.
-- Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue inside the path's hue band, keep the three-tone structure.
-- Gender presentation randomises the body frame only. It does not change gear, weapon family, idle pose, path identity, or silhouette role. A Fighter stays a Fighter.
-- The roll lands in **two** places: the prompt's `{appearance}` line, and the manifest's `hair` / `gender` / `skin` fields. Recording it only in the manifest leaves the prompt silent, and the model then invents a different face on every tier and every rerun.
-- The reference-image chain overrides randomisation. When a previous tier's approved PNG is supplied, match its hair, gender presentation, and skin exactly; randomise only at the base tier of a new path or when explicitly asked for a variant.
+Rules that hold even when randomising:
 
-Randomising at every tier would break the ladder: a tier 3 sprite that changes hair from its tier 2 parent is a different character. Roll once at tier 0, record it, and carry it up.
+- Hair must stay readable and must not be replaced by a helmet. Headwear is a
+  circlet, headband, or veiled hat at most; the hair shape stays visible. Hair
+  form stays inside the path's form band, so a paladin does not roll a mohawk.
+- Hair hue stays inside the path's hue band. Any hue in the band is valid; a hue
+  outside it is drift and is rejected.
+- Hair occupies a 3-tone ramp. Randomise which hue, keep three tones.
+- Gender presentation randomises the body frame and the words "a man" / "a woman"
+  / "a person". It never changes gear, weapon family, idle pose, path identity or
+  silhouette role. A fighter stays a fighter.
+- Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
+
+The reference-image chain overrides randomisation: when a previous tier's
+approved PNG is supplied, match its hair, gender and skin exactly.
 
 ### Path-matched appearance bands
 
