@@ -375,10 +375,12 @@ Armour belongs to the kit line, where the tier row supplies it verbatim. Read as
 ### Five axes of tier progression
 
 Rank is expressed on five independent axes. **Every tier moves at least three
-of them, and always includes silhouette and posture.** Silhouette because it is
-the only axis that reads at thumbnail size; posture because it is the only axis
-that reads before you have parsed a single detail. None of the five is "make the
-colour brighter" - richness is not rank.
+of them, and always includes posture.** Silhouette is required from tier 2
+onward: the tier 0 to tier 1 step is a material step in every real progression,
+and demanding a new shape there forces fake accessories. Posture is required in
+every tier because it is the only axis that reads before you have parsed a
+single detail. None of the five is "make the colour brighter" - richness is not
+rank.
 
 **1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
 behind and above the body: pauldrons, cape, mantle, banner, floating relic,
@@ -423,7 +425,9 @@ moved by the time you reach each tier.
 **The floor, stated once and strictly:**
 
 - Minimum three axes per tier.
-- Silhouette and posture are mandatory in every tier, including tier 1.
+- Posture is mandatory in every tier, tier 0 upward.
+- Silhouette is mandatory from tier 2 upward. Tiers 0 and 1 may differ in
+  material, finish and posture only.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
 - If you cannot name which three axes moved, the tier is not designed yet.
