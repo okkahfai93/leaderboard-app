@@ -244,7 +244,7 @@ Rules for the bands:
 ### Canvas, pixel scale, and background
 
 - Use `128x128` for every frame in the set and state it in the prompt. Do not offer an upscale variant; the chibi style is native at this size.
-- Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Uniform mid-grey sits outside every path palette in sections 4-15, so it does not collide with accent colours the way a green key does on the Warlord and Skald orange-and-green tiers.
+- Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Mid-grey sits outside every path palette in sections 4-15, so it cannot collide with a path's own colours.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 - Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 2.5-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
@@ -361,12 +361,27 @@ or halo around the character at tier 0 or 1
 
 ### Placeholders
 
+Identity, taken from the path's section heading and tier row:
+
+- `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`.
+- `{tier}`: `0`-`5`.
+- `{title}`: the tier's title, e.g. `Squire`. A label for the manifest, not text to render.
+- `{class}`: the class inspiration, e.g. `Fighter`.
+- `{category}`: the path's category line, e.g. `Frontline melee, martial, heavy armor, longsword + shield, tank/striker, grounded`.
+- `{gear}`: the tier row's gear/weapon progression text.
+- `{weapon}`: the signature weapon from the category table, upgraded to the tier's material.
+- `{magic_or_apparel}`: the tier row's magic/apparel trait text.
+- `{motion_cue}`: the path's motion cue, animation states only, e.g. `overhead cut`.
+
+Render and layout:
+
 - `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
 - `{vfx_cue}`: the tier row from the VFX cue table above, used verbatim.
-- `{path_palette}`: hex values for the path, primary / secondary / accent / metal. Named colour prose in sections 4-15 is a guide only; a hex table is required before colour is enforced.
+- `{path_palette}`: the path's rows from the hex palettes table, e.g. cloth / accent / metal / vfx ramps. Copy the hex verbatim; do not paraphrase the colour names from sections 4-15.
+- `{state}`: one of `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - `{i}` and `{frame_count}`: frame index and total for state animations.
 
 ---
