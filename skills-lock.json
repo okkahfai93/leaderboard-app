@@ -7,13 +7,6 @@
       "source": "calesthio/generative-media-skills",
       "sourceType": "github"
     },
-    "pose-library-design": {
-      "commit": "ba0f204eabf9e9e7ecbc7ad2f14a0c4988e39745",
-      "computedHash": "9079fcdf432ed4ebdf4288c79abc3b5a296322a3c00cf7dc6f0aa078d6e7cf7b",
-      "skillPath": ".agents/skills/pose-library-design/SKILL.md",
-      "source": "OpenMontageInc/OpenMontage",
-      "sourceType": "github"
-    },
     "supabase": {
       "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
       "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
