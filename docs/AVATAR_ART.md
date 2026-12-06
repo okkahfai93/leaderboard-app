@@ -47,7 +47,7 @@ The avatar starts simple and develops through checkpoints. A checkpoint changes 
 | **Champion**   | Level 9 and 31 total stats                     | T2      | Distinctive, confident form, mantle     |
 | **Awakened**   | Level 10, 34 total stats, 12 attended events   | T3      | Aura, regalia, legacy frame             |
 
-Each costume band carries one or two rank titles per path; the six rank titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A rank title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.
+Each costume band carries one rank title per path; the four rank titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A rank title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.
 
 Final visual variants and artwork are pending designer review. The recommended thresholds live in [Adventure Progression Design](ADVENTURE_PROGRESSION.md); the current pilot renders all four procedural costume forms.
 
@@ -74,11 +74,11 @@ The 12 mixed path identities, category blocks, rank titles, gear, magic, apparel
 
 The path system has twelve mixed paths: four primary stats crossed with the three other stats. Every path pairs two different stats; there are no pure or same-stat paths. Each path maps to a distinct Pathfinder-inspired class, combat style, and progression track, so melee, ranged, divine, arcane, alchemical, psychic, stealth, and support roles stay visibly different.
 
-The [Path Codex](avatar/PATH_CODEX.md) is the prompt context for generating path sprites. It records each path's class inspiration, role, range, power source, armor weight, signature weapon, party role, mobility, four costumes, six rank titles, gear, magic, apparel, silhouette, palette, and VFX cues.
+The [Path Codex](avatar/PATH_CODEX.md) is the prompt context for generating path sprites. It records each path's class inspiration, role, range, power source, armor weight, signature weapon, party role, mobility, four costumes, four rank titles, gear, magic, apparel, silhouette, palette, and VFX cues.
 
 [Animation](avatar/ANIMATION.md) is the prompt context for motion. It defines shared states, per-path attack and cast signatures, costume VFX intensity, frame counts, directions, anchors, naming, and reduced-motion rules.
 
-Costume bands T0-T3 are shared milestones. Each path defines six rank titles grouped across them: T0 and T1 carry two each, while T2 and T3 carry one each. Rank titles are cosmetic and follow the evolution stage; they never affect points, stats, eligibility, or standings.
+Costume bands T0-T3 are shared milestones. Each path defines four rank titles, one per costume, stepped T0 through T3. Rank titles are cosmetic and follow the evolution stage; they never affect points, stats, eligibility, or standings.
 
 ---
 
