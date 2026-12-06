@@ -68,9 +68,138 @@ Shared across all paths (11 colours, never path-specific):
 - Hair: 3-tone ramp. Hair colour and style are randomised per generated sprite for v1; see below.
 - Highlight: 2 for specular on metal and rim on cloth.
 
-Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, VFX ramp. Sections 4-15 declare these; where they still name colours in prose, treat those as the source of truth until hex tables land.
+Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, VFX ramp. The exact hex for every path is in the Hex palettes table below.
 
 If a path needs more than 21, drop the VFX ramp to two tones before dropping clothing tones. Silhouette and the gear ladder carry identity; VFX glow is the cheapest thing to compress.
+
+### Hex palettes
+
+The tables below are the enforceable source of truth. A colour outside these tables is drift and is rejected by the post-process quantiser. Sections 4-15 keep their prose colour names as descriptive context; the hex here wins where they disagree.
+
+#### Shared palette (11 colours)
+
+Identical on every path. Never overridden per path.
+
+| Role | Hex | Notes |
+| --- | --- | --- |
+| Outline | `#241C20` | Uniform 2px outline, every form |
+| Skin (shadow / mid / light) | `#8C5A3C` `#C98F63` `#EFC9A4` | 3-tone ramp, warm mid. Randomised per sprite and not path-bound; keep three tones and shift the hue together. |
+| Eye white | `#F3EDE4` | |
+| Pupil | `#2A2228` | |
+| Hair (shadow / mid / light) | `#3A2A24` `#6B4A36` `#9C7050` | Reference ramp shape. Randomise the hue inside the path's hue band and rebuild all three tones for that hue. |
+| Highlight (warm rim / cool spec) | `#FFF3D6` `#D9E4EA` | Metal specular and cloth rim |
+
+#### Path-owned palettes (<=21 colours each)
+
+Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, inside the 32 cap.
+
+**STR / DEX - Fighter** (10 owned, 21 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#6B3A26` `#A0522D` `#CE7A3E` |
+| Accent | `#B8862B` `#E8B84B` `#F6D98A` |
+| Metal | `#5E646B` `#93999F` `#C8CED4` |
+| VFX | `#F0E2B6` |
+
+**STR / INT - Paladin** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#4A5470` `#7A87A8` `#C8D2E6` |
+| Accent | `#C9A227` `#EEC85C` `#FBF0C0` |
+| Metal | `#6C7280` `#A6ADB8` `#E3E8EE` |
+| VFX | `#FFFBE8` `#F2D77A` |
+
+**STR / CHA - Magus** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#223A63` `#3C6096` `#6E97CC` |
+| Accent | `#B5622A` `#E08C47` `#F4BC84` |
+| Metal | `#7B8798` `#B2BDCB` `#E1E7EE` |
+| VFX | `#7FB3F0` `#C9E0FF` |
+
+**DEX / STR - Rogue** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#1B2A2E` `#2C444A` `#3E6168` |
+| Accent | `#2E7D74` `#58A89C` `#8ACABF` |
+| Metal | `#575F66` `#8A939A` `#BAC2C8` |
+| VFX | `#4E6B78` `#93B4C0` |
+
+**DEX / INT - Alchemist** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#2A3B3A` `#445F5A` `#6C8D84` |
+| Accent | `#A85C1B` `#DB8A33` `#F3B667` |
+| Metal | `#63696E` `#969CA1` `#C4CACE` |
+| VFX | `#F6D08A` `#C9E8D0` |
+
+**DEX / CHA - Bard** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#254A55` `#3E7280` `#63A1AB` |
+| Accent | `#B98A22` `#E8B947` `#F8E29B` |
+| Metal | `#6A7177` `#9DA4AA` `#CDD3D8` |
+| VFX | `#FCE79C` `#A8E0D8` |
+
+**INT / STR - Warpriest** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#2A3350` `#454F73` `#6B77A0` |
+| Accent | `#B8902C` `#E2BB55` `#F5E2A6` |
+| Metal | `#4F555C` `#828890` `#B4BAC1` |
+| VFX | `#9FB6F0` `#F7E7B8` |
+
+**INT / DEX - Investigator** (10 owned, 21 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#27364A` `#3F556F` `#5C7895` |
+| Accent | `#2F6E78` `#4F9CA6` `#86C6CC` |
+| Metal | `#666C72` `#9AA1A7` `#C9CFD4` |
+| VFX | `#CFEAF5` |
+
+**INT / CHA - Mesmerist** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#31284A` `#4C3E70` `#6F5F97` |
+| Accent | `#A8862F` `#DDB85C` `#F3DFA4` |
+| Metal | `#6B6A78` `#9E9DA9` `#CCCBD4` |
+| VFX | `#B49BE8` `#8FB4F2` |
+
+**CHA / STR - Skald** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#5A3A22` `#8A5C34` `#B0824E` |
+| Accent | `#C08A1E` `#EDB845` `#F7DC8E` |
+| Metal | `#5A6067` `#8E959B` `#BEC5CB` |
+| VFX | `#F8DFA0` `#D98C4A` |
+
+**CHA / DEX - Swashbuckler** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#22394A` `#3A5C70` `#5D8494` |
+| Accent | `#B89228` `#E8C458` `#F8E6A8` |
+| Metal | `#6E7479` `#A2A8AD` `#D0D5D9` |
+| VFX | `#FBE9A6` `#9FE0D8` |
+
+**CHA / INT - Oracle** (11 owned, 22 total)
+
+| Slot | Hex |
+| --- | --- |
+| Cloth | `#2A3560` `#45518A` `#6B78B4` |
+| Accent | `#BE962E` `#EDC861` `#FAE9B6` |
+| Metal | `#74797F` `#A7ACB2` `#D4D8DC` |
+| VFX | `#F7E9BE` `#9FC4F5` |
 
 ### Randomised appearance (v1)
 
