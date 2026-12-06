@@ -4,9 +4,9 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.0                                                                                                                                         |
-| Status        | Design draft; four costumes carrying four rank titles; tuned for gemini-3.1-flash-lite-image                                                |
-| Date          | 2026-12-06                                                                                                                                  |
+| Version       | 2.5                                                                                                                                         |
+| Status        | Design draft; four costumes carrying four rank titles; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; tuned for gemini-3.1-flash-lite-image |
+| Date          | 2026-12-07                                                                                                                                  |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
 ---
@@ -60,8 +60,9 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 **Frozen across every costume, state and frame of a path:**
 
 - Body build and height
-- Head shape, face, eyes, whether visible or occluded under a visor; when exposed
-  they match the predecessors exactly
+- Head shape, face silhouette, eye colour, eye shape family, eye spacing, brow
+  baseline and mouth baseline, whether visible or occluded under a visor; when
+  exposed they match the predecessors exactly
 - Hair colour and its 3-tone ramp, whether fully visible, partly visible under
   headwear, or revealed when headwear is removed
 - Skin tone
@@ -83,6 +84,11 @@ matter how good the gear is. Identity is the constant; rank is the variable.
   helm worn open or closed; may appear at a later costume and may be absent, with
   the hair and face unchanged beneath
 - Mood and bearing: guarded and uncertain early, open and confident late
+- Facial expression: brow tilt, eyelid aperture, gaze direction, mouth curve, and
+  optional blush, sweat or tear pixels within the seven-expression vocabulary and
+  the path's signature preset (see "Facial expression and emotion"). Expression
+  moves the 1-2 px surface features only; it never moves eye spacing, eye shape
+  family, brow baseline, mouth baseline or face geometry.
 - Readiness: passive early, poised or mid-action late
 - Hero pose: the limb arrangement and grip selected from the path's pose band,
   which may differ by costume; weight, weapon height and commitment belong to
@@ -99,6 +105,15 @@ tie, loose or bound. A recruit with a short messy crop can be a marshal with
 shoulders-length hair tied back at the top costume, and that reads as growth rather than
 a swap, provided the colour and the face are unchanged.
 
+**Face structure is frozen; expression is liquid.** Eye colour, eye shape family,
+eye spacing, brow baseline, mouth baseline, nose treatment and face geometry are
+identity and never change. The expression layer - brow tilt, eyelid aperture,
+gaze, mouth curve, and optional 1-2 px blush, sweat or tear - may change by
+costume and state inside the seven-expression vocabulary and the path's signature
+preset. This is the same crossing exception as hair: the structure stays, the
+surface mood moves. Run the face test at a neutral expression, so expression is
+never an excuse for a new face.
+
 **Headwear is liquid; the head under it is not.** A helmet, coif, hood or circlet
 is a garment and may be added at a later costume, including a visored helm worn
 closed. A closed visor may hide the face and hair in that frame, but it never
@@ -108,9 +123,9 @@ opens, hair shows at a fringe, sideburn, braid tail or nape, or the helmet is
 removed. The form may have grown or been tied, the hue may not change. A helmet is
 never a way to introduce a new head.
 
-The test: put T0 and T3 side by side, cover the body, and ask whether you would
-recognise the same person from the head alone. Run it with visors open or helmets
-off. If a top costume wears a closed visor, the face test moves to a paired
+The test: put T0 and T3 side by side at a neutral expression, cover the body, and
+ask whether you would recognise the same person from the head alone. Run it with
+visors open or helmets off. If a top costume wears a closed visor, the face test moves to a paired
 visor-up render of that same costume, and the closed frame must reuse that face;
 silhouette, palette, stance and gear carry recognition while the visor is shut.
 
@@ -169,7 +184,8 @@ The prompt biases; the post-process enforces. Be clear about which is which, so 
 | No anti-aliasing, hard edges | Post-process alpha threshold |
 | Grey field present | Post-process corner-pixel check |
 | Subject, pose, gear, VFX | The prompt, and only the prompt |
-| Hero pose variant | The manifest `pose_variant` and costume tier; the prompt renders the selected text |
+| Facial expression | The prompt (`{expression}` and `{expression_pixels}`), bounded by the pixel vocabulary table and verified by the 64 px and neutral-face checks |
+| Hero pose variant | The manifest `pose_variant`, its `pose_archetype`, and the set its costume tier allows (guarded for T0/T1, extended for T2/T3); the prompt renders the selected text |
 | A hidden face under a closed visor | Reference-image reuse of an approved face-visible frame; the prompt cannot enforce a face it cannot see |
 
 Keeping "32 colours maximum" in the prompt is deliberate: it biases the model toward flat fills, which quantise better. It is a prior, not a guarantee.
@@ -530,10 +546,10 @@ signal of rank.
 
 **Axis 2 - bearing (how the body carries itself).** Early costumes are guarded:
 shoulders slightly rounded, chin down or turned aside, weight on the back foot,
-one hand close to the body, expression uncertain. Late costumes are open and
-settled: chin level, shoulders back, weight even, hands relaxed and low,
-expression direct. Bearing is free - it costs no pixels of gear and is the
-strongest read of all.
+one hand close to the body. Late costumes are open and settled: chin level,
+shoulders back, weight even, hands relaxed and low. Bearing is free - it costs no
+pixels of gear and is the strongest read of all. Facial expression is a separate
+layer owned by `{expression}`; bearing sets the body, expression sets the face.
 
 **Axis 3 - commitment.** Every hero pose is caught mid-action. Early costumes
 commit less: shorter arcs, weight back, weapon low, few limbs extended, gear
@@ -559,9 +575,100 @@ in, a patch at one elbow, dull faded cloth, weapon drawn back low`.
 Example, T3: `commanding, chin up and shoulders back, immaculate regalia
 catching light, blade raised mid-slash, arc VFX at peak`.
 
+Facial expression is not part of `{bearing}`. It is a separate layer supplied by
+`{expression}` from the vocabulary below, so the body and the face never fight
+over the same word.
+
 Colour does not carry rank on its own. Keep each path's palette fixed across
 costumes - the same cloth hex at T3 as at T0, only cleaner and better cut.
 Brightening the palette to signal rank is a bug, not a feature.
+
+### Facial expression and emotion
+
+The face is the focal point at 2.5 heads, so emotion is cheap variety: a 1-2 px
+change in brow, eyelid or mouth reads at 64 px and costs no new pixels of gear.
+Use it, but keep it on a short leash. The vocabulary is seven expressions plus one
+signature preset per path; anything outside that set is drift.
+
+**Seven expressions.** Emotion words alone do not render. Specify each as pixels.
+
+| Expression | Brows | Eyes | Mouth | Optional |
+| --- | --- | --- | --- | --- |
+| `neutral` | Level, 1px | Open at baseline, about 3px | 3px level line | None |
+| `wary` | Inner tips raised 1px, outer down | Narrowed to 2px, gaze to one side | 3px flat, slightly down | Chin dip via bearing |
+| `focused` | Inner tips lowered 1px toward the nose | Upper lid down 1px, pupils centred | 4px flat/set | Jaw forward via bearing |
+| `confident` | One outer brow raised 1px | Level, lids relaxed | 3px line, one corner up 1px | None |
+| `joyful` | Both brows raised 1px | Lower lids raised, 2px tall | 4px curve up or small open | 2px blush from skin-light |
+| `strained` | Inner brows pinched, 1px | Squeezed to 1px or shut | 3px open or gritted | 1px sweat from highlight |
+| `weary` | Outer ends droop 1px | 1px slit or closed line | 2px slack or slightly open | None |
+
+Expression lines use the shared outline `#241C20`; blush uses the shared skin ramp;
+sweat or tear uses the shared highlight `#FFF3D6`. Never add a colour. The
+32-colour cap still applies, and expression never changes eye shape family, eye
+spacing, eye colour, brow baseline, mouth baseline or face geometry.
+
+**Costume expression ladder.** The face grows with the bearing, not against it.
+
+| Costume | Default expression | Tie to bearing |
+| --- | --- | --- |
+| T0 | `wary` | Guarded, chin aside |
+| T1 | `neutral` | Settled, squared |
+| T2 | `confident` | Commanding, chin up |
+| T3 | Path signature, or `confident`/`joyful` for reveal | Authoritative, unhurried |
+
+**State mapping.** Reactive states win over the costume default; action states use
+the costume default with a state cue.
+
+| State | Expression | Notes |
+| --- | --- | --- |
+| `hero` | Costume default | Signature allowed at T2/T3 |
+| `idle` | Costume default | Signature may tint T2/T3; blink is future |
+| `walk` | `neutral` | Keep subtle |
+| `run` | `focused` | |
+| `attack` | `focused` | Contact frame may switch to `strained` for exertion |
+| `cast` | `focused` | Release frame may use the signature |
+| `hurt` | `strained` | Overrides the costume default |
+| `defeat` | `weary` | Closed eyes allowed |
+| `emote` | `joyful`, `confident`, or signature | One expression held across the clip |
+| `reveal` | `confident`, resolving to signature/`joyful` | Final frame at peak |
+
+Hold one expression for the run of a state and change it only at a state
+transition or a named keyframe (attack wind-up `focused` -> contact `strained` ->
+recovery `focused`).
+
+**Per-path signature presets.** A signature is a base expression plus a pixel
+quirk, not an eighth expression. Use it for the T3 hero, the path's emote, and
+where the path's identity calls for it.
+
+| Path | Signature | Base | Pixel quirk | Used by |
+| --- | --- | --- | --- | --- |
+| STR / DEX Fighter | Resolute | `focused` | Inner brows down 1px, mouth set 4px, level stare | T3 hero, salute emote |
+| STR / INT Paladin | Serene | `neutral` | Brows soft or raised 1px, level lids, gentle 4px mouth | T3 hero, blessing emote |
+| STR / CHA Magus | Intense | `focused` | One inner brow down 1px, sharp narrow eyes | Cast, T3 hero, rune-flourish emote |
+| DEX / STR Rogue | Sly | `confident` | One lid half-lowered, one mouth corner up 1px | T3 hero, taunt emote |
+| DEX / INT Alchemist | Curious | `neutral` | One brow up 1px, eyes wide 1px, small open mouth | T3 hero, inspect emote |
+| DEX / CHA Bard | Bright | `joyful` | Brows up, eyes smile-narrowed, open 4px smile | T3 hero, bow emote |
+| INT / STR Warpriest | Grim | `focused` | Both brows low and pinched, eyes narrow, tight mouth | T3 hero, war-chant emote |
+| INT / DEX Investigator | Analytical | `focused` | One brow up 1px, narrowed eyes, flat mouth | T3 hero, note-tap emote |
+| INT / CHA Mesmerist | Unsettling | `confident` | Half-lowered lids, faint asymmetric smile, steady stare | T3 hero, beckon emote |
+| CHA / STR Skald | Boisterous | `joyful` | Brows up, crinkled eyes, open grin | T3 hero, toast emote |
+| CHA / DEX Swashbuckler | Arch | `confident` | One brow high, one lid low, one-corner smirk | T3 hero, flourish-bow emote |
+| CHA / INT Oracle | Distant | `neutral` | Unfocused gaze, level lids, serene mouth | T3 hero, prophecy emote |
+
+**Visor and helmet rules.** Expression is recorded for every frame, even when the
+face is hidden.
+
+- A closed visor renders no face and no expression on the helm; body language
+  carries the beat.
+- An eye slit, open visor, fringe, sideburn or exposed eye may carry eyelid and
+  gaze expression. Do not invent brows or a mouth the helm hides.
+- A closed-visor frame is still derived from the paired face-visible approved
+  frame; the hidden expression matches that paired frame.
+- A visor never becomes a way to swap a face or an emotion.
+
+**Budget and readability.** Expression is 1-2 px of change, not a redrawn face.
+Keep it legible at 64 px, avoid wide open mouths outside `joyful`, `strained` and
+emote peaks, and never let a brow or mouth pixel cross into comedy.
 
 ### Static hero pose prompt template
 
@@ -578,6 +685,7 @@ REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 CHARACTER: {category_sentence}
 Appearance: {appearance}
 Bearing: {bearing}
+Expression: {expression} - {expression_pixels}.
 Kit: {gear}.
 Silhouette: {silhouette}.
 Effects: {effects}.
@@ -594,21 +702,33 @@ VIEW: three-quarter perspective from slightly above, body turned about 45° towa
 
 ### Hero pose bands per path
 
-The canonical sprite is not a passive idle. It is a **hero pose**: a frozen action beat that shows the path at its most characteristic - mid-swing, mid-cast, mid-charge or mid-battle - and still reads as a clean silhouette at 64 px. Each path has a band of two or more hero poses. For each costume, select one from the band, apply the costume's `{bearing}`, and record the choice. Pose therefore varies across paths and across costumes of the same path; the person does not.
+The canonical sprite is not a passive idle. It is a **hero pose**: a frozen action beat that shows the path at its most characteristic - mid-swing, mid-cast, mid-charge or mid-battle - and still reads as a clean silhouette at 64 px. Each path has a **pose band** of five hero poses split into two sets: a **guarded set** (`G1`, `G2`) and an **extended set** (`E1`, `E2`, `E3`). Every entry carries one **silhouette archetype** from the list below. For each costume, select one entry from the set its tier allows, apply the costume's `{bearing}`, and record the choice. Pose therefore varies across paths, across costumes of the same path, and across the entries within one tier; the person does not.
 
-Hero poses may be dramatic, but they are always still frames: no motion blur, no smear, no speed lines baked into the sprite. The action is carried by limb arrangement, grip shape, arm line and the cape or mantle, not by painted motion. The pose fixes geometry; `{bearing}` supplies condition, posture, weight, weapon height and commitment. The pose never states weight or weapon height, and `{bearing}` never changes the limb arrangement.
+Hero poses may be dramatic, but they are always still frames: no motion blur, no smear, no speed lines baked into the sprite. The action is carried by torso line, limb arrangement, grip shape and head direction, not by painted motion. The pose fixes geometry; `{bearing}` supplies condition, posture, weight, weapon height and commitment. The pose never states weight or weapon height, and `{bearing}` never changes the limb arrangement.
 
 Band rules:
 
 - Every pose in a band must look cool as a freeze-frame and read at 64 px display size, staying inside the path's silhouette signature.
+- **The archetype is the primary difference, not which hand is forward.** Seven archetypes cover the readable shapes at 2.5 heads:
+  - `coil` - mass low and tight to the torso; elbows in, hands inside the body outline, shoulders rounded.
+  - `column` - mass vertical and narrow; arms stacked on or near the body centreline, shoulders level.
+  - `diagonal` - mass on a high-low diagonal; one arm high, one arm low or back, shoulders tilted.
+  - `cross` - mass broken by an arm crossing the torso; hips and shoulders counter-rotated, head turned opposite.
+  - `open` - mass spread wide; arms away from the torso at or above shoulder width, chest broad.
+  - `reach` - mass on a long forward line; near arm extended away from the body, torso pitched, horizontal read.
+  - `recoil` - mass withdrawn; torso leans away, elbows tucked or arms drawn behind the hips, chin tucked, narrow front read.
+- A band uses five distinct archetypes, one per entry. If a path grows past five entries, an extra entry may repeat an archetype only when it differs in all of torso pitch, head direction and leg contact. T0 and T1 must use different archetypes, and T2 and T3 must use different archetypes. Never assign the same archetype to consecutive costumes.
+- Within the guarded set, never pair two closed shapes. `coil`, `cross` and `column` all read as compact; pair one of them with `open`, `diagonal`, `reach` or `recoil`. The T0 to T1 change must alter the silhouette, not just which hand is forward.
+- Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Stance height may not change from the path baseline; weight and weapon height remain with `{bearing}`.
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
-- The pose names no prop and no effect. Describe hand shape, arm line and contact only; the kit line supplies the object and the VFX line supplies the effect.
+- The pose names no prop and no effect. Describe hand shape, torso line, arm line, head direction and contact only; the kit line supplies the object and the VFX line supplies the effect. A generic "vertical grip" or "vertical shaft" is a hand shape, not a prop name.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
-- Stance height, body build, head size and ground contact never change between poses; only limb arrangement, grip shape and contact do.
+- Stance height, body build, head size and ground contact never change between poses; only torso line, limb arrangement, grip shape, head direction and contact do.
 - A hero pose can be mid-attack or mid-cast, but it never invents an effect, projectile or second character; the VFX line supplies the effect.
-- Each band carries one extended A entry and one guarded B entry. T0 and T1 use the guarded entry; T2 and T3 may use the extended entry. Never render an overhead or fully extended action at T0.
-- Record one variant per costume, not one per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
-- Two entries are the minimum band; add more role-appropriate entries to any band without changing the rules.
+- T0 and T1 select from the guarded set; T2 and T3 select from the extended set. Never render an overhead or fully extended action at T0.
+- Use a different entry where the band allows it: T0 and T1 should not share an entry, and T2 and T3 should not share an entry. This keeps adjacent costumes visibly distinct even when the kit change is modest.
+- Record one entry per costume as `pose_variant` (e.g. `G2`) and its silhouette key as `pose_archetype` (e.g. `column`), not one per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
+- Two guarded and two extended entries are the minimum; the bands below carry five. Add more role-appropriate entries rather than repeating an archetype a path already uses.
 
 Hand budget: one held item.
 
@@ -648,20 +768,70 @@ head-down" only works for one of them.
 
 Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
-| Path | Hero pose variant A (extended) | Hero pose variant B (guarded) |
-| --- | --- | --- |
-| STR / DEX Fighter | Mid overhead cut: torso bladed, leading arm raised above the far shoulder, off arm thrust forward at chest height. | Mid low bash: torso low and turned, off arm leading at shoulder height, leading arm drawn back at the hip. |
-| STR / INT Paladin | Mid overhead strike: leading arm raised high, off arm held out to the side. | Guard brace: off arm braced in front, torso square, leading arm drawn back at hip height. |
-| STR / CHA Magus | Mid thrust: leading arm thrust forward, off-hand raised with an open palm, torso twisted. | Low guard: leading arm forward at waist height, off-hand close to the chest, torso turned. |
-| DEX / STR Rogue | Mid lunge: torso low and twisted, near arm driven forward at hip height, far arm trailing back. | Mid crouch-step: crouched, near arm reversed across the body, far arm low behind, hood forward. |
-| DEX / INT Alchemist | Mid overhand throw: torso twisted, throwing arm cocked high, off-hand at the belt. | Low guard: both hands close at the belt, one shoulder forward, body hunched. |
-| DEX / CHA Bard | Mid strum: leading arm held forward, fingers open, other arm swept back, body turned. | Low guard: leading arm low at the side, off-hand at the shoulder strap, one hip cocked. |
-| INT / STR Warpriest | Mid overhead slam: both arms raised overhead, fists stacked on a vertical grip, body coiled. | Both fists stacked on a vertical grip low beside the hip, one shoulder dropped. |
-| INT / DEX Investigator | Mid thrust: leading arm extended forward at shoulder height, body low and linear, off-hand back for balance. | Low guard: leading hand close at the hip, off-hand at the belt, one shoulder forward, body bladed. |
-| INT / CHA Mesmerist | Mid ward: leading hand thrust forward, off-hand raised with fingers spread, veils lifting. | Low guard: both hands close at the chest, leading hand open, torso still. |
-| CHA / STR Skald | Mid swing: leading arm swept across at shoulder height, off-hand at the chest, body twisted. | Low chant guard: both hands close at the chest, elbows in, chest lifted, leading arm low at the side. |
-| CHA / DEX Swashbuckler | Mid lunge: leading arm extended forward, off arm thrown up to shoulder height, rear leg straight. | Low guard: leading arm low across the body, off arm close at the waist, hips turned, rear foot planted. |
-| CHA / INT Oracle | Mid sweep: leading arm swept forward at chest height, off-hand open and low, body arched. | Both hands stacked on a vertical grip, torso arched back. |
+| Path | Entry | Commitment | Silhouette | Beat | Geometry |
+| --- | --- | --- | --- | --- | --- |
+| STR / DEX Fighter | G1 | Guarded | `coil` | Low bash | Torso low and turned, shoulders rounded forward, lead arm cocked back at the hip, off arm forward at chest height, chin down, front knee bent, rear heel planted. |
+| STR / DEX Fighter | G2 | Guarded | `recoil` | Forward brace | Torso leans back, shoulders hunched, both forearms pulled close in front of the belt, chin tucked, knees soft, feet even. |
+| STR / DEX Fighter | E1 | Extended | `diagonal` | Overhead cut | Torso bladed and pitched forward, lead arm high above the far shoulder, off arm low and forward, shoulders tilted, head following the lead hand, rear leg extended. |
+| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso square and tall, lead hand high on a vertical line at shoulder height, off arm out and low, chest open, chin up, feet wide. |
+| STR / DEX Fighter | E3 | Extended | `cross` | Recover sweep | Torso wrung to camera-left, lead arm swept across the waist, off arm trailing behind the shoulder, head turned over the off shoulder, lead knee bent. |
+| STR / INT Paladin | G1 | Guarded | `column` | Guard brace | Torso upright and square, off forearm stacked vertically in front of the chest, lead arm low at the hip, shoulders level, chin slightly down, feet even. |
+| STR / INT Paladin | G2 | Guarded | `coil` | Low plant brace | Torso bowed, shoulders rounded, both hands stacked low in front of the belt, head down, knees soft, feet even. |
+| STR / INT Paladin | E1 | Extended | `diagonal` | Overhead strike | Torso pitched forward, lead arm raised high above the head, off arm out at shoulder height, shoulders tilted, head up, rear leg extended. |
+| STR / INT Paladin | E2 | Extended | `open` | Oath lift | Torso tall, chest open, both arms raised out and up at shoulder width, palms open, chin up, feet wide. |
+| STR / INT Paladin | E3 | Extended | `reach` | Aura stance | Torso pitched forward, lead arm reaching straight forward at waist height, off arm trailing back at the hip, head level, rear leg extended. |
+| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso turned and slightly hunched, lead arm forward at waist height, off hand tight to the chest, shoulders rounded, head level, knees soft. |
+| STR / CHA Magus | G2 | Guarded | `open` | Wide guard | Torso squared and pitched slightly forward, lead arm out and low to camera-right, off hand open and forward at shoulder height, head turned toward the off hand, feet wide, rear knee bent. |
+| STR / CHA Magus | E1 | Extended | `reach` | Mid thrust | Torso bladed and pitched forward, lead arm straight forward at chest height, off hand open beside the ribs, head level, rear leg extended. |
+| STR / CHA Magus | E2 | Extended | `diagonal` | Rune-lift cast | Torso arched back, off arm raised high beside the head with an open palm, lead arm drawn back low, chin up, front heel lifted. |
+| STR / CHA Magus | E3 | Extended | `cross` | Spellstrike follow-through | Torso wrung, lead arm swept across the chest and down, off arm flung back behind the shoulder, head over the off shoulder, lead knee bent. |
+| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Crouched at the path's fixed depth, torso rounded forward, near arm reversed across the belly, far arm low behind the hip, head forward under the hood, knees deeply bent. |
+| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Crouched, torso bladed, near shoulder dropped, both hands close at the ribs, head turned over the near shoulder, rear knee bent. |
+| DEX / STR Rogue | E1 | Extended | `reach` | Mid lunge | Torso low and long, near arm straight forward at hip height, far arm back at the hip, head level, rear leg extended. |
+| DEX / STR Rogue | E2 | Extended | `diagonal` | Vault-step | Torso pitched forward, near arm high and forward, far arm swept low behind, head forward, lead knee high, rear toe planted. |
+| DEX / STR Rogue | E3 | Extended | `open` | Shadow pivot | Torso rotated open, near arm flung wide and low, far arm wide and back, chest turned to camera, head over the far shoulder, ball of the lead foot planted. |
+| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso hunched, one shoulder forward, both hands close at the belt, head down over the kit, knees soft. |
+| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Crouched, torso wrung, off hand at the belt, near hand cocked beside the ear, head tilted away from the near hand, rear knee bent. |
+| DEX / INT Alchemist | E1 | Extended | `diagonal` | Overhand throw | Torso twisted back, throwing arm cocked high behind the head, off hand at the belt, chin up, rear heel planted. |
+| DEX / INT Alchemist | E2 | Extended | `reach` | Reagent-cast | Torso pitched forward, both arms swept forward at shoulder height, near palm open high, off hand low, head level, rear leg extended. |
+| DEX / INT Alchemist | E3 | Extended | `open` | Follow-through spin | Torso rotated open, throwing arm swept down and wide, off arm flung out and back, chest open, head over the lead shoulder, feet wide. |
+| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Hips cocked, torso turned, shoulders in, near hand low at the side, off hand at the shoulder strap, head tilted, knees soft. |
+| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso wrung, both hands drawn to the chest, elbows in, head turned over the near shoulder, rear knee bent. |
+| DEX / CHA Bard | E1 | Extended | `reach` | Mid strum | Torso pitched forward, near arm held forward at waist height with fingers open, off arm swept back, head level, rear leg extended. |
+| DEX / CHA Bard | E2 | Extended | `open` | Chord-fling | Chest lifted, both arms flung out and up at shoulder width, head back, feet wide. |
+| DEX / CHA Bard | E3 | Extended | `diagonal` | Stage sweep | Torso turned, near arm swept high across at shoulder height, off arm trailing low behind, head following the near hand, lead knee bent. |
+| INT / STR Warpriest | G1 | Guarded | `column` | Stacked low grip | Torso upright, both fists stacked on a vertical line in front of one hip, near shoulder dropped, head level, feet even. |
+| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso leans back, shoulders hunched, both hands low and drawn behind the hip line, elbows bent, chin tucked, knees soft. |
+| INT / STR Warpriest | E1 | Extended | `diagonal` | Overhead slam | Torso coiled back, both arms raised overhead and to one side, fists stacked on a vertical line, shoulders tilted, chin up, rear heel planted. |
+| INT / STR Warpriest | E2 | Extended | `open` | Ground-shout | Chest lifted, both arms driven down and out wide, palms open, head back, feet planted wide. |
+| INT / STR Warpriest | E3 | Extended | `cross` | Blessing sweep | Torso wrung, near arm swept across the chest at shoulder height, off arm pressed to the opposite shoulder, head turned over the off shoulder, lead knee bent. |
+| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso bladed, near shoulder forward, near hand close at the hip, off hand at the belt, head level, knees soft. |
+| INT / DEX Investigator | G2 | Guarded | `column` | Read-stance | Torso upright, both hands drawn together at the chest, elbows in, head tilted, feet even. |
+| INT / DEX Investigator | E1 | Extended | `reach` | Mid thrust | Torso low and linear, near arm straight forward at shoulder height, off hand back at the hip, head level, rear leg extended. |
+| INT / DEX Investigator | E2 | Extended | `cross` | Lunge-recover | Torso low and wrung, near arm swept down across the body, off arm flung back, head over the off shoulder, rear leg straight. |
+| INT / DEX Investigator | E3 | Extended | `open` | Signal-point | Chest lifted, near arm raised high and forward, off arm open and low behind, chin up, feet wide. |
+| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso still, shoulders in, both hands close at the chest, near palm open, head lowered, knees soft. |
+| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso wrung, both hands drawn up beside the opposite shoulder, palms out, head turned away from the near hand, rear knee bent. |
+| INT / CHA Mesmerist | E1 | Extended | `reach` | Mid ward | Torso pitched forward, near hand thrust forward at chest height, off hand open beside the head, head level, rear leg extended. |
+| INT / CHA Mesmerist | E2 | Extended | `open` | Gaze-fan | Chest lifted, both arms raised out and up beside the head, fingers spread, chin up, feet wide. |
+| INT / CHA Mesmerist | E3 | Extended | `diagonal` | Mirror-turn | Torso arched and wrung, near arm swept high across and out, off hand open low, head over the lead shoulder, lead knee bent. |
+| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Shoulders in, both hands close at the chest, elbows in, one hip cocked, chin down, knees soft. |
+| CHA / STR Skald | G2 | Guarded | `column` | Low two-hand brace | Torso square, both hands stacked at one hip, near shoulder dropped, head level, feet even. |
+| CHA / STR Skald | E1 | Extended | `diagonal` | Mid swing | Torso twisted, near arm swept high across at shoulder height, off hand at the chest, head following the near hand, lead knee bent. |
+| CHA / STR Skald | E2 | Extended | `open` | War-chant | Chest thrown forward, both arms flung out and up, head back, feet planted wide. |
+| CHA / STR Skald | E3 | Extended | `reach` | Follow-through | Torso pitched forward and rotated, near arm swept down and forward, off arm trailing back, head level, rear leg extended. |
+| CHA / DEX Swashbuckler | G1 | Guarded | `coil` | Low guard | Hips turned, near arm low across the belly, off arm close at the waist, near shoulder forward, head level, rear toe planted. |
+| CHA / DEX Swashbuckler | G2 | Guarded | `column` | Poised guard | Torso upright and square, both hands drawn to one hip, chin up, feet even. |
+| CHA / DEX Swashbuckler | E1 | Extended | `reach` | Mid lunge | Torso pitched forward, near arm straight forward at shoulder height, off arm thrown up and back, head level, rear leg straight. |
+| CHA / DEX Swashbuckler | E2 | Extended | `diagonal` | Flourish | Torso arched, near arm swept high and across, off arm out and low, head back, one foot forward. |
+| CHA / DEX Swashbuckler | E3 | Extended | `open` | Riposte spin | Torso wrung open, near arm flung wide and down, off arm swept wide behind, head over the lead shoulder, ball of the lead foot planted. |
+| CHA / INT Oracle | G1 | Guarded | `column` | Stacked vertical grip | Torso upright, both hands stacked on a vertical line in front of the chest, chin down, feet even. |
+| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso bowed, both hands drawn low in front, palms up, head down, knees soft. |
+| CHA / INT Oracle | E1 | Extended | `reach` | Mid sweep | Torso arched, near arm swept forward at chest height, off hand open and low, head level, rear leg extended. |
+| CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Chest lifted, both arms raised and open above the shoulders, head back, feet wide. |
+| CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso arched and wrung, near arm swept high across, off hand open low, head over the lead shoulder, lead knee bent. |
+
+**Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
 
 ### Animation prompt template
 
@@ -674,8 +844,11 @@ upscaling, PNG output, lossless. Modern pixel-art chibi, 2.5 heads tall, uniform
 2px dark outline, cel-shaded 3-4 tone ramps, no gradients, no dithering.
 Character must not use the field grey.
 
+Expression: {expression} - {expression_pixels}.
+
 VFX CAP: {vfx_cue}. Use the attached image as the base character and keep its
-body, face, hair, palette and proportions exactly; animate only the pose. {motion_cue}.
+body, head shape, face structure, eye colour and spacing, hair, palette and
+proportions exactly; animate only the pose and expression. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
 height, weapon fully separated from the body, chibi proportions, uniform 2px
@@ -684,7 +857,7 @@ dark outline, no anti-aliasing, no blur. Character must not use the field grey.
 Single character only - no grid, no multiple frames, no duplicates.
 ```
 
-To build an animation, generate one frame per prompt with a fixed seed and the approved costume idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run.
+To build an animation, generate one frame per prompt with a fixed seed and the approved costume idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run. Hold the state's expression across every frame and change it only at a named keyframe.
 
 ### VFX cue per costume
 
@@ -718,7 +891,9 @@ realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
 background scenery, inconsistent character, costume or palette drift,
 mismatched pixel scale, grey tint on character, modern clothing,
 science-fiction guns, costume-inappropriate gear, second path's signature VFX, glow
-or halo around the character at T0 or T1
+or halo around the character at T0 or T1, doll face, blank stare, no mouth,
+mismatched eyes, realistic lips, painted-on smile, expression drift across frames,
+identity drift, face reshaping, extra facial features
 ```
 
 ### Placeholders
@@ -739,7 +914,12 @@ Identity, taken from the path's section heading and costume row:
 - `{bearing}`: condition, posture and readiness for the costume, from the
   costume Posture and Condition cells (mend patches and guarded stance at T0,
   immaculate and commanding at T3). It owns weight, weapon height and
-  commitment. One clause, not three lines.
+  commitment; it does not own facial expression. One clause, not three lines.
+- `{expression}`: the expression key for the costume and state, one of the seven
+  expressions or a path signature name from the "Facial expression and emotion"
+  section. Manifest and review use the key; the prompt renders the pixel clause.
+- `{expression_pixels}`: the matching brow/eye/mouth clause from the expression
+  vocabulary table, plus the signature quirk when one is used.
 - `{silhouette}`: the costume table's Silhouette cell, verbatim. This is what grows:
   shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
 - `{effects}`: the costume table's Effects cell, verbatim. This names the shape of
@@ -759,9 +939,9 @@ Render and layout:
   The T0 prompt starts at `CHARACTER:`.
 
   Costumes T1-T3, previous costume attached:
-  `Use the attached image as the base character. Keep its body, head, face, hair,
-  skin, palette, pose and pixel scale exactly. Change only the costume's armour,
-  clothing, weapon finish, focus and effects; keep the same weapon family and
+  `Use the attached image as the base character. Keep its body, head shape, face
+  structure, eye colour and spacing, hair, skin, palette and pixel scale exactly.
+  Change only the costume, pose and expression; keep the same weapon family and
   character identity.`
 
   Wrong: `Match the approved costume T2 sprite` - "approved" and "costume T2" mean
@@ -775,7 +955,7 @@ Render and layout:
   breaks the identity chain.
 - `{frame_size}`: always `128x128` PNG, lossless, for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always three-quarter perspective for the canonical hero pose (camera slightly above, body turned about 45° toward camera-right, logical direction `s`). Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
-- `{hero_pose}`: the selected pose from the path's hero pose band, used verbatim; record `pose_variant` and the rendered text in the manifest.
+- `{hero_pose}`: the selected entry from the path's hero pose band, used verbatim. It must come from the guarded set for T0/T1 and the extended set for T2/T3; record `pose_variant`, its `pose_archetype` and the rendered text in the manifest.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
 - `{vfx_cue}`: the costume row from the VFX cue table above, used verbatim. This
   is an intensity cap, not a second effect description: it limits size and count
@@ -1125,13 +1305,19 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "frame": 0,
   "model": "google/gemini-3.1-flash-lite-image",
   "seed": 1847301932,
-  "pose_variant": "B",
-  "pose": "Mid low bash: torso low and turned, off arm leading at shoulder height, leading arm drawn back at the hip.",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso low and turned, shoulders rounded forward, lead arm cocked back at the hip, off arm forward at chest height, chin down, front knee bent, rear heel planted.",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1px, eyes narrowed to 2px, mouth a 3px flat line",
+  "expression_source": "costume",
+  "signature": null,
   "vfx": "<the vfx_cue row text used, verbatim>",
   "palette": "str-dex",
   "hair": { "form": "cropped", "hex": "#4A3328" },
-  "headwear": "helm",
-  "visor": "closed",
+  "headwear": "none",
+  "visor": "n/a",
+  "face_visible": true,
   "gender": "masculine",
   "skin": "mid",
   "prompt_hash": "sha256:<hex>",
@@ -1145,13 +1331,16 @@ Field rules:
 - `palette` is a **key** into the hex palette tables, never a copy of the colours. Edit the table and every manifest follows; copy the hex and they silently diverge.
 - `prompt_hash` is the SHA-256 of the fully rendered prompt, after every placeholder is substituted. Any change to a slot, the style block, or the palette changes the hash, which is how drift is detected.
 - `seed` plus `model` plus `prompt_hash` is the reproduction triple. Without all three a rerun is a re-roll.
-- `pose_variant` names the band entry (`A`, `B`, ...) and `pose` is that entry's text after `{bearing}` is layered. Record one entry per path and costume: T0/T1 use the guarded B entry, T2/T3 the extended A entry. Reuse the approved costume idle as the parent for every animation frame.
+- `pose_variant` names the selected band entry (`G1`, `G2`, `E1`, `E2`, `E3`) and `pose_archetype` is its silhouette key from that entry. `pose` is the entry's text after `{bearing}` is layered. Record one entry per path and costume: T0/T1 select from the guarded set, T2/T3 from the extended set. Use a different entry **and archetype** for T0 vs T1 and for T2 vs T3 so adjacent costumes never repeat a silhouette. Reuse the approved costume idle as the parent for every animation frame.
+- `expression` is one of the seven expressions (`neutral`, `wary`, `focused`, `confident`, `joyful`, `strained`, `weary`) or a path signature name from the signature table. `expression_pixels` is the rendered clause sent to the model. `expression_source` is `costume`, `state`, or `emote`.
+- `signature` names the path preset when one is used, otherwise `null`. It is review metadata, not a second prompt field.
+- `face_visible` is `false` for a closed visor or a helm that hides the whole face; `expression` is still recorded, and the hidden expression matches the paired face-visible frame.
 - `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif`, or `helm`; `visor` is `open`, `closed`, or `n/a`. `hair.hex` and the face values are still the rolled values even when the visor is closed; they are what reappears on any exposure.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
 - States and directions that are not the canonical hero add their own manifest per frame; the costume hero manifest stays the parent reference.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in that path's pose band, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
@@ -1169,13 +1358,25 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] The Effects cell names the shape and the VFX cap only limits size/count; there is no second effect description.
 - [ ] Generated on a flat `#808080` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
 - [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the grey key.
-- [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected variant from the path's hero pose band, recorded as `pose_variant`.
-- [ ] Pose text names no prop, no weight, no weapon height, and no effect; T0/T1 use the guarded B entry, T2/T3 the extended A entry.
-- [ ] Pose varies by costume inside the path's band; it does not change proportion, stance height, face or silhouette signature.
+- [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected entry from the path's hero pose band, recorded as `pose_variant` and `pose_archetype`.
+- [ ] Pose text names no prop, no weight, no weapon height, and no effect; T0/T1 use a guarded entry (`G1`/`G2`), T2/T3 an extended entry (`E1`-`E3`).
+- [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact; it does not change proportion, stance height or face.
+- [ ] The path's five entries cover five distinct archetypes, and the four selected costumes never share an archetype with the costume before them.
+- [ ] The five entries read as five different black shapes at 64 px with face and colour removed; adjacent costumes differ in archetype, or in torso line and head direction together.
+- [ ] The guarded pair is not two closed shapes (`coil` + `cross`, `coil` + `column`, `cross` + `column`); T0 and T1 change silhouette mass, not just the forward hand.
+- [ ] Neutral face at T0 and T3 matches in eye shape, eye spacing, eye colour, brow baseline, mouth baseline and face geometry.
+- [ ] Expression matches the state mapping and the costume ladder.
+- [ ] Reactive states (`hurt`, `defeat`) override the costume default.
+- [ ] Expression uses only the shared outline, skin and highlight colours.
+- [ ] Brows, eyelids and mouth are legible at 64 px.
+- [ ] Expression is held across a state and changes only at a named transition.
+- [ ] Path signature matches the signature table and is used on the correct states.
+- [ ] Manifest `expression`, `expression_pixels`, `expression_source`, `signature` and `face_visible` match the frame.
 - [ ] Silhouette differs from every other path: shield-forward, flourish, and planted-staff reads are the easiest to confuse.
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts.
 - [ ] Pixel scale and block size identical across frames of the same state.
 - [ ] No extra limbs, weapons, or modern/science-fiction items.
 - [ ] A closed-visor frame was derived from an approved face-visible frame of the same costume, and reuses that face.
+- [ ] A closed-visor frame records an expression but paints no face on the helm; exposed eyes use the frozen eye colours.
 - [ ] Opening the visor, or removing the helmet, reveals the same face and hair hue as the path's predecessors.
 - [ ] Any eye-slit, fringe, sideburn, braid or nape showing under a helmet uses the frozen eye and hair colours.
