@@ -454,8 +454,8 @@ moved by the time you reach each tier.
   rags, gambeson or jerkin. Every costume after it must be visibly heavier or
   wider. There is no "small worn element" tier any more; the extra rank inside a
   costume is carried by posture and condition instead.
-- A tier that only adds accessories is not a tier, it is an outfit change.
-- A tier that only changes colour is not a tier either.
+- A costume that only adds accessories is not a costume, it is an outfit change.
+- A costume that only changes colour is not a costume either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
 Abstractions do not render. "God-forged plate" and "authoritative bearing" are
 not shapes, and a model with a reference image will simply reuse what it can see.
@@ -644,7 +644,7 @@ realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
 background scenery, inconsistent character, costume or palette drift,
 mismatched pixel scale, grey tint on character, modern clothing,
 science-fiction guns, tier-inappropriate gear, second path's signature VFX, glow
-or halo around the character at tier 0 or 1
+or halo around the character at T0 or T1
 ```
 
 ### Placeholders
@@ -749,7 +749,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A broad-shouldered, square-jawed fighter built for the front line, standing grounded and defensive with a longsword and a large shield.
 
-**Tier 0 appositive:** a raw recruit still learning the sword - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a raw recruit still learning the sword - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -772,7 +772,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** An upright, unwavering holy warrior, calm and immovable, carrying a long blade and a tall shield bearing a sun emblem.
 
-**Tier 0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -795,7 +795,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A spellblade poised between steel and sorcery, sword raised with an arcane focus in the off-hand.
 
-**Tier 0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -818,7 +818,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A small, wiry hooded thief, crouched and compact, knives held close and reversed.
 
-**Tier 0 appositive:** a street cutpurse working crowded markets - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a street cutpurse working crowded markets - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -841,7 +841,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A goggled bomb-thrower with a bandolier across the chest and a crossbow slung low.
 
-**Tier 0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -864,7 +864,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A nimble arcane support caster carrying a hand instrument close to the body.
 
-**Tier 0 appositive:** a street minstrel, not yet a performer - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a street minstrel, not yet a performer - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -887,7 +887,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A heavy-set divine bruiser, both hands resting on a warhammer, prayer beads wound around one hand.
 
-**Tier 0 appositive:** a young acolyte with a light warhammer and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a young acolyte with a light warhammer and a prayer book - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -910,7 +910,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A slim investigator in a long coat, a notebook held at the hip and a lens on a cord, poised rather than aggressive.
 
-**Tier 0 appositive:** a clerk with a notebook and an ink kit - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a clerk with a notebook and an ink kit - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -933,7 +933,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A veiled psychic controller in flowing cloth, one open palm raised, gaze fixed and unsettling.
 
-**Tier 0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -956,7 +956,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A fur-clad war-chanter with an axe at the shoulder and a horn slung across the chest.
 
-**Tier 0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -979,7 +979,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A plumed duelist with hips cocked, rapier in a held flourish and a small buckler on the off side.
 
-**Tier 0 appositive:** a brash bravo in borrowed finery - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a brash bravo in borrowed finery - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1002,7 +1002,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A veiled divine caster in layered robes, a tall staff close at hand and one open palm raised.
 
-**Tier 0 appositive:** a wandering seer with a wooden staff and a prophecy journal - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a wandering seer with a wooden staff and a prophecy journal - append to the category sentence at T0 only; later costumes use their gear instead.
 
 | Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1061,7 +1061,7 @@ Field rules:
 - `palette` is a **key** into the hex palette tables, never a copy of the colours. Edit the table and every manifest follows; copy the hex and they silently diverge.
 - `prompt_hash` is the SHA-256 of the fully rendered prompt, after every placeholder is substituted. Any change to a slot, the style block, or the palette changes the hash, which is how drift is detected.
 - `seed` plus `model` plus `prompt_hash` is the reproduction triple. Without all three a rerun is a re-roll.
-- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at tier 0 and copied unchanged up the ladder.
+- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
 - States and directions that are not the canonical idle add their own manifest per frame; the tier idle manifest stays the parent reference.
 
