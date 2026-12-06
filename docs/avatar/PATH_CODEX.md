@@ -32,8 +32,8 @@ Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It 
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
-2. Copy the path identity, category line, prompt cues, idle pose, and costume row.
-3. State the view and the pose explicitly. For the canonical idle, the view is always front-facing `s` (see below).
+2. Copy the path identity, category line, prompt cues, hero pose, and costume row.
+3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
 4. Generate on a flat neutral mid-grey field `#808080`, then key the grey to transparency in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
@@ -84,7 +84,7 @@ matter how good the gear is. Identity is the constant; rank is the variable.
   the hair and face unchanged beneath
 - Mood and bearing: guarded and uncertain early, open and confident late
 - Readiness: passive early, poised or mid-action late
-- Idle pose: the limb arrangement and weight selected from the path's pose band,
+- Hero pose: the limb arrangement and weight selected from the path's pose band,
   which may differ by costume
 - Scenery and framing: a plain ground plane early, banners, dust, sparks or a
   lit backdrop late
@@ -167,7 +167,7 @@ The prompt biases; the post-process enforces. Be clear about which is which, so 
 | No anti-aliasing, hard edges | Post-process alpha threshold |
 | Grey field present | Post-process corner-pixel check |
 | Subject, pose, gear, VFX | The prompt, and only the prompt |
-| Idle pose variant | The manifest `pose_variant` and seeded roll; the prompt renders the selected text |
+| Hero pose variant | The manifest `pose_variant` and seeded roll; the prompt renders the selected text |
 | A hidden face under a closed visor | Reference-image reuse of an approved face-visible frame; the prompt cannot enforce a face it cannot see |
 
 Keeping "32 colours maximum" in the prompt is deliberate: it biases the model toward flat fills, which quantise better. It is a prior, not a guarantee.
@@ -334,7 +334,7 @@ Rules that hold even when randomising:
   outside it is drift and is rejected.
 - Hair occupies a 3-tone ramp. Randomise which hue, keep three tones.
 - Gender presentation randomises the body frame and the words "a man" / "a woman"
-  / "a person". It never changes gear, weapon family, idle pose, path identity or
+  / "a person". It never changes gear, weapon family, hero pose, path identity or
   silhouette role. A fighter stays a fighter.
 - Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
 
@@ -376,9 +376,9 @@ Rules for the bands:
 - Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 - Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 2.5-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
 
-### Idle direction
+### Hero pose direction
 
-The canonical idle is always front-facing, direction code `s`. All twelve paths share this direction so their silhouettes compare directly. A pose may turn the torso, hips or weapon three-quarters, but the direction code stays `s`. Other directions are derived later from the approved front idle and are not part of this document.
+The canonical hero pose uses a three-quarter perspective, direction code `s`: the camera sits slightly above and the body is turned about 45° toward camera-right, so the front and one side both read. All twelve paths share this view so their silhouettes compare directly. A pose may vary the torso, hips and weapon angles inside that 3/4 frame, but the logical direction stays `s`. Other directions are derived later from the approved hero pose and are not part of this document.
 
 ### What carries the ladder
 
@@ -526,22 +526,23 @@ settled: chin level, shoulders back, weight even, hands relaxed and low,
 expression direct. Bearing is free - it costs no pixels of gear and is the
 strongest read of all.
 
-**Axis 3 - readiness.** Early costumes stand passively, gear stowed, nothing in
-motion. Late costumes stand *ready*: weight shifted forward, one hand on a grip or
-raised toward a spell, cape or mantle caught mid-settle, and the costume VFX
-active. The pose table's costume-blind posture is the *base*; the readiness
-override below is layered onto it by costume.
+**Axis 3 - commitment.** Every hero pose is caught mid-action. Early costumes
+commit less: shorter arcs, weight back, weapon low, few limbs extended, gear
+plain and VFX absent. Late costumes commit fully: full extension, weight forward,
+cape or spell caught mid-motion, and the costume VFX at peak. The selected
+hero-pose entry is the *base*; the commitment layer below is layered onto it by
+costume.
 
 | Costume | Condition | Bearing | Readiness |
 | --- | --- | --- | --- |
-| T0 | Patches and mud | Hunched, hands close | Passive. Gear stowed, hands near the body |
-| T1 | Dull but even, one replaced strap | Settled, squared, weight on both feet | One hand on a grip, weight forward |
-| T2 | Immaculate, trim bright | Commanding, chin up, one foot back | Ready stance, weapon hand raised or grounded |
-| T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Mid-action: slash arc, cast flourish, VFX at peak |
+| T0 | Patches and mud | Guarded, shoulders in, chin aside | Short guarded action; weight back; weapon low |
+| T1 | Dull but even, one replaced strap | Settled, squared, weight on both feet | Controlled action; weight even; weapon mid |
+| T2 | Immaculate, trim bright | Commanding, chin up, one foot back | Committed action; weight forward; weapon high |
+| T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Peak action; full extension; VFX at maximum |
 
 The prompt carries this as `{bearing}` - one clause covering condition, posture
-and readiness. Example, T0: `guarded, chin turned slightly aside, shoulders
-in, a patch at one elbow, dull faded cloth, hands held close to the body`.
+and commitment. Example, T0: `guarded, chin turned slightly aside, shoulders
+in, a patch at one elbow, dull faded cloth, weapon drawn back low`.
 Example, T3: `commanding, chin up and shoulders back, immaculate regalia
 catching light, blade raised mid-slash, arc VFX at peak`.
 
@@ -549,14 +550,14 @@ Colour does not carry rank on its own. Keep each path's palette fixed across
 costumes - the same cloth hex at T3 as at T0, only cleaner and better cut.
 Brightening the palette to signal rank is a bug, not a feature.
 
-### Static idle sprite prompt template
+### Static hero pose prompt template
 
 ```text
-A chibi pixel-art {class_lower} standing in a relaxed idle pose, centred on a
+A chibi pixel-art {class_lower} caught in a committed hero pose, centred on a
 flat grey field (#808080, no gradient or shadow). 128x128, native resolution.
 2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
 outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
-Standing still, weight settled. Character must not use the field grey.
+Frozen mid-action, no motion blur. Character must not use the field grey.
 
 REFERENCE IMAGE: {reference_line}
 
@@ -567,29 +568,31 @@ Kit: {gear}. Worn: {magic_or_apparel}.
 Silhouette: {silhouette}.
 Effects: {effects}.
 
-IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette; face and
+HERO POSE: {hero_pose}. Weapon and hands readable in silhouette; face and
 weapon unobstructed; feet on the ground line; weapons scaled to the chibi body.
 
 COLORS: {path_palette}.
 
 VFX: {vfx_cue}
 
-VIEW: front-facing.
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s.
 ```
 
-### Idle pose bands per path
+### Hero pose bands per path
 
-One frozen pose per path makes every costume of that path stand identically, which flattens the ladder. Instead each path has a **pose band**: two neutral idle poses that both read as the path's class and silhouette. For each costume, roll one pose from the band, apply the costume's `{bearing}`, keep the seed, and record the choice. Pose therefore varies across paths and across costumes of the same path; the person does not.
+The canonical sprite is not a passive idle. It is a **hero pose**: a frozen action beat that shows the path at its most characteristic - mid-swing, mid-cast, mid-charge or mid-battle - and still reads as a clean silhouette at 64 px. Each path has a band of two or more hero poses. For each costume, roll one from the band, apply the costume's `{bearing}`, keep the seed, and record the choice. Pose therefore varies across paths and across costumes of the same path; the person does not.
 
-Poses are positional only - weight, feet, hand height, head angle and weapon angle. Mood, condition and readiness come from `{bearing}`, so the same archetype reads guarded at T0 and commanding at T3.
+Hero poses may be dramatic, but they are always still frames: no motion blur, no smear, no speed lines baked into the sprite. The action is carried by weight, limb extension, weapon angle and the cape or mantle, not by painted motion. The pose fixes the action; `{bearing}` adds condition and attitude and never pulls the action back to a passive standing pose.
 
 Band rules:
 
-- Every pose in a band must read at 64 px display size and stay inside the path's silhouette signature.
+- Every pose in a band must look cool as a freeze-frame and read at 64 px display size, staying inside the path's silhouette signature.
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
 - Stance height, body build, head size and ground contact never change between poses; only limb arrangement and weight do.
-- Roll once per path and costume, not once per animation frame. Animate every state from the approved costume idle.
+- A hero pose can be mid-attack or mid-cast, but it never invents an effect, projectile or second character; the VFX line supplies the effect.
+- Roll once per path and costume, not once per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
+- Two entries are the minimum band; add more role-appropriate entries to any band without changing the rules.
 
 Hand budget: one held item.
 
@@ -629,20 +632,20 @@ head-down" only works for one of them.
 
 Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
-| Path | Pose variant A | Pose variant B |
+| Path | Hero pose variant A | Hero pose variant B |
 | --- | --- | --- |
-| STR / DEX Fighter | Feet planted shoulder-width, body bladed three-quarters to camera, knees soft, shoulders squared. Near arm raised and bent so the hand sits at chest height in front of the shoulder as though supporting a shield; far hand hanging low at the hip. | Feet planted shoulder-width, body square to camera, knees soft. Near hand low at the hip with the wrist turned so a shield would hang from it; far hand resting on the belt. |
-| STR / INT Paladin | Upright and square to camera, head level, shoulders back, feet set apart and even. Near arm straight down with the hand resting flat on a tall rigid shape beside the hip as though a shield butt is planted on the ground; far hand loose at the side. | Upright and square to camera, feet set apart. Near arm bent so the hand sits at chest height in front of the shoulder as though holding a shield rim high; far hand low at the belt. |
-| STR / CHA Magus | Torso turned slightly, weight balanced between both feet. Near hand held at hip height with the wrist turned so a grip would point down; off-hand lifted to waist height, palm open and half-curled. | Torso square to camera, weight on the back foot. Near hand at the belt with the wrist turned so a grip points down; off-hand held low and open at the hip. |
-| DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, shoulders drawn in, hood forward. Near forearm held across the body with the hand turned inward as though gripping a blade point-down; far hand low and behind. | Low but not crouched, weight forward on the balls of the feet, shoulders level, hood forward. Near hand turned inward at hip height as though gripping a blade point-down; far hand low and open behind. |
-| DEX / INT Alchemist | Weight on the back foot, torso angled slightly away, upright but coiled. Near arm bent across the body with the hand at hip height pointing down, as though carrying something at rest; off-hand resting near a belt pouch. | Upright, weight even, torso square. Near hand at the belt as though holding a small flask; off-hand raised to shoulder height, fingers open. |
-| DEX / CHA Bard | Relaxed contrapposto, one hip slightly cocked, one foot turned out, shoulders open. Off-hand at waist height with the palm cradling as though supporting the base of a small object; near hand loose at the hip. | Weight even, feet apart, hips square, shoulders open. Both hands low, off-hand cradling at the waist as though supporting a small instrument, near hand loose at the belt. |
-| INT / STR Warpriest | Wide heavy stance, shoulders forward and weighted, feet set apart. Both hands stacked at waist height in front of the body as though resting on the top of a vertical shaft, elbows out. | Wide heavy stance, feet set apart, shoulders forward. Near hand raised to shoulder height as though resting a haft there; far hand low at the belt. |
-| INT / DEX Investigator | Slim upright stance, long coat settled, one shoulder slightly forward, chin level. Off-hand at hip height, fingers wrapped as though around a flat edge; near hand loose at the side. | Slim upright stance, weight even, one shoulder forward. Near hand raised to chest height in front of the shoulder, fingers pinched as though holding a small disc; far hand at the belt. |
-| INT / CHA Mesmerist | Perfectly still and veiled, head tilted slightly. One hand raised open and level at the waist with the fingers spread; the other hand low at the hip, partly turned away. | Perfectly still and veiled, head tilted slightly. One hand raised open at chest height in front of the shoulder, fingers spread; the other hand low at the hip. |
-| CHA / STR Skald | Wide grounded stance, chest open, both feet planted hard, head up. Near arm raised so the hand rests near the shoulder as though a haft lay across it; far arm bent with the hand at the waist. | Wide grounded stance, feet planted, chest open. Both hands low, near hand resting at the belt as though a haft hung there; far arm loose at the side. |
-| CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, chin up. Near hand held out at hip height with the wrist rolled so a blade point would angle down and out; off arm bent so the forearm shields the body. | Weight even, feet apart, chin up. Near hand held out to the side at hip height, wrist rolled; off hand resting on the hip. |
-| CHA / INT Oracle | Still and upright under layered robes, head slightly bowed. Near hand at waist height gripping something vertical, braced straight; off-hand cupped at the waist, palm up and empty. Feet a few pixels off the ground line for a hint of levitation. | Still and upright, head level, weight even. Near hand at waist height gripping something vertical; off-hand resting low at the side. Feet a few pixels off the ground line. |
+| STR / DEX Fighter | Mid overhead cut: body bladed, weight forward, sword raised above the far shoulder, shield thrust forward at chest height. | Mid shield bash: body low and forward, shield leading at shoulder height, sword drawn back at the hip. |
+| STR / INT Paladin | Mid smite: sword raised high, weight forward, tall shield held out to the side. | Shield planted and body braced, sword drawn back for a thrust at hip height. |
+| STR / CHA Magus | Mid spellstrike: sword thrust forward, off-hand raised with an open palm, torso twisted. | Blade drawn back over the shoulder, off-hand forward with fingers spread, weight on the back foot. |
+| DEX / STR Rogue | Mid lunge: body low and twisted, near dagger driven forward at hip height, far hand trailing a second blade back. | Mid shadow-step: crouched, one dagger reversed across the body, the other raised behind, hood forward. |
+| DEX / INT Alchemist | Mid bomb throw: torso twisted, throwing arm cocked high, off-hand holding a flask at the belt. | Crossbow raised and braced at the shoulder, off-hand pulling a vial from the belt, one foot forward. |
+| DEX / CHA Bard | Mid chord-blast: instrument held forward, strumming hand open, rapier swept back, body turned. | Mid rapier feint: blade extended forward, instrument swinging on its shoulder strap, one hip cocked. |
+| INT / STR Warpriest | Mid hammer slam: both hands on the haft, hammer raised overhead, body coiled. | Hammer held low at the hip, both hands on the haft, weight forward, one shoulder dropped. |
+| INT / DEX Investigator | Mid precision thrust: rapier extended forward at shoulder height, body low and linear, off-hand back for balance. | Crossbow braced at the shoulder, rapier angled back at the hip, body bladed. |
+| INT / CHA Mesmerist | Mid gaze-cast: wand thrust forward, off-hand raised with fingers spread, veils lifting. | Both arms raised, wand high in one hand and the other open, torso arched slightly. |
+| CHA / STR Skald | Mid axe swing: axe swept across at shoulder height, horn slung across the chest, body twisted. | Mid war-chant: horn raised in both hands, axe hanging at the belt, chest out. |
+| CHA / DEX Swashbuckler | Mid rapier lunge: blade extended forward, buckler thrown up to shoulder height, back leg straight. | Mid riposte: blade swept high, buckler low across the body, torso twisted. |
+| CHA / INT Oracle | Mid fate-cast: staff swept forward, orb held high in the off-hand, body arched. | Staff planted with both hands, body arched back, orb floating above the palm. |
 
 ### Animation prompt template
 
@@ -745,12 +748,12 @@ Render and layout:
   The attachment is the only thing that carries the ladder. The words describe
   what to change; the picture carries who the person is.
 - `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
-- `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
-- `{idle_pose}`: the selected pose from the path's pose band, used verbatim; record `pose_variant` and the rendered text in the manifest.
+- `{view}`: always three-quarter perspective for the canonical hero pose (camera slightly above, body turned about 45° toward camera-right, logical direction `s`). Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
+- `{hero_pose}`: the selected pose from the path's hero pose band, used verbatim; record `pose_variant` and the rendered text in the manifest.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
 - `{vfx_cue}`: the costume row from the VFX cue table above, used verbatim.
 - `{path_palette}`: the path's rows from the hex palettes table, e.g. cloth / accent / metal / vfx ramps. Copy the hex verbatim; do not paraphrase the colour names from sections 4-15.
-- `{state}`: one of `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
+- `{state}`: one of `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - `{i}` and `{frame_count}`: frame index and total for state animations.
 
 ---
@@ -1067,7 +1070,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 - Path key: lowercase hyphenated stat pair, such as `str-dex`.
 - Costume: `T0` through `T3`.
-- State: `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
+- State: `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - Direction: `s`, `sw`, `w`, `nw`, `n`, `ne`, `e`, `se` when eight directions are used.
 
 Working prompt assets:
@@ -1078,7 +1081,7 @@ docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.p
 docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
 ```
 
-The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume idle as the reference, then composite the frames.
+The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume hero pose as the reference, then composite the frames.
 
 ### Prompt manifest
 
@@ -1089,7 +1092,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "path": "str-dex",
   "costume": "T0",
   "rank_title": "Squire",
-  "state": "idle",
+  "state": "hero",
   "direction": "s",
   "frame": 0,
   "model": "google/gemini-3.1-flash-lite-image",
@@ -1118,9 +1121,9 @@ Field rules:
 - `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif`, or `helm`; `visor` is `open`, `closed`, or `n/a`. `hair.hex` and the face values are still the rolled values even when the visor is closed; they are what reappears on any exposure.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
-- States and directions that are not the canonical idle add their own manifest per frame; the costume idle manifest stays the parent reference.
+- States and directions that are not the canonical hero add their own manifest per frame; the costume hero manifest stays the parent reference.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in that path's pose band, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
@@ -1133,7 +1136,8 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Palette stays inside the stat accents and path colors.
 - [ ] VFX intensity matches the costume.
 - [ ] Generated on a flat `#808080` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
-- [ ] Idle view is front-facing, and the pose matches the path row in the section 2 idle table.
+- [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected variant from the path's hero pose band, recorded as `pose_variant`.
+- [ ] Pose varies by costume inside the path's band; it does not change proportion, stance height, face or silhouette signature.
 - [ ] Silhouette differs from every other path: shield-forward, flourish, and planted-staff reads are the easiest to confuse.
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts.
 - [ ] Pixel scale and block size identical across frames of the same state.

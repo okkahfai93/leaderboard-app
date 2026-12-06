@@ -39,7 +39,7 @@ Use one frame rate across a set. Keep the contact/release frame on the same beat
 
 ## 3. Per-path animation signatures
 
-Idle is owned by `PATH_CODEX.md` section 2 (the per-path idle pose table). Do not restate it here: one owner, one wording, no drift. This table covers the states the codex does not describe.
+Hero pose is owned by `PATH_CODEX.md` section 2 (the per-path hero pose bands). Do not restate it here: one owner, one wording, no drift. The approved costume hero pose, with its recorded `pose_variant`, is the canonical parent for every state; the calm `idle` loop is derived from it. This table covers the states the codex does not describe.
 
 | Path                     | Attack                     | Cast / ability                 | Signature VFX                        |
 | ------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
@@ -77,7 +77,7 @@ Costume VFX must never hide the weapon, face, or path silhouette. Keep particle 
 
 - **Canvas:** 128×128 for every frame, native resolution. The chibi style in `PATH_CODEX.md` is drawn at this size with no upscaling.
 - **Format:** PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `PATH_CODEX.md` section 2.
-- **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set.
+- **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** feet centered on the ground line; weapon pivot documented separately.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
 - **Timing:** 8–12 FPS for pixel-art motion; document the chosen rate.
