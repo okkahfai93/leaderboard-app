@@ -365,7 +365,7 @@ not yet a performer`); drop the rest.
 
 A category sentence describes identity, build, posture and what the character
 carries. It never states armour weight, because armour weight is a tier property:
-a fighter is padded cloth at tier 0 and full plate at tier 3. A path sentence
+a fighter is padded cloth at T0 and full plate at T3. A path sentence
 that says "heavily armoured" contradicts its own lowest tiers, and the model
 resolves that conflict by over-armouring the recruit.
 
@@ -376,7 +376,7 @@ Armour belongs to the kit line, where the tier row supplies it verbatim. Read as
 
 Rank is expressed on five independent axes. **Every costume moves at least three
 of them, and always includes posture.** Silhouette is required from T1
-onward: the tier 0 to tier 1 step is a material step in every real progression,
+onward: the T0 to T1 step is the material leap, cloth and rags to chain and plate,
 and demanding a new shape there forces fake accessories. Posture is required in
 every tier because it is the only axis that reads before you have parsed a
 single detail. None of the five is "make the colour brighter" - richness is not
@@ -385,7 +385,7 @@ rank.
 **1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
 behind and above the body: pauldrons, cape, mantle, banner, floating relic,
 shoulder guard. The test is at thumbnail size - a T3 silhouette should be
-readable as bigger and more complex than tier 0 with the face and colours
+readable as bigger and more complex than T0 with the face and colours
 removed entirely.
 
 **Spell effects count as silhouette mass.** For magic paths - Magus, Mesmerist,
@@ -448,10 +448,12 @@ moved by the time you reach each tier.
 **The floor, stated once and strictly:**
 
 - Minimum three axes per tier.
-- Posture is mandatory in every tier, tier 0 upward.
+- Posture is mandatory at every costume, T0 upward.
 - Silhouette is mandatory from T1 upward as a real change of mass - pauldrons,
-  cloak, mantle, or a growing spell. T0 may add at most one small worn element: a sash, a strap, a bandolier, a belt pouch, a hood. That is enough growth
-  for a second tier and it is what the ladders already do.
+  cloak, mantle, or a growing spell. T0 is the only cloth-weight costume: robe,
+  rags, gambeson or jerkin. Every costume after it must be visibly heavier or
+  wider. There is no "small worn element" tier any more; the extra rank inside a
+  costume is carried by posture and condition instead.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
@@ -658,10 +660,10 @@ Identity, taken from the path's section heading and tier row:
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
 - `{tier}`: `T0`-`T3`, the costume. Rank within a costume is metadata. Manifest, filenames and review only; never render it into the prompt.
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
-- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the tier-0 kit does not contain; at tier 0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
-- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
+- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the T0 kit does not contain; at T0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
+- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at T0 and copy the same sentence into every costume of that path. A prompt without this line leaves the model to invent a face on every call.
 - `{bearing}`: condition, posture and readiness for the tier, from the band
-  table (mend patches and guarded stance at tier 0, immaculate and mid-action at
+  table (mend patches and guarded stance at T0, immaculate and mid-action at
   T3). One clause, not three lines.
 - `{silhouette}`: the tier table's Silhouette cell, verbatim. This is what grows:
   shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
@@ -678,7 +680,7 @@ Render and layout:
   behind it. The model cannot see tier numbers, approval status or file paths.
 
   Tier 0, no image attached:
-  `There is no reference image. Draw this as the canonical tier 0 for the path.`
+  `There is no reference image. Draw this as the canonical T0 for the path.`
 
   Tiers 1-5, previous tier attached:
   `Use the attached image as the base character. Keep its body, head, face, hair,
