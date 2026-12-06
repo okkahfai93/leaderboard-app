@@ -4,9 +4,9 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 1.0                                                                                                                                         |
-| Status        | Design draft; prompt context for generated assets                                                                                           |
-| Date          | 2026-12-05                                                                                                                                  |
+| Version       | 1.1                                                                                                                                         |
+| Status        | Design draft; static idle prompt tuned for gemini-3.1-flash-lite-image                                                                      |
+| Date          | 2026-12-06                                                                                                                                  |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
 ---
@@ -17,6 +17,14 @@ This document is the prompt context for generating path sprites and animations. 
 
 Use it to keep generated assets consistent: a prompt should combine one path section, one tier row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
 
+Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It is a fast, cost-optimised `text+image` model with a 65k context and no structured outputs. Tune every prompt to its weaknesses:
+
+- Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
+- It imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
+- It follows a supplied reference image far better than prose. Always send the previous tier's approved PNG as the reference when one exists.
+- It is weak on fine negative constraints. Use the negative-prompt field; do not bury "no X" clauses in the positive prompt.
+- VFX glow is its weakest area. Inspect glow frames by hand; no automated check catches a soft halo.
+
 ---
 
 ## 2. Prompt recipe
@@ -24,49 +32,80 @@ Use it to keep generated assets consistent: a prompt should combine one path sec
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
 1. Pick a path key such as `str-dex` and a tier from `0` to `5`.
-2. Copy the path identity, category line, prompt cues, pose, and tier row.
-3. Choose one view and one pose (or one animation frame) and state both explicitly.
-4. Generate on a flat `#00FF00` chroma-key field, then key the green to transparency in post. Image models do not reliably output an alpha channel.
+2. Copy the path identity, category line, prompt cues, idle pose, and tier row.
+3. State the view and the pose explicitly. For the canonical idle, the view is always front-facing `s` (see below).
+4. Generate on a flat neutral mid-grey field `#808080`, then key the grey to transparency in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
 7. Reject any result that adds a second path's signature, uses tier-inappropriate gear, adds extra characters or limbs, or drifts the palette or pixel scale.
+
+### Pose precedence
+
+LPC proportions govern body ratio and stance height for every path; a path changes only limb arrangement, weapon angle, and accessory hang. A crouching Rogue is a crouch on the same body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins.
 
 ### Canvas, pixel scale, and background
 
 - Use one fixed frame size for the whole set, for example `128x128`, and state it in the prompt.
 - Prefer native `1:1` pixel art at that size. For a chunkier "big pixel" look, describe a smaller logical grid upscaled by an integer factor, for example `64x64 logical upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`, and keep that block size identical across every frame.
-- Generate on a pure flat green field (`#00FF00`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. The character must not use anything close to the key green.
+- Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Uniform mid-grey sits outside every path palette in sections 4-15, so it does not collide with accent colours the way a green key does on the Warlord and Skald orange-and-green tiers.
+- The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 
-### Static sprite prompt template
+### Idle direction
+
+The canonical idle is always front-facing, direction code `s`. All twelve paths share this direction so their silhouettes compare directly. Other directions are derived later from the approved front idle and are not part of this document.
+
+### Static idle sprite prompt template
 
 ```text
-A single 2D fantasy game character sprite, one character only, one pose,
-centered on a pure flat chroma-key green field (#00FF00, uniform, no gradient,
-no vignette, no shadow, no texture). {frame_size} canvas, {pixel_scale}.
+A single 2D fantasy game character sprite in a static idle stance, one
+character only, centered on a flat neutral grey field (#808080, uniform, no
+gradient, no shadow, no texture). {frame_size} canvas. 16-bit SNES-era JRPG
+overworld sprite, LPC-style proportions, crisp single-pixel lines, hard edges,
+no anti-aliasing, no blur. Standing still, weight settled, no motion blur, no
+mid-action. No text or labels. Character must not use the field grey.
+
+REFERENCE IMAGE: match this approved sprite exactly for body, head, hair,
+palette and pixel scale; change only the gear, apparel and VFX that tier
+{tier} introduces.
 
 CHARACTER: {path_key} path, tier {tier} ({title}), inspired by {class}. {category}.
-Wearing {gear}, wielding {weapon}, with {magic_or_apparel}. {prompt_cues}.
+Wearing {gear}, wielding {weapon}, with {magic_or_apparel}.
 
-VIEW: {view}. POSE: {pose}.
+IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette, face and
+weapon not occluded, feet flat on the ground line.
 
-Draw the character full-body, feet on a shared ground line, {weapon} fully
-separated from the body and apparel, LPC-style proportions, bold readable
-silhouette, crisp single-pixel lines, hard edges, no anti-aliasing, no blur,
-no sub-pixel detail, limited cohesive palette, shading limited to a 2-3 tone
-ramp, retro 16-bit sprite feel. Character must not use anything close to the
-green key color.
+COLORS: {path_palette}.
 
-Single character only - no grid, no multiple frames, no duplicates.
+VIEW: front-facing.
 ```
+
+### Idle pose per path
+
+Each value is a frozen idle posture, written to read as a distinct silhouette at 64x64 and to match the path's class, role, and traits. Use it verbatim in `{idle_pose}`.
+
+| Path | `{idle_pose}` |
+| --- | --- |
+| STR / DEX Fighter | Feet planted shoulder-width, body bladed three-quarters to camera, shield raised forward at chest height, longsword held low and angled back, shield edge and blade tip outside the body silhouette. |
+| STR / INT Paladin | Upright and square to camera, tower shield planted flat on the ground line, sword held point-down resting on the shield rim, head level, shoulders back, calm and immovable. |
+| STR / CHA Magus | Sword raised forward at the ready, off-hand lifted with palm open holding a small focus, torso turned slightly, blade and focus both clear of the coat. |
+| DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, one dagger held reversed along the forearm, the other low and behind, hood forward, silhouette hunched and narrow. |
+| DEX / INT Alchemist | Weight on the back foot, one hand resting on a bandolier vial, light crossbow held across the body pointing down, goggles catching a highlight, upright but coiled. |
+| DEX / CHA Bard | Relaxed contrapposto, lute cradled against the chest, rapier point-down and relaxed behind the hip, one foot turned out, theatrical and open posture. |
+| INT / STR Warpriest | Wide heavy stance, warhammer resting head-down on the ground in front, both hands stacked on the haft, prayer beads across the back of one hand, deliberate and weighted. |
+| INT / DEX Investigator | Slim upright stance, long coat settled, rapier angled across the body point-down, closed notebook held at the hip in the off-hand, one shoulder slightly forward, poised rather than aggressive. |
+| INT / CHA Mesmerist | Still and veiled, one palm raised open toward the camera at chest height, wand held low and partially hidden, head tilted, posture unnaturally calm. |
+| CHA / STR Skald | Wide grounded stance, axe held ready at the shoulder, war horn slung and resting against the chest, fur pelt hanging asymmetrically, chest open. |
+| CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, rapier in a held flourish with the point out and up, buckler loose at the other side, plume and cape catching a static breeze, chin up. |
+| CHA / INT Oracle | Staff planted vertically in the near hand, off-hand cupped with the orb hovering just above the palm, head slightly bowed, robe and veil at rest, feet a few pixels off the ground line for a hint of levitation. |
 
 ### Animation prompt template
 
 ```text
 A single 2D fantasy game character sprite frame for the {path_key} path,
 tier {tier} ({title}), performing {state}, frame {i} of {frame_count}:
-{frame_pose}. One character only, centered on a pure flat chroma-key green
-field (#00FF00, uniform). {frame_size} canvas, {pixel_scale}.
+{frame_pose}. One character only, centered on a flat neutral grey field
+(#808080, uniform, no gradient). {frame_size} canvas, {pixel_scale}.
 
 Match the approved {path_key} tier {tier} idle exactly: same silhouette, gear,
 weapon, palette, proportions, and tier VFX. {motion_cue}.
@@ -74,7 +113,7 @@ weapon, palette, proportions, and tier VFX. {motion_cue}.
 Draw the character full-body, feet on the ground line at a constant torso
 height, {weapon} fully separated from the body, LPC-style proportions, crisp
 single-pixel lines, hard edges, no anti-aliasing, no blur. Character must not
-use anything close to the green key color.
+use the field grey.
 
 Single character only - no grid, no multiple frames, no duplicates.
 ```
@@ -92,16 +131,19 @@ skipping, hopping, jumping, floating, both feet off the ground, exaggerated
 vertical bounce, blurry, anti-aliasing, gradient background, 3D render,
 realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
 background scenery, inconsistent character, costume or palette drift,
-mismatched pixel scale, green tint on character, modern clothing,
-science-fiction guns, tier-inappropriate gear, second path's signature VFX
+mismatched pixel scale, grey tint on character, modern clothing,
+science-fiction guns, tier-inappropriate gear, second path's signature VFX, glow
+or halo around the character at tier 0 or 1
 ```
 
 ### Placeholders
 
 - `{frame_size}`: e.g. `128x128`.
 - `{pixel_scale}`: e.g. `native 128x128 pixel art at 1:1, no upscaling`, or for a chunkier look `64x64 logical pixel art upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`.
-- `{view}`: e.g. `front-facing`, `side view facing right`, `three-quarter view at a 45-degree angle toward the front-right`.
-- `{pose}` / `{frame_pose}`: one explicit pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
+- `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
+- `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
+- `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
+- `{path_palette}`: hex values for the path, primary / secondary / accent / metal. Named colour prose in sections 4-15 is a guide only; a hex table is required before colour is enforced.
 - `{i}` and `{frame_count}`: frame index and total for state animations.
 
 ---
@@ -441,7 +483,9 @@ The final app asset contract can map these working files into `public/` without 
 - [ ] Silhouette matches the path; no second path's signature.
 - [ ] Palette stays inside the stat accents and path colors.
 - [ ] VFX intensity matches the tier.
-- [ ] Generated on a flat `#00FF00` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
+- [ ] Generated on a flat `#808080` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
+- [ ] Idle view is front-facing, and the pose matches the path row in the section 2 idle table.
+- [ ] Silhouette differs from every other path: shield-forward, flourish, and planted-staff reads are the easiest to confuse.
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts.
 - [ ] Pixel scale and block size identical across frames of the same state.
 - [ ] No extra limbs, weapons, or modern/science-fiction items.
