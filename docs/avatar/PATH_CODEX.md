@@ -865,11 +865,11 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
 | 0 | Minstrel | Entry band; basic kit. | Leather jerkin; lute; dagger. | Colourful sash; performance mask. | Loose jerkin, empty outline | Shy, weight back, instrument low | None |
-| 1 | Lorekeeper | Initiate band; first class kit. | Leather armour; rapier; shortbow. | Lore journal; bardic focus. | Journal strap, short cape | Upright, one shoulder forward | Single note-shaped glint |
-| 2 | Blade Bard | Adept band; specialization. | Chain shirt; rapier; enchanted bow. | Stage costume; chord focus. | Chain shirt and a stage cloak | Settled, open stance | Two notes drifting from the instrument |
-| 3 | Virtuoso | Veteran band; advanced kit. | Mithral shirt; dueling sword; master instrument. | Virtuoso's mantle; music-note sigil. | Mithral shirt and mantle, note sigil | Confident, chin up | Note ring around the instrument |
-| 4 | Maestro | Elite band; masterwork kit. | Mithral shirt with gold trim; enchanted rapier; grand harp. | Maestro's baton; star cloak. | Gold-trimmed mithral, star cloak, baton | Commanding, mid-phrase | Star sparkle, note trail |
-| 5 | Star Orator | Paragon band; relic and regalia. | Regalia with star mantle; relic rapier; legendary harp. | Orator's crown; radiant bow. | Full star mantle, crown, radiant arc | Authoritative, mid-performance | Note cluster, starburst, glow on the shoulder |
+| 1 | Lorekeeper | Initiate band; first class kit. | Leather armour; lute; rapier. | Lore journal; bardic focus. | Journal strap, short cape | Upright, one shoulder forward | Single note-shaped glint |
+| 2 | Blade Bard | Adept band; specialization. | Chain shirt; lute; rapier. | Stage costume; chord focus. | Chain shirt and a stage cloak | Settled, open stance | Two notes drifting from the instrument |
+| 3 | Virtuoso | Veteran band; advanced kit. | Mithral shirt; master lute; rapier. | Virtuoso's mantle; music-note sigil. | Mithral shirt and mantle, note sigil | Confident, chin up | Note ring around the instrument |
+| 4 | Maestro | Elite band; masterwork kit. | Mithral shirt with gold trim; grand lute; enchanted rapier. | Maestro's baton; star cloak. | Gold-trimmed mithral, star cloak, baton | Commanding, mid-phrase | Star sparkle, note trail |
+| 5 | Star Orator | Paragon band; relic and regalia. | Regalia with star mantle; legendary lute; relic rapier. | Orator's crown; radiant bow. | Full star mantle, crown, radiant arc | Authoritative, mid-performance | Note cluster, starburst, glow on the shoulder |
 
 ---
 
@@ -889,12 +889,12 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Acolyte | Entry band; basic kit. | Robe; mace; prayer book. | Holy symbol; novice vestments. | Loose robe, no shoulder mass | Hunched, heavy | None |
-| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; blessed mace; light shield. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the mace |
-| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; sacred shield. | Prayer beads; blessed gauntlets. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the haft |
-| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; aura shield. | Warpriest vestments; censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
-| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic maul; divine shield. | High vestments; battle banner. | Gilded plate, tabard, battle banner pole | Commanding, hands stacked | Blessing ring, censer smoke |
-| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine hammer; crusader shield. | Halo; crusader regalia. | God-forged plate, crusader regalia, halo | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
+| 0 | Acolyte | Entry band; basic kit. | Robe; light mace; prayer book. | Holy symbol; novice vestments. | Loose robe, no shoulder mass | Hunched, heavy | None |
+| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; mace; light shield. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the mace |
+| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; war mace; sacred shield. | Prayer beads; blessed gauntlets. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the haft |
+| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy mace; aura shield. | Warpriest vestments; censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
+| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic mace; divine shield. | High vestments; battle banner. | Gilded plate, tabard, battle banner pole | Commanding, hands stacked | Blessing ring, censer smoke |
+| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine mace; crusader shield. | Halo; crusader regalia. | God-forged plate, crusader regalia, halo | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
 
 ---
 
@@ -915,11 +915,11 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
 | 0 | Apprentice Clerk | Entry band; basic kit. | Notebook; dagger; light armour. | Magnifying lens; ink kit. | Plain coat, notebook only | Poised, one shoulder forward | None |
-| 1 | Field Analyst | Initiate band; first class kit. | Leather armour; rapier; hand crossbow. | Clue journal; investigator's coat. | Investigator's coat, longer line | Alert, chin level | Single lens glint |
-| 2 | Studied Striker | Adept band; specialization. | Chain shirt; precision blade; alchemy kit. | Studied-strike gloves; case file. | Chain shirt under a fitted coat | Settled, notebook closed | Clue pulse at the lens |
-| 3 | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; repeating crossbow. | Investigator's badge; evidence satchel. | Mithral shirt, badge, evidence satchel | Confident, rapier low | Lens glint, small dot at the badge |
-| 4 | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dueling sword; arcane crossbow. | Chief's badge; command ledger. | Gold-trimmed coat, ledger, satchel | Commanding, poised | Clue pulse and badge spark |
-| 5 | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; relic blade; truth lens. | Casebreaker's seal; grand ledger. | Long coat over mithral, seal, truth lens | Authoritative, mid-thrust | Truth-lens flare, clue spark, gold glint |
+| 1 | Field Analyst | Initiate band; first class kit. | Leather armour; dagger; rapier. | Clue journal; investigator's coat. | Investigator's coat, longer line | Alert, chin level | Single lens glint |
+| 2 | Studied Striker | Adept band; specialization. | Chain shirt; dagger; precision rapier. | Studied-strike gloves; case file. | Chain shirt under a fitted coat | Settled, notebook closed | Clue pulse at the lens |
+| 3 | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; dagger; enchanted rapier. | Investigator's badge; evidence satchel. | Mithral shirt, badge, evidence satchel | Confident, rapier low | Lens glint, small dot at the badge |
+| 4 | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dagger; dueling rapier. | Chief's badge; command ledger. | Gold-trimmed coat, ledger, satchel | Commanding, poised | Clue pulse and badge spark |
+| 5 | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; truth dagger; relic rapier. | Casebreaker's seal; grand ledger. | Long coat over mithral, seal, truth lens | Authoritative, mid-thrust | Truth-lens flare, clue spark, gold glint |
 
 ---
 
@@ -939,12 +939,12 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Charmspeaker | Entry band; basic kit. | Colourful clothes; dagger; wand. | Charm token; veiled hat. | Colourful clothes, veiled hat | Tentative, hand held close | None |
-| 1 | Gaze Whisperer | Initiate band; first class kit. | Light armour; wand; light crossbow. | Hypnotic veil; gaze focus. | Hypnotic veil, layer at the shoulder | Calm, head tilted | Faint ring around the wand |
-| 2 | Mindweaver | Adept band; specialization. | Reinforced robe; wand; light blade. | Mind tattoos; mirror mask. | Reinforced robe, mirror mask | Still, one palm open | One hypnotic ring |
-| 3 | Mesmerist | Veteran band; advanced kit. | Mithral shirt under veils; relic wand; dueling blade. | Mesmerist's veil; dream cloak. | Veils over mithral, dream cloak | Composed, gaze fixed | Two concentric rings at the head |
-| 4 | Dreambinder | Elite band; masterwork kit. | Veiled regalia over mithral; dream staff; enchanted gaze. | Dream mask; psychic crown. | Veiled regalia, dream staff, psychic crown | Commanding, palm out | Mirror shards, ring cluster |
-| 5 | Mesmer Archon | Paragon band; relic and regalia. | Archon's regalia; relic staff; illusion focus. | Crown of whispers. | Archon regalia, crown of whispers | Authoritative, mid-gaze | Full mirror ripple, 6 rings, psychic glow |
+| 0 | Charmspeaker | Entry band; basic kit. | Colourful clothes; wooden wand; dagger. | Charm token; veiled hat. | Colourful clothes, veiled hat | Tentative, hand held close | None |
+| 1 | Gaze Whisperer | Initiate band; first class kit. | Light armour; bone wand; light crossbow. | Hypnotic veil; gaze focus. | Hypnotic veil, layer at the shoulder | Calm, head tilted | Faint ring around the wand |
+| 2 | Mindweaver | Adept band; specialization. | Reinforced robe; iron wand; light blade. | Mind tattoos; mirror mask. | Reinforced robe, mirror mask | Still, one palm open | One hypnotic ring |
+| 3 | Mesmerist | Veteran band; advanced kit. | Mithral shirt under veils; silver wand; dueling blade. | Mesmerist's veil; dream cloak. | Veils over mithral, dream cloak | Composed, gaze fixed | Two concentric rings at the head |
+| 4 | Dreambinder | Elite band; masterwork kit. | Veiled regalia over mithral; crystal wand; enchanted gaze. | Dream mask; psychic crown. | Veiled regalia, psychic crown | Commanding, palm out | Mirror shards, ring cluster |
+| 5 | Mesmer Archon | Paragon band; relic and regalia. | Archon's regalia; relic wand; illusion focus. | Crown of whispers. | Archon regalia, crown of whispers | Authoritative, mid-gaze | Full mirror ripple, 6 rings, psychic glow |
 
 ---
 
@@ -1014,12 +1014,12 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Seer | Entry band; basic kit. | Robes; quarterstaff; dagger. | Veil; prophecy journal. | Plain robes, veil | Head bowed, hands low | None |
-| 1 | Veiled Seer | Initiate band; first class kit. | Layered robes; crossbow; oracle's staff. | Veiled headdress; divine focus. | Layered robes, veiled headdress | Upright, staff planted | Single fate-thread glint |
+| 0 | Seer | Entry band; basic kit. | Robes; wooden staff; dagger. | Veil; prophecy journal. | Plain robes, veil | Head bowed, hands low | None |
+| 1 | Veiled Seer | Initiate band; first class kit. | Layered robes; ash staff; crossbow. | Veiled headdress; divine focus. | Layered robes, veiled headdress | Upright, staff planted | Single fate-thread glint |
 | 2 | Oracle | Adept band; specialization. | Enchanted robes with silver thread; fate staff; light shield. | Oracle's curse mark; relic veil. | Silver-thread robes, light shield | Calm, orb forming | One fate thread |
 | 3 | Prophet | Veteran band; advanced kit. | Robes over mithral; relic staff; divine focus. | Prophet's mantle; vision mask. | Robes over mithral, mantle, vision mask | Confident, orb hovering | Three fate threads, floating rune |
-| 4 | Fatespinner | Elite band; masterwork kit. | Regalia with fate-thread trim; fate staff; orb. | Fate cloak; spinning runes. | Fate-thread trim, fate cloak, spinning runes | Commanding, staff raised | Spinning rune ring, star glint |
-| 5 | Fate Incarnate | Paragon band; relic and regalia. | Legendary regalia with star mantle; relic orb; fate blade. | Crown of stars; fate mantle. | Star mantle, crown of stars, relic orb | Authoritative, mid-prophecy | Starfall, fate threads, full rune halo |
+| 4 | Fatespinner | Elite band; masterwork kit. | Regalia with fate-thread trim; great staff; orb. | Fate cloak; spinning runes. | Fate-thread trim, fate cloak, spinning runes | Commanding, staff raised | Spinning rune ring, star glint |
+| 5 | Fate Incarnate | Paragon band; relic and regalia. | Legendary regalia with star mantle; legendary staff; relic orb. | Crown of stars; fate mantle. | Star mantle, crown of stars, relic orb | Authoritative, mid-prophecy | Starfall, fate threads, full rune halo |
 
 ---
 
