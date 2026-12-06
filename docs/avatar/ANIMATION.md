@@ -76,7 +76,7 @@ Costume VFX must never hide the weapon, face, or path silhouette. Keep particle 
 ## 5. Technical contract
 
 - **Canvas:** 128×128 for every frame, native resolution. The chibi style in `PATH_CODEX.md` is drawn at this size with no upscaling.
-- **Format:** PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `PATH_CODEX.md` section 2.
+- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `PATH_CODEX.md` section 2.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** feet centered on the ground line; weapon pivot documented separately.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
@@ -101,7 +101,7 @@ Costume VFX must never hide the weapon, face, or path silhouette. Keep particle 
 ```text
 Animate the {path_key} path at costume {costume} (rank {rank_title}) performing {state}.
 {idle_or_attack_or_cast_cue}. Use {frame_count} frames at {fps} FPS,
-{loop_or_once}, flat neutral grey field (#808080) keyed to alpha in post,
+{loop_or_once}, PNG output, flat neutral grey field (#808080) keyed to alpha in post,
 {directions} directions. Preserve the
 silhouette, weapon family, palette, and costume VFX. {reduced_motion_or_full_motion}.
 ```

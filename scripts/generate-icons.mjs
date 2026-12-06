@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-const MASTER = resolve("docs/assets/app-icon-master.jpg");
+const MASTER = resolve("assets/app-icon-master.jpg");
 const PUBLIC = resolve("public");
 
 const FAVICON = { left: 232, top: 206, width: 560, height: 560 };
