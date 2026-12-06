@@ -266,12 +266,10 @@ no gradients, no dithering, no anti-aliasing, no blur, 32 colours maximum.
 Standing still, weight settled, no motion blur, no mid-action. No text or
 labels. Character must not use the field grey.
 
-REFERENCE IMAGE: match this approved sprite exactly for body, head, hair,
-palette and pixel scale; change only the gear, apparel and VFX that tier
-{tier} introduces.
+REFERENCE IMAGE: {reference_line}
 
-CHARACTER: {path_key} path, tier {tier} ({title}), inspired by {class}. {category}.
-Wearing {gear}, wielding {weapon}, with {magic_or_apparel}.
+CHARACTER: A {class_lower}, tier {tier} ({title}). {category_sentence}
+Kit: {gear}. Worn: {magic_or_apparel}.
 
 IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette, face and
 weapon not occluded, feet flat on the ground line. Weapons scaled to the chibi
@@ -361,20 +359,31 @@ or halo around the character at tier 0 or 1
 
 ### Placeholders
 
+Path keys and stat names are internal codes. `dex-cha`, `str-dex` and the words
+"Strength", "Dexterity", "Intelligence" and "Charisma" mean nothing to an image
+model, and a stat pair is not a visual concept. Translate every path into a class
+word and a visual sentence before it reaches the prompt; keep the raw key only in
+the manifest and file paths.
+
 Identity, taken from the path's section heading and tier row:
 
-- `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`.
+- `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
 - `{tier}`: `0`-`5`.
 - `{title}`: the tier's title, e.g. `Squire`. A label for the manifest, not text to render.
-- `{class}`: the class inspiration, e.g. `Fighter`.
-- `{category}`: the path's category line, e.g. `Frontline melee, martial, heavy armor, longsword + shield, tank/striker, grounded`.
-- `{gear}`: the tier row's gear/weapon progression text.
-- `{weapon}`: the signature weapon from the category table, upgraded to the tier's material.
-- `{magic_or_apparel}`: the tier row's magic/apparel trait text.
+- `{category_sentence}`: the path's category line rewritten as a sentence fragment the model can visualise, e.g. `A frontline melee fighter in heavy armour with a longsword and shield, grounded and tank-like.` Do not paste the pipe-separated category row.
+- `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
+- `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
+- `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`. Manifest and repo paths only; never render it into the prompt (see below).
 - `{motion_cue}`: the path's motion cue, animation states only, e.g. `overhead cut`.
 
 Render and layout:
 
+- `{reference_line}`: at tier 0 the approved parent does not exist, so supply
+  `There is no reference image. Draw this as the canonical tier 0 for the path.`
+  At tiers 1-5 supply `Match the approved tier {tier_minus_1} sprite for this path exactly for
+  body, head, hair, palette and pixel scale; change only the gear, apparel and VFX
+  that tier {tier} introduces.` Never ship the phrase "approved sprite" when no
+  image is attached.
 - `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
