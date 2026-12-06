@@ -210,7 +210,7 @@ Rules that still hold even when randomising:
 - Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible. Hair form also follows the path's style band below, so a Paladin does not roll a wild mohawk.
 - Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue inside the path's hue band, keep the three-tone structure.
 - Gender presentation randomises the body frame only. It does not change gear, weapon family, idle pose, path identity, or silhouette role. A Fighter stays a Fighter.
-- Record the rolled choice in the per-asset prompt JSON (`hair`, `gender`, `skin`) so a rerun reproduces the sprite instead of resampling it.
+- Record the rolled choice in the per-asset prompt manifest (`hair`, `gender`, `skin`; schema in section 16) so a rerun reproduces the sprite instead of resampling it.
 - The reference-image chain overrides randomisation. When a previous tier's approved PNG is supplied, match its hair, gender presentation, and skin exactly; randomise only at the base tier of a new path or when explicitly asked for a variant.
 
 Randomising at every tier would break the ladder: a tier 3 sprite that changes hair from its tier 2 parent is a different character. Roll once at tier 0, record it, and carry it up.
@@ -670,7 +670,44 @@ docs/avatar/assets/generated/paths/<path_key>/tier-<n>/<state>-<direction>.png
 docs/avatar/assets/generated/prompts/<path_key>-tier-<n>.json
 ```
 
-The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the tier idle as the reference, then composite the frames, and record the seed and pose in the prompt JSON so any frame can be reproduced.
+The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the tier idle as the reference, then composite the frames.
+
+### Prompt manifest
+
+One JSON file per path and tier, at `docs/avatar/assets/generated/prompts/<path_key>-tier-<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
+
+```json
+{
+  "path": "str-dex",
+  "tier": 0,
+  "title": "Squire",
+  "state": "idle",
+  "direction": "s",
+  "frame": 0,
+  "model": "google/gemini-3.1-flash-lite-image",
+  "seed": 1847301932,
+  "pose": "<the idle_pose row text used, verbatim>",
+  "vfx": "<the vfx_cue row text used, verbatim>",
+  "palette": "str-dex",
+  "hair": { "form": "cropped", "hex": "#4A3328" },
+  "gender": "masculine",
+  "skin": "mid",
+  "prompt_hash": "sha256:<hex>",
+  "source_image": "docs/avatar/assets/generated/paths/str-dex/tier-0/squire.png",
+  "generated_at": "2026-12-06T12:40:00+08:00"
+}
+```
+
+Field rules:
+
+- `palette` is a **key** into the hex palette tables, never a copy of the colours. Edit the table and every manifest follows; copy the hex and they silently diverge.
+- `prompt_hash` is the SHA-256 of the fully rendered prompt, after every placeholder is substituted. Any change to a slot, the style block, or the palette changes the hash, which is how drift is detected.
+- `seed` plus `model` plus `prompt_hash` is the reproduction triple. Without all three a rerun is a re-roll.
+- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at tier 0 and copied unchanged up the ladder.
+- `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
+- States and directions that are not the canonical idle add their own manifest per frame; the tier idle manifest stays the parent reference.
+
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a tier in 0-5, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
