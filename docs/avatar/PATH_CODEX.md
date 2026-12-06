@@ -372,6 +372,55 @@ resolves that conflict by over-armouring the recruit.
 Armour belongs to the kit line, where the tier row supplies it verbatim. Read as:
 *who this is* from the category sentence, *what they have on* from the kit.
 
+### Five axes of tier progression
+
+Rank is expressed on five independent axes. Each tier should move at least two of
+them, and the top tiers should move most of them. None of the five is "make the
+colour brighter" - richness is not rank.
+
+**1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
+behind and above the body: pauldrons, cape, mantle, banner, floating relic,
+shoulder guard. The test is at thumbnail size - a tier 5 silhouette should be
+readable as bigger and more complex than tier 0 with the face and colours
+removed entirely.
+
+**2. Equipment and props.** From makeshift to refined. A wooden training blade
+becomes steel, becomes a named relic. A binding strap becomes an enchanted
+harness. A starter kit becomes specialised tools plus one signature object. The
+object is the least reliable axis on its own - it reads as "different item", not
+"better character" - so it never carries a tier alone.
+
+**3. Posture and stance.** Guarded, tentative and hunched shifts to balanced,
+grounded and commanding. This is the cheapest axis and the strongest read: it
+costs no pixels of gear and humans read posture before they read costume.
+
+**4. Materials and palette.** Worn, mud-stained, sun-bleached cloth becomes
+layered plating with clean edges, richer texture and higher-contrast accents.
+Note the trap: this axis is about *finish*, not hue. The palette hex values stay
+fixed for the path; what changes is how cleanly the material reads and how much
+trim contrast it carries.
+
+**5. Effects and motifs.** A path's signature - embers, runes, sparks, notes,
+fate threads - starts absent or as a single glint, and becomes a clear motif by
+the top tiers. Effects must never cover the face, weapon or silhouette.
+
+**How the axes map onto the existing rungs.** The six-rung list (garment weight,
+trim, shoulders, cape, accessories, VFX) is the *implementation vocabulary* for
+axes 1, 2 and 4. The band table below is the per-tier floor: what must have
+moved by the time you reach each tier.
+
+| Tier | Silhouette | Equipment | Posture | Materials | Effects |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Baseline footprint | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None |
+| 1 | One small add (strap, small pouch) | One refinement | Wary, upright | Faded, one repair | Single glint |
+| 2 | Shoulder line begins to widen | Specialised tool appears | Settled | Clean, even colour | Local effect, weapon edge |
+| 3 | Pauldrons or first cloak | Signature item introduced | Confident, square | Fitted, trim reads | Full-body accent |
+| 4 | Cape or mantle, clear secondary mass | Upgraded signature item | Commanding | Immaculate, high trim contrast | Capstone glow |
+| 5 | Full footprint, banners or floating relic | Relic-tier object | Authoritative, mid-action | Flawless regalia, layered plating | Motif at peak |
+
+Every tier must move axes 1-3 at minimum. A tier that only adds accessories is
+not a tier, it is an outfit change.
+
 ### Wear, condition and bearing
 
 Rank is not richness. A richer colour is not a higher tier; a clean, confident
