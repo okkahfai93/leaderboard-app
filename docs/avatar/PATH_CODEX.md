@@ -565,22 +565,28 @@ cue.
 
 Combat and cast states may hold a weapon in action; the idle holds at most one.
 
+Props are described by hand position, never by name. The pose says where the
+hands are and what shape they hold, not what they hold - the kit line decides
+that per tier. "Both hands stacked as though resting on the top of a vertical
+shaft" works for a mace at tier 0 and a relic maul at tier 4; "warhammer held
+head-down" only works for one of them.
+
 Occlusion rule: a weapon or hand may cross the torso only when that tier's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the tier exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
 | Path | `{idle_pose}` |
 | --- | --- |
-| STR / DEX Fighter | Feet planted shoulder-width, body bladed three-quarters to camera, knees soft, shoulders squared. Shield held forward at chest height in the left hand, longsword sheathed at the hip - braced to absorb a charge. |
-| STR / INT Paladin | Upright and square to camera, head level, shoulders back, feet set apart and even - calm and immovable. Tall shield planted flat on the ground line in the near hand, blade sheathed at the hip. |
-| STR / CHA Magus | Torso turned slightly, weight balanced between both feet. Sword held point-down and relaxed in the near hand, off-hand half-curled as though holding a focus - poised between guard and stillness. |
-| DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, shoulders drawn in, hood forward. One dagger held reversed along the forearm, the second sheathed at the belt - silhouette hunched and narrow. |
-| DEX / INT Alchemist | Weight on the back foot, torso angled slightly away, one empty hand resting near a belt pouch. Light crossbow carried across the body in the near hand pointing down, goggles catching a highlight - upright but coiled. |
-| DEX / CHA Bard | Relaxed contrapposto, one hip slightly cocked, one foot turned out, shoulders open and expression bright. A small hand instrument held in the off-hand at waist height, rapier sheathed at the hip - a performer at ease off stage. |
-| INT / STR Warpriest | Wide heavy stance, shoulders forward and weighted. Warhammer held with its head resting on the ground in front, both hands stacked on the haft - deliberate and immovable. |
-| INT / DEX Investigator | Slim upright stance, long coat settled, one shoulder slightly forward, chin level. Closed notebook held at the hip in the off-hand, rapier sheathed at the belt - poised rather than aggressive. |
-| INT / CHA Mesmerist | Perfectly still and veiled, head tilted slightly. One hand raised open and level at the waist, wand held low at the other side - posture unnaturally calm. |
-| CHA / STR Skald | Wide grounded stance, chest open, both feet planted hard, head up. Axe held ready at the shoulder in the near hand, war horn slung across the chest - bellowing-poet energy confined to a still frame. |
-| CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, chin up. Rapier held in a low flourish point-down in the near hand, small buckler on the off arm - theatrical and self-assured. |
-| CHA / INT Oracle | Still and upright under layered robes, head slightly bowed. Staff planted vertically in the near hand, the off-hand cupped and empty, feet a few pixels off the ground line - a hint of levitation. |
+| STR / DEX Fighter | Feet planted shoulder-width, body bladed three-quarters to camera, knees soft, shoulders squared. Near arm raised and bent so the hand sits at chest height in front of the shoulder, as though supporting a shield; far hand hanging low at the hip. Braced to absorb a charge. |
+| STR / INT Paladin | Upright and square to camera, head level, shoulders back, feet set apart and even. Near arm straight down with the hand resting flat on a tall rigid shape beside the hip, as though a shield butt is planted on the ground; far hand loose at the side. Calm and immovable. |
+| STR / CHA Magus | Torso turned slightly, weight balanced between both feet. Near hand held at hip height with the wrist turned so a grip would point down; off-hand lifted to waist height, palm open and half-curled. Poised between guard and stillness. |
+| DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, shoulders drawn in, hood forward. Near forearm held across the body with the hand turned inward as though gripping a blade point-down; far hand low and behind. Silhouette hunched and narrow. |
+| DEX / INT Alchemist | Weight on the back foot, torso angled slightly away, upright but coiled. Near arm bent across the body with the hand at hip height pointing down, as though carrying something at rest; off-hand resting near a belt pouch. Goggles catching a highlight. |
+| DEX / CHA Bard | Relaxed contrapposto, one hip slightly cocked, one foot turned out, shoulders open and expression bright. Off-hand at waist height with the palm cradling as though supporting the base of a small object; near hand loose at the hip. A performer at ease off stage. |
+| INT / STR Warpriest | Wide heavy stance, shoulders forward and weighted, feet set apart. Both hands stacked at waist height in front of the body as though resting on the top of a vertical shaft, elbows out. Deliberate and immovable. |
+| INT / DEX Investigator | Slim upright stance, long coat settled, one shoulder slightly forward, chin level. Off-hand at hip height, fingers wrapped as though around a flat edge; near hand loose at the side. Poised rather than aggressive. |
+| INT / CHA Mesmerist | Perfectly still and veiled, head tilted slightly. One hand raised open and level at the waist with the fingers spread; the other hand low at the hip, partly turned away. Posture unnaturally calm. |
+| CHA / STR Skald | Wide grounded stance, chest open, both feet planted hard, head up. Near arm raised so the hand rests near the shoulder as though a haft lay across it; far arm relaxed across the chest. Bellowing-poet energy confined to a still frame. |
+| CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, chin up. Near hand held out at hip height with the wrist rolled so a blade point would angle down and out; off arm bent so the forearm shields the body. Theatrical and self-assured. |
+| CHA / INT Oracle | Still and upright under layered robes, head slightly bowed. Near hand at waist height gripping something vertical, braced straight; off-hand cupped in front of the sternum, palm up and empty. Feet a few pixels off the ground line for a hint of levitation. |
 
 ### Animation prompt template
 
