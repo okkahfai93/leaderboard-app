@@ -516,7 +516,10 @@ REFERENCE IMAGE: {reference_line}
 
 CHARACTER: {category_sentence}
 Appearance: {appearance}
+Bearing: {bearing}
 Kit: {gear}. Worn: {magic_or_apparel}.
+Silhouette: {silhouette}.
+Effects: {effects}.
 
 IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette; face and
 weapon unobstructed; feet on the ground line; weapons scaled to the chibi body.
@@ -649,6 +652,13 @@ Identity, taken from the path's section heading and tier row:
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
 - `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
+- `{bearing}`: condition, posture and readiness for the tier, from the band
+  table (mend patches and guarded stance at tier 0, immaculate and mid-action at
+  tier 5). One clause, not three lines.
+- `{silhouette}`: the tier table's Silhouette cell, verbatim. This is what grows:
+  shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
+- `{effects}`: the tier table's Effects cell, verbatim. Scale, count and colour
+  depth of the VFX, per the VFX cue table and the spell-mass rules.
 - `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
 - `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
 - `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`. Manifest and repo paths only; never render it into the prompt (see below).
