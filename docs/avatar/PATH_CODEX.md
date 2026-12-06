@@ -65,12 +65,26 @@ Shared across all paths (11 colours, never path-specific):
 - Outline: 1 warm near-black, `#241C20`.
 - Skin: 3-tone ramp.
 - Eyes: eye white plus pupil, 2.
-- Hair: 3-tone ramp, one shared hair colour for the pilot set; per-path hair variation is a later concern.
+- Hair: 3-tone ramp. Hair colour and style are randomised per generated sprite for v1; see below.
 - Highlight: 2 for specular on metal and rim on cloth.
 
 Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, VFX ramp. Sections 4-15 declare these; where they still name colours in prose, treat those as the source of truth until hex tables land.
 
 If a path needs more than 21, drop the VFX ramp to two tones before dropping clothing tones. Silhouette and the gear ladder carry identity; VFX glow is the cheapest thing to compress.
+
+### Randomised appearance (v1)
+
+Hair, gender presentation, and skin tone are randomised per generated sprite for v1. Fixed for now means one deterministic choice per generation call, not one choice across the set: the generator picks, and the result is locked in the prompt JSON for that asset so it can be reproduced.
+
+Rules that still hold even when randomising:
+
+- Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible.
+- Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue, keep the three-tone structure.
+- Gender presentation randomises the body frame only. It does not change gear, weapon family, idle pose, path identity, or silhouette role. A Fighter stays a Fighter.
+- Record the rolled choice in the per-asset prompt JSON (`hair`, `gender`, `skin`) so a rerun reproduces the sprite instead of resampling it.
+- The reference-image chain overrides randomisation. When a previous tier's approved PNG is supplied, match its hair, gender presentation, and skin exactly; randomise only at the base tier of a new path or when explicitly asked for a variant.
+
+Randomising at every tier would break the ladder: a tier 3 sprite that changes hair from its tier 2 parent is a different character. Roll once at tier 0, record it, and carry it up.
 
 ### Canvas, pixel scale, and background
 
