@@ -601,8 +601,8 @@ tier {tier} ({title}), performing the {state} animation, frame {i} of
 upscaling. Modern pixel-art chibi, 2.5 heads tall, uniform 2px dark outline,
 cel-shaded 3-4 tone ramps, no gradients, no dithering.
 
-VFX: {vfx_cue}. Match the approved tier {tier} idle for this character exactly:
-same silhouette, gear, weapon, palette, proportions, and tier VFX. {motion_cue}.
+VFX: {vfx_cue}. Use the attached image as the base character and keep its body,
+face, hair, palette and proportions exactly; animate only the pose. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
 height, weapon fully separated from the body, chibi proportions, uniform 2px
@@ -674,14 +674,24 @@ Identity, taken from the path's section heading and tier row:
 
 Render and layout:
 
-- `{reference_line}`: at tier 0 the approved parent does not exist, so supply
+- `{reference_line}`: describe the **image actually attached**, never the workflow
+  behind it. The model cannot see tier numbers, approval status or file paths.
+
+  Tier 0, no image attached:
   `There is no reference image. Draw this as the canonical tier 0 for the path.`
-  At tiers 1-5 supply `Match the approved tier {tier_minus_1} sprite for this path exactly for
-  body, head, hair, palette and pixel scale; change only the gear, apparel and VFX
-  that tier {tier} introduces.` Never ship the phrase "approved sprite" when no
-  image is attached. The reference image is the only thing that carries the
-  ladder: the prompt states gear in words, but nothing in it tells a model that
-  this tier should read as stronger than the last.
+
+  Tiers 1-5, previous tier attached:
+  `Use the attached image as the base character. Keep its body, head, face, hair,
+  skin, palette and pixel scale exactly. Change only the armour, clothing and
+  effects.`
+
+  Wrong: `Match the approved tier 3 sprite` - "approved" and "tier 3" mean
+  nothing to an image model and it cannot open a file.
+  Right: `Use the attached image as the base character` - a statement about the
+  picture in front of it.
+
+  The attachment is the only thing that carries the ladder. The words describe
+  what to change; the picture carries who the person is.
 - `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
