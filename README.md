@@ -276,7 +276,7 @@ stat_delta      = points × 0.25 × share / 100
 
 A typed 10-point event with a primary and secondary allocates 6 points to the primary and 4 to the secondary (+1.50 / +1.00 after 25% conversion). A primary-only event gives all growth to that stat. A General event splits 10 points into 0.63 per stat. Values are stored as `numeric(10,2)` and recomputed from the ledger.
 
-Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 95, L9 110, L10 120`. Stages are Novice, Apprentice, Adept, Veteran, Champion, and Awakened. Awakened requires Level 10, 34 displayed total stats, and 12 joined events.
+Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 95, L9 110, L10 120`. Stages are Novice, Adept, Champion, and Awakened. Adept requires Level 5 and 16 displayed total stats; Champion requires Level 9 and 31; Awakened requires Level 10, 34 displayed total stats, and 12 joined events.
 
 ## Characters and Adventure Mode
 

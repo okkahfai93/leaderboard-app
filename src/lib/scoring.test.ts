@@ -132,11 +132,14 @@ describe("level and stage", () => {
 
   it("evaluates stages with level, total stats, and attended events", () => {
     expect(stageFor(1, { str: 1, dex: 1, int: 1, cha: 1 }, 0)).toBe("novice");
-    expect(stageFor(3, { str: 1, dex: 1, int: 1, cha: 1 }, 2)).toBe("apprentice");
+    expect(stageFor(3, { str: 1, dex: 1, int: 1, cha: 1 }, 2)).toBe("novice");
     expect(stageFor(5, { str: 4, dex: 4, int: 4, cha: 4 }, 5)).toBe("adept");
-    expect(stageFor(7, { str: 6, dex: 6, int: 6, cha: 6 }, 8)).toBe("veteran");
     expect(stageFor(9, { str: 8, dex: 8, int: 8, cha: 7 }, 11)).toBe("champion");
     expect(stageFor(10, { str: 8.5, dex: 8.5, int: 8.5, cha: 8.5 }, 12)).toBe("awakened");
+  });
+
+  it("keeps the first costume through the second rank", () => {
+    expect(stageFor(7, { str: 6, dex: 6, int: 6, cha: 6 }, 8)).toBe("adept");
   });
 
   it("keeps a missed event below Awakened", () => {

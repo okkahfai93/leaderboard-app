@@ -48,16 +48,16 @@ export const DEFAULT_LEVEL_THRESHOLDS: LevelThreshold[] = [
   { level: 10, min_points: 120 },
 ];
 
+export const STAGE_ORDER = ["novice", "adept", "champion", "awakened"] as const;
+
 export const STAGE_THRESHOLDS: Array<{
-  stage: string;
+  stage: (typeof STAGE_ORDER)[number];
   minLevel: number;
   minTotalStat: number | null;
   minEvents: number;
 }> = [
   { stage: "novice", minLevel: 1, minTotalStat: null, minEvents: 0 },
-  { stage: "apprentice", minLevel: 3, minTotalStat: null, minEvents: 0 },
   { stage: "adept", minLevel: 5, minTotalStat: 16, minEvents: 0 },
-  { stage: "veteran", minLevel: 7, minTotalStat: 24, minEvents: 0 },
   { stage: "champion", minLevel: 9, minTotalStat: 31, minEvents: 0 },
   { stage: "awakened", minLevel: 10, minTotalStat: 34, minEvents: 12 },
 ];

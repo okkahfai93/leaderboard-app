@@ -159,8 +159,10 @@ const zhCN = {
     },
     stages: {
       novice: "新手",
+      // Legacy label for retired snapshots; not an active progression stage.
       apprentice: "学徒",
       adept: "熟练者",
+      // Legacy label for retired snapshots; not an active progression stage.
       veteran: "资深者",
       champion: "冠军",
       awakened: "觉醒者",

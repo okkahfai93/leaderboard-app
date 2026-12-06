@@ -590,7 +590,8 @@ begin
     raise exception 'character_progression constants were wrong';
   end if;
 
-  -- Level and stage curve: 12 events -> L10 Awakened; 11 -> L9 Champion; 5 -> L5 Adept.
+  -- Level and stage curve: 12 events -> L10 Awakened; 11 -> L9 Champion;
+  -- 5 -> L5 Adept; 8 -> L7 stays Adept because Veteran is not a stage.
   perform set_config(
     'request.jwt.claims',
     json_build_object('sub', v_member2, 'role', 'authenticated', 'email', 'member2-test@example.invalid')::text,
@@ -651,8 +652,8 @@ begin
   if v_char.positive_points <> 80 or v_char.level <> 7 then
     raise exception '8 events should be 80 points / L7, got % / L%', v_char.positive_points, v_char.level;
   end if;
-  if v_char.total_stat_points <> 24 or v_char.stage <> 'veteran' then
-    raise exception '8 events should be 24 total stats / Veteran, got % / %', v_char.total_stat_points, v_char.stage;
+  if v_char.total_stat_points <> 24 or v_char.stage <> 'adept' then
+    raise exception '8 events should be 24 total stats / Adept, got % / %', v_char.total_stat_points, v_char.stage;
   end if;
 
   -- RLS: a member with no awards sees none and cannot write scoring tables.

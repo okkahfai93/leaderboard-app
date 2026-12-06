@@ -115,6 +115,8 @@ They are archived (`archived_at` set), not deleted, so old point awards and prof
 | `first_step` | The character has at least one non-revoked award with `points > 0`. |
 | `apprentice` | The character's level is ≥ 3. |
 
+`apprentice` is a cosmetic achievement at level 3. It is not one of the four evolution stages; the stages are Novice, Adept, Champion, and Awakened.
+
 Auto awards write a `source = 'auto'`, `points = 0` ledger row and a `profile_titles` row, and are never revocable.
 
 ---

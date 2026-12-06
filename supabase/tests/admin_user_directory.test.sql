@@ -77,7 +77,7 @@ begin
   insert into public.characters (
     profile_id, season_id, positive_points, level, stat_totals, total_stat_points, stage, avatar_seed
   ) values
-    (v_admin, v_season, 30, 3, '{"str":2,"dex":1,"int":1,"cha":1}'::jsonb, 5, 'apprentice', 'directory-admin'),
+    (v_admin, v_season, 30, 3, '{"str":2,"dex":1,"int":1,"cha":1}'::jsonb, 5, 'novice', 'directory-admin'),
     (v_member, v_season, 20, 2, '{"str":1,"dex":2,"int":1,"cha":1}'::jsonb, 5, 'novice', 'directory-member'),
     (v_guest, v_season, 10, 1, '{"str":1,"dex":1,"int":1,"cha":1}'::jsonb, 4, 'novice', 'directory-guest');
 

@@ -430,7 +430,7 @@
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves from Novice to Apprentice in the pilot, with four later forms — Adept to Awakened — still in design. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves through four stages — Novice, Adept, Champion, and Awakened — all rendered procedurally in the pilot. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#progression">Explore what's built</a>
@@ -438,18 +438,18 @@
       </div>
       <div class="hero-meta">
         <div><b>4</b><span>Core stats</span></div>
-        <div><b>6</b><span>Planned stages</span></div>
-        <div><b>2</b><span>Live avatar forms</span></div>
+        <div><b>4</b><span>Progression stages</span></div>
+        <div><b>4</b><span>Live avatar forms</span></div>
         <div><b>∞</b><span>Procedural looks</span></div>
       </div>
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Apprentice · Lv 3</span></div>
+        <div class="stage-label"><span class="stage-pill">Adept · Lv 5</span></div>
         <div id="heroAvatar"></div>
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
-      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 3 reached</div>
+      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 5 reached</div>
       <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: Host · +2 CHA</div>
     </div>
   </section>
@@ -565,7 +565,7 @@
         <div class="chips" style="margin-top:18px">
           <span class="chip"><b>3</b> events</span>
           <span class="chip"><b>2</b> titles</span>
-          <span class="chip"><b>Apprentice</b> stage</span>
+          <span class="chip"><b>Adept</b> stage</span>
           <span class="chip">Build: <b>Charisma</b></span>
         </div>
       </div>
@@ -581,9 +581,7 @@
         <p class="muted" style="font-size:.74rem;margin:-4px 0 4px">Bar height is the cumulative points needed to reach that level.</p>
         <div class="chips">
           <span class="chip">Lv 1 · <b>Novice</b></span>
-          <span class="chip">Lv 3 · <b>Apprentice</b></span>
           <span class="chip">Lv 5 · <b>Adept</b></span>
-          <span class="chip">Lv 7 · <b>Veteran</b></span>
           <span class="chip">Lv 9 · <b>Champion</b></span>
           <span class="chip">Lv 10 · <b>Awakened</b></span>
         </div>
@@ -593,9 +591,9 @@
     <div class="divider" style="margin:34px 0"></div>
 
     <div class="sec-head reveal" style="margin-bottom:26px">
-      <span class="eyebrow">Visual growth · design preview</span>
-      <h2>Six designed stages, two forms in the pilot.</h2>
-      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Apprentice</strong> (Lv 3), <strong>Adept</strong> (Lv 5, 16 stats), <strong>Veteran</strong> (Lv 7, 24), <strong>Champion</strong> (Lv 9, 31), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). Only Novice and Apprentice avatar forms render in the pilot build; the later four below are design previews. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
+      <span class="eyebrow">Visual growth · live procedural</span>
+      <h2>Four stages, one ladder.</h2>
+      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Adept</strong> (Lv 5, 16 stats), <strong>Champion</strong> (Lv 9, 31 stats), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). All four procedural forms render in the pilot build; final artist-designed art can replace them without changing progression. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
@@ -612,7 +610,7 @@
         <div class="chips">
           <span class="chip"><b>Seed</b> stable</span>
           <span class="chip"><b>SVG</b> lightweight</span>
-          <span class="chip"><b>6</b> planned stages</span>
+          <span class="chip"><b>4</b> stages</span>
           <span class="chip"><b>Designer</b> overrides</span>
           <span class="chip"><b>Final art</b> drops in</span>
         </div>
@@ -826,7 +824,7 @@
 
 <footer class="wrap">
   <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.1; later avatar stages are design previews.</div>
+  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.1; all four procedural avatar stages are live, with final avatar art pending.</div>
 </footer>
 
 <script>
@@ -895,7 +893,7 @@
 
     parts.push('<g transform="translate(100 222) scale('+scale.toFixed(3)+') translate(-100 -222)">');
 
-    if(stage >= 3){
+    if(stage >= 2){
       parts.push('<path d="M'+(100-bw*0.7)+' 150 L'+(100-bw*1.02)+' 214 L'+(100-bw*0.36)+' 214 L'+100+' 168 L'+(100+bw*0.36)+' 214 L'+(100+bw*1.02)+' 214 L'+(100+bw*0.7)+' 150 Z" fill="#111a36" stroke="'+c+'" stroke-opacity="0.5" stroke-width="1"/>');
     }
     parts.push('<rect x="'+(100-bw*0.34)+'" y="176" width="'+(bw*0.24)+'" height="34" rx="7" fill="#141c38" stroke="#2a3560" stroke-width="1"/>');
@@ -928,11 +926,11 @@
       parts.push('<ellipse cx="100" cy="'+(66-stage*0.4)+'" rx="'+(headR+6)+'" ry="4" fill="none" stroke="'+c+'" stroke-width="2.4" opacity="0.9"/>');
       parts.push('<circle cx="'+(100-headR-14)+'" cy="72" r="2" fill="'+c+'"/><circle cx="'+(100+headR+12)+'" cy="80" r="1.6" fill="'+c+'"/>');
     }
-    if(stage >= 4){
+    if(stage >= 2){
       parts.push('<path d="M'+(100-16)+' 74 l 5 -10 l 5 10 l 6 -8 l 2 12 z" fill="'+c+'" opacity="0.95"/>');
       parts.push('<circle cx="'+(100-bw/2-10)+'" cy="140" r="2" fill="'+c+'" opacity="0.8"/><circle cx="'+(100+bw/2+12)+'" cy="156" r="2.4" fill="'+c+'" opacity="0.8"/>');
     }
-    if(stage >= 5){
+    if(stage >= 3){
       parts.push('<circle cx="100" cy="128" r="96" fill="none" stroke="'+c+'" stroke-width="1.4" stroke-dasharray="4 10" opacity="0.5"/>');
       parts.push('<circle cx="'+(100+70)+'" cy="62" r="3" fill="'+c+'"/><circle cx="'+(100-76)+'" cy="94" r="2.4" fill="'+c+'"/><circle cx="48" cy="170" r="2" fill="'+c+'"/>');
     }
@@ -977,7 +975,7 @@
 
   function mountHero(){
     var hero = document.getElementById("heroAvatar");
-    if(hero){ hero.innerHTML = buildAvatar("maya-apprentice", 1, "cha"); }
+    if(hero){ hero.innerHTML = buildAvatar("maya-adept", 1, "cha"); }
     var sheet = document.getElementById("sheetAvatar");
     if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 1, "cha"); }
     var bm = document.getElementById("brandMark");
@@ -1016,15 +1014,13 @@
     if(!grid) return;
     var stages = [
       {name:"Novice", req:"Start · Lv 1", focus:"cha"},
-      {name:"Apprentice", req:"Lv 3", focus:"str"},
       {name:"Adept", req:"Lv 5 · 16 stats", focus:"int"},
-      {name:"Veteran", req:"Lv 7 · 24 stats", focus:"dex"},
       {name:"Champion", req:"Lv 9 · 31 stats", focus:"str"},
       {name:"Awakened", req:"Lv 10 · 34 stats · 12 joins", focus:"cha"}
     ];
     grid.innerHTML = stages.map(function(st, i){
-      var req = i >= 2 ? esc(st.req) + ' · design preview' : esc(st.req) + ' · live';
-      return '<div class="evo'+(i===5?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus, true)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+req+'</div></div>';
+      var req = esc(st.req) + ' · live';
+      return '<div class="evo'+(i===3?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus, true)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+req+'</div></div>';
     }).join("");
   }
 
@@ -1069,7 +1065,7 @@
       for(var i=0;i<8;i++){
         var seed = "q" + Math.floor(Math.random()*1e9).toString(36);
         var focusKeys = ["str","dex","int","cha"];
-        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:Math.floor(Math.random()*6)});
+        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:Math.floor(Math.random()*4)});
       }
     }
     grid.innerHTML = genSeeds.map(function(g){

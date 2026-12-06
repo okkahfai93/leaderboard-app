@@ -4,8 +4,8 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.1                                                                                                                                           |
-| Status        | Design draft; aligned to Path Codex 1.1 (chibi, 128x128)                                                                                             |
+| Version       | 1.2                                                                                                                                           |
+| Status        | Design draft; aligned to Path Codex 2.0 (four costumes, chibi, 128x128)                                                                        |
 | Date          | 2026-12-06                                                                                                                                    |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [Documentation index](../README.md) |
 
@@ -15,7 +15,7 @@
 
 This document defines the shared animation contract for avatar paths. It keeps idle, movement, combat, ability, reaction, emote, and reveal animations consistent across generated assets.
 
-The [Path Codex](PATH_CODEX.md) supplies path identity, gear, palette, and VFX cues for each tier. This document supplies the motion, timing, frame, direction, and accessibility rules.
+The [Path Codex](PATH_CODEX.md) supplies path identity, gear, palette, and VFX cues for each costume. This document supplies the motion, timing, frame, direction, and accessibility rules.
 
 ---
 
@@ -31,7 +31,7 @@ The [Path Codex](PATH_CODEX.md) supplies path identity, gear, palette, and VFX c
 | `hurt`   | No   | 2–4              | Damage reaction.                     | Short recoil, readable flinch, return to idle.            |
 | `defeat` | No   | 4–8              | Knockout or retirement.              | Loss of balance, drop, settle; no gore.                   |
 | `emote`  | No   | 6–12             | Personality moment.                  | Wave, salute, bow, instrument flourish, or class gesture. |
-| `reveal` | No   | 12–24            | Stage or tier reveal.                | Gear settles, VFX peaks, final heroic pose.               |
+| `reveal` | No   | 12–24            | Costume reveal.                      | Gear settles, VFX peaks, final heroic pose.                |
 
 Use one frame rate across a set. Keep the contact/release frame on the same beat across paths so animations compare cleanly.
 
@@ -56,22 +56,20 @@ Idle is owned by `PATH_CODEX.md` section 2 (the per-path idle pose table). Do no
 | CHA / DEX - Swashbuckler | Riposte lunge.             | Panache pose or cape swirl.    | Motion arcs, gold sparkle.           |
 | CHA / INT - Oracle       | Staff sweep.               | Fate threads or starfall.      | Fate threads, floating runes.        |
 
-Signature VFX is the path's motif, not its tier intensity. The tier cue - spark size, ring size, particle bounds - comes from the `PATH_CODEX.md` VFX cue table; combine both when writing an animation prompt.
+Signature VFX is the path's motif, not its costume intensity. The costume cue - spark size, ring size, particle bounds - comes from the `PATH_CODEX.md` VFX cue table; combine both when writing an animation prompt.
 
 ---
 
-## 4. Tier VFX progression
+## 4. Costume VFX progression
 
-| Tier | Intensity | Prompt cue                                             |
-| ---- | --------- | ------------------------------------------------------ |
-| 0    | None      | Clean silhouette; no glow beyond tiny prop highlights. |
-| 1    | Faint     | A single small accent: glint, sigil, ember, or note.   |
-| 2    | Local     | A readable class effect around the weapon or hands.    |
-| 3    | Clear     | A full-body accent: cloak motion, aura edge, or trail. |
-| 4    | Strong    | A capstone effect with a clear silhouette accent.      |
-| 5    | Full      | Relic/regalia glow, aura, and reveal-level particles.  |
+| Costume | Intensity | Prompt cue                                             |
+| ------- | --------- | ------------------------------------------------------ |
+| T0      | None to faint | Rank 1: no glow beyond palette speculars. Rank 2: one 3-4 px spark at the weapon tip or a single accessory. |
+| T1      | Local     | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette. |
+| T2      | Strong    | One capstone ring or mantle glow, no larger than the head, plus a thin censer or trail accent. Must not cover face or weapon. |
+| T3      | Full      | One halo wider than the head plus one ground ring, 4 sparks at most, plus one plume or trail. Never more than four glowing elements total. |
 
-Tier VFX must never hide the weapon, face, or path silhouette. Keep particle counts bounded and reusable across frames. The concrete render per tier - spark size, ring size, particle bounds - is defined in the `PATH_CODEX.md` VFX cue table; use that wording in the prompt rather than the intensity word alone.
+Costume VFX must never hide the weapon, face, or path silhouette. Keep particle counts bounded and reusable across frames. The concrete render per costume - spark size, ring size, particle bounds - is defined in the `PATH_CODEX.md` VFX cue table; use that wording in the prompt rather than the intensity word alone.
 
 ---
 
@@ -83,7 +81,7 @@ Tier VFX must never hide the weapon, face, or path silhouette. Keep particle cou
 - **Anchors:** feet centered on the ground line; weapon pivot documented separately.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
 - **Timing:** 8–12 FPS for pixel-art motion; document the chosen rate.
-- **Metadata:** one JSON manifest per path and tier with state, direction, frame count, FPS, loop flag, and anchor.
+- **Metadata:** one JSON manifest per path and costume with state, direction, frame count, FPS, loop flag, and anchor.
 - **Naming:** follow `PATH_CODEX.md` section 16.
 
 ---
@@ -101,11 +99,11 @@ Tier VFX must never hide the weapon, face, or path silhouette. Keep particle cou
 ## 7. Animation prompt template
 
 ```text
-Animate the {path_key} path at tier {tier} ({title}) performing {state}.
+Animate the {path_key} path at costume {costume} (rank {rank_title}) performing {state}.
 {idle_or_attack_or_cast_cue}. Use {frame_count} frames at {fps} FPS,
 {loop_or_once}, flat neutral grey field (#808080) keyed to alpha in post,
 {directions} directions. Preserve the
-silhouette, weapon family, palette, and tier VFX. {reduced_motion_or_full_motion}.
+silhouette, weapon family, palette, and costume VFX. {reduced_motion_or_full_motion}.
 ```
 
 Include the negative prompt from `PATH_CODEX.md` section 2.
@@ -115,9 +113,9 @@ Include the negative prompt from `PATH_CODEX.md` section 2.
 ## 8. QA checklist
 
 - [ ] State, frame count, FPS, loop flag, and direction match the manifest.
-- [ ] Silhouette and weapon family match the path and tier.
+- [ ] Silhouette and weapon family match the path and costume.
 - [ ] Attack and cast keyframes are readable at the smallest size.
-- [ ] Tier VFX matches the intensity table.
+- [ ] Costume VFX matches the intensity table.
 - [ ] Feet stay on the ground line; weapon pivot stays stable.
 - [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, no text, extra limbs, or extra weapons.
 - [ ] Reduced-motion variant exists and remains readable.

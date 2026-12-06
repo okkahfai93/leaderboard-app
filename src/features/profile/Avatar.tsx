@@ -1,6 +1,6 @@
 import { useId, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { STAT_META, highestStat } from "@/lib/scoring";
+import { STAT_META, STAGE_ORDER, highestStat } from "@/lib/scoring";
 import { stageName } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
 import { cn } from "@/lib/utils";
@@ -25,8 +25,15 @@ function mulberry32(seed: number) {
   };
 }
 
+const LEGACY_STAGE_ALIAS: Record<string, string> = {
+  apprentice: "novice",
+  veteran: "adept",
+};
+
 export function avatarStageValue(stage: string | null | undefined): number {
-  return stage === "apprentice" ? 2 : 0;
+  const normalized = LEGACY_STAGE_ALIAS[stage ?? ""] ?? stage;
+  const index = STAGE_ORDER.findIndex((value) => value === normalized);
+  return index < 0 ? 0 : index;
 }
 
 export interface AvatarProps {

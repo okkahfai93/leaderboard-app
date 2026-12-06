@@ -29,11 +29,9 @@ insert into public.stage_thresholds (
   stage, min_level, min_stat, stat_count, sort_order, min_total_stat, min_events
 ) values
   ('novice', 1, null, 0, 1, null, 0),
-  ('apprentice', 3, null, 0, 2, null, 0),
-  ('adept', 5, null, 0, 3, 16, 0),
-  ('veteran', 7, null, 0, 4, 24, 0),
-  ('champion', 9, null, 0, 5, 31, 0),
-  ('awakened', 10, null, 0, 6, 34, 12)
+  ('adept', 5, null, 0, 2, 16, 0),
+  ('champion', 9, null, 0, 3, 31, 0),
+  ('awakened', 10, null, 0, 4, 34, 12)
 on conflict (stage) do update
   set min_level = excluded.min_level,
       min_stat = excluded.min_stat,

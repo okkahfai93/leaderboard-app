@@ -4,8 +4,8 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 1.1                                                                                                                                         |
-| Status        | Design draft; static idle prompt tuned for gemini-3.1-flash-lite-image                                                                      |
+| Version       | 2.0                                                                                                                                         |
+| Status        | Design draft; four costumes carrying six rank titles; tuned for gemini-3.1-flash-lite-image                                                |
 | Date          | 2026-12-06                                                                                                                                  |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
@@ -13,15 +13,15 @@
 
 ## 1. Purpose
 
-This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, tier-by-tier gear and magic progression, silhouette, palette, and VFX cues.
+This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, costume-by-costume gear and magic progression, silhouette, palette, and VFX cues.
 
-Use it to keep generated assets consistent: a prompt should combine one path section, one tier row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
+Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
 
 Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It is a fast, cost-optimised `text+image` model with a 65k context and no structured outputs. Tune every prompt to its weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
 - It imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
-- It follows a supplied reference image far better than prose. Always send the previous tier's approved PNG as the reference when one exists.
+- It follows a supplied reference image far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
 - It is weak on fine negative constraints. Use the negative-prompt field; do not bury "no X" clauses in the positive prompt.
 - VFX glow is its weakest area. Inspect glow frames by hand; no automated check catches a soft halo.
 
@@ -31,20 +31,33 @@ Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It 
 
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
-1. Pick a path key such as `str-dex` and a tier from `0` to `5`.
-2. Copy the path identity, category line, prompt cues, idle pose, and tier row.
+1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
+2. Copy the path identity, category line, prompt cues, idle pose, and costume row.
 3. State the view and the pose explicitly. For the canonical idle, the view is always front-facing `s` (see below).
 4. Generate on a flat neutral mid-grey field `#808080`, then key the grey to transparency in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
-6. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
-7. Reject any result that adds a second path's signature, uses tier-inappropriate gear, adds extra characters or limbs, or drifts the palette or pixel scale.
+6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
+7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
+
+### Costume vs rank
+
+A path has **four costumes** and **six rank titles**. The costume is the visual and gear family; the rank is a label and a small posture/condition step inside that family.
+
+| Costume | Ranks carried | What changes |
+| --- | --- | --- |
+| `T0` | 1-2 | Entry kit, cloth weight; second rank adds posture and one repair |
+| `T1` | 3-4 | First real mass; second rank adds readiness and finish |
+| `T2` | 5 | Signature item, pauldrons or mantle |
+| `T3` | 6 | Relic-grade regalia, full silhouette |
+
+The prompt renders the costume. The rank title stays in the manifest and review notes, and only reaches the prompt when it is a visual role word folded into `{category_sentence}`. Never invent a fifth costume to carry a rank.
 
 ### Identity persistence is the first rule
 
-If two tiers of a path read as different characters, the ladder has failed no
+If two costumes of a path read as different characters, the ladder has failed no
 matter how good the gear is. Identity is the constant; rank is the variable.
 
-**Frozen across every tier, state and frame of a path:**
+**Frozen across every costume, state and frame of a path:**
 
 - Body build and height
 - Head shape, face, eyes
@@ -55,7 +68,7 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 - Base posture and stance from the idle pose table
 - Pixel scale and outline weight
 
-**Liquid - these are allowed, and encouraged, to change by tier:**
+**Liquid - these are allowed, and encouraged, to change by costume:**
 
 - Hair length and styling: a crop may grow out, a braid may be cut, a loose
   fall may be tied back. The hue never changes and the face must stay
@@ -74,10 +87,10 @@ Anything not in the frozen list may vary. Anything in the frozen list may not.
 **Hair is the one crossing exception.** Hair *hue* is frozen - always the same
 colour and the same 3-tone ramp. Hair *form* is liquid - length, parting, braid,
 tie, loose or bound. A recruit with a short messy crop can be a marshal with
-shoulders-length hair tied back at tier 5, and that reads as growth rather than
+shoulders-length hair tied back at the top costume, and that reads as growth rather than
 a swap, provided the colour and the face are unchanged.
 
-The test: put tier 0 and tier 5 side by side, cover the body, and ask whether
+The test: put T0 and T3 side by side, cover the body, and ask whether
 you would recognise the same person from the head alone. If the answer depends
 on the clothes, the hair went too far.
 
@@ -270,19 +283,19 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 ### Randomised appearance (v1)
 
 Hair form, hair hue, gender presentation and skin tone are randomised. Randomised
-means **rolled once per path**, not once per sprite and not once per tier. The
+means **rolled once per path**, not once per sprite and not once per costume. The
 roll is written into the prompt and the manifest, then carried unchanged up the
 ladder.
 
-- Roll at tier 0 for each path: one hair form, one hue from that path's hue band,
+- Roll at T0 for each path: one hair form, one hue from that path's hue band,
   one gender presentation, one skin tone.
 - Put the roll into the prompt's `{appearance}` line as plain English.
 - Put the same roll into the manifest's `hair`, `gender` and `skin` fields.
-- Copy the identical `{appearance}` sentence into every tier and every state of
-  that path. A tier 3 sprite that changes hair from its tier 2 parent is a
+- Copy the identical `{appearance}` sentence into every costume and every state of
+  that path. A later costume that changes hair from its parent is a
   different character, and the ladder stops reading as one person growing.
 - Re-roll only when explicitly asked for a variant, which creates a separate
-  variant series rather than a new tier.
+  variant series rather than a new costume.
 
 Rules that hold even when randomising:
 
@@ -297,7 +310,7 @@ Rules that hold even when randomising:
   silhouette role. A fighter stays a fighter.
 - Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
 
-The reference-image chain overrides randomisation: when a previous tier's
+The reference-image chain overrides randomisation: when a previous costume's
 approved PNG is supplied, match its hair, gender and skin exactly.
 
 ### Path-matched appearance bands
@@ -340,19 +353,19 @@ The canonical idle is always front-facing, direction code `s`. All twelve paths 
 
 ### What carries the ladder
 
-Tier numbers and most tier titles mean nothing to an image model, and "tier"
+Costume numbers and most rank titles mean nothing to an image model, and "tier"
 is a word with strong unrelated priors (tiered cakes, tiered seating). So the
-prompt never says "tier 3". Progression is carried by three things:
+prompt never says "T2 costume". Progression is carried by three things:
 
 1. **Gear nouns.** `mithral shirt; dueling sword; master instrument` reads as a
-   better kit than `leather jerkin; lute; dagger` without ever naming a tier.
-2. **The reference image.** The approved previous-tier PNG plus "change only the
-   gear" is what keeps one character climbing. Without it, tiers differ only by
+   better kit than `leather jerkin; lute; dagger` without ever naming a costume.
+2. **The reference image.** The approved previous-costume PNG plus "change only the
+   gear" is what keeps one character climbing. Without it, costumes differ only by
    kit words and the model renders them at similar visual weight.
-3. **The VFX cue.** Tier intensity is the one progression axis a single image can
+3. **The VFX cue.** Costume intensity is the one progression axis a single image can
    state in words (see the VFX cue table).
 
-Titles are used only when the word is a visual role rather than an invented
+Rank title words are used only when the word is a visual role rather than an invented
 rank. Usable across the pilot set: `Minstrel`, `Cutpurse`, `Warlord`, `Grand
 Marshal`, `Radiant Saint`, `Battle Captain`. Not usable: `Swordarm`,
 `Smitebearer`, `Aura Sentinel`, `Spellstrike Magus`, `Formula Savant`,
@@ -361,31 +374,31 @@ Marshal`, `Radiant Saint`, `Battle Captain`. Not usable: `Swordarm`,
 usable title into `{category_sentence}` as an appositive (`a street minstrel,
 not yet a performer`); drop the rest.
 
-### Category sentences are tier-neutral
+### Category sentences are costume-neutral
 
 A category sentence describes identity, build, posture and what the character
-carries. It never states armour weight, because armour weight is a tier property:
-a fighter is padded cloth at tier 0 and full plate at tier 3. A path sentence
-that says "heavily armoured" contradicts its own lowest tiers, and the model
+carries. It never states armour weight, because armour weight is a costume property:
+a fighter is padded cloth at T0 and full plate at T2. A path sentence
+that says "heavily armoured" contradicts its own lowest costumes, and the model
 resolves that conflict by over-armouring the recruit.
 
-Armour belongs to the kit line, where the tier row supplies it verbatim. Read as:
+Armour belongs to the kit line, where the costume row supplies it verbatim. Read as:
 *who this is* from the category sentence, *what they have on* from the kit.
 
-### Five axes of tier progression
+### Five axes of costume progression
 
-Rank is expressed on five independent axes. **Every tier moves at least three
-of them, and always includes posture.** Silhouette is required from tier 2
-onward: the tier 0 to tier 1 step is a material step in every real progression,
+Rank is expressed on five independent axes. **Every costume moves at least three
+of them, and always includes posture.** Silhouette is required from T1
+onward: the T0 to T1 step is the material leap, cloth and rags to chain and plate,
 and demanding a new shape there forces fake accessories. Posture is required in
-every tier because it is the only axis that reads before you have parsed a
+every costume because it is the only axis that reads before you have parsed a
 single detail. None of the five is "make the colour brighter" - richness is not
 rank.
 
 **1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
 behind and above the body: pauldrons, cape, mantle, banner, floating relic,
-shoulder guard. The test is at thumbnail size - a tier 5 silhouette should be
-readable as bigger and more complex than tier 0 with the face and colours
+shoulder guard. The test is at thumbnail size - a T3 silhouette should be
+readable as bigger and more complex than T0 with the face and colours
 removed entirely.
 
 **Spell effects count as silhouette mass.** For magic paths - Magus, Mesmerist,
@@ -396,28 +409,27 @@ weakening the rule.
 
 Spell mass progresses on three sub-axes, all visible in a single still frame:
 
-- **Scale.** A palm-sized glow at tier 1 becomes a head-sized sphere by tier 3
-  and a body-width aura or particle cloud by tier 5.
+- **Scale.** A palm-sized glow at T0 becomes a fist-sized sphere at T1, a head-sized
+  orb at T2, and a body-width aura or particle cloud at T3.
 - **Count.** One spark becomes an arc of three or four, becomes an orbiting ring
   of six to eight. Count is what reads at thumbnail size, more than brightness.
 - **Colour depth.** A flat single-colour glow gains a hot core, a mid tone and a
-  cooler edge - three or four values from the path's VFX ramp. A tier 5 spell
-  should use all of its VFX hex; a tier 1 spell uses one.
+  cooler edge - three or four values from the path's VFX ramp. A T3 spell
+  should use all of its VFX hex; a T0 spell uses one.
 
-Concrete ladder for a cast-fire path: ember at the fingertip (1) > flame cup in
-the palm (2) > fist-sized fireball with a trailing arc (3) > head-sized orb with
-an orbiting ring (4) > body-width inferno with 6-8 bounded particles and a lit
-rim on the armour (5).
+Concrete ladder for a cast-fire path: ember at the fingertip (T0) > flame cup in
+the palm with a short trail (T1) > head-sized orb with an orbiting ring (T2) >
+body-width inferno with 6-8 bounded particles and a lit rim on the armour (T3).
 
 Bounds still hold: the effect must never cover the face, the weapon, or the
-body silhouette, and must stay within one head-width of the body at tier 5 so
+body silhouette, and must stay within one head-width of the body at T3 so
 the sprite still keys and still fits the frame.
 
 **2. Equipment and props.** From makeshift to refined. A wooden training blade
 becomes steel, becomes a named relic. A binding strap becomes an enchanted
 harness. A starter kit becomes specialised tools plus one signature object. The
 object is the least reliable axis on its own - it reads as "different item", not
-"better character" - so it never carries a tier alone.
+"better character" - so it never carries a costume alone.
 
 **3. Posture and stance.** Guarded, tentative and hunched shifts to balanced,
 grounded and commanding. This is the cheapest axis and the strongest read: it
@@ -431,85 +443,82 @@ trim contrast it carries.
 
 **5. Effects and motifs.** A path's signature - embers, runes, sparks, notes,
 fate threads - starts absent or as a single glint, and becomes a clear motif by
-the top tiers. Effects must never cover the face, weapon or silhouette.
+the top costumes. Effects must never cover the face, weapon or silhouette.
 
 **How the axes map onto the existing rungs.** The six-rung list (garment weight,
 trim, shoulders, cape, accessories, VFX) is the *implementation vocabulary* for
-axes 1, 2 and 4. The band table below is the per-tier floor: what must have
-moved by the time you reach each tier.
+axes 1, 2 and 4. The band table below is the per-costume floor: what must have
+moved by the time you reach each costume.
 
-| Tier | Silhouette | Equipment | Posture | Materials | Effects |
+| Costume | Silhouette | Equipment | Posture | Materials | Effects |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Baseline footprint | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None |
-| 1 | One small add (strap, small pouch) | One refinement | Wary, upright | Faded, one repair | Single glint |
-| 2 | Shoulder line begins to widen | Specialised tool appears | Settled | Clean, even colour | Local effect, weapon edge |
-| 3 | Pauldrons or first cloak | Signature item introduced | Confident, square | Fitted, trim reads | Full-body accent |
-| 4 | Cape or mantle, clear secondary mass | Upgraded signature item | Commanding | Immaculate, high trim contrast | Capstone glow |
-| 5 | Full footprint, banners or floating relic | Relic-tier object | Authoritative, mid-action | Flawless regalia, layered plating | Motif at peak |
+| T0 | Baseline footprint, one worn element (sash, strap, hood) | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None to a single glint |
+| T1 | Real mass: broader shoulders, gauntlets, first cloak | Specialised tool appears | Settled, squared | Clean, fitted | Weapon edge, local effect |
+| T2 | Pauldrons, cape or mantle, one secondary mass | Signature item | Commanding, chin up | Immaculate, high trim contrast | Capstone glow, ground ring |
+| T3 | Full footprint, mantle flaring past the hips, full accent | Relic-grade object | Authoritative, mid-action | Flawless regalia | Motif at peak, halo |
 
 **The floor, stated once and strictly:**
 
-- Minimum three axes per tier.
-- Posture is mandatory in every tier, tier 0 upward.
-- Silhouette is mandatory from tier 2 upward as a real change of mass - pauldrons,
-  cloak, mantle, or a growing spell. Tiers 0 and 1 may add at most one small worn
-  element: a sash, a strap, a bandolier, a belt pouch, a hood. That is enough growth
-  for a second tier and it is what the ladders already do.
-- A tier that only adds accessories is not a tier, it is an outfit change.
-- A tier that only changes colour is not a tier either.
+- Minimum three axes per costume.
+- Posture is mandatory at every costume, T0 upward.
+- Silhouette is mandatory from T1 upward as a real change of mass - pauldrons,
+  cloak, mantle, or a growing spell. T0 is the only cloth-weight costume: robe,
+  rags, gambeson or jerkin. Every costume after it must be visibly heavier or
+  wider. There is no "small worn element" costume any more; the extra rank inside a
+  costume is carried by posture and condition instead.
+- A costume that only adds accessories is not a costume, it is an outfit change.
+- A costume that only changes colour is not a costume either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
 Abstractions do not render. "God-forged plate" and "authoritative bearing" are
 not shapes, and a model with a reference image will simply reuse what it can see.
-Every tier above 0 must name at least one **new shape** and one **changed
+Every costume above T0 must name at least one **new shape** and one **changed
 gesture** - mantle hem, tabard length, banner position, hammer angle, foot
-placement - or the tier will come out looking like the one before it with a
+placement - or the costume will come out looking like the one before it with a
 smaller halo.
 
-Every tier must move axes 1-3 at minimum.
+Every costume must move axes 1-3 at minimum.
 
 ### Wear, condition and bearing
 
-Rank is not richness. A richer colour is not a higher tier; a clean, confident
-tier 0 outranks a dirty, slouched tier 5 in any real reading. Progression has
+Rank is not richness. A richer colour is not a higher costume; a clean, confident
+T0 outranks a dirty, slouched T3 in any real reading. Progression has
 three axes that are cheap to render and survive downscaling.
 
-**Axis 1 - condition (wear and dirt).** The lowest tiers look *used*, not poor.
+**Axis 1 - condition (wear and dirt).** The lowest costumes look *used*, not poor.
 Mend patches on the elbow and knee, a frayed hem, a repaired strap, mud at the
 boot line, soot on the cuffs, a sun-bleached shoulder. Dull, desaturated
-fabric. By mid tiers the repairs disappear and the cloth is even. At the top
+fabric. By mid costumes the repairs disappear and the cloth is even. At the top
 there is no dirt at all - the garment is immaculate, and immaculate is itself a
 signal of rank.
 
-**Axis 2 - bearing (how the body carries itself).** Early tiers are guarded:
+**Axis 2 - bearing (how the body carries itself).** Early costumes are guarded:
 shoulders slightly rounded, chin down or turned aside, weight on the back foot,
-one hand close to the body, expression uncertain. Late tiers are open and
+one hand close to the body, expression uncertain. Late costumes are open and
 settled: chin level, shoulders back, weight even, hands relaxed and low,
 expression direct. Bearing is free - it costs no pixels of gear and is the
 strongest read of all.
 
-**Axis 3 - readiness.** Early tiers stand passively, gear stowed, nothing in
-motion. Late tiers stand *ready*: weight shifted forward, one hand on a grip or
-raised toward a spell, cape or mantle caught mid-settle, and the tier VFX
-active. The pose table's tier-blind posture is the *base*; the readiness
-override below is layered onto it by tier.
+**Axis 3 - readiness.** Early costumes stand passively, gear stowed, nothing in
+motion. Late costumes stand *ready*: weight shifted forward, one hand on a grip or
+raised toward a spell, cape or mantle caught mid-settle, and the costume VFX
+active. The pose table's costume-blind posture is the *base*; the readiness
+override below is layered onto it by costume.
 
-| Tier | Condition | Bearing | Readiness |
+| Costume | Condition | Bearing | Readiness |
 | --- | --- | --- | --- |
-| 0 | Mend patches, frayed hem, mud at boots, dull fabric | Guarded: chin turned aside, shoulders in, weight back | Passive. Gear stowed, hands near the body |
-| 1 | One visible repair, faded cloth, scuffed boots | Wary but upright, one shoulder forward | Passive but alert, hand resting on a strap |
-| 2 | Clean, no patches, colour evened out | Settled, chin level, feet planted | One hand on a grip, weight forward |
-| 3 | Crisp, well-fitted, small sheen on trim | Confident, shoulders square, weight even | Ready stance, weapon hand raised or poised |
-| 4 | Immaculate, strong trim read | Commanding, chin up, open posture | In-position: blade angled, focus in hand |
-| 5 | Flawless, regalia sharp and bright | Authoritative, still, unhurried | Mid-action or just after: slash arc, cast flourish, VFX at peak |
+| T0 | Rank 1: patches and mud. Rank 2: one repair, boots clean | Rank 1: hunched, hands close. Rank 2: upright but wary, one foot forward | Passive. Gear stowed, hands near the body |
+| T1 | Dull but even, one replaced strap | Settled, squared, weight on both feet | One hand on a grip, weight forward |
+| T2 | Immaculate, trim bright | Commanding, chin up, one foot back | Ready stance, weapon hand raised or grounded |
+| T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Mid-action: slash arc, cast flourish, VFX at peak |
 
 The prompt carries this as `{bearing}` - one clause covering condition, posture
-and readiness. Example, tier 0: `guarded, chin turned slightly aside, shoulders
+and readiness. Example, T0: `guarded, chin turned slightly aside, shoulders
 in, a worn mend at one elbow, dull faded cloth, hands held close to the body`.
-Example, tier 5: `commanding, chin up and shoulders back, immaculate regalia
+Example, T3: `commanding, chin up and shoulders back, immaculate regalia
 catching light, blade raised mid-slash, arc VFX at peak`.
 
 Colour does not carry rank on its own. Keep each path's palette fixed across
-tiers - the same cloth hex at tier 5 as at tier 0, only cleaner and better cut.
+costumes - the same cloth hex at T3 as at T0, only cleaner and better cut.
 Brightening the palette to signal rank is a bug, not a feature.
 
 ### Static idle sprite prompt template
@@ -565,7 +574,7 @@ is held and where everything else sits.
   grounded hammer, or a small instrument. A gripped haft at full extension
   reads as a stick fused to a mitten.
 
-Tier progression is carried by what the character *wears*, not by how many things
+Costume progression is carried by what the character *wears*, not by how many things
 they can grip: garment weight (gambeson > chain > plate > gilded plate), trim and
 edge colour (none > plain rim > gilt edge > filigree), shoulders (bare >
 epaulets > pauldrons > layered pauldrons), cape or mantle (none > short cloak >
@@ -576,11 +585,11 @@ Combat and cast states may hold a weapon in action; the idle holds at most one.
 
 Props are described by hand position, never by name. The pose says where the
 hands are and what shape they hold, not what they hold - the kit line decides
-that per tier. "Both hands stacked as though resting on the top of a vertical
-shaft" works for a mace at tier 0 and a relic maul at tier 4; "warhammer held
+that per costume. "Both hands stacked as though resting on the top of a vertical
+shaft" works for a light mace at T0 and a relic warhammer at T3; "warhammer held
 head-down" only works for one of them.
 
-Occlusion rule: a weapon or hand may cross the torso only when that tier's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the tier exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
+Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
 | Path | `{idle_pose}` |
 | --- | --- |
@@ -601,7 +610,7 @@ Occlusion rule: a weapon or hand may cross the torso only when that tier's visib
 
 ```text
 A single 2D fantasy game character sprite frame showing a {class_lower},
-tier {tier} ({title}), performing the {state} animation, frame {i} of
+costume {costume} (rank {rank_title}), performing the {state} animation, frame {i} of
 {frame_count}:
 {frame_pose}. One character only, centered on a flat neutral grey field
 (#808080, uniform, no gradient). 128x128 canvas, native resolution, no
@@ -618,21 +627,19 @@ dark outline, no anti-aliasing, no blur. Character must not use the field grey.
 Single character only - no grid, no multiple frames, no duplicates.
 ```
 
-To build an animation, generate one frame per prompt with a fixed seed and the approved tier idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run.
+To build an animation, generate one frame per prompt with a fixed seed and the approved costume idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run.
 
-### VFX cue per tier
+### VFX cue per costume
 
 Every prompt carries a concrete `{vfx_cue}`. The generator does not infer intensity from
-the tier number, so the cue must describe the render, not the concept.
+the costume number, so the cue must describe the render, not the concept.
 
-| Tier | Intensity | `{vfx_cue}` |
+| Costume | Intensity | `{vfx_cue}` |
 | --- | --- | --- |
-| 0 | None | No glow. Only the small specular highlight the palette already provides. |
-| 1 | Faint | One 3-4 px spark or glint at the weapon tip or a single accessory; nothing on the body. |
-| 2 | Local | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette. |
-| 3 | Clear | A full-body accent: a 2 px aura edge along the shoulders or a 6-8 px trail at one foot. |
-| 4 | Strong | A capstone ring or mantle glow, no larger than the head; must not cover the face or weapon. |
-| 5 | Full | Regalia glow plus 3-6 bounded particles within one head-width of the body; never covering face or weapon. |
+| T0 | None to faint | Rank 1: no glow beyond palette speculars. Rank 2: one 3-4 px spark at the weapon tip or a single accessory |
+| T1 | Local | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette |
+| T2 | Strong | One capstone ring or mantle glow, no larger than the head, plus a thin censer or trail accent. Must not cover face or weapon |
+| T3 | Full | One halo wider than the head plus one ground ring, 4 sparks at most, plus one plume or trail. Never more than four glowing elements total |
 
 VFX never hides the face, weapon, or path silhouette, and never exceeds the 21-colour path budget: each path has 1-2 VFX colours in its hex table.
 
@@ -648,8 +655,8 @@ vertical bounce, blurry, anti-aliasing, gradient background, 3D render,
 realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
 background scenery, inconsistent character, costume or palette drift,
 mismatched pixel scale, grey tint on character, modern clothing,
-science-fiction guns, tier-inappropriate gear, second path's signature VFX, glow
-or halo around the character at tier 0 or 1
+science-fiction guns, costume-inappropriate gear, second path's signature VFX, glow
+or halo around the character at T0 or T1
 ```
 
 ### Placeholders
@@ -660,39 +667,39 @@ model, and a stat pair is not a visual concept. Translate every path into a clas
 word and a visual sentence before it reaches the prompt; keep the raw key only in
 the manifest and file paths.
 
-Identity, taken from the path's section heading and tier row:
+Identity, taken from the path's section heading and costume row:
 
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
-- `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
-- `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
-- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the tier-0 kit does not contain; at tier 0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
-- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
-- `{bearing}`: condition, posture and readiness for the tier, from the band
-  table (mend patches and guarded stance at tier 0, immaculate and mid-action at
-  tier 5). One clause, not three lines.
-- `{silhouette}`: the tier table's Silhouette cell, verbatim. This is what grows:
+- `{costume}`: `T0`-`T3`, the costume. Rank within a costume is metadata. Manifest, filenames and review only; never render it into the prompt.
+- `{rank_title}`: the rank title carried by the costume, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
+- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the T0 kit does not contain; at T0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by costume.
+- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at T0 and copy the same sentence into every costume of that path. A prompt without this line leaves the model to invent a face on every call.
+- `{bearing}`: condition, posture and readiness for the costume, from the costume
+  table (mend patches and guarded stance at T0, immaculate and mid-action at
+  T3). One clause, not three lines.
+- `{silhouette}`: the costume table's Silhouette cell, verbatim. This is what grows:
   shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
-- `{effects}`: the tier table's Effects cell, verbatim. Scale, count and colour
+- `{effects}`: the costume table's Effects cell, verbatim. Scale, count and colour
   depth of the VFX, per the VFX cue table and the spell-mass rules.
-- `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
-- `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
+- `{gear}`: the costume row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
+- `{magic_or_apparel}`: the costume row's magic/apparel trait text, verbatim.
 - `{path_key}`: the lowercase hyphenated stat pair, e.g. `str-dex`. Manifest and repo paths only; never render it into the prompt (see below).
 - `{motion_cue}`: the path's motion cue, animation states only, e.g. `overhead cut`.
 
 Render and layout:
 
 - `{reference_line}`: describe the **image actually attached**, never the workflow
-  behind it. The model cannot see tier numbers, approval status or file paths.
+  behind it. The model cannot see costume numbers, approval status or file paths.
 
-  Tier 0, no image attached:
-  `There is no reference image. Draw this as the canonical tier 0 for the path.`
+  T0, no image attached:
+  `There is no reference image. Draw this as the canonical T0 for the path.`
 
-  Tiers 1-5, previous tier attached:
+  Costumes T1-T3, previous costume attached:
   `Use the attached image as the base character. Keep its body, head, face, hair,
   skin, palette and pixel scale exactly. Change only the armour, clothing and
   effects.`
 
-  Wrong: `Match the approved tier 3 sprite` - "approved" and "tier 3" mean
+  Wrong: `Match the approved costume T2 sprite` - "approved" and "costume T2" mean
   nothing to an image model and it cannot open a file.
   Right: `Use the attached image as the base character` - a statement about the
   picture in front of it.
@@ -703,7 +710,7 @@ Render and layout:
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
-- `{vfx_cue}`: the tier row from the VFX cue table above, used verbatim.
+- `{vfx_cue}`: the costume row from the VFX cue table above, used verbatim.
 - `{path_palette}`: the path's rows from the hex palettes table, e.g. cloth / accent / metal / vfx ramps. Copy the hex verbatim; do not paraphrase the colour names from sections 4-15.
 - `{state}`: one of `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - `{i}` and `{frame_count}`: frame index and total for state animations.
@@ -748,22 +755,20 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category:** Frontline melee · martial · heavy armor · longsword + shield · tank/striker · grounded.
 
-**Prompt cues:** Broad armored silhouette; shield forward; orange and gold unit colors; banner flutter from tier 4; no magic.
+**Prompt cues:** Broad armored silhouette; shield forward; orange and gold unit colours; banner flutter from T2; no magic.
 
 **Motion cue:** Shield-forward guard; overhead cut; banner-plant command.
 
 **Category sentence ({category_sentence}):** A broad-shouldered, square-jawed fighter built for the front line, standing grounded and defensive with a longsword and a large shield.
 
-**Tier 0 appositive:** a raw recruit still learning the sword - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a raw recruit still learning the sword - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Squire | Entry band; basic kit. | Padded gambeson; wooden training sword; buckler. | Unit tabard; no magic. | Bare shoulders, cloth only | Hesitant, one shoulder turned in | None |
-| 1 | Man-at-Arms | Initiate band; first class kit. | Chain shirt; steel longsword; plain kite shield. | House colours; sergeant's badge. | Short shoulder cape | Upright, chin level | Faint glint at the blade edge |
-| 2 | Swordarm | Adept band; specialization. | Half-plate over chain; masterwork longsword; heater shield. | Officer's sash; weapon-oil kit. | Pauldron plates widen the shoulder line | Squared, feet planted | A 2-3 px steel glint along the blade |
-| 3 | Blade Veteran | Veteran band; advanced kit. | Full plate; knightly blade; crest shield. | Command pennant; medal ribbons. | Full plate mass plus a short cloak | Confident, chest open | Grey dust at the boots, aura edge on the pauldron |
-| 4 | Battle Captain | Elite band; masterwork kit. | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Commander's cloak; heraldic mantle. | Layered pauldrons plus a half cape; banner pole behind the shoulder | Commanding, chin up | Dust plume at both boots, gilt rim catches light |
-| 5 | Grand Marshal | Paragon band; relic and regalia. | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest. | Marshal's crown; royal mantle. | Full mantle, layered plate, crest pennant raised | Authoritative, mid-action | Dust and steel sparks, crest glow, banner flutter |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Squire -> Man-at-Arms | Padded gambeson; wooden training sword; buckler. | Loose tabard over gambeson, no shoulder mass | Squire: hunched, hands close. Man-at-Arms: upright, chin level, one foot forward | Squire: patches at both elbows, mud at the boots. Man-at-Arms: one sleeve repair, boots brushed | None to a single glint at the blade edge |
+| T1 | Swordarm -> Blade Veteran | Half-plate over chain; masterwork longsword; heater shield. | Half-plate broadens the shoulder line; heater shield adds a tall mass at one side | Swordarm: squared, feet apart. Blade Veteran: settled, shield forward | Chain dull under the plate, one strap replaced. Blade Veteran: plate fitted, shield edge sound | A 2-3 px steel edge along the blade |
+| T2 | Battle Captain | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Layered pauldrons plus a short cloak and a banner pole behind the shoulder | Commanding, chin up, blade lowered and ready | Immaculate plate, gilt trim bright, mantle clean | Grey dust at the boots, gilt edge catches light, aura edge on the pauldron |
+| T3 | Grand Marshal | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest. | Layered pauldrons, half cape, banner pole planted beside him | Authoritative, mid-action, blade raised across the body | Flawless plate, filigree bright, no dust anywhere | Dust plume, steel sparks, crest glow, banner flutter |
 
 ---
 
@@ -773,22 +778,20 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category:** Divine tank · melee · divine · heavy armor · sacred blade + aura · tank/support · grounded.
 
-**Prompt cues:** Upright shield stance; halo and aura; gold and white divine glow; cape at elite tiers; calm, resolute posture.
+**Prompt cues:** Upright shield stance; halo and aura; gold and white divine glow; cape at elite costumes; calm, resolute posture.
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
 
 **Category sentence ({category_sentence}):** An upright, unwavering holy warrior, calm and immovable, carrying a long blade and a tall shield bearing a sun emblem.
 
-**Tier 0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Oathsworn | Entry band; basic kit. | Tabard; longsword; wooden shield. | Oath token; prayer book. | Loose tabard, no shoulder mass | Tentative, head bowed | None |
-| 1 | Anointed Guard | Initiate band; first class kit. | Chainmail; blessed longsword; plain blessed shield. | Holy symbol; consecrated sash. | Shoulder seam and a short mantle collar | Resolute, chin level | Single gold glint on the holy symbol |
-| 2 | Smitebearer | Adept band; specialization. | Half-plate; smite blade; sacred shield with silver rim. | Divine focus; silver gauntlets. | Silver-rimmed pauldrons | Upright and square | Gold-white edge on the shield rim |
-| 3 | Aura Sentinel | Veteran band; advanced kit. | Full plate; holy avenger; aura shield with gilded edge. | Aura mantle; reliquary. | Full plate plus an aura mantle | Immovable, shoulders back | Faint halo arc behind the head |
-| 4 | Paladin Commander | Elite band; masterwork kit. | Gilded plate with mantle; relic blade; heraldic shield. | Command halo; crusader cloak. | Gilded plate with mantle and a crusader cloak | Commanding, feet set | Partial halo, radiant ring at the feet |
-| 5 | Radiant Saint | Paragon band; relic and regalia. | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Halo; gold-white regalia. | Full mantle, halo complete, sun shield raised | Authoritative, mid-oath gesture | Full halo, radiant ring, gold-white glow on the armour |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Oathsworn -> Anointed Guard | Tabard; longsword; wooden shield. | Loose tabard, tall shield planted | Oathsworn: head bowed, hands low. Anointed Guard: resolute, chin level | Tabard worn at the hem, shield rim chipped. Guard: hem repaired, rim sound | None to a single gold glint on the holy symbol |
+| T1 | Smitebearer -> Aura Sentinel | Half-plate; smite blade; sacred shield with silver rim. | Half-plate widens the shoulders; silver-rimmed shield catches light | Smitebearer: upright and square. Aura Sentinel: immovable, shoulders back | Plate clean, silver rim unblemished | Gold-white edge on the shield rim |
+| T2 | Paladin Commander | Gilded plate with mantle; relic blade; heraldic shield. | Gilded pauldrons plus a dark mantle falling square | Commanding, feet set, blade point-down | Immaculate, gilt catching light | Partial halo arc, radiant ring at the feet |
+| T3 | Radiant Saint | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Full mantle flaring past the hips, halo wider than the head | Authoritative, mid-oath, blade lifted | Flawless white-gold regalia | Full halo, radiant ring, gold-white glow on the armour |
 
 ---
 
@@ -804,16 +807,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A spellblade poised between steel and sorcery, sword raised with an arcane focus in the off-hand.
 
-**Tier 0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Spellblade Initiate | Entry band; basic kit. | Scholar robes; training blade; spellbook. | Cantrip focus; ink-stained gloves. | Robe, no shoulder shape | Guarded, blade low | None |
-| 1 | Spellsword | Initiate band; first class kit. | Armoured coat; rune-marked sword; spellbook. | Spellbook satchel; arcane chalk. | Coat has a raised collar | Alert, weight forward | One rune glint at the blade |
-| 2 | Spellstrike Magus | Adept band; specialization. | Mithral shirt over coat; spellstrike blade; bonded focus. | Rune tattoos; focus crystal. | Mithral shirt and small pauldrons | Poised, both feet even | A short rune trail on the blade |
-| 3 | Magus Knight | Veteran band; advanced kit. | Mithral half-plate; bonded sword; spell shield. | Sigil cloak; floating runes. | Mithral half-plate, floating rune orb beside the shoulder | Confident, off-hand raised | Three orbiting runes, blue arc |
-| 4 | Archmagus | Elite band; masterwork kit. | Half-plate with rune-etched pauldrons; greater focus; spell shield. | Archmage mantle; arcane crown. | Rune-etched pauldrons, arcane mantle, wider orb | Commanding, blade forward | Rune ring around the blade, arc to the ground |
-| 5 | Sword Sage | Paragon band; relic and regalia. | Archmage regalia over half-plate; relic spellblade; orbiting runes. | Spell-sage robes; halo of sigils. | Full regalia, halo of sigils, orbiting rune cluster | Authoritative, mid-cast | Full sigil halo, 6-8 runes, arcane trail |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Spellblade Initiate -> Spellsword | Scholar robes; training blade; spellbook. | Robe, no shoulder shape, spellbook at the hip | Initiate: guarded, blade low. Spellsword: alert, weight forward | Robe patched at one cuff, ink on the sleeve. Spellsword: cuffs clean, robe whole | None to one rune glint at the blade |
+| T1 | Spellstrike Magus -> Magus Knight | Mithral shirt over coat; spellstrike blade; bonded focus. | Mithral shirt and small pauldrons, focus orbiting at the shoulder | Poised, both feet even, off-hand raised | Mithral clean, runes brightening on the forearm | A short rune trail on the blade |
+| T2 | Archmagus | Mithral half-plate with rune-etched pauldrons; bonded sword; greater focus. | Rune-etched pauldrons, arcane mantle, wider focus orb | Commanding, blade forward | Immaculate, runes glowing steadily | Rune ring around the blade, arc to the ground |
+| T3 | Sword Sage | Archmage regalia over half-plate; relic spellblade; orbiting runes. | Full regalia, halo of sigils, cluster of orbiting runes | Authoritative, mid-cast | Flawless regalia | Full sigil halo, 6-8 runes, arcane trail |
 
 ---
 
@@ -823,22 +824,20 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category:** Stealth striker · melee · martial · light armor · daggers + tools · striker/skill · agile.
 
-**Prompt cues:** Crouched light silhouette; twin daggers or dagger and short sword; teal and dark palette; smoke at the feet at higher tiers.
+**Prompt cues:** Crouched light silhouette; twin daggers or dagger and short sword; teal and dark palette; smoke at the feet at higher costumes.
 
 **Motion cue:** Crouched guard; dagger flurry; smoke-step vanish.
 
 **Category sentence ({category_sentence}):** A small, wiry hooded thief, crouched and compact, knives held close and reversed.
 
-**Tier 0 appositive:** a street cutpurse working crowded markets - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a street cutpurse working crowded markets - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Cutpurse | Entry band; basic kit. | Rags; dagger; hidden pouch. | Thieves' tools; hood. | Rags, hood down, narrow outline | Cowering, hands close | None |
-| 1 | Shadowblade | Initiate band; first class kit. | Leather armour; short sword; dagger. | Smoke pellets; dark cloak. | Hood up, short cloak breaks the outline | Wary, weight on the back foot | Faint teal glint at the dagger |
-| 2 | Guild Knife | Adept band; specialization. | Studded leather with guild trim; masterwork dagger; parrying blade. | Guild signet; mask. | Cloak widens, studded leather bulks the shoulders | Crouched but coiled | Teal edge on one dagger |
-| 3 | Silent Knife | Veteran band; advanced kit. | Shadowed leather over mithral mesh; enchanted daggers; wrist sheath. | Silent boots; shadow wrap. | Shadow wrap over mithral mesh, cloak flares | Confident crouch, head level | Smoke wisp at the feet |
-| 4 | Guildmaster | Elite band; masterwork kit. | Layered shadowed leather with mithral accents; assassin blade; poison kit. | Master's cloak; guild crest. | Layered cloak, mithral accents, hood crest | Poised to move | Smoke ring at the boots |
-| 5 | Nightveil | Paragon band; relic and regalia. | Mithral-weave shadow leather with cloak; relic daggers; shadow bombs. | Night veil; silent crown. | Full shadow cloak, veil, crown silhouette | Blurred into motion | Shadow streak, smoke plume, teal glint |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Cutpurse -> Shadowblade | Rags; dagger; hidden pouch. | Rags, hood down, narrow outline | Cutpurse: cowering, hands close. Shadowblade: wary, weight on the back foot | Rags torn at the knee and elbow. Shadowblade: one repair, hood mended | None to a faint teal glint at the dagger |
+| T1 | Guild Knife -> Silent Knife | Studded leather; masterwork dagger; parrying blade. | Studded leather with guild trim, short cloak breaking the outline | Crouched but coiled, head level | Leather supple and cared for, studs even | Teal edge on one dagger, smoke wisp at the feet |
+| T2 | Guildmaster | Layered shadowed leather with mithral accents; assassin blade; poison kit. | Layered cloak over mithral accents, hood crest | Poised to move, low stance | Immaculate shadow leather, mithral glinting | Smoke ring at the boots |
+| T3 | Nightveil | Mithral-weave shadow leather with cloak; relic daggers; shadow bombs. | Full shadow cloak flaring wide, veil, crown silhouette | Blurred into motion, mid-step | Flawless | Shadow streak, smoke plume, teal glint |
 
 ---
 
@@ -854,16 +853,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A goggled bomb-thrower with a bandolier across the chest and a crossbow slung low.
 
-**Tier 0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Tinkerer | Entry band; basic kit. | Alchemist's kit; sling; light crossbow. | Reagent pouch; goggles. | Plain coat, no straps | Hunched over the kit | None |
-| 1 | Bomber | Initiate band; first class kit. | Leather armour; bomb launcher; light crossbow. | Blast goggles; bandolier. | Bandolier adds diagonal mass | Alert, head up | One amber glint on a vial |
-| 2 | Mutagenist | Adept band; specialization. | Reinforced coat with harness straps; mutagen rig; repeating crossbow. | Mutagen vials; alchemical apron. | Harness straps and apron widen the outline | Upright, one hand cocked | Amber edge on the harness |
-| 3 | Formula Savant | Veteran band; advanced kit. | Reinforced coat with mithral plates; enchanted bombs; precision crossbow. | Formula book; protective mask. | Reinforced coat with mithral plates, mask | Confident, throwing arm free | Fume wisp at the belt |
-| 4 | Alchemist Prime | Elite band; masterwork kit. | Master rig with brass fittings and elixir harness; elemental bombs; arcane crossbow. | Prime's coat; elixir harness. | Full rig with brass fittings, elixir harness | Commanding, vial raised | Amber plume, spark at the vial |
-| 5 | Philosopher's Hand | Paragon band; relic and regalia. | Gilded alchemist rig; philosopher's stone; panacea kit. | Golden gauntlet; alchemist's crown. | Gilded rig, gauntlet, crown, flask cluster | Authoritative, mid-throw | Amber burst, sparks, vial arc trail |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Tinkerer -> Bomber | Alchemist's kit; sling; light crossbow. | Plain coat, no straps, reagent pouch at the belt | Tinkerer: hunched over the kit. Bomber: alert, head up | Coat singed at one cuff, apron stained. Bomber: cuff replaced, apron scrubbed | None to one amber glint on a vial |
+| T1 | Mutagenist -> Formula Savant | Reinforced coat with harness straps; mutagen rig; repeating crossbow. | Harness straps and apron widen the outline, crossbow held across the body | Upright, one hand cocked | Harness clean, vials full | Amber edge on the harness |
+| T2 | Alchemist Prime | Master rig with brass fittings and elixir harness; elemental bombs; arcane crossbow. | Full rig with brass fittings, elixir harness across the chest | Commanding, vial raised | Immaculate, brass polished | Amber plume, spark at the vial |
+| T3 | Philosopher's Hand | Gilded alchemist rig; philosopher's stone; panacea kit. | Gilded rig, gauntlet, crown, flask cluster at the hip | Authoritative, mid-throw | Flawless gilt | Amber burst, sparks, vial arc trail |
 
 ---
 
@@ -879,16 +876,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A nimble arcane support caster carrying a hand instrument close to the body.
 
-**Tier 0 appositive:** a street minstrel, not yet a performer - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a street minstrel, not yet a performer - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Minstrel | Entry band; basic kit. | Leather jerkin; lute; dagger. | Colourful sash; performance mask. | Loose jerkin, empty outline | Shy, weight back, instrument low | None |
-| 1 | Lorekeeper | Initiate band; first class kit. | Leather armour; lute; rapier. | Lore journal; bardic focus. | Journal strap, short cape | Upright, one shoulder forward | Single note-shaped glint |
-| 2 | Blade Bard | Adept band; specialization. | Chain shirt; lute; rapier. | Stage costume; chord focus. | Chain shirt and a stage cloak | Settled, open stance | Two notes drifting from the instrument |
-| 3 | Virtuoso | Veteran band; advanced kit. | Mithral shirt; master lute; rapier. | Virtuoso's mantle; music-note sigil. | Mithral shirt and mantle, note sigil | Confident, chin up | Note ring around the instrument |
-| 4 | Maestro | Elite band; masterwork kit. | Mithral shirt with gold trim; grand lute; enchanted rapier. | Maestro's baton; star cloak. | Gold-trimmed mithral, star cloak, baton | Commanding, mid-phrase | Star sparkle, note trail |
-| 5 | Star Orator | Paragon band; relic and regalia. | Regalia with star mantle; legendary lute; relic rapier. | Orator's crown; radiant bow. | Full star mantle, crown, radiant arc | Authoritative, mid-performance | Note cluster, starburst, glow on the shoulder |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Minstrel -> Lorekeeper | Leather jerkin; lute; dagger. | Loose jerkin, empty outline, lute on a shoulder strap | Minstrel: shy, weight back, instrument low. Lorekeeper: upright, one shoulder forward | Jerkin patched at both elbows. Lorekeeper: one patch, sash faded | None to a single note-shaped glint |
+| T1 | Blade Bard -> Virtuoso | Chain shirt; lute; rapier. | Chain shirt and a stage cloak, note sigil at the shoulder | Settled, open stance | Clean, stage cloth even | Two notes drifting from the instrument |
+| T2 | Maestro | Mithral shirt with gold trim; grand lute; enchanted rapier. | Gold-trimmed mithral, star cloak, baton at the belt | Commanding, mid-phrase | Immaculate, gold trim catching light | Star sparkle, note trail |
+| T3 | Star Orator | Regalia with star mantle; legendary lute; relic rapier. | Full star mantle flaring past the hips, crown, radiant arc | Authoritative, mid-performance | Flawless | Note cluster, starburst, glow on the shoulder |
 
 ---
 
@@ -904,16 +899,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A heavy-set divine bruiser, both hands resting on a warhammer, prayer beads wound around one hand.
 
-**Tier 0 appositive:** a young acolyte with a light warhammer and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a young acolyte with a light warhammer and a prayer book - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Acolyte | Entry band; basic kit. | Robe; light warhammer; prayer book. | Holy symbol; novice vestments. | Loose robe, no shoulder mass | Hunched, heavy | None |
-| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; prayer book. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the hammer head |
-| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; blessed gauntlets. | Prayer beads; censer on a chain. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the hammer head |
-| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; war vestments. | Warpriest vestments; hanging censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
-| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic warhammer. | High vestments; battle banner. | Gilded plate, knee-length tabard, short banner staff planted at his side, cloth hanging to shoulder height | Commanding, chin up, hammer grounded | One ground ring at the feet, censer wisp, no halo |
-| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine warhammer. | Halo; crusader regalia. | Heavy mantle flaring wider than the hips, floor-length tabard, halo ring wider than the head | Hammer lifted, head resting on the shoulder, chin above it, weight on the back foot | One ground ring at the feet, one halo above the head, 4 sparks, censer plume |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Acolyte -> Field Acolyte | Robe; light warhammer; prayer book. | Loose robe, no shoulder mass, one wide war sash across the chest | Acolyte: hunched, heavy, hands close. Field Acolyte: upright but wary, one foot forward | Acolyte: mend at the sleeve, mud at the boots, dull cloth. Field Acolyte: one repair, boots clean | None to a faint blue glint on the hammer head |
+| T1 | Blessed Hammer -> Warpriest | Chainmail; warhammer; blessed gauntlets. | Chain and blessed gauntlets, censer hanging at the belt | Squared, feet apart, weight settled | Chain dull but even, gauntlets cared for | Blue-gold edge on the hammer head |
+| T2 | High Warpriest | Gilded plate with tabard; relic warhammer. | Gilded plate, knee-length tabard, short banner staff planted at his side, cloth to shoulder height | Commanding, chin up, hammer grounded | Immaculate, gilt bright | One ground ring at the feet, censer wisp, no halo |
+| T3 | Divine Crusader | God-forged plate with crusader regalia; divine warhammer. | Heavy mantle flaring wider than the hips, floor-length tabard, halo wider than the head | Authoritative, hammer lifted with head resting on the shoulder, chin above it | Flawless regalia | One ground ring, one halo, 4 sparks, censer plume |
 
 ---
 
@@ -929,16 +922,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A slim investigator in a long coat, a notebook held at the hip and a lens on a cord, poised rather than aggressive.
 
-**Tier 0 appositive:** a clerk with a notebook and an ink kit - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a clerk with a notebook and an ink kit - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Apprentice Clerk | Entry band; basic kit. | Notebook; dagger; light armour. | Magnifying lens; ink kit. | Plain coat, notebook only | Poised, one shoulder forward | None |
-| 1 | Field Analyst | Initiate band; first class kit. | Leather armour; rapier; hand crossbow. | Clue journal; investigator's coat. | Investigator's coat, longer line | Alert, chin level | Single lens glint |
-| 2 | Studied Striker | Adept band; specialization. | Chain shirt; precision rapier; repeating crossbow. | Studied-strike gloves; case file. | Chain shirt under a fitted coat | Settled, notebook closed | Clue pulse at the lens |
-| 3 | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; hand crossbow. | Investigator's badge; evidence satchel. | Mithral shirt, badge, evidence satchel | Confident, rapier low | Lens glint, small dot at the badge |
-| 4 | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow. | Chief's badge; command ledger. | Gold-trimmed coat, ledger, satchel | Commanding, poised | Clue pulse and badge spark |
-| 5 | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; relic rapier; truth lens. | Casebreaker's seal; grand ledger. | Long coat over mithral, seal, truth lens | Authoritative, mid-thrust | Truth-lens flare, clue spark, gold glint |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Apprentice Clerk -> Field Analyst | Notebook; dagger; light armour. | Plain coat, notebook only, lens on a cord | Clerk: poised, one shoulder forward. Analyst: alert, chin level | Coat threadbare at the cuff. Analyst: coat replaced, clean | None to a single lens glint |
+| T1 | Studied Striker -> Lead Investigator | Chain shirt; precision rapier; repeating crossbow. | Chain shirt under a fitted coat, satchel at the hip | Settled, notebook closed | Clean, coat well cut | Clue pulse at the lens |
+| T2 | Chief Inspector | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow. | Gold-trimmed coat, badge, command ledger | Commanding, poised, rapier low | Immaculate | Clue pulse and badge spark |
+| T3 | Casebreaker | Long coat over mithral; relic rapier; truth lens. | Long coat flaring past the knee, seal, truth lens | Authoritative, mid-thrust | Flawless | Truth-lens flare, clue spark, gold glint |
 
 ---
 
@@ -954,16 +945,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A veiled psychic controller in flowing cloth, one open palm raised, gaze fixed and unsettling.
 
-**Tier 0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Charmspeaker | Entry band; basic kit. | Colourful clothes; wooden wand; dagger. | Charm token; veiled hat. | Colourful clothes, veiled hat | Tentative, hand held close | None |
-| 1 | Gaze Whisperer | Initiate band; first class kit. | Light armour; bone wand; light crossbow. | Hypnotic veil; gaze focus. | Hypnotic veil, layer at the shoulder | Calm, head tilted | Faint ring around the wand |
-| 2 | Mindweaver | Adept band; specialization. | Reinforced robe; iron wand; light blade. | Mind tattoos; mirror mask. | Reinforced robe, mirror mask | Still, one palm open | One hypnotic ring |
-| 3 | Mesmerist | Veteran band; advanced kit. | Mithral shirt under veils; silver wand; dueling blade. | Mesmerist's veil; dream cloak. | Veils over mithral, dream cloak | Composed, gaze fixed | Two concentric rings at the head |
-| 4 | Dreambinder | Elite band; masterwork kit. | Veiled regalia over mithral; crystal wand; enchanted gaze. | Dream mask; psychic crown. | Veiled regalia, psychic crown | Commanding, palm out | Mirror shards, ring cluster |
-| 5 | Mesmer Archon | Paragon band; relic and regalia. | Archon's regalia; relic wand; illusion focus. | Crown of whispers. | Archon regalia, crown of whispers | Authoritative, mid-gaze | Full mirror ripple, 6 rings, psychic glow |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Charmspeaker -> Gaze Whisperer | Colourful clothes; wooden wand; dagger. | Colourful clothes, veiled hat, one layer at the shoulder | Charmspeaker: tentative, hand held close. Gaze Whisperer: calm, head tilted | Clothes faded, hat worn. Whisperer: veil replaced, hat clean | None to a faint ring around the wand |
+| T1 | Mindweaver -> Mesmerist | Reinforced robe; iron wand; light blade. | Reinforced robe, mirror mask, veils layered at the shoulders | Still, one palm open | Robe clean, mask unmarked | One hypnotic ring |
+| T2 | Dreambinder | Veiled regalia over mithral; crystal wand; enchanted gaze. | Veiled regalia, psychic crown, dream staff at the belt | Commanding, palm out | Immaculate | Mirror shards, ring cluster |
+| T3 | Mesmer Archon | Archon's regalia; relic wand; illusion focus. | Archon regalia flaring past the hips, crown of whispers | Authoritative, mid-gaze | Flawless | Full mirror ripple, 6 rings, psychic glow |
 
 ---
 
@@ -973,22 +962,20 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category:** Melee support · melee · primal/arcane · medium armor · axe + horn · support/striker · grounded.
 
-**Prompt cues:** Fur and horn silhouette; axe ready; gold and orange rune glow; sound-wave pulse from the horn; wolf pelt at higher tiers.
+**Prompt cues:** Fur and horn silhouette; axe ready; gold and orange rune glow; sound-wave pulse from the horn; wolf pelt at higher costumes.
 
 **Motion cue:** Horn-low guard; axe swing; war-chant pulse.
 
 **Category sentence ({category_sentence}):** A fur-clad war-chanter with an axe at the shoulder and a horn slung across the chest.
 
-**Tier 0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | War Poet | Entry band; basic kit. | Leather jerkin; axe; war horn. | War chant book; fur sash. | Fur sash only, plain jerkin | Loose, chest half hidden | None |
-| 1 | Ragehowler | Initiate band; first class kit. | Leather armour; battle axe; light shield. | Wolf pelt; runic drum. | Wolf pelt over one shoulder | Upright, head coming up | Single rune glint on the axe |
-| 2 | Skald | Adept band; specialization. | Chain shirt; skald's blade; round shield. | Rune tattoos; skald's cloak. | Chain, skald's cloak, round shield mass | Grounded, chest open | Rune warm-up on the haft |
-| 3 | War Herald | Veteran band; advanced kit. | Mithral shirt; enchanted axe; heraldic shield. | Herald's banner; rage aura. | Mithral shirt, banner pole, heraldic shield | Confident, head up | Rage aura edge |
-| 4 | Rune Chanter | Elite band; masterwork kit. | Mithral shirt with rune-etched plates; rune axe; war horn. | Rune mantle; hero's medallion. | Rune-etched plates, rune mantle | Commanding, axe at shoulder | Sonic ripple from the horn |
-| 5 | Heroic Skald | Paragon band; relic and regalia. | Runed plate with saga cloak; relic axe; saga shield. | Hero's crown; saga cloak. | Saga cloak, hero's crown, shield crest | Authoritative, mid-chant | Sound wave, rune glow, fur embers |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | War Poet -> Ragehowler | Leather jerkin; axe; war horn. | Fur sash only, plain jerkin, horn across the chest | War Poet: loose, chest half hidden. Ragehowler: upright, head coming up | Jerkin patched, fur matted. Ragehowler: pelts brushed, jerkin repaired | None to a single rune glint on the axe |
+| T1 | Skald -> War Herald | Chain shirt; skald's blade; round shield. | Chain, skald's cloak, round shield on the back | Grounded, chest open | Chain even, cloak clean | Rune warm-up on the haft |
+| T2 | Rune Chanter | Mithral shirt with rune-etched plates; rune axe; war horn. | Rune-etched plates, rune mantle across the shoulders | Commanding, axe at shoulder | Immaculate, runes glowing | Sonic ripple from the horn |
+| T3 | Heroic Skald | Runed plate with saga cloak; relic axe; saga shield. | Saga cloak flaring wide, crown, shield crest | Authoritative, mid-chant | Flawless | Sound wave, rune glow, fur embers |
 
 ---
 
@@ -1004,16 +991,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A plumed duelist with hips cocked, rapier in a held flourish and a small buckler on the off side.
 
-**Tier 0 appositive:** a brash bravo in borrowed finery - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a brash bravo in borrowed finery - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Bravo | Entry band; basic kit. | Flashy clothes; rapier; buckler. | Plume hat; panache token. | Flashy coat, plume hat | Cocky but small | None |
-| 1 | Rapier Dancer | Initiate band; first class kit. | Leather armour; masterwork rapier; dagger. | Silk sash; dueling gloves. | Dueling gloves, silk sash, longer coat | Flourishing | Single gold sparkle |
-| 2 | Panache Duelist | Adept band; specialization. | Chain shirt; rapier; parrying dagger. | Panache plume; mirrored buckler. | Chain, plume, mirrored buckler | Poised, hip cocked | Motion arc behind the rapier |
-| 3 | Swashbuckler | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; main-gauche. | Swashbuckler's coat; hero's sash. | Mithral, swashbuckler's coat, hero's sash | Confident, chin up | Arc trail at the blade tip |
-| 4 | Riposte Legend | Elite band; masterwork kit. | Mithral coat with gold trim; relic rapier; dueling cape. | Legend's plume; riposte charm. | Gold-trimmed coat, dueling cape | Commanding, flourish held | Cape swirl arc, sparkle |
-| 5 | Legendary Corsair | Paragon band; relic and regalia. | Long coat over mithral; relic rapier; sea-glass buckler. | Corsair's tricorn; storm cape. | Long coat, tricorn, storm cape | Authoritative, mid-lunge | Storm arc, gold sparkle, wind lines |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Bravo -> Rapier Dancer | Flashy clothes; rapier; buckler. | Flashy coat, plume hat, buckler on the off arm | Bravo: cocky but small. Dancer: flourishing | Coat frayed at the hem. Dancer: hem repaired, gloves new | None to a single gold sparkle |
+| T1 | Panache Duelist -> Swashbuckler | Chain shirt; rapier; parrying dagger. | Chain, plume, mirrored buckler | Poised, hip cocked | Clean, chain bright | Motion arc behind the rapier |
+| T2 | Riposte Legend | Mithral coat with gold trim; relic rapier; dueling cape. | Gold-trimmed coat, dueling cape at the shoulder | Commanding, flourish held | Immaculate | Cape swirl arc, sparkle |
+| T3 | Legendary Corsair | Long coat over mithral; relic rapier; sea-glass buckler. | Long storm coat flaring wide, tricorn, sea-glass buckler | Authoritative, mid-lunge | Flawless | Storm arc, gold sparkle, wind lines |
 
 ---
 
@@ -1029,45 +1014,43 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A veiled divine caster in layered robes, a tall staff close at hand and one open palm raised.
 
-**Tier 0 appositive:** a wandering seer with a wooden staff and a prophecy journal - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**T0 appositive:** a wandering seer with a wooden staff and a prophecy journal - append to the category sentence at T0 only; later costumes use their gear instead.
 
-| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
-| ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
-| 0 | Seer | Entry band; basic kit. | Robes; wooden staff; dagger. | Veil; prophecy journal. | Plain robes, veil | Head bowed, hands low | None |
-| 1 | Veiled Seer | Initiate band; first class kit. | Layered robes; ash staff; crossbow. | Veiled headdress; divine focus. | Layered robes, veiled headdress | Upright, staff planted | Single fate-thread glint |
-| 2 | Oracle | Adept band; specialization. | Enchanted robes with silver thread; fate staff; light shield. | Oracle's curse mark; relic veil. | Silver-thread robes, light shield | Calm, orb forming | One fate thread |
-| 3 | Prophet | Veteran band; advanced kit. | Robes over mithral; relic staff; divine focus. | Prophet's mantle; vision mask. | Robes over mithral, mantle, vision mask | Confident, orb hovering | Three fate threads, floating rune |
-| 4 | Fatespinner | Elite band; masterwork kit. | Regalia with fate-thread trim; great staff; orb. | Fate cloak; spinning runes. | Fate-thread trim, fate cloak, spinning runes | Commanding, staff raised | Spinning rune ring, star glint |
-| 5 | Fate Incarnate | Paragon band; relic and regalia. | Legendary regalia with star mantle; legendary staff; relic orb. | Crown of stars; fate mantle. | Star mantle, crown of stars, relic orb | Authoritative, mid-prophecy | Starfall, fate threads, full rune halo |
+| Costume | Rank titles | Kit | Silhouette | Posture | Condition | Effects |
+| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
+| T0 | Seer -> Veiled Seer | Robes; wooden staff; dagger. | Plain robes, veil, staff close at hand | Seer: head bowed, hands low. Veiled Seer: upright, staff planted | Robes worn at the hem. Veiled Seer: hem repaired, headdress clean | None to a single fate-thread glint |
+| T1 | Oracle -> Prophet | Enchanted robes with silver thread; fate staff; light shield. | Silver-thread robes, light shield, orb forming at the palm | Calm, orb hovering | Clean, silver thread catching light | One fate thread |
+| T2 | Fatespinner | Regalia with fate-thread trim; great staff; orb. | Fate-thread trim, fate cloak across the shoulders, spinning runes | Commanding, staff raised | Immaculate | Spinning rune ring, star glint |
+| T3 | Fate Incarnate | Legendary regalia with star mantle; legendary staff; relic orb. | Star mantle flaring past the hips, crown of stars, relic orb | Authoritative, mid-prophecy | Flawless | Starfall, fate threads, full rune halo |
 
 ---
 
 ## 16. Asset keys and naming
 
 - Path key: lowercase hyphenated stat pair, such as `str-dex`.
-- Tier: `0` through `5`.
+- Costume: `T0` through `T3`.
 - State: `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - Direction: `s`, `sw`, `w`, `nw`, `n`, `ne`, `e`, `se` when eight directions are used.
 
 Working prompt assets:
 
 ```text
-docs/avatar/assets/generated/paths/<path_key>/tier-<n>/<title-slug>.png
-docs/avatar/assets/generated/paths/<path_key>/tier-<n>/<state>-<direction>.png
-docs/avatar/assets/generated/prompts/<path_key>-tier-<n>.json
+docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png
+docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
 ```
 
-The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the tier idle as the reference, then composite the frames.
+The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume idle as the reference, then composite the frames.
 
 ### Prompt manifest
 
-One JSON file per path and tier, at `docs/avatar/assets/generated/prompts/<path_key>-tier-<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
+One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
 
 ```json
 {
   "path": "str-dex",
-  "tier": 0,
-  "title": "Squire",
+  "costume": "T0",
+  "rank_titles": ["Squire", "Man-at-Arms"],
   "state": "idle",
   "direction": "s",
   "frame": 0,
@@ -1080,7 +1063,7 @@ One JSON file per path and tier, at `docs/avatar/assets/generated/prompts/<path_
   "gender": "masculine",
   "skin": "mid",
   "prompt_hash": "sha256:<hex>",
-  "source_image": "docs/avatar/assets/generated/paths/str-dex/tier-0/squire.png",
+  "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
   "generated_at": "2026-12-06T12:40:00+08:00"
 }
 ```
@@ -1090,22 +1073,22 @@ Field rules:
 - `palette` is a **key** into the hex palette tables, never a copy of the colours. Edit the table and every manifest follows; copy the hex and they silently diverge.
 - `prompt_hash` is the SHA-256 of the fully rendered prompt, after every placeholder is substituted. Any change to a slot, the style block, or the palette changes the hash, which is how drift is detected.
 - `seed` plus `model` plus `prompt_hash` is the reproduction triple. Without all three a rerun is a re-roll.
-- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at tier 0 and copied unchanged up the ladder.
+- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
-- States and directions that are not the canonical idle add their own manifest per frame; the tier idle manifest stays the parent reference.
+- States and directions that are not the canonical idle add their own manifest per frame; the costume idle manifest stays the parent reference.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a tier in 0-5, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
 ## 17. Prompt QA checklist
 
 - [ ] Path key, class inspiration, role, range, power source, and armor weight match the category table.
-- [ ] Weapon family matches the path and tier.
-- [ ] Gear and apparel match the tier row; no tier-inappropriate armor.
+- [ ] Weapon family matches the path and costume.
+- [ ] Gear and apparel match the costume row; no costume-inappropriate armor.
 - [ ] Silhouette matches the path; no second path's signature.
 - [ ] Palette stays inside the stat accents and path colors.
-- [ ] VFX intensity matches the tier.
+- [ ] VFX intensity matches the costume.
 - [ ] Generated on a flat `#808080` key field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
 - [ ] Idle view is front-facing, and the pose matches the path row in the section 2 idle table.
 - [ ] Silhouette differs from every other path: shield-forward, flourish, and planted-staff reads are the easiest to confuse.

@@ -4,9 +4,9 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                                                                 |
 | Document type | Art direction and asset specification                                                                                                                                           |
-| Version       | 1.4                                                                                                                                                                             |
+| Version       | 1.5                                                                                                                                                                             |
 | Status        | Design specification; path catalog and animation contract moved to dedicated references                                                                                         |
-| Date          | 2026-12-05                                                                                                                                                                      |
+| Date          | 2026-12-06                                                                                                                                                                      |
 | Related       | [PRD](PRD.md), [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Path Codex](avatar/PATH_CODEX.md), [Animation](avatar/ANIMATION.md), [Documentation index](README.md) |
 
 ---
@@ -15,7 +15,7 @@
 
 This document defines the visual progression system: how a character's avatar changes as the member grows, how stat choices shape appearance, and how the art pipeline and procedural generation fit together.
 
-It separates the **system** from the **art** so engineering can build and preview progression before final assets exist. The [PRD](PRD.md) owns requirements and the [Adventure Progression Design](ADVENTURE_PROGRESSION.md) owns the numbers. The [Path Codex](avatar/PATH_CODEX.md) owns path and tier prompt context, and [Animation](avatar/ANIMATION.md) owns the motion contract.
+It separates the **system** from the **art** so engineering can build and preview progression before final assets exist. The [PRD](PRD.md) owns requirements and the [Adventure Progression Design](ADVENTURE_PROGRESSION.md) owns the numbers. The [Path Codex](avatar/PATH_CODEX.md) owns path and costume prompt context, and [Animation](avatar/ANIMATION.md) owns the motion contract.
 
 ---
 
@@ -32,7 +32,7 @@ Every character grows through four stats: Strength, Dexterity, Intelligence, and
 
 The strongest stat is the **primary**. The second strongest is the **secondary**. Together they form an ordered stat pair written as `PRIMARY / SECONDARY`, such as `STR / DEX`. The primary stat sets the class silhouette and primary accent; the secondary stat adds a second trim colour, secondary kit, badge shape, and posture modifier. Paths always use two different stats; if the top two are tied, the system breaks the tie before selecting the path.
 
-Stats shape appearance only. They do not change the gear ladder, tier titles, points, eligibility, or standings. Section 4 describes how growth shows up in the avatar; Section 5 links to the path catalog and tier titles.
+Stats shape appearance only. They do not change the gear ladder, rank titles, points, eligibility, or standings. Section 4 describes how growth shows up in the avatar; Section 5 links to the path catalog and rank titles.
 
 ---
 
@@ -40,18 +40,16 @@ Stats shape appearance only. They do not change the gear ladder, tier titles, po
 
 The avatar starts simple and develops through checkpoints. A checkpoint changes the look and unlocks a short reveal moment. Evolution is driven by **level plus stats**, so the shape of a character reflects how the member contributes, not only how much.
 
-| Stage          | Trigger (illustrative)        | Tier band | Visual direction                        |
-| -------------- | ----------------------------- | --------- | --------------------------------------- |
-| **Novice**     | Start                         | Tier 0    | Simple, neutral silhouette              |
-| **Apprentice** | Level 3                       | Tier 1    | Small accessories, clearer silhouette   |
-| **Adept**      | Level 5 and a stat at 20+     | Tier 2    | Category-specific details begin to show |
-| **Veteran**    | Level 8 and a stat at 40+     | Tier 3    | Stronger, more defined build and gear   |
-| **Champion**   | Level 10 and a stat at 60+    | Tier 4    | Distinctive, confident form             |
-| **Awakened**   | Level 12 and two stats at 40+ | Tier 5    | Aura, special effects, legacy frame     |
+| Stage          | Trigger                                        | Costume | Visual direction                        |
+| -------------- | ---------------------------------------------- | ------- | --------------------------------------- |
+| **Novice**     | Start                                          | T0      | Simple, neutral silhouette              |
+| **Adept**      | Level 5 and 16 total stats                     | T1      | Category-specific details, real mass    |
+| **Champion**   | Level 9 and 31 total stats                     | T2      | Distinctive, confident form, mantle     |
+| **Awakened**   | Level 10, 34 total stats, 12 attended events   | T3      | Aura, regalia, legacy frame             |
 
-Each tier band has a unique title per path; the titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A tier title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.
+Each costume band carries one or two rank titles per path; the six rank titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A rank title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.
 
-Final stage names, visual variants, and artwork are pending designer review. The recommended thresholds live in [Adventure Progression Design](ADVENTURE_PROGRESSION.md); the current pilot implements Novice and Apprentice only.
+Final visual variants and artwork are pending designer review. The recommended thresholds live in [Adventure Progression Design](ADVENTURE_PROGRESSION.md); the current pilot renders all four procedural costume forms.
 
 A stage is frozen when the character retires. The next season's character starts at Novice. A legacy frame or visual accent may be equipped from a prior season, but it grants no mechanical benefit.
 
@@ -68,7 +66,7 @@ Section 2 defines the four stats and their accents; this section describes how g
 
 A member who grows mostly Charisma should look different from one who grows mostly Strength, even at the same level. **The avatar is a portrait of how someone contributes.**
 
-The 12 mixed path identities, category blocks, tier titles, gear, magic, apparel, and prompt cues live in the [Path Codex](avatar/PATH_CODEX.md).
+The 12 mixed path identities, category blocks, rank titles, gear, magic, apparel, and prompt cues live in the [Path Codex](avatar/PATH_CODEX.md).
 
 ---
 
@@ -76,11 +74,11 @@ The 12 mixed path identities, category blocks, tier titles, gear, magic, apparel
 
 The path system has twelve mixed paths: four primary stats crossed with the three other stats. Every path pairs two different stats; there are no pure or same-stat paths. Each path maps to a distinct Pathfinder-inspired class, combat style, and progression track, so melee, ranged, divine, arcane, alchemical, psychic, stealth, and support roles stay visibly different.
 
-The [Path Codex](avatar/PATH_CODEX.md) is the prompt context for generating path sprites. It records each path's class inspiration, role, range, power source, armor weight, signature weapon, party role, mobility, tier titles, gear, magic, apparel, silhouette, palette, and VFX cues.
+The [Path Codex](avatar/PATH_CODEX.md) is the prompt context for generating path sprites. It records each path's class inspiration, role, range, power source, armor weight, signature weapon, party role, mobility, four costumes, six rank titles, gear, magic, apparel, silhouette, palette, and VFX cues.
 
-[Animation](avatar/ANIMATION.md) is the prompt context for motion. It defines shared states, per-path attack and cast signatures, tier VFX intensity, frame counts, directions, anchors, naming, and reduced-motion rules.
+[Animation](avatar/ANIMATION.md) is the prompt context for motion. It defines shared states, per-path attack and cast signatures, costume VFX intensity, frame counts, directions, anchors, naming, and reduced-motion rules.
 
-Tier bands 0-5 are shared milestones, but each path defines its own six titles and progression. Tier titles are cosmetic and follow the evolution stage; they never affect points, stats, eligibility, or standings.
+Costume bands T0-T3 are shared milestones. Each path defines six rank titles grouped across them: T0 and T1 carry two each, while T2 and T3 carry one each. Rank titles are cosmetic and follow the evolution stage; they never affect points, stats, eligibility, or standings.
 
 ---
 
@@ -156,14 +154,14 @@ The generator then produces **infinite variations within that direction**, and c
 
 ## 8. Current pilot and handover
 
-The current pilot implements a deterministic procedural avatar with Novice and Apprentice stages. The data model stores an `avatar_seed` on the character so the look is reproducible. The full stage ladder, stat branches, and designer assets are part of the broader product.
+The current pilot implements a deterministic procedural avatar with all four stages: Novice, Adept, Champion, and Awakened. The data model stores an `avatar_seed` on the character so the look is reproducible. The full rank-title ladder, stat branches, and designer assets are part of the broader product.
 
-The 12 mixed-path reference lives in the [Path Codex](avatar/PATH_CODEX.md), and the motion contract lives in [Animation](avatar/ANIMATION.md); the pilot still renders only the Novice and Apprentice avatar stages.
+The 12 mixed-path reference lives in the [Path Codex](avatar/PATH_CODEX.md), and the motion contract lives in [Animation](avatar/ANIMATION.md); the pilot renders all four procedural costume forms.
 
 ### Handover checklist
 
 - [ ] Final stage names and triggers approved.
-- [ ] Path Codex categories and tier progression approved.
+- [ ] Path Codex categories and four-costume progression approved.
 - [ ] Animation state, frame, direction, and VFX contract approved.
 - [ ] Style guide and palette approved.
 - [ ] Part library and layer anchors documented.

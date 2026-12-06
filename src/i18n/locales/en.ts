@@ -158,8 +158,10 @@ const en = {
     },
     stages: {
       novice: "Novice",
+      // Legacy label for retired snapshots; not an active progression stage.
       apprentice: "Apprentice",
       adept: "Adept",
+      // Legacy label for retired snapshots; not an active progression stage.
       veteran: "Veteran",
       champion: "Champion",
       awakened: "Awakened",

@@ -6,9 +6,9 @@
 | --- | --- |
 | Product | Community Quest |
 | Document type | Product Requirements Document |
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Draft for review |
-| Date | 2026-12-02 |
+| Date | 2026-12-06 |
 | Owners | Product + Community Operations |
 | Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot implementation](../README.md) |
 
@@ -506,7 +506,7 @@ Badge families (initial catalog; names and criteria are editable):
 | **Competition** | First Podium, Tournament Champion, Giant Slayer |
 | **Community** | Welcome Wagon (mentored a newcomer), Reliable (volunteered repeatedly), Hall Keeper (organized events) |
 | **Seasonal** | Season Champion, Most Improved, Pillar of the Season |
-| **Evolution** | Adept, Veteran, Champion, Awakened |
+| **Evolution** | Adept, Champion, Awakened |
 
 ### 7.10 Feed and Notifications
 
@@ -611,7 +611,7 @@ Default progression parameters (seeded and editable):
 | Stat cap | 52 total stat points per event per season |
 | Diminishing returns | 100% for the first 12 events, 75% for the next 5, 50% thereafter |
 | Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 50, Level 10 at 120 |
-| Stage gates | Novice at Level 1; Apprentice at Level 3; Adept at Level 5 and 16 total stats; Veteran at Level 7 and 24 total stats; Champion at Level 9 and 31 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
+| Stage gates | Novice at Level 1; Adept at Level 5 and 16 total stats; Champion at Level 9 and 31 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
 
 Progression rules:
 
@@ -876,7 +876,7 @@ Analytics must not include email addresses, free-text dispute descriptions, or o
 
 ## 13. Release Plan
 
-The current codebase implements the focused pilot described in the [root README](../README.md): one community, a 12-week season, magic-link, Google, and name-only guest auth, per-event primary/secondary stat mapping, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, the six evolution stages, Standard Mode default with Adventure Mode opt-in, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
+The current codebase implements the focused pilot described in the [root README](../README.md): one community, a 12-week season, magic-link, Google, and name-only guest auth, per-event primary/secondary stat mapping, events and RSVP, join-based participation awards with optional titles, points, stats, derived level, the four evolution stages, Standard Mode default with Adventure Mode opt-in, the leaderboard, and season close with Character and Season Cards. That build is a subset of Release 1 below. The releases describe the full target product; the [documentation index](README.md) is the authoritative build-status map.
 
 ### 13.1 Release 1 — MVP
 
@@ -895,7 +895,7 @@ The current codebase implements the focused pilot described in the [root README]
 - Role-based access control for member, moderator, organizer, admin.
 - Organizer console for seasons, events, participants, rules, and results.
 - Audit log for awards and role changes.
-- Progression core: seasonal character, points-derived stats and level, six evolution stages, Standard Mode default with Adventure Mode opt-in, and retirement into Character and Season Cards.
+- Progression core: seasonal character, points-derived stats and level, four evolution stages, Standard Mode default with Adventure Mode opt-in, and retirement into Character and Season Cards.
 
 **Exit criteria:**
 
