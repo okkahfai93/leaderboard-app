@@ -13,15 +13,15 @@
 
 ## 1. Purpose
 
-This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, tier-by-tier gear and magic progression, silhouette, palette, and VFX cues.
+This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, costume-by-costume gear and magic progression, silhouette, palette, and VFX cues.
 
-Use it to keep generated assets consistent: a prompt should combine one path section, one tier row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
+Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
 
 Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It is a fast, cost-optimised `text+image` model with a 65k context and no structured outputs. Tune every prompt to its weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
 - It imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
-- It follows a supplied reference image far better than prose. Always send the previous tier's approved PNG as the reference when one exists.
+- It follows a supplied reference image far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
 - It is weak on fine negative constraints. Use the negative-prompt field; do not bury "no X" clauses in the positive prompt.
 - VFX glow is its weakest area. Inspect glow frames by hand; no automated check catches a soft halo.
 
@@ -31,20 +31,20 @@ Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It 
 
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
-1. Pick a path key such as `str-dex` and a tier from `0` to `5`.
-2. Copy the path identity, category line, prompt cues, idle pose, and tier row.
+1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
+2. Copy the path identity, category line, prompt cues, idle pose, and costume row.
 3. State the view and the pose explicitly. For the canonical idle, the view is always front-facing `s` (see below).
 4. Generate on a flat neutral mid-grey field `#808080`, then key the grey to transparency in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
-6. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
-7. Reject any result that adds a second path's signature, uses tier-inappropriate gear, adds extra characters or limbs, or drifts the palette or pixel scale.
+6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
+7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
 
 ### Identity persistence is the first rule
 
-If two tiers of a path read as different characters, the ladder has failed no
+If two costumes of a path read as different characters, the ladder has failed no
 matter how good the gear is. Identity is the constant; rank is the variable.
 
-**Frozen across every tier, state and frame of a path:**
+**Frozen across every costume, state and frame of a path:**
 
 - Body build and height
 - Head shape, face, eyes
@@ -55,7 +55,7 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 - Base posture and stance from the idle pose table
 - Pixel scale and outline weight
 
-**Liquid - these are allowed, and encouraged, to change by tier:**
+**Liquid - these are allowed, and encouraged, to change by costume:**
 
 - Hair length and styling: a crop may grow out, a braid may be cut, a loose
   fall may be tied back. The hue never changes and the face must stay
@@ -270,15 +270,15 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 ### Randomised appearance (v1)
 
 Hair form, hair hue, gender presentation and skin tone are randomised. Randomised
-means **rolled once per path**, not once per sprite and not once per tier. The
+means **rolled once per path**, not once per sprite and not once per costume. The
 roll is written into the prompt and the manifest, then carried unchanged up the
 ladder.
 
-- Roll at tier 0 for each path: one hair form, one hue from that path's hue band,
+- Roll at T0 for each path: one hair form, one hue from that path's hue band,
   one gender presentation, one skin tone.
 - Put the roll into the prompt's `{appearance}` line as plain English.
 - Put the same roll into the manifest's `hair`, `gender` and `skin` fields.
-- Copy the identical `{appearance}` sentence into every tier and every state of
+- Copy the identical `{appearance}` sentence into every costume and every state of
   that path. A later costume that changes hair from its parent is a
   different character, and the ladder stops reading as one person growing.
 - Re-roll only when explicitly asked for a variant, which creates a separate
