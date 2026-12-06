@@ -458,7 +458,14 @@ moved by the time you reach each tier.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
-- If you cannot name which three axes moved, the tier is not designed yet.
+Abstractions do not render. "God-forged plate" and "authoritative bearing" are
+not shapes, and a model with a reference image will simply reuse what it can see.
+Every tier above 0 must name at least one **new shape** and one **changed
+gesture** - mantle hem, tabard length, banner position, hammer angle, foot
+placement - or the tier will come out looking like the one before it with a
+smaller halo.
+
+Every tier must move axes 1-3 at minimum.
 
 ### Wear, condition and bearing
 
@@ -905,8 +912,8 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; prayer book. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the hammer head |
 | 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; blessed gauntlets. | Prayer beads; censer on a chain. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the hammer head |
 | 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; war vestments. | Warpriest vestments; hanging censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
-| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic warhammer. | High vestments; battle banner. | Gilded plate, tabard, tall banner pole behind | Commanding, chin up | Blessing ring, censer smoke |
-| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine warhammer. | Halo; crusader regalia. | God-forged plate, wide mantle, floating halo ring | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
+| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic warhammer. | High vestments; battle banner. | Gilded plate, knee-length tabard, short banner staff planted at his side, cloth hanging to shoulder height | Commanding, chin up, hammer grounded | One ground ring at the feet, censer wisp, no halo |
+| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine warhammer. | Halo; crusader regalia. | Heavy mantle flaring wider than the hips, floor-length tabard, halo ring wider than the head | Hammer lifted, head resting on the shoulder, chin above it, weight on the back foot | One ground ring at the feet, one halo above the head, 4 sparks, censer plume |
 
 ---
 
