@@ -20,8 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The admin feedback inbox is paginated at 25 items per page with a total count, and the Archive no longer auto-refreshes, so resolved feedback stays reachable without extra polling.
 - Custom event titles now render as the same Crown/amber title type as common titles, sharing one legend and profile group instead of a separate Event title icon.
 
+### Removed
+
+- The celebration mute button and its saved sound preference; celebrations now always attempt to play the chime, subject to browser autoplay rules.
+
 ### Fixed
 
+- Title celebrations now show the title's own icon (Crown for titles, Star for automatic achievements) instead of the join celebration trophy.
 - The top header no longer overflows on small screens: the brand wordmark wraps to at most two lines and the tagline is hidden below the `sm` breakpoint.
 - The public feedback share QR now uses the same gentle attention pulse as the join and event QR codes.
 

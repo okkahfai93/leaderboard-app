@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
 
-const SOUND_PREFERENCE_KEY = "community-quest-achievement-sound";
-
 const firstCelebration = {
   kind: "join" as const,
   eventTitle: "Community Game Night",
@@ -24,7 +22,7 @@ const store = useAchievementCelebrationStore;
 
 beforeEach(() => {
   window.localStorage.clear();
-  store.setState({ current: null, queue: [], soundEnabled: true });
+  store.setState({ current: null, queue: [] });
 });
 
 describe("achievement celebration store", () => {
@@ -58,16 +56,6 @@ describe("achievement celebration store", () => {
     store.getState().dismissAchievement();
     expect(store.getState().current).toBeNull();
     expect(store.getState().queue).toEqual([]);
-  });
-
-  it("updates sound state and persists the preference", () => {
-    store.getState().setSoundEnabled(false);
-    expect(store.getState().soundEnabled).toBe(false);
-    expect(window.localStorage.getItem(SOUND_PREFERENCE_KEY)).toBe("0");
-
-    store.getState().setSoundEnabled(true);
-    expect(store.getState().soundEnabled).toBe(true);
-    expect(window.localStorage.getItem(SOUND_PREFERENCE_KEY)).toBe("1");
   });
 
   it("supports title celebrations in the same queue", () => {

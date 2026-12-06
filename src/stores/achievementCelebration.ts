@@ -1,8 +1,4 @@
 import { create } from "zustand";
-import {
-  readAchievementSoundPreference,
-  writeAchievementSoundPreference,
-} from "@/lib/achievementSound";
 import type { TitleKind } from "@/types/db";
 
 export type AchievementCelebrationInput =
@@ -28,11 +24,9 @@ export type AchievementCelebrationItem = AchievementCelebrationInput & { id: str
 type AchievementCelebrationState = {
   current: AchievementCelebrationItem | null;
   queue: AchievementCelebrationItem[];
-  soundEnabled: boolean;
   celebrateAchievement: (input: AchievementCelebrationInput) => void;
   dismissAchievement: () => void;
   clearAchievements: () => void;
-  setSoundEnabled: (enabled: boolean) => void;
 };
 
 let nextId = 0;
@@ -45,7 +39,6 @@ function createCelebrationItem(input: AchievementCelebrationInput): AchievementC
 export const useAchievementCelebrationStore = create<AchievementCelebrationState>((set) => ({
   current: null,
   queue: [],
-  soundEnabled: readAchievementSoundPreference(),
   celebrateAchievement: (input) =>
     set((state) => {
       const item = createCelebrationItem(input);
@@ -59,10 +52,6 @@ export const useAchievementCelebrationStore = create<AchievementCelebrationState
       return { current: next, queue: rest };
     }),
   clearAchievements: () => set({ current: null, queue: [] }),
-  setSoundEnabled: (enabled) => {
-    writeAchievementSoundPreference(enabled);
-    set({ soundEnabled: enabled });
-  },
 }));
 
 export function celebrateAchievement(input: AchievementCelebrationInput): void {

@@ -764,8 +764,6 @@ const en = {
     titleForEvent: "for {{event}}",
     levelUp: "Level up · Level {{level}}",
     continue: "Continue",
-    mute: "Mute celebration sound",
-    unmute: "Unmute celebration sound",
     preview: "Preview achievement",
     previewTitle: "Preview title",
   },

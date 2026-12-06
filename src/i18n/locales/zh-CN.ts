@@ -729,8 +729,6 @@ const zhCN = {
     titleForEvent: "来自 {{event}}",
     levelUp: "升级 · 等级 {{level}}",
     continue: "继续",
-    mute: "关闭庆祝音效",
-    unmute: "开启庆祝音效",
     preview: "预览成就",
     previewTitle: "预览称号",
   },

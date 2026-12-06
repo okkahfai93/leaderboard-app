@@ -9,8 +9,6 @@ const CHIME = {
   ],
 };
 
-const SOUND_PREFERENCE_KEY = "community-quest-achievement-sound";
-
 let audioContext: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -60,23 +58,5 @@ export function playAchievementChime(): void {
     }
   } catch {
     // Audio is decorative; never fail the celebration because of it.
-  }
-}
-
-export function readAchievementSoundPreference(): boolean {
-  try {
-    if (typeof window === "undefined") return true;
-    return window.localStorage.getItem(SOUND_PREFERENCE_KEY) !== "0";
-  } catch {
-    return true;
-  }
-}
-
-export function writeAchievementSoundPreference(enabled: boolean): void {
-  try {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(SOUND_PREFERENCE_KEY, enabled ? "1" : "0");
-  } catch {
-    // Ignore storage failures; the in-memory preference still applies.
   }
 }

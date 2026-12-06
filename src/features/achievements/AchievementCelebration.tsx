@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Trophy, Volume2, VolumeX } from "lucide-react";
+import { Sparkles, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { acknowledgeProfileTitles } from "@/lib/api";
 import { playAchievementChime } from "@/lib/achievementSound";
+import { TITLE_TYPE_META, titleTypeOf } from "@/lib/titles";
 import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
 
 const CELEBRATION_DURATION_MS = 6000;
@@ -26,8 +27,6 @@ export function AchievementCelebration() {
   const { t } = useTranslation();
   const current = useAchievementCelebrationStore((state) => state.current);
   const dismissAchievement = useAchievementCelebrationStore((state) => state.dismissAchievement);
-  const soundEnabled = useAchievementCelebrationStore((state) => state.soundEnabled);
-  const setSoundEnabled = useAchievementCelebrationStore((state) => state.setSoundEnabled);
   const playedIdRef = useRef<string | null>(null);
   const currentId = current?.id;
 
@@ -38,8 +37,8 @@ export function AchievementCelebration() {
     }
     if (playedIdRef.current === currentId) return;
     playedIdRef.current = currentId;
-    if (soundEnabled) playAchievementChime();
-  }, [currentId, soundEnabled]);
+    playAchievementChime();
+  }, [currentId]);
 
   useEffect(() => {
     if (!currentId) return;
@@ -54,6 +53,11 @@ export function AchievementCelebration() {
     if (!currentProfileTitleId) return;
     void acknowledgeProfileTitles([currentProfileTitleId]).catch(() => undefined);
   }, [currentProfileTitleId]);
+
+  const CelebrationIcon =
+    current?.kind === "title"
+      ? TITLE_TYPE_META[titleTypeOf(current.titleKind)].icon
+      : Trophy;
 
   return (
     <DialogPrimitive.Root
@@ -92,20 +96,10 @@ export function AchievementCelebration() {
             key={current.id}
             className="achievement-card fixed left-1/2 top-1/2 z-[100] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl border border-amber-400/40 bg-card bg-[radial-gradient(circle_at_top,rgba(251,191,36,0.18),transparent_42%)] p-6 pb-8 text-center shadow-[0_30px_120px_-30px_rgba(251,191,36,0.55)] outline-none dark:border-amber-300/30"
           >
-            <button
-              type="button"
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              aria-label={soundEnabled ? t("achievements.mute") : t("achievements.unmute")}
-              aria-pressed={!soundEnabled}
-              className="absolute right-4 top-4 rounded-full border border-border bg-muted/40 p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            </button>
-
             <div className="relative mx-auto mb-5 grid h-20 w-20 place-items-center">
               <span className="achievement-ring absolute inset-0 rounded-full border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/30" />
               <span className="relative grid h-16 w-16 place-items-center rounded-full border border-amber-200/40 bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 shadow-[0_0_40px_-6px_rgba(251,191,36,0.85)]">
-                <Trophy className="h-8 w-8" />
+                <CelebrationIcon className="h-8 w-8" />
               </span>
             </div>
 
