@@ -5,7 +5,7 @@ import i18n from "@/i18n";
 import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { AchievementCelebration } from "@/features/achievements/AchievementCelebration";
-import { AchievementPreviewButton } from "@/features/achievements/AchievementPreviewButton";
+import { DevPreviewDock } from "@/features/dev/DevPreviewDock";
 import { TitleAchievementWatcher } from "@/features/achievements/TitleAchievementWatcher";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -28,7 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
               <ErrorBoundary>{children}</ErrorBoundary>
               <Toaster />
               <AchievementCelebration />
-              <AchievementPreviewButton />
+              <DevPreviewDock />
             </AuthProvider>
           </BrowserRouter>
         </SWRConfig>

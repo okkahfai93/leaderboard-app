@@ -1,3 +1,5 @@
+import { getAudioContext } from "@/lib/webAudio";
+
 const CHIME = {
   waveform: "sine" as OscillatorType,
   volume: 0.06,
@@ -8,22 +10,6 @@ const CHIME = {
     { frequency: 1046.5, offset: 0.38, duration: 0.5 },
   ],
 };
-
-let audioContext: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  if (audioContext) return audioContext;
-
-  const AudioContextConstructor =
-    window.AudioContext ??
-    (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-
-  if (!AudioContextConstructor) return null;
-
-  audioContext = new AudioContextConstructor();
-  return audioContext;
-}
 
 export function playAchievementChime(): void {
   try {

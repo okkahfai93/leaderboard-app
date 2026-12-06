@@ -23,10 +23,9 @@ const PREVIEW_TITLE_CELEBRATION = {
 
 export function AchievementPreviewButton() {
   const { t } = useTranslation();
-  if (!import.meta.env.DEV) return null;
 
   return (
-    <div className="fixed bottom-24 left-4 z-40 flex flex-col items-start gap-2 md:bottom-6">
+    <>
       <Button
         type="button"
         variant="outline"
@@ -47,6 +46,6 @@ export function AchievementPreviewButton() {
         <Crown className="h-4 w-4" />
         {t("achievements.previewTitle")}
       </Button>
-    </div>
+    </>
   );
 }
