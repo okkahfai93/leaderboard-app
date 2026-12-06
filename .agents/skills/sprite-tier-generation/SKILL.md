@@ -10,8 +10,10 @@ of a ladder is that tier 5 looks like tier 0 after growth, not a different
 character. When LPC art is available, use LPC layers; do not substitute a
 low-resolution generated sprite.
 
-Reference implementation: `docs/avatar/v3.html` and the six composited images in
-`docs/avatar/assets/lpc/tiers/`.
+Legacy reference: the LPC-derived ladder lives under `_deprecated/avatar/` as a
+record of the approach. It is superseded by `docs/avatar/PATH_CODEX.md`, which
+specifies a native 128x128 chibi style. Do not use the deprecated art as a
+generation reference.
 
 ## When to use
 
@@ -51,7 +53,7 @@ One base, many kits.
 
 - A local copy of the LPC spritesheets, ending at the `spritesheets` folder.
 - Pillow (`PIL`) available to Python.
-- An output folder such as `docs/avatar/assets/lpc/tiers/`.
+- An output folder of your choosing, kept outside `_deprecated/`.
 
 If the LPC repo is not present:
 
@@ -374,7 +376,7 @@ nearest named ramp rather than picking colors by eye.
 ```bash
 python3 .agents/skills/sprite-tier-generation/scripts/compose_lpc_tiers.py \
   --assets /path/to/lpc-repo/spritesheets \
-  --out docs/avatar/assets/lpc/tiers
+  --out /tmp/lpc-tiers
 ```
 
 Options:
@@ -395,7 +397,7 @@ update every path and verify the file exists for every layer.
 `scripts/compose_lpc_idle.py` builds one looping 180-degree idle GIF for a tier:
 
 ```bash
-python3 .agents/skills/sprite-tier-generation/scripts/compose_lpc_idle.py   --assets /path/to/lpc-repo/spritesheets   --out docs/avatar/assets/lpc/tiers/warlord-idle.gif   --tier warlord
+python3 .agents/skills/sprite-tier-generation/scripts/compose_lpc_idle.py   --assets /path/to/lpc-repo/spritesheets   --out /tmp/lpc-tiers/warlord-idle.gif   --tier warlord
 ```
 
 It swaps every `walk` path to `idle` and uses the LPC idle sheet rows:
@@ -406,7 +408,7 @@ default `180` ms, `--background` default `0a1024`.
 
 ## Page integration
 
-- Reference images as `assets/lpc/tiers/<tier>.png`.
+- Reference images from your own output folder, not from `_deprecated/`.
 - Keep one example path visible; do not generate all twelve pair ladders unless
   the user explicitly asks.
 - Add at most one animated idle turntable of the top tier. It is a showcase, not
