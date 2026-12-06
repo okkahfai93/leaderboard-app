@@ -374,7 +374,7 @@ Armour belongs to the kit line, where the tier row supplies it verbatim. Read as
 
 ### Five axes of tier progression
 
-Rank is expressed on five independent axes. **Every tier moves at least three
+Rank is expressed on five independent axes. **Every costume moves at least three
 of them, and always includes posture.** Silhouette is required from tier 2
 onward: the tier 0 to tier 1 step is a material step in every real progression,
 and demanding a new shape there forces fake accessories. Posture is required in
@@ -438,22 +438,19 @@ trim, shoulders, cape, accessories, VFX) is the *implementation vocabulary* for
 axes 1, 2 and 4. The band table below is the per-tier floor: what must have
 moved by the time you reach each tier.
 
-| Tier | Silhouette | Equipment | Posture | Materials | Effects |
+| Costume | Silhouette | Equipment | Posture | Materials | Effects |
 | --- | --- | --- | --- | --- | --- |
-| 0 | Baseline footprint | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None |
-| 1 | One small add (strap, small pouch) | One refinement | Wary, upright | Faded, one repair | Single glint |
-| 2 | Shoulder line begins to widen | Specialised tool appears | Settled | Clean, even colour | Local effect, weapon edge |
-| 3 | Pauldrons or first cloak | Signature item introduced | Confident, square | Fitted, trim reads | Full-body accent |
-| 4 | Cape or mantle, clear secondary mass | Upgraded signature item | Commanding | Immaculate, high trim contrast | Capstone glow |
-| 5 | Full footprint, banners or floating relic | Relic-tier object | Authoritative, mid-action | Flawless regalia, layered plating | Motif at peak |
+| T0 | Baseline footprint, one worn element (sash, strap, hood) | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None to a single glint |
+| T1 | Real mass: broader shoulders, gauntlets, first cloak | Specialised tool appears | Settled, squared | Clean, fitted | Weapon edge, local effect |
+| T2 | Pauldrons, cape or mantle, one secondary mass | Signature item | Commanding, chin up | Immaculate, high trim contrast | Capstone glow, ground ring |
+| T3 | Full footprint, mantle flaring past the hips, full accent | Relic-tier object | Authoritative, mid-action | Flawless regalia | Motif at peak, halo |
 
 **The floor, stated once and strictly:**
 
 - Minimum three axes per tier.
 - Posture is mandatory in every tier, tier 0 upward.
-- Silhouette is mandatory from tier 2 upward as a real change of mass - pauldrons,
-  cloak, mantle, or a growing spell. Tiers 0 and 1 may add at most one small worn
-  element: a sash, a strap, a bandolier, a belt pouch, a hood. That is enough growth
+- Silhouette is mandatory from T1 upward as a real change of mass - pauldrons,
+  cloak, mantle, or a growing spell. T0 may add at most one small worn element: a sash, a strap, a bandolier, a belt pouch, a hood. That is enough growth
   for a second tier and it is what the ladders already do.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
@@ -493,14 +490,12 @@ raised toward a spell, cape or mantle caught mid-settle, and the tier VFX
 active. The pose table's tier-blind posture is the *base*; the readiness
 override below is layered onto it by tier.
 
-| Tier | Condition | Bearing | Readiness |
+| Costume | Condition | Bearing | Readiness |
 | --- | --- | --- | --- |
-| 0 | Mend patches, frayed hem, mud at boots, dull fabric | Guarded: chin turned aside, shoulders in, weight back | Passive. Gear stowed, hands near the body |
-| 1 | One visible repair, faded cloth, scuffed boots | Wary but upright, one shoulder forward | Passive but alert, hand resting on a strap |
-| 2 | Clean, no patches, colour evened out | Settled, chin level, feet planted | One hand on a grip, weight forward |
-| 3 | Crisp, well-fitted, small sheen on trim | Confident, shoulders square, weight even | Ready stance, weapon hand raised or poised |
-| 4 | Immaculate, strong trim read | Commanding, chin up, open posture | In-position: blade angled, focus in hand |
-| 5 | Flawless, regalia sharp and bright | Authoritative, still, unhurried | Mid-action or just after: slash arc, cast flourish, VFX at peak |
+| T0 | Rank 1: patches and mud. Rank 2: one repair, boots clean | Rank 1: hunched, hands close. Rank 2: upright but wary, one foot forward | Passive. Gear stowed, hands near the body |
+| T1 | Dull but even, one replaced strap | Settled, squared, weight on both feet | One hand on a grip, weight forward |
+| T2 | Immaculate, trim bright | Commanding, chin up, one foot back | Ready stance, weapon hand raised or grounded |
+| T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Mid-action: slash arc, cast flourish, VFX at peak |
 
 The prompt carries this as `{bearing}` - one clause covering condition, posture
 and readiness. Example, tier 0: `guarded, chin turned slightly aside, shoulders
@@ -625,14 +620,12 @@ To build an animation, generate one frame per prompt with a fixed seed and the a
 Every prompt carries a concrete `{vfx_cue}`. The generator does not infer intensity from
 the tier number, so the cue must describe the render, not the concept.
 
-| Tier | Intensity | `{vfx_cue}` |
+| Costume | Intensity | `{vfx_cue}` |
 | --- | --- | --- |
-| 0 | None | No glow. Only the small specular highlight the palette already provides. |
-| 1 | Faint | One 3-4 px spark or glint at the weapon tip or a single accessory; nothing on the body. |
-| 2 | Local | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette. |
-| 3 | Clear | A full-body accent: a 2 px aura edge along the shoulders or a 6-8 px trail at one foot. |
-| 4 | Strong | A capstone ring or mantle glow, no larger than the head; must not cover the face or weapon. |
-| 5 | Full | Regalia glow plus 3-6 bounded particles within one head-width of the body; never covering face or weapon. |
+| T0 | None to faint | Rank 1: no glow beyond palette speculars. Rank 2: one 3-4 px spark at the weapon tip or a single accessory |
+| T1 | Local | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette |
+| T2 | Strong | One capstone ring or mantle glow, no larger than the head, plus a thin censer or trail accent. Must not cover face or weapon |
+| T3 | Full | One halo wider than the head plus one ground ring, 4 sparks at most, plus one plume or trail. Never more than four glowing elements total |
 
 VFX never hides the face, weapon, or path silhouette, and never exceeds the 21-colour path budget: each path has 1-2 VFX colours in its hex table.
 
@@ -663,7 +656,7 @@ the manifest and file paths.
 Identity, taken from the path's section heading and tier row:
 
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
-- `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
+- `{tier}`: `T0`-`T3`, the costume. Rank within a costume is metadata. Manifest, filenames and review only; never render it into the prompt.
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the tier-0 kit does not contain; at tier 0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
 - `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
@@ -1021,7 +1014,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 ## 16. Asset keys and naming
 
 - Path key: lowercase hyphenated stat pair, such as `str-dex`.
-- Tier: `0` through `5`.
+- Costume: `T0` through `T3`.
 - State: `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.
 - Direction: `s`, `sw`, `w`, `nw`, `n`, `ne`, `e`, `se` when eight directions are used.
 
