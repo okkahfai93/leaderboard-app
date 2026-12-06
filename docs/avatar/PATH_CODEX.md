@@ -268,6 +268,26 @@ Rules for the bands:
 
 The canonical idle is always front-facing, direction code `s`. All twelve paths share this direction so their silhouettes compare directly. Other directions are derived later from the approved front idle and are not part of this document.
 
+### What carries the ladder
+
+Tier numbers and most tier titles mean nothing to an image model, and "tier"
+is a word with strong unrelated priors (tiered cakes, tiered seating). So the
+prompt never says "tier 3". Progression is carried by three things:
+
+1. **Gear nouns.** `mithral shirt; dueling sword; master instrument` reads as a
+   better kit than `leather jerkin; lute; dagger` without ever naming a tier.
+2. **The reference image.** The approved previous-tier PNG plus "change only the
+   gear" is what keeps one character climbing. Without it, tiers differ only by
+   kit words and the model renders them at similar visual weight.
+3. **The VFX cue.** Tier intensity is the one progression axis a single image can
+   state in words (see the VFX cue table).
+
+Titles are used only when the word is a visual role rather than a made-up rank.
+For the pilot set those are: `Minstrel`, `Grand Marshal`, `Radiant Saint`,
+`Cutpurse`, `Nightveil`, `Warlord-tier Skald titles are not`. Fold a usable
+title into `{category_sentence}` as an appositive (`a street minstrel, not yet a
+performer`); drop the rest.
+
 ### Static idle sprite prompt template
 
 ```text
@@ -279,7 +299,7 @@ Standing still, weight settled. Character must not use the field grey.
 
 REFERENCE IMAGE: {reference_line}
 
-CHARACTER: tier {tier} ({title}). {category_sentence}
+CHARACTER: {category_sentence}
 Kit: {gear}. Worn: {magic_or_apparel}.
 
 IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette; face and
@@ -379,8 +399,8 @@ the manifest and file paths.
 Identity, taken from the path's section heading and tier row:
 
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
-- `{tier}`: `0`-`5`.
-- `{title}`: the tier's title, e.g. `Squire`. A label for the manifest, not text to render.
+- `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
+- `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's category line rewritten as a sentence fragment the model can visualise, e.g. `A frontline melee fighter in heavy armour with a longsword and shield, grounded and tank-like.` Do not paste the pipe-separated category row.
 - `{gear}`: the tier row's gear/weapon progression text, verbatim. This is the only place the weapon is stated.
 - `{magic_or_apparel}`: the tier row's magic/apparel trait text, verbatim.
@@ -394,7 +414,9 @@ Render and layout:
   At tiers 1-5 supply `Match the approved tier {tier_minus_1} sprite for this path exactly for
   body, head, hair, palette and pixel scale; change only the gear, apparel and VFX
   that tier {tier} introduces.` Never ship the phrase "approved sprite" when no
-  image is attached.
+  image is attached. The reference image is the only thing that carries the
+  ladder: the prompt states gear in words, but nothing in it tells a model that
+  this tier should read as stronger than the last.
 - `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
