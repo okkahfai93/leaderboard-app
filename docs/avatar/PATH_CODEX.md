@@ -504,7 +504,7 @@ Example, T3: `commanding, chin up and shoulders back, immaculate regalia
 catching light, blade raised mid-slash, arc VFX at peak`.
 
 Colour does not carry rank on its own. Keep each path's palette fixed across
-tiers - the same cloth hex at tier 5 as at tier 0, only cleaner and better cut.
+costumes - the same cloth hex at T3 as at T0, only cleaner and better cut.
 Brightening the palette to signal rank is a bug, not a feature.
 
 ### Static idle sprite prompt template
@@ -572,7 +572,7 @@ Combat and cast states may hold a weapon in action; the idle holds at most one.
 Props are described by hand position, never by name. The pose says where the
 hands are and what shape they hold, not what they hold - the kit line decides
 that per tier. "Both hands stacked as though resting on the top of a vertical
-shaft" works for a mace at tier 0 and a relic maul at tier 4; "warhammer held
+shaft" works for a light mace at T0 and a relic warhammer at T3; "warhammer held
 head-down" only works for one of them.
 
 Occlusion rule: a weapon or hand may cross the torso only when that tier's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the tier exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
@@ -662,7 +662,7 @@ Identity, taken from the path's section heading and tier row:
 - `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
 - `{bearing}`: condition, posture and readiness for the tier, from the band
   table (mend patches and guarded stance at tier 0, immaculate and mid-action at
-  tier 5). One clause, not three lines.
+  T3). One clause, not three lines.
 - `{silhouette}`: the tier table's Silhouette cell, verbatim. This is what grows:
   shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
 - `{effects}`: the tier table's Effects cell, verbatim. Scale, count and colour
@@ -741,7 +741,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category:** Frontline melee · martial · heavy armor · longsword + shield · tank/striker · grounded.
 
-**Prompt cues:** Broad armored silhouette; shield forward; orange and gold unit colors; banner flutter from tier 4; no magic.
+**Prompt cues:** Broad armored silhouette; shield forward; orange and gold unit colours; banner flutter from T2; no magic.
 
 **Motion cue:** Shield-forward guard; overhead cut; banner-plant command.
 
