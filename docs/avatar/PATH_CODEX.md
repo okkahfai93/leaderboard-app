@@ -291,6 +291,17 @@ Marshal`, `Radiant Saint`, `Battle Captain`. Not usable: `Swordarm`,
 usable title into `{category_sentence}` as an appositive (`a street minstrel,
 not yet a performer`); drop the rest.
 
+### Category sentences are tier-neutral
+
+A category sentence describes identity, build, posture and what the character
+carries. It never states armour weight, because armour weight is a tier property:
+a fighter is padded cloth at tier 0 and full plate at tier 3. A path sentence
+that says "heavily armoured" contradicts its own lowest tiers, and the model
+resolves that conflict by over-armouring the recruit.
+
+Armour belongs to the kit line, where the tier row supplies it verbatim. Read as:
+*who this is* from the category sentence, *what they have on* from the kit.
+
 ### Static idle sprite prompt template
 
 ```text
@@ -473,7 +484,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Shield-forward guard; overhead cut; banner-plant command.
 
-**Category sentence ({category_sentence}):** A broad-shouldered heavily armoured front-line fighter, grounded and defensive, with a longsword and a large shield.
+**Category sentence ({category_sentence}):** A broad-shouldered, square-jawed fighter built for the front line, standing grounded and defensive with a longsword and a large shield.
 
 **Tier 0 appositive:** a raw recruit still learning the sword - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -498,7 +509,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
 
-**Category sentence ({category_sentence}):** An upright holy warrior in heavy plate, calm and immovable, carrying a blessed blade and a tower shield.
+**Category sentence ({category_sentence}):** An upright, unwavering holy warrior, calm and immovable, carrying a long blade and a tall shield bearing a sun emblem.
 
 **Tier 0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -523,7 +534,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
 
-**Category sentence ({category_sentence}):** A spellblade in medium armour, sword raised with arcane focus in the off-hand, poised between steel and sorcery.
+**Category sentence ({category_sentence}):** A spellblade poised between steel and sorcery, sword raised with an arcane focus in the off-hand.
 
 **Tier 0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -548,7 +559,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Crouched guard; dagger flurry; smoke-step vanish.
 
-**Category sentence ({category_sentence}):** A small, wiry hooded thief in light armour, crouched and compact, knives held close and reversed.
+**Category sentence ({category_sentence}):** A small, wiry hooded thief, crouched and compact, knives held close and reversed.
 
 **Tier 0 appositive:** a street cutpurse working crowded markets - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -573,7 +584,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Vial-ready stance; bomb throw; mutagen surge.
 
-**Category sentence ({category_sentence}):** A goggled bomb-thrower in a strapped leather coat, bandolier across the chest, crossbow slung low.
+**Category sentence ({category_sentence}):** A goggled bomb-thrower with a bandolier across the chest and a crossbow slung low.
 
 **Tier 0 appositive:** a tinkering alchemist with a satchel of unstable flasks - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -598,7 +609,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Instrument-ready; rapier feint; chord-blast cast.
 
-**Category sentence ({category_sentence}):** A light-armoured arcane support caster, agile and mobile, carrying an instrument and a rapier.
+**Category sentence ({category_sentence}):** A nimble arcane support caster carrying an instrument in one hand and a rapier in the other.
 
 **Tier 0 appositive:** a street minstrel, not yet a performer - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -623,7 +634,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Hammer-rest guard; hammer slam; blessing-ring chant.
 
-**Category sentence ({category_sentence}):** A heavy-set divine bruiser in plate, hammer grounded in front of him, prayer beads wound around one hand.
+**Category sentence ({category_sentence}):** A heavy-set divine bruiser, hammer grounded in front of him, prayer beads wound around one hand.
 
 **Tier 0 appositive:** a young acolyte with a mace and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -698,7 +709,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Horn-low guard; axe swing; war-chant pulse.
 
-**Category sentence ({category_sentence}):** A fur-clad war-chanter in medium armour, axe at the shoulder and a horn slung across the chest.
+**Category sentence ({category_sentence}):** A fur-clad war-chanter with an axe at the shoulder and a horn slung across the chest.
 
 **Tier 0 appositive:** a rowdy war poet with a fur sash and a chant book - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -723,7 +734,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Rapier flourish; riposte lunge; cape-swirl pose.
 
-**Category sentence ({category_sentence}):** A plumed duelist in light armour, hips cocked, rapier in a held flourish and a small buckler on the off side.
+**Category sentence ({category_sentence}):** A plumed duelist with hips cocked, rapier in a held flourish and a small buckler on the off side.
 
 **Tier 0 appositive:** a brash bravo in borrowed finery - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
