@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The top header no longer overflows on small screens: the brand wordmark wraps to at most two lines and the tagline is hidden below the `sm` breakpoint.
 - The public feedback share QR now uses the same gentle attention pulse as the join and event QR codes.
 
 ## [0.7.1] - 2026-12-05

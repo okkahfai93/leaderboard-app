@@ -559,7 +559,7 @@ flat grey field (#808080, no gradient or shadow). 128x128, native resolution.
 outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
 Frozen mid-action, no motion blur. Character must not use the field grey.
 
-REFERENCE IMAGE: {reference_line}
+REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 
 CHARACTER: {category_sentence}
 Appearance: {appearance}
@@ -732,8 +732,9 @@ Render and layout:
 - `{reference_line}`: describe the **image actually attached**, never the workflow
   behind it. The model cannot see costume numbers, approval status or file paths.
 
-  T0, no image attached:
-  `There is no reference image. Draw this as the canonical T0 for the path.`
+  T0, no image attached: omit the `REFERENCE IMAGE` block entirely. Do not
+  write a line saying there is no reference; an image model treats it as noise.
+  The T0 prompt starts at `CHARACTER:`.
 
   Costumes T1-T3, previous costume attached:
   `Use the attached image as the base character. Keep its body, head, face, hair,

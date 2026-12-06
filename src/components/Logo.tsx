@@ -18,17 +18,20 @@ export function Logo({
   const { t } = useTranslation();
 
   return (
-    <Link to={to ?? homePath(adventure)} className={cn("group inline-flex items-center gap-2.5", className)}>
-      <span className="relative grid h-9 w-9 place-items-center rounded-xl border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/30 dark:bg-amber-400/10">
+    <Link
+      to={to ?? homePath(adventure)}
+      className={cn("group inline-flex min-w-0 items-center gap-2.5", className)}
+    >
+      <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-amber-400/40 bg-amber-400/10 dark:border-amber-300/30 dark:bg-amber-400/10">
         <Sparkles className="h-5 w-5 text-amber-600 transition-transform group-hover:rotate-12 dark:text-amber-300" />
         <span className="absolute inset-0 rounded-xl bg-amber-400/10 blur-md" aria-hidden />
       </span>
       {!compact && (
-        <span className="leading-tight">
-          <span className="block font-display text-base font-semibold tracking-wide text-foreground">
+        <span className="min-w-0 leading-tight">
+          <span className="block font-display text-sm font-semibold tracking-wide text-foreground sm:truncate sm:text-base">
             Community Quest
           </span>
-          <span className="block text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+          <span className="hidden truncate text-[10px] uppercase tracking-[0.22em] text-muted-foreground sm:block">
             {adventure ? t("logo.seasonal") : t("logo.community")}
           </span>
         </span>

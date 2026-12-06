@@ -89,8 +89,8 @@ export function AppLayout() {
     <div className="min-h-screen">
       <CharacterBootstrap />
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <Logo />
+        <div className="mx-auto flex min-h-[4rem] max-w-6xl items-center justify-between gap-3 px-4 py-2">
+          <Logo className="min-w-0" />
           <nav className="hidden items-center gap-0.5 md:flex">
             {mainLinks.map((link) => (
               <NavLink
