@@ -4,9 +4,9 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.0                                                                                                                                           |
-| Status        | Design draft; motion context for generated assets                                                                                             |
-| Date          | 2026-12-05                                                                                                                                    |
+| Version       | 1.1                                                                                                                                           |
+| Status        | Design draft; aligned to Path Codex 1.1 (chibi, 128x128)                                                                                             |
+| Date          | 2026-12-06                                                                                                                                    |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [Documentation index](../README.md) |
 
 ---
@@ -39,20 +39,24 @@ Use one frame rate across a set. Keep the contact/release frame on the same beat
 
 ## 3. Per-path animation signatures
 
-| Path                     | Idle                           | Attack                     | Cast / ability                 | Signature VFX                        |
-| ------------------------ | ------------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
-| STR / DEX — Fighter      | Shield forward, sword low.     | Overhead cut, shield bash. | Banner plant or command shout. | Dust, banner flutter, steel glint.   |
-| STR / INT — Paladin      | Shield planted, upright.       | Smite slam.                | Aura pulse or oath gesture.    | Gold-white halo, radiant ring.       |
-| STR / CHA — Magus        | Blade raised, off-hand focus.  | Spellstrike slash.         | Rune circle then blade thrust. | Arcane sigils, rune trail.           |
-| DEX / STR — Rogue        | Crouched, dagger reversed.     | Dagger flurry.             | Smoke step or vanish.          | Smoke, shadow streak.                |
-| DEX / INT — Alchemist    | Bandolier check, vial ready.   | Bomb throw.                | Mutagen surge or flask toss.   | Fumes, sparks, amber splash.         |
-| DEX / CHA — Bard         | Instrument ready, rapier low.  | Rapier feint.              | Chord blast or note burst.     | Music-note glow, stage sparkle.      |
-| INT / STR — Warpriest    | Hammer rested, prayer beads.   | Hammer slam.               | Blessing ring or war chant.    | Blue-gold divine ring, censer smoke. |
-| INT / DEX — Investigator | Notebook closed, rapier ready. | Precision thrust.          | Clue flash or crossbow shot.   | Lens glint, clue pulse.              |
-| INT / CHA — Mesmerist    | Veiled, open palm.             | Wand feint.                | Gaze beam or mirror ripple.    | Hypnotic rings, mirror shards.       |
-| CHA / STR — Skald        | Horn lowered, axe ready.       | Axe swing.                 | War chant pulse.               | Sound waves, rune glow.              |
-| CHA / DEX — Swashbuckler | Rapier flourish, cape settled. | Riposte lunge.             | Panache pose or cape swirl.    | Motion arcs, gold sparkle.           |
-| CHA / INT — Oracle       | Staff planted, orb floating.   | Staff sweep.               | Fate threads or starfall.      | Fate threads, floating runes.        |
+Idle is owned by `PATH_CODEX.md` section 2 (the per-path idle pose table). Do not restate it here: one owner, one wording, no drift. This table covers the states the codex does not describe.
+
+| Path                     | Attack                     | Cast / ability                 | Signature VFX                        |
+| ------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
+| STR / DEX - Fighter      | Overhead cut, shield bash. | Banner plant or command shout. | Dust, banner flutter, steel glint.   |
+| STR / INT - Paladin      | Smite slam.                | Aura pulse or oath gesture.    | Gold-white halo, radiant ring.       |
+| STR / CHA - Magus        | Spellstrike slash.         | Rune circle then blade thrust. | Arcane sigils, rune trail.           |
+| DEX / STR - Rogue        | Dagger flurry.             | Smoke step or vanish.          | Smoke, shadow streak.                |
+| DEX / INT - Alchemist    | Bomb throw.                | Mutagen surge or flask toss.   | Fumes, sparks, amber splash.         |
+| DEX / CHA - Bard         | Rapier feint.              | Chord blast or note burst.     | Music-note glow, stage sparkle.      |
+| INT / STR - Warpriest    | Hammer slam.               | Blessing ring or war chant.    | Blue-gold divine ring, censer smoke. |
+| INT / DEX - Investigator | Precision thrust.          | Clue flash or crossbow shot.   | Lens glint, clue pulse.              |
+| INT / CHA - Mesmerist    | Wand feint.                | Gaze beam or mirror ripple.    | Hypnotic rings, mirror shards.       |
+| CHA / STR - Skald        | Axe swing.                 | War chant pulse.               | Sound waves, rune glow.              |
+| CHA / DEX - Swashbuckler | Riposte lunge.             | Panache pose or cape swirl.    | Motion arcs, gold sparkle.           |
+| CHA / INT - Oracle       | Staff sweep.               | Fate threads or starfall.      | Fate threads, floating runes.        |
+
+Signature VFX is the path's motif, not its tier intensity. The tier cue - spark size, ring size, particle bounds - comes from the `PATH_CODEX.md` VFX cue table; combine both when writing an animation prompt.
 
 ---
 
