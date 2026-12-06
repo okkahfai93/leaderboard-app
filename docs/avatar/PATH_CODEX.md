@@ -39,6 +39,43 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 6. Keep the silhouette, palette, armor weight, weapon family, and VFX intensity consistent with the tier.
 7. Reject any result that adds a second path's signature, uses tier-inappropriate gear, adds extra characters or limbs, or drifts the palette or pixel scale.
 
+### Identity persistence is the first rule
+
+If two tiers of a path read as different characters, the ladder has failed no
+matter how good the gear is. Identity is the constant; rank is the variable.
+
+**Frozen across every tier, state and frame of a path:**
+
+- Body build and height
+- Head shape, face, eyes
+- Hair form, hair colour, skin tone
+- Gender presentation
+- The path's palette (all hex values)
+- Base posture and stance from the idle pose table
+- Pixel scale and outline weight
+
+**Liquid - these are allowed, and encouraged, to change by tier:**
+
+- Garments: cut, layers, fit, weight, trim
+- Weapons: material, quality, and in some paths the family itself
+- Accessories: sashes, badges, pennants, crowns
+- Mood and bearing: guarded and uncertain early, open and confident late
+- Readiness: passive early, poised or mid-action late
+- Scenery and framing: a plain ground plane early, banners, dust, sparks or a
+  lit backdrop late
+- VFX intensity
+
+Anything not in the frozen list may vary. Anything in the frozen list may not.
+
+**Scenery is allowed but must not break the asset contract.** The sprite is
+still one figure on a flat `#808080` field so it keys cleanly. Scenery therefore
+means ground contact and framing cues the figure can carry - a scuff of dust at
+the boots, a banner pole behind the shoulder, a spark, a soft bounce of VFX
+light - not a painted background. A painted background cannot be keyed out of a
+sprite sheet.
+
+When in doubt: change the costume, never the person.
+
 ### Pose precedence
 
 Chibi proportions govern body ratio and stance height for every path; a path changes only limb arrangement, weapon angle, accessory hang, and gear. A crouching Rogue is a crouch on the same chibi body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins.
