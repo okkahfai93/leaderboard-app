@@ -394,14 +394,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/str-dex.png` — Footman (warhammer, round shield).
 
-| Tier | Title          | Meaning                          | Gear / weapon progression                               | Magic / apparel trait               |
-| ---- | -------------- | -------------------------------- | ------------------------------------------------------- | ----------------------------------- |
-| 0    | Squire         | Entry band; basic kit.           | Padded gambeson; wooden training sword; buckler.        | Unit tabard; no magic.              |
-| 1    | Man-at-Arms    | Initiate band; first class kit.  | Chain shirt; steel longsword; kite shield.              | House colors; sergeant's badge.     |
-| 2    | Swordarm       | Adept band; specialization.      | Half-plate; masterwork longsword; heater shield.        | Weapon-oil kit; officer's sash.     |
-| 3    | Blade Veteran  | Veteran band; advanced kit.      | Full plate; knightly blade; crest shield.               | Command pennant; medal ribbons.     |
-| 4    | Battle Captain | Elite band; masterwork kit.      | Masterwork plate; enchanted longsword; heraldic shield. | Commander's cloak; heraldic mantle. |
-| 5    | Grand Marshal  | Paragon band; relic and regalia. | Legendary plate; relic greatsword; bulwark shield.      | Marshal's crown; royal mantle.      |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Squire | Entry band; basic kit. | Padded gambeson; wooden training sword; buckler. | Unit tabard; no magic. |
+| 1    | Man-at-Arms | Initiate band; first class kit. | Chain shirt; steel longsword; plain kite shield. | House colours; sergeant's badge. |
+| 2    | Swordarm | Adept band; specialization. | Half-plate over chain; masterwork longsword; heater shield. | Officer's sash; weapon-oil kit. |
+| 3    | Blade Veteran | Veteran band; advanced kit. | Full plate; knightly blade; crest shield. | Command pennant; medal ribbons. |
+| 4    | Battle Captain | Elite band; masterwork kit. | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Commander's cloak; heraldic mantle. |
+| 5    | Grand Marshal | Paragon band; relic and regalia. | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest. | Marshal's crown; royal mantle. |
 
 ---
 
@@ -417,14 +417,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/str-int.png` — Shield Knight (great helm, tower shield).
 
-| Tier | Title             | Meaning                          | Gear / weapon progression                     | Magic / apparel trait           |
-| ---- | ----------------- | -------------------------------- | --------------------------------------------- | ------------------------------- |
-| 0    | Oathsworn         | Entry band; basic kit.           | Tabard; longsword; wooden shield.             | Oath token; prayer book.        |
-| 1    | Anointed Guard    | Initiate band; first class kit.  | Chainmail; blessed longsword; blessed shield. | Holy symbol; consecrated sash.  |
-| 2    | Smitebearer       | Adept band; specialization.      | Half-plate; smite blade; sacred shield.       | Divine focus; silver gauntlets. |
-| 3    | Aura Sentinel     | Veteran band; advanced kit.      | Full plate; holy avenger; aura shield.        | Aura mantle; reliquary.         |
-| 4    | Paladin Commander | Elite band; masterwork kit.      | Gilded plate; relic blade; heraldic shield.   | Command halo; crusader cloak.   |
-| 5    | Radiant Saint     | Paragon band; relic and regalia. | Radiant plate; saint's blade; sun shield.     | Halo; gold-white regalia.       |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Oathsworn | Entry band; basic kit. | Tabard; longsword; wooden shield. | Oath token; prayer book. |
+| 1    | Anointed Guard | Initiate band; first class kit. | Chainmail; blessed longsword; plain blessed shield. | Holy symbol; consecrated sash. |
+| 2    | Smitebearer | Adept band; specialization. | Half-plate; smite blade; sacred shield with silver rim. | Divine focus; silver gauntlets. |
+| 3    | Aura Sentinel | Veteran band; advanced kit. | Full plate; holy avenger; aura shield with gilded edge. | Aura mantle; reliquary. |
+| 4    | Paladin Commander | Elite band; masterwork kit. | Gilded plate with mantle; relic blade; heraldic shield. | Command halo; crusader cloak. |
+| 5    | Radiant Saint | Paragon band; relic and regalia. | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Halo; gold-white regalia. |
 
 ---
 
@@ -440,14 +440,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/str-cha.png` — Crusader (cross shield, mace).
 
-| Tier | Title               | Meaning                          | Gear / weapon progression                             | Magic / apparel trait              |
-| ---- | ------------------- | -------------------------------- | ----------------------------------------------------- | ---------------------------------- |
-| 0    | Spellblade Initiate | Entry band; basic kit.           | Scholar robes; training blade; spellbook.             | Cantrip focus; ink-stained gloves. |
-| 1    | Spellsword          | Initiate band; first class kit.  | Armored coat; rune-marked sword; spellbook.           | Spellbook satchel; arcane chalk.   |
-| 2    | Spellstrike Magus   | Adept band; specialization.      | Mithral shirt; spellstrike blade; bonded focus.       | Rune tattoos; focus crystal.       |
-| 3    | Magus Knight        | Veteran band; advanced kit.      | Arcane half-plate; bonded sword; spell shield.        | Sigil cloak; floating runes.       |
-| 4    | Archmagus           | Elite band; masterwork kit.      | Spell-scarred mail; rune-etched sword; greater focus. | Archmage mantle; arcane crown.     |
-| 5    | Sword Sage          | Paragon band; relic and regalia. | Archmage regalia; relic spellblade; orbiting runes.   | Spell-sage robes; halo of sigils.  |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Spellblade Initiate | Entry band; basic kit. | Scholar robes; training blade; spellbook. | Cantrip focus; ink-stained gloves. |
+| 1    | Spellsword | Initiate band; first class kit. | Armoured coat; rune-marked sword; spellbook. | Spellbook satchel; arcane chalk. |
+| 2    | Spellstrike Magus | Adept band; specialization. | Mithral shirt over coat; spellstrike blade; bonded focus. | Rune tattoos; focus crystal. |
+| 3    | Magus Knight | Veteran band; advanced kit. | Mithral half-plate; bonded sword; spell shield. | Sigil cloak; floating runes. |
+| 4    | Archmagus | Elite band; masterwork kit. | Half-plate with rune-etched pauldrons; greater focus; spell shield. | Archmage mantle; arcane crown. |
+| 5    | Sword Sage | Paragon band; relic and regalia. | Archmage regalia over half-plate; relic spellblade; orbiting runes. | Spell-sage robes; halo of sigils. |
 
 ---
 
@@ -463,14 +463,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/dex-str.png` — Skirmisher (bow, dagger).
 
-| Tier | Title        | Meaning                          | Gear / weapon progression                           | Magic / apparel trait        |
-| ---- | ------------ | -------------------------------- | --------------------------------------------------- | ---------------------------- |
-| 0    | Cutpurse     | Entry band; basic kit.           | Rags; dagger; hidden pouch.                         | Thieves' tools; hood.        |
-| 1    | Shadowblade  | Initiate band; first class kit.  | Leather armor; short sword; dagger.                 | Smoke pellets; dark cloak.   |
-| 2    | Guild Knife  | Adept band; specialization.      | Studded leather; masterwork dagger; parrying blade. | Guild signet; mask.          |
-| 3    | Silent Knife | Veteran band; advanced kit.      | Mithral chain; enchanted daggers; wrist sheath.     | Silent boots; shadow wrap.   |
-| 4    | Guildmaster  | Elite band; masterwork kit.      | Shadowed leather; assassin blade; poison kit.       | Master's cloak; guild crest. |
-| 5    | Nightveil    | Paragon band; relic and regalia. | Legendary cloak; relic daggers; shadow bombs.       | Night veil; silent crown.    |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Cutpurse | Entry band; basic kit. | Rags; dagger; hidden pouch. | Thieves' tools; hood. |
+| 1    | Shadowblade | Initiate band; first class kit. | Leather armour; short sword; dagger. | Smoke pellets; dark cloak. |
+| 2    | Guild Knife | Adept band; specialization. | Studded leather with guild trim; masterwork dagger; parrying blade. | Guild signet; mask. |
+| 3    | Silent Knife | Veteran band; advanced kit. | Shadowed leather over mithral mesh; enchanted daggers; wrist sheath. | Silent boots; shadow wrap. |
+| 4    | Guildmaster | Elite band; masterwork kit. | Layered shadowed leather with mithral accents; assassin blade; poison kit. | Master's cloak; guild crest. |
+| 5    | Nightveil | Paragon band; relic and regalia. | Mithral-weave shadow leather with cloak; relic daggers; shadow bombs. | Night veil; silent crown. |
 
 ---
 
@@ -486,14 +486,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/dex-int.png` — Pathfinder (hooded cloak, bow).
 
-| Tier | Title              | Meaning                          | Gear / weapon progression                                | Magic / apparel trait               |
-| ---- | ------------------ | -------------------------------- | -------------------------------------------------------- | ----------------------------------- |
-| 0    | Tinkerer           | Entry band; basic kit.           | Alchemist's kit; sling; light crossbow.                  | Reagent pouch; goggles.             |
-| 1    | Bomber             | Initiate band; first class kit.  | Leather armor; bomb launcher; light crossbow.            | Blast goggles; bandolier.           |
-| 2    | Mutagenist         | Adept band; specialization.      | Reinforced coat; mutagen rig; repeating crossbow.        | Mutagen vials; alchemical apron.    |
-| 3    | Formula Savant     | Veteran band; advanced kit.      | Masterwork harness; enchanted bombs; precision crossbow. | Formula book; protective mask.      |
-| 4    | Alchemist Prime    | Elite band; masterwork kit.      | Master alchemist rig; elemental bombs; arcane crossbow.  | Prime's coat; elixir harness.       |
-| 5    | Philosopher's Hand | Paragon band; relic and regalia. | Relic launcher; philosopher's stone; panacea kit.        | Golden gauntlet; alchemist's crown. |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Tinkerer | Entry band; basic kit. | Alchemist's kit; sling; light crossbow. | Reagent pouch; goggles. |
+| 1    | Bomber | Initiate band; first class kit. | Leather armour; bomb launcher; light crossbow. | Blast goggles; bandolier. |
+| 2    | Mutagenist | Adept band; specialization. | Reinforced coat with harness straps; mutagen rig; repeating crossbow. | Mutagen vials; alchemical apron. |
+| 3    | Formula Savant | Veteran band; advanced kit. | Reinforced coat with mithral plates; enchanted bombs; precision crossbow. | Formula book; protective mask. |
+| 4    | Alchemist Prime | Elite band; masterwork kit. | Master rig with brass fittings and elixir harness; elemental bombs; arcane crossbow. | Prime's coat; elixir harness. |
+| 5    | Philosopher's Hand | Paragon band; relic and regalia. | Gilded alchemist rig; philosopher's stone; panacea kit. | Golden gauntlet; alchemist's crown. |
 
 ---
 
@@ -509,14 +509,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/dex-cha.png` — Golden Archer (bow, bright garb).
 
-| Tier | Title       | Meaning                          | Gear / weapon progression                         | Magic / apparel trait                |
-| ---- | ----------- | -------------------------------- | ------------------------------------------------- | ------------------------------------ |
-| 0    | Minstrel    | Entry band; basic kit.           | Lute; dagger; leather jerkin.                     | Colorful sash; performance mask.     |
-| 1    | Lorekeeper  | Initiate band; first class kit.  | Leather armor; shortbow; rapier.                  | Lore journal; bardic focus.          |
-| 2    | Blade Bard  | Adept band; specialization.      | Chain shirt; rapier; enchanted bow.               | Stage costume; chord focus.          |
-| 3    | Virtuoso    | Veteran band; advanced kit.      | Mithral shirt; dueling sword; master instrument.  | Virtuoso's mantle; music-note sigil. |
-| 4    | Maestro     | Elite band; masterwork kit.      | Masterwork regalia; enchanted rapier; grand harp. | Maestro's baton; star cloak.         |
-| 5    | Star Orator | Paragon band; relic and regalia. | Legendary harp; relic rapier; radiant bow.        | Star mantle; orator's crown.         |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Minstrel | Entry band; basic kit. | Leather jerkin; lute; dagger. | Colourful sash; performance mask. |
+| 1    | Lorekeeper | Initiate band; first class kit. | Leather armour; rapier; shortbow. | Lore journal; bardic focus. |
+| 2    | Blade Bard | Adept band; specialization. | Chain shirt; rapier; enchanted bow. | Stage costume; chord focus. |
+| 3    | Virtuoso | Veteran band; advanced kit. | Mithral shirt; dueling sword; master instrument. | Virtuoso's mantle; music-note sigil. |
+| 4    | Maestro | Elite band; masterwork kit. | Mithral shirt with gold trim; enchanted rapier; grand harp. | Maestro's baton; star cloak. |
+| 5    | Star Orator | Paragon band; relic and regalia. | Regalia with star mantle; relic rapier; legendary harp. | Orator's crown; radiant bow. |
 
 ---
 
@@ -532,14 +532,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/int-str.png` — Battlemage (gold plate, staff).
 
-| Tier | Title           | Meaning                          | Gear / weapon progression                         | Magic / apparel trait            |
-| ---- | --------------- | -------------------------------- | ------------------------------------------------- | -------------------------------- |
-| 0    | Acolyte         | Entry band; basic kit.           | Robe; mace; prayer book.                          | Holy symbol; novice vestments.   |
-| 1    | Field Acolyte   | Initiate band; first class kit.  | Scale mail; blessed mace; light shield.           | Blessing charm; war sash.        |
-| 2    | Blessed Hammer  | Adept band; specialization.      | Chainmail; warhammer; sacred shield.              | Prayer beads; blessed gauntlets. |
-| 3    | Warpriest       | Veteran band; advanced kit.      | Plate armor; holy warhammer; aura shield.         | Warpriest vestments; censer.     |
-| 4    | High Warpriest  | Elite band; masterwork kit.      | Gilded plate; relic maul; divine shield.          | High vestments; battle banner.   |
-| 5    | Divine Crusader | Paragon band; relic and regalia. | God-forged plate; divine hammer; crusader shield. | Halo; crusader regalia.          |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Acolyte | Entry band; basic kit. | Robe; mace; prayer book. | Holy symbol; novice vestments. |
+| 1    | Field Acolyte | Initiate band; first class kit. | Scale mail; blessed mace; light shield. | Blessing charm; war sash. |
+| 2    | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; sacred shield. | Prayer beads; blessed gauntlets. |
+| 3    | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; aura shield. | Warpriest vestments; censer. |
+| 4    | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic maul; divine shield. | High vestments; battle banner. |
+| 5    | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine hammer; crusader shield. | Halo; crusader regalia. |
 
 ---
 
@@ -555,14 +555,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/int-dex.png` — Shadowcaster (dark cloak, focus).
 
-| Tier | Title             | Meaning                          | Gear / weapon progression                              | Magic / apparel trait                   |
-| ---- | ----------------- | -------------------------------- | ------------------------------------------------------ | --------------------------------------- |
-| 0    | Apprentice Clerk  | Entry band; basic kit.           | Notebook; dagger; light armor.                         | Magnifying lens; ink kit.               |
-| 1    | Field Analyst     | Initiate band; first class kit.  | Leather armor; rapier; hand crossbow.                  | Clue journal; investigator's coat.      |
-| 2    | Studied Striker   | Adept band; specialization.      | Chain shirt; precision blade; alchemy kit.             | Studied-strike gloves; case file.       |
-| 3    | Lead Investigator | Veteran band; advanced kit.      | Mithral shirt; enchanted rapier; repeating crossbow.   | Investigator's badge; evidence satchel. |
-| 4    | Chief Inspector   | Elite band; masterwork kit.      | Masterwork coat; relic dueling sword; arcane crossbow. | Chief's badge; command ledger.          |
-| 5    | Casebreaker       | Paragon band; relic and regalia. | Legendary coat; relic blade; truth lens.               | Casebreaker's seal; grand ledger.       |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Apprentice Clerk | Entry band; basic kit. | Notebook; dagger; light armour. | Magnifying lens; ink kit. |
+| 1    | Field Analyst | Initiate band; first class kit. | Leather armour; rapier; hand crossbow. | Clue journal; investigator's coat. |
+| 2    | Studied Striker | Adept band; specialization. | Chain shirt; precision blade; alchemy kit. | Studied-strike gloves; case file. |
+| 3    | Lead Investigator | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; repeating crossbow. | Investigator's badge; evidence satchel. |
+| 4    | Chief Inspector | Elite band; masterwork kit. | Mithral shirt with gold-trimmed coat; dueling sword; arcane crossbow. | Chief's badge; command ledger. |
+| 5    | Casebreaker | Paragon band; relic and regalia. | Long coat over mithral; relic blade; truth lens. | Casebreaker's seal; grand ledger. |
 
 ---
 
@@ -578,14 +578,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/int-cha.png` — Scholar (book, shield).
 
-| Tier | Title          | Meaning                          | Gear / weapon progression                        | Magic / apparel trait                |
-| ---- | -------------- | -------------------------------- | ------------------------------------------------ | ------------------------------------ |
-| 0    | Charmspeaker   | Entry band; basic kit.           | Colorful clothes; dagger; wand.                  | Charm token; veiled hat.             |
-| 1    | Gaze Whisperer | Initiate band; first class kit.  | Light armor; wand; light crossbow.               | Hypnotic veil; gaze focus.           |
-| 2    | Mindweaver     | Adept band; specialization.      | Psychic focus; enchanted crossbow; light blade.  | Mind tattoos; mirror mask.           |
-| 3    | Mesmerist      | Veteran band; advanced kit.      | Mithral shirt; relic wand; dueling blade.        | Mesmerist's veil; dream cloak.       |
-| 4    | Dreambinder    | Elite band; masterwork kit.      | Masterwork regalia; dream staff; enchanted gaze. | Dream mask; psychic crown.           |
-| 5    | Mesmer Archon  | Paragon band; relic and regalia. | Legendary mask; relic staff; illusion focus.     | Archon's regalia; crown of whispers. |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Charmspeaker | Entry band; basic kit. | Colourful clothes; dagger; wand. | Charm token; veiled hat. |
+| 1    | Gaze Whisperer | Initiate band; first class kit. | Light armour; wand; light crossbow. | Hypnotic veil; gaze focus. |
+| 2    | Mindweaver | Adept band; specialization. | Reinforced robe; wand; light blade. | Mind tattoos; mirror mask. |
+| 3    | Mesmerist | Veteran band; advanced kit. | Mithral shirt under veils; relic wand; dueling blade. | Mesmerist's veil; dream cloak. |
+| 4    | Dreambinder | Elite band; masterwork kit. | Veiled regalia over mithral; dream staff; enchanted gaze. | Dream mask; psychic crown. |
+| 5    | Mesmer Archon | Paragon band; relic and regalia. | Archon's regalia; relic staff; illusion focus. | Crown of whispers. |
 
 ---
 
@@ -601,14 +601,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/cha-str.png` — Warlord (horned helm, axe).
 
-| Tier | Title        | Meaning                          | Gear / weapon progression                      | Magic / apparel trait          |
-| ---- | ------------ | -------------------------------- | ---------------------------------------------- | ------------------------------ |
-| 0    | War Poet     | Entry band; basic kit.           | Horn; axe; leather jerkin.                     | War chant book; fur sash.      |
-| 1    | Ragehowler   | Initiate band; first class kit.  | Leather armor; battle axe; light shield.       | Wolf pelt; runic drum.         |
-| 2    | Skald        | Adept band; specialization.      | Chain shirt; skald's blade; round shield.      | Rune tattoos; skald's cloak.   |
-| 3    | War Herald   | Veteran band; advanced kit.      | Mithral shirt; enchanted axe; heraldic shield. | Herald's banner; rage aura.    |
-| 4    | Rune Chanter | Elite band; masterwork kit.      | Masterwork armor; rune axe; war horn.          | Rune mantle; hero's medallion. |
-| 5    | Heroic Skald | Paragon band; relic and regalia. | Legendary horn; relic greataxe; saga shield.   | Hero's crown; saga cloak.      |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | War Poet | Entry band; basic kit. | Leather jerkin; axe; war horn. | War chant book; fur sash. |
+| 1    | Ragehowler | Initiate band; first class kit. | Leather armour; battle axe; light shield. | Wolf pelt; runic drum. |
+| 2    | Skald | Adept band; specialization. | Chain shirt; skald's blade; round shield. | Rune tattoos; skald's cloak. |
+| 3    | War Herald | Veteran band; advanced kit. | Mithral shirt; enchanted axe; heraldic shield. | Herald's banner; rage aura. |
+| 4    | Rune Chanter | Elite band; masterwork kit. | Mithral shirt with rune-etched plates; rune axe; war horn. | Rune mantle; hero's medallion. |
+| 5    | Heroic Skald | Paragon band; relic and regalia. | Runed plate with saga cloak; relic axe; saga shield. | Hero's crown; saga cloak. |
 
 ---
 
@@ -624,14 +624,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/cha-dex.png` — Fixer (black hat, blade).
 
-| Tier | Title             | Meaning                          | Gear / weapon progression                        | Magic / apparel trait             |
-| ---- | ----------------- | -------------------------------- | ------------------------------------------------ | --------------------------------- |
-| 0    | Bravo             | Entry band; basic kit.           | Buckler; rapier; flashy clothes.                 | Plume hat; panache token.         |
-| 1    | Rapier Dancer     | Initiate band; first class kit.  | Leather armor; masterwork rapier; dagger.        | Silk sash; dueling gloves.        |
-| 2    | Panache Duelist   | Adept band; specialization.      | Chain shirt; rapier; parrying dagger.            | Panache plume; mirrored buckler.  |
-| 3    | Swashbuckler      | Veteran band; advanced kit.      | Mithral shirt; enchanted rapier; main-gauche.    | Swashbuckler's coat; hero's sash. |
-| 4    | Riposte Legend    | Elite band; masterwork kit.      | Masterwork coat; relic blade; dueling cape.      | Legend's plume; riposte charm.    |
-| 5    | Legendary Corsair | Paragon band; relic and regalia. | Legendary coat; relic rapier; sea-glass buckler. | Corsair's tricorn; storm cape.    |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Bravo | Entry band; basic kit. | Flashy clothes; rapier; buckler. | Plume hat; panache token. |
+| 1    | Rapier Dancer | Initiate band; first class kit. | Leather armour; masterwork rapier; dagger. | Silk sash; dueling gloves. |
+| 2    | Panache Duelist | Adept band; specialization. | Chain shirt; rapier; parrying dagger. | Panache plume; mirrored buckler. |
+| 3    | Swashbuckler | Veteran band; advanced kit. | Mithral shirt; enchanted rapier; main-gauche. | Swashbuckler's coat; hero's sash. |
+| 4    | Riposte Legend | Elite band; masterwork kit. | Mithral coat with gold trim; relic rapier; dueling cape. | Legend's plume; riposte charm. |
+| 5    | Legendary Corsair | Paragon band; relic and regalia. | Long coat over mithral; relic rapier; sea-glass buckler. | Corsair's tricorn; storm cape. |
 
 ---
 
@@ -647,14 +647,14 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **LPC base:** `avatar/assets/lpc/pairs/cha-int.png` — Strategist (top hat, cane).
 
-| Tier | Title          | Meaning                          | Gear / weapon progression                  | Magic / apparel trait            |
-| ---- | -------------- | -------------------------------- | ------------------------------------------ | -------------------------------- |
-| 0    | Seer           | Entry band; basic kit.           | Robes; quarterstaff; dagger.               | Veil; prophecy journal.          |
-| 1    | Veiled Seer    | Initiate band; first class kit.  | Light armor; crossbow; oracle's staff.     | Veiled headdress; divine focus.  |
-| 2    | Oracle         | Adept band; specialization.      | Enchanted robes; fate staff; light shield. | Oracle's curse mark; relic veil. |
-| 3    | Prophet        | Veteran band; advanced kit.      | Mithral shirt; relic staff; divine focus.  | Prophet's mantle; vision mask.   |
-| 4    | Fatespinner    | Elite band; masterwork kit.      | Masterwork vestments; fate staff; orb.     | Fate cloak; spinning runes.      |
-| 5    | Fate Incarnate | Paragon band; relic and regalia. | Legendary regalia; relic orb; fate blade.  | Crown of stars; fate mantle.     |
+| Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
+| ---- | ----- | ------- | ------------------------- | --------------------- |
+| 0    | Seer | Entry band; basic kit. | Robes; quarterstaff; dagger. | Veil; prophecy journal. |
+| 1    | Veiled Seer | Initiate band; first class kit. | Layered robes; crossbow; oracle's staff. | Veiled headdress; divine focus. |
+| 2    | Oracle | Adept band; specialization. | Enchanted robes with silver thread; fate staff; light shield. | Oracle's curse mark; relic veil. |
+| 3    | Prophet | Veteran band; advanced kit. | Robes over mithral; relic staff; divine focus. | Prophet's mantle; vision mask. |
+| 4    | Fatespinner | Elite band; masterwork kit. | Regalia with fate-thread trim; fate staff; orb. | Fate cloak; spinning runes. |
+| 5    | Fate Incarnate | Paragon band; relic and regalia. | Legendary regalia with star mantle; relic orb; fate blade. | Crown of stars; fate mantle. |
 
 ---
 
