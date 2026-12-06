@@ -451,8 +451,10 @@ moved by the time you reach each tier.
 
 - Minimum three axes per tier.
 - Posture is mandatory in every tier, tier 0 upward.
-- Silhouette is mandatory from tier 2 upward. Tiers 0 and 1 may differ in
-  material, finish and posture only.
+- Silhouette is mandatory from tier 2 upward as a real change of mass - pauldrons,
+  cloak, mantle, or a growing spell. Tiers 0 and 1 may add at most one small worn
+  element: a sash, a strap, a bandolier, a belt pouch, a hood. That is enough growth
+  for a second tier and it is what the ladders already do.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
