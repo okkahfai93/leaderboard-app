@@ -388,6 +388,31 @@ shoulder guard. The test is at thumbnail size - a tier 5 silhouette should be
 readable as bigger and more complex than tier 0 with the face and colours
 removed entirely.
 
+**Spell effects count as silhouette mass.** For magic paths - Magus, Mesmerist,
+Oracle, Warpriest, Paladin, Bard - the largest shape in the frame may be the
+spell rather than the garment. A caster does not need pauldrons; a caster grows
+the spell. This makes the casters exempt from the armour-mass reading without
+weakening the rule.
+
+Spell mass progresses on three sub-axes, all visible in a single still frame:
+
+- **Scale.** A palm-sized glow at tier 1 becomes a head-sized sphere by tier 3
+  and a body-width aura or particle cloud by tier 5.
+- **Count.** One spark becomes an arc of three or four, becomes an orbiting ring
+  of six to eight. Count is what reads at thumbnail size, more than brightness.
+- **Colour depth.** A flat single-colour glow gains a hot core, a mid tone and a
+  cooler edge - three or four values from the path's VFX ramp. A tier 5 spell
+  should use all of its VFX hex; a tier 1 spell uses one.
+
+Concrete ladder for a cast-fire path: ember at the fingertip (1) > flame cup in
+the palm (2) > fist-sized fireball with a trailing arc (3) > head-sized orb with
+an orbiting ring (4) > body-width inferno with 6-8 bounded particles and a lit
+rim on the armour (5).
+
+Bounds still hold: the effect must never cover the face, the weapon, or the
+body silhouette, and must stay within one head-width of the body at tier 5 so
+the sprite still keys and still fits the frame.
+
 **2. Equipment and props.** From makeshift to refined. A wooden training blade
 becomes steel, becomes a named relic. A binding strap becomes an enchanted
 harness. A starter kit becomes specialised tools plus one signature object. The
@@ -430,6 +455,7 @@ moved by the time you reach each tier.
   material, finish and posture only.
 - A tier that only adds accessories is not a tier, it is an outfit change.
 - A tier that only changes colour is not a tier either.
+- For magic paths, a growth in spell mass counts as the silhouette axis.
 - If you cannot name which three axes moved, the tier is not designed yet.
 
 ### Wear, condition and bearing
