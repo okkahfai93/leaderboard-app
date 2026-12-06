@@ -716,7 +716,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | DEX / STR | Rogue             | Stealth striker    | Melee         | Martial              | Light  | Daggers + tools        | Striker / skill      | Agile            |
 | DEX / INT | Alchemist         | Ranged controller  | Ranged        | Alchemical           | Light  | Bombs + crossbow       | Controller / striker | Agile            |
 | DEX / CHA | Bard              | Arcane support     | Mixed         | Arcane               | Light  | Instrument + rapier    | Support / controller | Agile            |
-| INT / STR | Warpriest         | Divine bruiser     | Melee         | Divine               | Heavy  | Hammer + shield        | Striker / support    | Grounded         |
+| INT / STR | Warpriest         | Divine bruiser     | Melee         | Divine               | Heavy  | Hammer + blessings     | Striker / support    | Grounded         |
 | INT / DEX | Investigator      | Precision striker  | Mixed         | Mundane / alchemical | Light  | Rapier + crossbow      | Striker / skill      | Agile            |
 | INT / CHA | Mesmerist         | Psychic controller | Ranged        | Psychic              | Light  | Wand + gaze            | Controller / support | Agile            |
 | CHA / STR | Skald             | Melee support      | Melee         | Primal / arcane      | Medium | Axe + horn             | Support / striker    | Grounded         |
@@ -892,11 +892,11 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
 | 0 | Acolyte | Entry band; basic kit. | Robe; light warhammer; prayer book. | Holy symbol; novice vestments. | Loose robe, no shoulder mass | Hunched, heavy | None |
-| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; light shield. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the hammer head |
-| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; sacred shield. | Prayer beads; blessed gauntlets. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the haft |
-| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; aura shield. | Warpriest vestments; censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
-| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic maul; divine shield. | High vestments; battle banner. | Gilded plate, tabard, battle banner pole | Commanding, hands stacked | Blessing ring, censer smoke |
-| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine hammer; crusader shield. | Halo; crusader regalia. | God-forged plate, crusader regalia, halo | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
+| 1 | Field Acolyte | Initiate band; first class kit. | Scale mail; warhammer; prayer book. | Blessing charm; war sash. | Scale mail, short war sash | Upright but wary | Faint blue glint on the hammer head |
+| 2 | Blessed Hammer | Adept band; specialization. | Chainmail; warhammer; blessed gauntlets. | Prayer beads; censer on a chain. | Chain and blessed gauntlets | Squared, feet apart | Blue-gold edge on the hammer head |
+| 3 | Warpriest | Veteran band; advanced kit. | Plate armour; holy warhammer; war vestments. | Warpriest vestments; hanging censer. | Plate plus war vestments | Deliberate, weight settled | Faint blessing ring at the feet |
+| 4 | High Warpriest | Elite band; masterwork kit. | Gilded plate with tabard; relic warhammer. | High vestments; battle banner. | Gilded plate, tabard, tall banner pole behind | Commanding, chin up | Blessing ring, censer smoke |
+| 5 | Divine Crusader | Paragon band; relic and regalia. | God-forged plate with crusader regalia; divine warhammer. | Halo; crusader regalia. | God-forged plate, wide mantle, floating halo ring | Authoritative, mid-slam | Full blessing ring, halo, censer plume |
 
 ---
 
