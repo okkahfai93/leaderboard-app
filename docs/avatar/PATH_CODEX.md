@@ -78,13 +78,39 @@ Hair, gender presentation, and skin tone are randomised per generated sprite for
 
 Rules that still hold even when randomising:
 
-- Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible.
-- Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue, keep the three-tone structure.
+- Hair must stay readable and must not be replaced by a helmet. Headwear is a circlet, headband, or veiled hat at most; the hair shape stays visible. Hair form also follows the path's style band below, so a Paladin does not roll a wild mohawk.
+- Hair mass counts against the 32-colour cap as a 3-tone ramp. Randomise the hue inside the path's hue band, keep the three-tone structure.
 - Gender presentation randomises the body frame only. It does not change gear, weapon family, idle pose, path identity, or silhouette role. A Fighter stays a Fighter.
 - Record the rolled choice in the per-asset prompt JSON (`hair`, `gender`, `skin`) so a rerun reproduces the sprite instead of resampling it.
 - The reference-image chain overrides randomisation. When a previous tier's approved PNG is supplied, match its hair, gender presentation, and skin exactly; randomise only at the base tier of a new path or when explicitly asked for a variant.
 
 Randomising at every tier would break the ladder: a tier 3 sprite that changes hair from its tier 2 parent is a different character. Roll once at tier 0, record it, and carry it up.
+
+### Path-matched appearance bands
+
+Randomise within a band, not across the whole space. Each band follows the path's class, role, and traits, and keeps the twelve paths separable even with random hair and gender.
+
+| Path | Hair form band | Hair hue band | Age bearing |
+| --- | --- | --- | --- |
+| STR / DEX Fighter | Cropped, tied back, or short braid; practical, no loose length | Brown, black, dark blonde | 25-40, weathered, square-jawed |
+| STR / INT Paladin | Neat shoulder length, swept back, or tied; orderly | White, ash blonde, pale gold | 25-45, serene, clean |
+| STR / CHA Magus | Long or layered, one loose strand | Black, dark auburn, blue-black | 22-35, sharp, intense |
+| DEX / STR Rogue | Shaggy, uneven, or mostly hidden under the hood | Black, dark brown, teal-black | 20-30, wary, lean |
+| DEX / INT Alchemist | Messy bun, short and singed, or pinned back | Ginger, copper, ash brown | 20-35, curious, soot-flecked |
+| DEX / CHA Bard | Flowing, wavy, half-loose; deliberately styled | Gold, chestnut, rose red | 20-30, charming, bright-eyed |
+| INT / STR Warpriest | Short and severe, or shaved sides | Iron grey, black, steel | 30-50, heavy, scarred |
+| INT / DEX Investigator | Slicked back or neat short, one strand escaping | Dark brown, black, salt-and-pepper | 28-45, tired, observant |
+| INT / CHA Mesmerist | Veiled; long hair visible at the edges only | Platinum, black, deep violet | 22-40, unsettling, heavy-lidded |
+| CHA / STR Skald | Wild, braided, or half-shaved; weather-beaten | Red, dark blonde, black | 25-45, boisterous, ruddy |
+| CHA / DEX Swashbuckler | Curled, feathered, or long and swept up | Black, chestnut, raven | 20-30, arch, confident |
+| CHA / INT Oracle | Very long, loose, drifting; sometimes veiled | Silver, pale blue-white, black | 20-40, distant, unfocused |
+
+Rules for the bands:
+
+- Hair form is the primary silhouette cue at 2.5 heads, so neighbouring entries in the list must differ visibly: Rogue is shaggy against the Investigator's slicked back, Bard's flowing against the Skald's wild.
+- Hue is a band, not a fixed colour. Any hue inside the band is valid; anything outside it is drift and gets rejected.
+- Keep to the 3-tone ramp within one hue. Do not blend two hues into a single ramp.
+- Age bearing guides face shape and bearing, not skin tone. Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
 
 ### Canvas, pixel scale, and background
 
