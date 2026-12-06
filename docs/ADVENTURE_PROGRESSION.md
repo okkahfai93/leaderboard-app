@@ -293,11 +293,11 @@ Stage uses level, displayed total stats (including the 4-point baseline), and at
 | Stage | Level requirement | Total stat requirement | Events |
 | --- | ---: | ---: | ---: |
 | Novice | 1 | None | 0 |
-| Adept | 5 | 16 | 0 |
-| Champion | 9 | 31 | 0 |
+| Adept | 4 | 14 | 0 |
+| Champion | 7 | 24 | 0 |
 | Awakened | 10 | 34 | 12 |
 
-Awakened is the final stage. Perfect base attendance just qualifies: twelve events produce 120 points and 34 displayed total stats. Titles can accelerate level and add stats but cannot bypass the 12-event gate, so one missed event leaves the member at Champion.
+Base attendance spaces the stages about four events apart: Novice through event 3, Adept at event 4, Champion at event 8, and Awakened at event 12. Awakened is the final stage. Perfect base attendance just qualifies: twelve events produce 120 points and 34 displayed total stats. Titles can accelerate level and add stats but cannot bypass the 12-event gate, so one missed event leaves the member at Champion.
 
 The stage is frozen on the retired character. The new character starts at Novice. A legacy frame or visual accent may be equipped based on prior seasons, but it grants no mechanical benefit.
 
@@ -436,8 +436,8 @@ The 1-point-per-stat baseline is included in `stat_totals` and `total_stat_point
 | Per-event stat cap | 52 total stat points | 34-60 | Season owner |
 | Diminishing returns | 12 full-value events, then 75% for 5 and 50% after | 12-20 full events | Season owner |
 | Level 2 threshold | 10 positive points | 5-15 | Season owner |
-| Adept stage | Level 5 and 16 total stats | Calibrate to calendar | Season owner |
-| Champion stage | Level 9 and 31 total stats | Calibrate to calendar | Season owner |
+| Adept stage | Level 4 and 14 total stats | Calibrate to calendar | Season owner |
+| Champion stage | Level 7 and 24 total stats | Calibrate to calendar | Season owner |
 | Awakened stage | Level 10, 34 total stats, 12 events | Calibrate to calendar | Season owner |
 | Community default mode | Pilot: on. General communities: off by default; game-focused communities: on | Per community | Admin |
 | Retired titles on new character | Cosmetic only, equip allowed | Cosmetic only vs. locked to retired card | Product |

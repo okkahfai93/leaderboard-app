@@ -138,8 +138,16 @@ describe("level and stage", () => {
     expect(stageFor(10, { str: 8.5, dex: 8.5, int: 8.5, cha: 8.5 }, 12)).toBe("awakened");
   });
 
-  it("keeps the first costume through the second rank", () => {
-    expect(stageFor(7, { str: 6, dex: 6, int: 6, cha: 6 }, 8)).toBe("adept");
+  it("promotes to Champion at Level 7 and 24 total stats", () => {
+    expect(stageFor(7, { str: 6, dex: 6, int: 6, cha: 6 }, 8)).toBe("champion");
+    expect(stageFor(6, { str: 6, dex: 6, int: 6, cha: 6 }, 8)).toBe("adept");
+    expect(stageFor(7, { str: 6, dex: 6, int: 6, cha: 5.9 }, 8)).toBe("adept");
+  });
+
+  it("promotes to Adept at Level 4 and 14 total stats", () => {
+    expect(stageFor(4, { str: 3.5, dex: 3.5, int: 3.5, cha: 3.5 }, 4)).toBe("adept");
+    expect(stageFor(3, { str: 3.5, dex: 3.5, int: 3.5, cha: 3.5 }, 4)).toBe("novice");
+    expect(stageFor(4, { str: 3.5, dex: 3.5, int: 3.5, cha: 3.4 }, 4)).toBe("novice");
   });
 
   it("keeps a missed event below Awakened", () => {

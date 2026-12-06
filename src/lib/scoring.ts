@@ -57,8 +57,8 @@ export const STAGE_THRESHOLDS: Array<{
   minEvents: number;
 }> = [
   { stage: "novice", minLevel: 1, minTotalStat: null, minEvents: 0 },
-  { stage: "adept", minLevel: 5, minTotalStat: 16, minEvents: 0 },
-  { stage: "champion", minLevel: 9, minTotalStat: 31, minEvents: 0 },
+  { stage: "adept", minLevel: 4, minTotalStat: 14, minEvents: 0 },
+  { stage: "champion", minLevel: 7, minTotalStat: 24, minEvents: 0 },
   { stage: "awakened", minLevel: 10, minTotalStat: 34, minEvents: 12 },
 ];
 

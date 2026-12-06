@@ -43,8 +43,8 @@ The avatar starts simple and develops through checkpoints. A checkpoint changes 
 | Stage          | Trigger                                        | Costume | Visual direction                        |
 | -------------- | ---------------------------------------------- | ------- | --------------------------------------- |
 | **Novice**     | Start                                          | T0      | Simple, neutral silhouette              |
-| **Adept**      | Level 5 and 16 total stats                     | T1      | Category-specific details, real mass    |
-| **Champion**   | Level 9 and 31 total stats                     | T2      | Distinctive, confident form, mantle     |
+| **Adept**      | Level 4 and 14 total stats                     | T1      | Category-specific details, real mass    |
+| **Champion**   | Level 7 and 24 total stats                     | T2      | Distinctive, confident form, mantle     |
 | **Awakened**   | Level 10, 34 total stats, 12 attended events   | T3      | Aura, regalia, legacy frame             |
 
 Each costume band carries one rank title per path; the four rank titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A rank title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.

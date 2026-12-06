@@ -611,7 +611,7 @@ Default progression parameters (seeded and editable):
 | Stat cap | 52 total stat points per event per season |
 | Diminishing returns | 100% for the first 12 events, 75% for the next 5, 50% thereafter |
 | Level curve | Configurable; Level 2 at 10 positive points, Level 5 at 50, Level 10 at 120 |
-| Stage gates | Novice at Level 1; Adept at Level 5 and 16 total stats; Champion at Level 9 and 31 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
+| Stage gates | Novice at Level 1; Adept at Level 4 and 14 total stats; Champion at Level 7 and 24 total stats; Awakened at Level 10, 34 total stats, and 12 attended events |
 
 Progression rules:
 
