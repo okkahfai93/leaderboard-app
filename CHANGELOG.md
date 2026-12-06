@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Character stats now render as a four-corner diamond chart with stat icons, and stat values appear when hovering the chart instead of always showing bars and numbers.
+- Charisma now uses a purple accent everywhere stats are shown, matching its character icon.
 - Avatar progression now uses four costumes carrying six path rank titles, and the evolution stages are Novice, Adept, Champion, and Awakened, with updated stage gates.
 - Stage pacing is smoother: Adept now unlocks at Level 4 and 14 total stats, Champion at Level 7 and 24, and Awakened stays at Level 10, 34 total stats, and 12 joined events, so the four stages are spaced about four events apart.
 - Profiles now follow the viewer's Adventure/Standard preference, so Adventure Mode viewers see character sheets for every member, matching the leaderboard, while Standard Mode viewers see the standard profile for everyone.

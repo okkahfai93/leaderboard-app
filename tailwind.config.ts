@@ -49,7 +49,7 @@ const config: Config = {
           str: "#ff8a5c",
           dex: "#5ff0d0",
           int: "#6cb8ff",
-          cha: "#ffd479",
+          cha: "#a78bfa",
         },
       },
       borderRadius: {

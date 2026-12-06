@@ -13,7 +13,7 @@ import {
 import type { Character, LevelThreshold, Profile, Season, Title } from "@/types/db";
 import { Avatar } from "@/features/profile/Avatar";
 import { AdventureToggle } from "@/features/profile/AdventureToggle";
-import { StatChip, StatMeter } from "@/components/StatChip";
+import { StatDiamond } from "@/components/StatChip";
 import { TitleChip } from "@/components/TitleChip";
 import { TITLE_TYPE_META, TITLE_TYPES, titleTypeOf } from "@/lib/titles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,11 +24,9 @@ import { formatOrdinal } from "@/lib/format";
 import { statShort } from "@/i18n/catalog";
 import {
   DEFAULT_LEVEL_THRESHOLDS,
-  STAT_KEYS,
   highestStat,
   levelProgress,
   stageLabel,
-  statTotal,
 } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
@@ -157,7 +155,6 @@ export function CharacterSheet({
 
   const stats = character.stat_totals;
   const progress = levelProgress(character.positive_points, thresholds.length ? thresholds : DEFAULT_LEVEL_THRESHOLDS);
-  const maxStat = Math.max(...STAT_KEYS.map((stat) => statTotal(stats, stat)), 10);
 
   return (
     <Card className="overflow-hidden">
@@ -222,11 +219,7 @@ export function CharacterSheet({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {STAT_KEYS.map((stat) => (
-              <StatMeter key={stat} stat={stat} value={statTotal(stats, stat)} max={maxStat} />
-            ))}
-          </div>
+          <StatDiamond stats={stats} />
 
           <NextStageHint stage={character.stage} />
 
@@ -345,13 +338,7 @@ export function CharacterCard({
               })}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {STAT_KEYS.map((stat) => (
-              <div key={stat} className="surface-muted flex items-center justify-between p-3">
-                <StatChip stat={stat} value={statTotal(stats, stat)} showName />
-              </div>
-            ))}
-          </div>
+          <StatDiamond stats={stats} />
           <div>
             <p className="eyebrow mb-2">{t("profile.seasonRecognition")}</p>
             <div className="flex flex-wrap gap-1.5">

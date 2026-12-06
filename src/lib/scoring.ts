@@ -7,7 +7,7 @@ export const STAT_META: Record<StatCode, { color: string; lightColor: string }> 
   str: { color: "#ff8a5c", lightColor: "#c2410c" },
   dex: { color: "#5ff0d0", lightColor: "#0f766e" },
   int: { color: "#6cb8ff", lightColor: "#1d4ed8" },
-  cha: { color: "#ffd479", lightColor: "#a16207" },
+  cha: { color: "#a78bfa", lightColor: "#6d28d9" },
 };
 
 export const DEFAULT_STAT_VALUE = 1;
