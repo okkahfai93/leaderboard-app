@@ -48,7 +48,8 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 
 - Body build and height
 - Head shape, face, eyes
-- Hair form, hair colour, skin tone
+- Hair colour and its 3-tone ramp
+- Skin tone
 - Gender presentation
 - The path's palette (all hex values)
 - Base posture and stance from the idle pose table
@@ -56,6 +57,9 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 
 **Liquid - these are allowed, and encouraged, to change by tier:**
 
+- Hair length and styling: a crop may grow out, a braid may be cut, a loose
+  fall may be tied back. The hue never changes and the face must stay
+  recognisable; this is the character ageing, not a new character.
 - Garments: cut, layers, fit, weight, trim
 - Weapons: material, quality, and in some paths the family itself
 - Accessories: sashes, badges, pennants, crowns
@@ -66,6 +70,16 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 - VFX intensity
 
 Anything not in the frozen list may vary. Anything in the frozen list may not.
+
+**Hair is the one crossing exception.** Hair *hue* is frozen - always the same
+colour and the same 3-tone ramp. Hair *form* is liquid - length, parting, braid,
+tie, loose or bound. A recruit with a short messy crop can be a marshal with
+shoulders-length hair tied back at tier 5, and that reads as growth rather than
+a swap, provided the colour and the face are unchanged.
+
+The test: put tier 0 and tier 5 side by side, cover the body, and ask whether
+you would recognise the same person from the head alone. If the answer depends
+on the clothes, the hair went too far.
 
 **Scenery is allowed but must not break the asset contract.** The sprite is
 still one figure on a flat `#808080` field so it keys cleanly. Scenery therefore
