@@ -374,8 +374,10 @@ Armour belongs to the kit line, where the tier row supplies it verbatim. Read as
 
 ### Five axes of tier progression
 
-Rank is expressed on five independent axes. Each tier should move at least two of
-them, and the top tiers should move most of them. None of the five is "make the
+Rank is expressed on five independent axes. **Every tier moves at least three
+of them, and always includes silhouette and posture.** Silhouette because it is
+the only axis that reads at thumbnail size; posture because it is the only axis
+that reads before you have parsed a single detail. None of the five is "make the
 colour brighter" - richness is not rank.
 
 **1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
@@ -418,8 +420,13 @@ moved by the time you reach each tier.
 | 4 | Cape or mantle, clear secondary mass | Upgraded signature item | Commanding | Immaculate, high trim contrast | Capstone glow |
 | 5 | Full footprint, banners or floating relic | Relic-tier object | Authoritative, mid-action | Flawless regalia, layered plating | Motif at peak |
 
-Every tier must move axes 1-3 at minimum. A tier that only adds accessories is
-not a tier, it is an outfit change.
+**The floor, stated once and strictly:**
+
+- Minimum three axes per tier.
+- Silhouette and posture are mandatory in every tier, including tier 1.
+- A tier that only adds accessories is not a tier, it is an outfit change.
+- A tier that only changes colour is not a tier either.
+- If you cannot name which three axes moved, the tier is not designed yet.
 
 ### Wear, condition and bearing
 
