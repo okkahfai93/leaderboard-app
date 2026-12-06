@@ -41,15 +41,44 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 
 ### Pose precedence
 
-LPC proportions govern body ratio and stance height for every path; a path changes only limb arrangement, weapon angle, and accessory hang. A crouching Rogue is a crouch on the same body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins.
+Chibi proportions govern body ratio and stance height for every path; a path changes only limb arrangement, weapon angle, accessory hang, and gear. A crouching Rogue is a crouch on the same chibi body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins.
+
+### Art style
+
+Modern pixel-art chibi, not retro sprite art.
+
+- **Proportions:** 2.5 heads tall. Large expressive head, small compact body, short limbs. Head and hair are the focal point. At 128x128 a chibi head gets roughly 45-55 px of height, which gives the face room to read; an 8-head realistic figure would leave the face about 16 px.
+- **Resolution:** native 128x128. This is the logical grid, drawn 1:1. No upscaling, no block scaling, no 64x64-then-2x.
+- **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
+- **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
+- **Palette:** 32 colours maximum per sprite, including outline and skin.
+- **Readability:** silhouette must read at 64 px display size. Downscale every idle to 64 px and check before approving.
+
+Do not drift toward realistic or semi-realistic proportions, and do not drift toward 16-bit retro chunk. The target is modern indie-RPG chibi.
+
+### Palette budget
+
+32 colours is tight once materials are counted, so the split is fixed.
+
+Shared across all paths (11 colours, never path-specific):
+
+- Outline: 1 warm near-black, `#241C20`.
+- Skin: 3-tone ramp.
+- Eyes: eye white plus pupil, 2.
+- Hair: 3-tone ramp, one shared hair colour for the pilot set; per-path hair variation is a later concern.
+- Highlight: 2 for specular on metal and rim on cloth.
+
+Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, VFX ramp. Sections 4-15 declare these; where they still name colours in prose, treat those as the source of truth until hex tables land.
+
+If a path needs more than 21, drop the VFX ramp to two tones before dropping clothing tones. Silhouette and the gear ladder carry identity; VFX glow is the cheapest thing to compress.
 
 ### Canvas, pixel scale, and background
 
-- Use one fixed frame size for the whole set, for example `128x128`, and state it in the prompt.
-- Prefer native `1:1` pixel art at that size. For a chunkier "big pixel" look, describe a smaller logical grid upscaled by an integer factor, for example `64x64 logical upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`, and keep that block size identical across every frame.
+- Use `128x128` for every frame in the set and state it in the prompt. Do not offer an upscale variant; the chibi style is native at this size.
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Uniform mid-grey sits outside every path palette in sections 4-15, so it does not collide with accent colours the way a green key does on the Warlord and Skald orange-and-green tiers.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
+- Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 2.5-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
 
 ### Idle direction
 
@@ -60,10 +89,13 @@ The canonical idle is always front-facing, direction code `s`. All twelve paths 
 ```text
 A single 2D fantasy game character sprite in a static idle stance, one
 character only, centered on a flat neutral grey field (#808080, uniform, no
-gradient, no shadow, no texture). {frame_size} canvas. 16-bit SNES-era JRPG
-overworld sprite, LPC-style proportions, crisp single-pixel lines, hard edges,
-no anti-aliasing, no blur. Standing still, weight settled, no motion blur, no
-mid-action. No text or labels. Character must not use the field grey.
+gradient, no shadow, no texture). 128x128 canvas, native resolution, no
+upscaling. Modern pixel-art chibi character: 2.5 heads tall, large expressive
+head, small compact body, short limbs. Uniform 2px dark outline on every form,
+silhouette and interior alike. Cel-shaded, 3-4 tone ramps, hard step boundaries,
+no gradients, no dithering, no anti-aliasing, no blur, 32 colours maximum.
+Standing still, weight settled, no motion blur, no mid-action. No text or
+labels. Character must not use the field grey.
 
 REFERENCE IMAGE: match this approved sprite exactly for body, head, hair,
 palette and pixel scale; change only the gear, apparel and VFX that tier
@@ -73,7 +105,8 @@ CHARACTER: {path_key} path, tier {tier} ({title}), inspired by {class}. {categor
 Wearing {gear}, wielding {weapon}, with {magic_or_apparel}.
 
 IDLE POSE: {idle_pose}. Weapon and hands readable in silhouette, face and
-weapon not occluded, feet flat on the ground line.
+weapon not occluded, feet flat on the ground line. Weapons scaled to the chibi
+body, not realistically.
 
 COLORS: {path_palette}.
 
@@ -82,7 +115,7 @@ VIEW: front-facing.
 
 ### Idle pose per path
 
-Each value is a frozen idle posture, written to read as a distinct silhouette at 64x64 and to match the path's class, role, and traits. Use it verbatim in `{idle_pose}`.
+Each value is a frozen idle posture, written to read as a distinct silhouette at 64 px display size and to match the path's class, role, and traits. Use it verbatim in `{idle_pose}`.
 
 | Path | `{idle_pose}` |
 | --- | --- |
@@ -105,15 +138,16 @@ Each value is a frozen idle posture, written to read as a distinct silhouette at
 A single 2D fantasy game character sprite frame for the {path_key} path,
 tier {tier} ({title}), performing {state}, frame {i} of {frame_count}:
 {frame_pose}. One character only, centered on a flat neutral grey field
-(#808080, uniform, no gradient). {frame_size} canvas, {pixel_scale}.
+(#808080, uniform, no gradient). 128x128 canvas, native resolution, no
+upscaling. Modern pixel-art chibi, 2.5 heads tall, uniform 2px dark outline,
+cel-shaded 3-4 tone ramps, no gradients, no dithering.
 
 Match the approved {path_key} tier {tier} idle exactly: same silhouette, gear,
 weapon, palette, proportions, and tier VFX. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
-height, {weapon} fully separated from the body, LPC-style proportions, crisp
-single-pixel lines, hard edges, no anti-aliasing, no blur. Character must not
-use the field grey.
+height, {weapon} fully separated from the body, chibi proportions, uniform 2px
+dark outline, no anti-aliasing, no blur. Character must not use the field grey.
 
 Single character only - no grid, no multiple frames, no duplicates.
 ```
@@ -138,8 +172,7 @@ or halo around the character at tier 0 or 1
 
 ### Placeholders
 
-- `{frame_size}`: e.g. `128x128`.
-- `{pixel_scale}`: e.g. `native 128x128 pixel art at 1:1, no upscaling`, or for a chunkier look `64x64 logical pixel art upscaled 2x with nearest-neighbor, every pixel an identical 2x2 block`.
+- `{frame_size}`: always `128x128` for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
