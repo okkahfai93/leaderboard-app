@@ -279,12 +279,16 @@ body, not realistically.
 
 COLORS: {path_palette}.
 
+VFX: {vfx_cue}
+
 VIEW: front-facing.
 ```
 
 ### Idle pose per path
 
 Each value is a frozen idle posture, written to read as a distinct silhouette at 64 px display size and to match the path's class, role, and traits. Use it verbatim in `{idle_pose}`.
+
+Occlusion rule: a weapon or hand may cross the torso only when that tier's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the tier exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
 | Path | `{idle_pose}` |
 | --- | --- |
@@ -293,10 +297,10 @@ Each value is a frozen idle posture, written to read as a distinct silhouette at
 | STR / CHA Magus | Sword raised forward at the ready, off-hand lifted with palm open holding a small focus, torso turned slightly, blade and focus both clear of the coat. |
 | DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, one dagger held reversed along the forearm, the other low and behind, hood forward, silhouette hunched and narrow. |
 | DEX / INT Alchemist | Weight on the back foot, one hand resting on a bandolier vial, light crossbow held across the body pointing down, goggles catching a highlight, upright but coiled. |
-| DEX / CHA Bard | Relaxed contrapposto, lute cradled against the chest, rapier point-down and relaxed behind the hip, one foot turned out, theatrical and open posture. |
+| DEX / CHA Bard | Relaxed contrapposto, lute carried low across the hip on its strap so the torso stays visible, off-hand resting on the instrument neck, rapier point-down behind the hip, one foot turned out. |
 | INT / STR Warpriest | Wide heavy stance, warhammer resting head-down on the ground in front, both hands stacked on the haft, prayer beads across the back of one hand, deliberate and weighted. |
 | INT / DEX Investigator | Slim upright stance, long coat settled, rapier angled across the body point-down, closed notebook held at the hip in the off-hand, one shoulder slightly forward, poised rather than aggressive. |
-| INT / CHA Mesmerist | Still and veiled, one palm raised open toward the camera at chest height, wand held low and partially hidden, head tilted, posture unnaturally calm. |
+| INT / CHA Mesmerist | Still and veiled, off-hand raised open at waist height with fingers spread, wand held low at the hip, head tilted, posture unnaturally calm. The raised hand stays below the sternum so the torso and veils read. |
 | CHA / STR Skald | Wide grounded stance, axe held ready at the shoulder, war horn slung and resting against the chest, fur pelt hanging asymmetrically, chest open. |
 | CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, rapier in a held flourish with the point out and up, buckler loose at the other side, plume and cape catching a static breeze, chin up. |
 | CHA / INT Oracle | Staff planted vertically in the near hand, off-hand cupped with the orb hovering just above the palm, head slightly bowed, robe and veil at rest, feet a few pixels off the ground line for a hint of levitation. |
@@ -311,8 +315,8 @@ tier {tier} ({title}), performing {state}, frame {i} of {frame_count}:
 upscaling. Modern pixel-art chibi, 2.5 heads tall, uniform 2px dark outline,
 cel-shaded 3-4 tone ramps, no gradients, no dithering.
 
-Match the approved {path_key} tier {tier} idle exactly: same silhouette, gear,
-weapon, palette, proportions, and tier VFX. {motion_cue}.
+VFX: {vfx_cue}. Match the approved {path_key} tier {tier} idle exactly: same
+silhouette, gear, weapon, palette, proportions, and tier VFX. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
 height, {weapon} fully separated from the body, chibi proportions, uniform 2px
@@ -322,6 +326,22 @@ Single character only - no grid, no multiple frames, no duplicates.
 ```
 
 To build an animation, generate one frame per prompt with a fixed seed and the approved tier idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run.
+
+### VFX cue per tier
+
+Every prompt carries a concrete `{vfx_cue}`. The generator does not infer intensity from
+the tier number, so the cue must describe the render, not the concept.
+
+| Tier | Intensity | `{vfx_cue}` |
+| --- | --- | --- |
+| 0 | None | No glow. Only the small specular highlight the palette already provides. |
+| 1 | Faint | One 3-4 px spark or glint at the weapon tip or a single accessory; nothing on the body. |
+| 2 | Local | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette. |
+| 3 | Clear | A full-body accent: a 2 px aura edge along the shoulders or a 6-8 px trail at one foot. |
+| 4 | Strong | A capstone ring or mantle glow, no larger than the head; must not cover the face or weapon. |
+| 5 | Full | Regalia glow plus 3-6 bounded particles within one head-width of the body; never covering face or weapon. |
+
+VFX never hides the face, weapon, or path silhouette, and never exceeds the 21-colour path budget: each path has 1-2 VFX colours in its hex table.
 
 ### Negative prompt
 
@@ -345,6 +365,7 @@ or halo around the character at tier 0 or 1
 - `{view}`: always `front-facing` for the canonical idle. Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
 - `{idle_pose}`: the per-path row from the table in section 2, used verbatim.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
+- `{vfx_cue}`: the tier row from the VFX cue table above, used verbatim.
 - `{path_palette}`: hex values for the path, primary / secondary / accent / metal. Named colour prose in sections 4-15 is a guide only; a hex table is required before colour is enforced.
 - `{i}` and `{frame_count}`: frame index and total for state animations.
 
@@ -392,8 +413,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Shield-forward guard; overhead cut; banner-plant command.
 
-**LPC base:** `avatar/assets/lpc/pairs/str-dex.png` — Footman (warhammer, round shield).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Squire | Entry band; basic kit. | Padded gambeson; wooden training sword; buckler. | Unit tabard; no magic. |
@@ -414,8 +433,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Upright shield stance; halo and aura; gold and white divine glow; cape at elite tiers; calm, resolute posture.
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
-
-**LPC base:** `avatar/assets/lpc/pairs/str-int.png` — Shield Knight (great helm, tower shield).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -438,8 +455,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
 
-**LPC base:** `avatar/assets/lpc/pairs/str-cha.png` — Crusader (cross shield, mace).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Spellblade Initiate | Entry band; basic kit. | Scholar robes; training blade; spellbook. | Cantrip focus; ink-stained gloves. |
@@ -460,8 +475,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Crouched light silhouette; twin daggers or dagger and short sword; teal and dark palette; smoke at the feet at higher tiers.
 
 **Motion cue:** Crouched guard; dagger flurry; smoke-step vanish.
-
-**LPC base:** `avatar/assets/lpc/pairs/dex-str.png` — Skirmisher (bow, dagger).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -484,8 +497,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Vial-ready stance; bomb throw; mutagen surge.
 
-**LPC base:** `avatar/assets/lpc/pairs/dex-int.png` — Pathfinder (hooded cloak, bow).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Tinkerer | Entry band; basic kit. | Alchemist's kit; sling; light crossbow. | Reagent pouch; goggles. |
@@ -506,8 +517,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Instrument in one hand, rapier ready; teal and gold performance colors; note-shaped glow; stage-light sparkle.
 
 **Motion cue:** Instrument-ready; rapier feint; chord-blast cast.
-
-**LPC base:** `avatar/assets/lpc/pairs/dex-cha.png` — Golden Archer (bow, bright garb).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -530,8 +539,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Hammer-rest guard; hammer slam; blessing-ring chant.
 
-**LPC base:** `avatar/assets/lpc/pairs/int-str.png` — Battlemage (gold plate, staff).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Acolyte | Entry band; basic kit. | Robe; mace; prayer book. | Holy symbol; novice vestments. |
@@ -552,8 +559,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Long coat and notebook silhouette; rapier and crossbow; blue and teal palette; lens glint and clue flash.
 
 **Motion cue:** Notebook-closed guard; precision thrust; clue-flash cast.
-
-**LPC base:** `avatar/assets/lpc/pairs/int-dex.png` — Shadowcaster (dark cloak, focus).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -576,8 +581,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Open-palm guard; wand feint; gaze-beam ripple.
 
-**LPC base:** `avatar/assets/lpc/pairs/int-cha.png` — Scholar (book, shield).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Charmspeaker | Entry band; basic kit. | Colourful clothes; dagger; wand. | Charm token; veiled hat. |
@@ -598,8 +601,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Fur and horn silhouette; axe ready; gold and orange rune glow; sound-wave pulse from the horn; wolf pelt at higher tiers.
 
 **Motion cue:** Horn-low guard; axe swing; war-chant pulse.
-
-**LPC base:** `avatar/assets/lpc/pairs/cha-str.png` — Warlord (horned helm, axe).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
@@ -622,8 +623,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Rapier flourish; riposte lunge; cape-swirl pose.
 
-**LPC base:** `avatar/assets/lpc/pairs/cha-dex.png` — Fixer (black hat, blade).
-
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
 | 0    | Bravo | Entry band; basic kit. | Flashy clothes; rapier; buckler. | Plume hat; panache token. |
@@ -644,8 +643,6 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 **Prompt cues:** Veiled staff caster; orb in off-hand; gold and blue fate threads; floating runes and stars; calm prophetic posture.
 
 **Motion cue:** Staff-planted guard; staff sweep; fate-thread cast.
-
-**LPC base:** `avatar/assets/lpc/pairs/cha-int.png` — Strategist (top hat, cane).
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait |
 | ---- | ----- | ------- | ------------------------- | --------------------- |
