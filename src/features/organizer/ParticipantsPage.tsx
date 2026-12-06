@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  Award,
   Crown,
   Info,
   Plus,
@@ -765,7 +764,7 @@ function AddTitleDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-cyan-700 dark:text-cyan-300" />{" "}
+            <Crown className="h-4 w-4 text-amber-700 dark:text-amber-300" />{" "}
             {t("organizer.addTitleDialog")}
           </DialogTitle>
           <DialogDescription>
@@ -806,7 +805,6 @@ function AddTitleDialog({
                         : title.stat_code
                           ? ` ${statShort(title.stat_code)}`
                           : ""}
-                      {title.kind === "event" ? ` · ${t("organizer.titleLabel")}` : ""}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -861,7 +859,7 @@ function AddTitleDialog({
         </div>
         <DialogFooter>
           <Button variant="gold" onClick={() => void submit()} disabled={saving || !canAssign}>
-            {saving ? <Spinner /> : <Award className="h-4 w-4" />}{" "}
+            {saving ? <Spinner /> : <Crown className="h-4 w-4" />}{" "}
             {saving ? t("organizer.assigning") : t("organizer.assignTitle")}
           </Button>
         </DialogFooter>

@@ -168,7 +168,6 @@ const en = {
     },
     titleKinds: {
       common: "Title",
-      event: "Event title",
       auto: "Achievement",
     },
     cosmetic: "cosmetic",
@@ -514,7 +513,6 @@ const en = {
     adventurer: "{{label}} Adventurer",
     retiredLabel: "Retired",
     finalRankUnranked: "—",
-    eventTitles: "Event titles",
     nextStageAwakened:
       "Awakened is the final tier. Titles can add stats but cannot bypass the 12-event gate.",
     nextStageLocked:
@@ -1097,7 +1095,6 @@ const en = {
     bonus: "{{count}} bonus",
     cosmetic: "cosmetic",
     legendTitle: "Title · 1–3 bonus",
-    legendEvent: "Event title · 1–3 bonus",
     legendAchievement: "Achievement · cosmetic",
   },
   logo: {

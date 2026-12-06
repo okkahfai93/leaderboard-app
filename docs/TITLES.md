@@ -16,11 +16,13 @@ This document lists every title the pilot ships, where each one is defined, and 
 
 Every title row carries one `kind` from the `title_kind` enum (`supabase/migrations/20261202000000_init.sql`):
 
-| `kind` | UI label (EN) | Legend copy | Bonus | Scope | Awarded by | Examples |
+| `kind` | UI label (EN) | Presentation | Bonus | Scope | Awarded by | Examples |
 | --- | --- | --- | --- | --- | --- | --- |
-| `common` | Title | "Title · 1–3 bonus" | +1 to +3 | Reusable across events | Organizer, manually | Helper, Host |
-| `event` | Event title | "Event title · 1–3 bonus" | +1 to +3 | One event only | Organizer creates then assigns | Per-event custom titles |
-| `auto` | Achievement | "Achievement · cosmetic" | 0 (cosmetic) | Profile + season | Automatic | First Step, Apprentice |
+| `common` | Title | Crown, amber, "Title · 1–3 bonus" | +1 to +3 | Reusable across events | Organizer, manually | Helper, Host |
+| `event` | Title | Same Title presentation as `common` | +1 to +3 | One event only | Organizer creates then assigns | Per-event custom titles |
+| `auto` | Achievement | Star, muted, "Achievement · cosmetic" | 0 (cosmetic) | Profile + season | Automatic | First Step, Apprentice |
+
+`common` and `event` are one visible title type. They share the same Crown/amber chip, "Title · 1–3 bonus" legend, and profile titles group. The `event` kind is only a data distinction for event scope (`event_id`).
 
 "Achievement" and "cosmetic" are the same thing: an `auto` title with `is_cosmetic = true` and zero bonus points. There is no separate achievements table.
 
@@ -73,6 +75,7 @@ Event titles are not in the seed. Organizers create them per event with `public.
 - `stat_code` is required (single stat).
 - Stored with `kind = 'event'`, `stat_mode = 'none'`, `is_cosmetic = false`, and a generated `event:<event-id>:<hash>` code.
 - Listed in the event detail and assignment pickers, and deleted with the event (`on delete cascade`).
+- The `event` kind is a data/scoping distinction only. The UI renders these titles with the same Title chip, legend, and profile group as common titles.
 
 ---
 

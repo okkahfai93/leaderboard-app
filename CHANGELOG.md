@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share messages now use a warmer community tone, with the event date included on RSVP invites and a single body emoji per message.
 - Share actions are consolidated: Copy link now lives inside the share menu, and the duplicate Copy button beside Share has been removed.
 - The admin feedback inbox is paginated at 25 items per page with a total count, and the Archive no longer auto-refreshes, so resolved feedback stays reachable without extra polling.
+- Custom event titles now render as the same Crown/amber title type as common titles, sharing one legend and profile group instead of a separate Event title icon.
 
 ### Fixed
 

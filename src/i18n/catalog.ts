@@ -24,7 +24,8 @@ export function stageName(stage: string | null | undefined): string {
 }
 
 export function titleKindLabel(kind: TitleKind): string {
-  return i18n.t(`catalog.titleKinds.${kind}` as never);
+  const labelKind = kind === "event" ? "common" : kind;
+  return i18n.t(`catalog.titleKinds.${labelKind}` as never);
 }
 
 export function useCatalogLabels() {

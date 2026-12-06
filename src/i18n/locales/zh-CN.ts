@@ -169,7 +169,6 @@ const zhCN = {
     },
     titleKinds: {
       common: "称号",
-      event: "活动称号",
       auto: "成就",
     },
     cosmetic: "装饰性",
@@ -490,7 +489,6 @@ const zhCN = {
     adventurer: "{{label}}冒险者",
     retiredLabel: "已退役",
     finalRankUnranked: "—",
-    eventTitles: "活动称号",
     nextStageAwakened: "觉醒者是最终阶段。称号可以增加属性，但不能绕过 12 场活动的门槛。",
     nextStageLocked: "后续阶段需要等级和总属性；觉醒者还需要参加 12 场活动。",
     titlesEmpty: "首次获奖后，称号会显示在这里。",
@@ -1044,7 +1042,6 @@ const zhCN = {
     bonus: "{{count}} 加成",
     cosmetic: "装饰性",
     legendTitle: "称号 · 1–3 加成",
-    legendEvent: "活动称号 · 1–3 加成",
     legendAchievement: "成就 · 装饰性",
   },
   logo: {
