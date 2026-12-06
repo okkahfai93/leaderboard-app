@@ -306,18 +306,19 @@ Occlusion rule: a weapon or hand may cross the torso only when that tier's visib
 ### Animation prompt template
 
 ```text
-A single 2D fantasy game character sprite frame for the {path_key} path,
-tier {tier} ({title}), performing {state}, frame {i} of {frame_count}:
+A single 2D fantasy game character sprite frame showing a {class_lower},
+tier {tier} ({title}), performing the {state} animation, frame {i} of
+{frame_count}:
 {frame_pose}. One character only, centered on a flat neutral grey field
 (#808080, uniform, no gradient). 128x128 canvas, native resolution, no
 upscaling. Modern pixel-art chibi, 2.5 heads tall, uniform 2px dark outline,
 cel-shaded 3-4 tone ramps, no gradients, no dithering.
 
-VFX: {vfx_cue}. Match the approved {path_key} tier {tier} idle exactly: same
-silhouette, gear, weapon, palette, proportions, and tier VFX. {motion_cue}.
+VFX: {vfx_cue}. Match the approved tier {tier} idle for this character exactly:
+same silhouette, gear, weapon, palette, proportions, and tier VFX. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
-height, {weapon} fully separated from the body, chibi proportions, uniform 2px
+height, weapon fully separated from the body, chibi proportions, uniform 2px
 dark outline, no anti-aliasing, no blur. Character must not use the field grey.
 
 Single character only - no grid, no multiple frames, no duplicates.
