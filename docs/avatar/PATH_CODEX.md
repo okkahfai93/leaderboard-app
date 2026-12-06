@@ -255,18 +255,18 @@ Randomise within a band, not across the whole space. Each band follows the path'
 
 | Path | Hair form band | Hair hue band | Age bearing |
 | --- | --- | --- | --- |
-| STR / DEX Fighter | Cropped, tied back, or short braid; practical, no loose length | Brown, black, dark blonde | 25-40, weathered, square-jawed |
-| STR / INT Paladin | Neat shoulder length, swept back, or tied; orderly | White, ash blonde, pale gold | 25-45, serene, clean |
-| STR / CHA Magus | Long or layered, one loose strand | Black, dark auburn, blue-black | 22-35, sharp, intense |
-| DEX / STR Rogue | Shaggy, uneven, or mostly hidden under the hood | Black, dark brown, teal-black | 20-30, wary, lean |
-| DEX / INT Alchemist | Messy bun, short and singed, or pinned back | Ginger, copper, ash brown | 20-35, curious, soot-flecked |
-| DEX / CHA Bard | Flowing, wavy, half-loose; deliberately styled | Gold, chestnut, rose red | 20-30, charming, bright-eyed |
-| INT / STR Warpriest | Short and severe, or shaved sides | Iron grey, black, steel | 30-50, heavy, scarred |
-| INT / DEX Investigator | Slicked back or neat short, one strand escaping | Dark brown, black, salt-and-pepper | 28-45, tired, observant |
-| INT / CHA Mesmerist | Veiled; long hair visible at the edges only | Platinum, black, deep violet | 22-40, unsettling, heavy-lidded |
-| CHA / STR Skald | Wild, braided, or half-shaved; weather-beaten | Red, dark blonde, black | 25-45, boisterous, ruddy |
-| CHA / DEX Swashbuckler | Curled, feathered, or long and swept up | Black, chestnut, raven | 20-30, arch, confident |
-| CHA / INT Oracle | Very long, loose, drifting; sometimes veiled | Silver, pale blue-white, black | 20-40, distant, unfocused |
+| STR / DEX Fighter | Feet planted shoulder-width, body bladed three-quarters to camera, knees soft, shoulders squared - braced to absorb a charge. |
+| STR / INT Paladin | Upright and square to camera, head level, shoulders back, feet set apart and even - calm and immovable. |
+| STR / CHA Magus | Torso turned slightly, weight balanced between both feet, free hand lifted palm-open at waist height, poised between guard and gesture. |
+| DEX / STR Rogue | Crouched low on the balls of the feet, torso twisted and compact, shoulders drawn in, hood forward, silhouette hunched and narrow. |
+| DEX / INT Alchemist | Weight on the back foot, torso angled slightly away, one hand at the bandolier, upright but coiled, goggles catching a highlight. |
+| DEX / CHA Bard | Relaxed contrapposto, one hip slightly cocked, one foot turned out, shoulders open and expression bright - a performer at ease off stage. |
+| INT / STR Warpriest | Wide heavy stance, both hands stacked at waist height as if gripping a shaft, shoulders forward and weighted. |
+| INT / DEX Investigator | Slim upright stance, long coat settled, one shoulder slightly forward, chin level, poised rather than aggressive. |
+| INT / CHA Mesmerist | Perfectly still and veiled, head tilted slightly, one hand raised open and level at the waist, posture unnaturally calm. |
+| CHA / STR Skald | Wide grounded stance, chest open, both feet planted hard, head up - bellowing-poet energy confined to a still frame. |
+| CHA / DEX Swashbuckler | Weight on one leg, one hip cocked, chin up, free hand loose and open, theatrical and self-assured. |
+| CHA / INT Oracle | Still and upright under layered robes, head slightly bowed, hands composed, feet a few pixels off the ground line for a hint of levitation. |
 
 Rules for the bands:
 
@@ -349,6 +349,16 @@ VIEW: front-facing.
 ### Idle pose per path
 
 Each value is a frozen idle posture, written to read as a distinct silhouette at 64 px display size and to match the path's class, role, and traits. Use it verbatim in `{idle_pose}`.
+
+Posture is tier-blind; props are not. Each pose states only body language -
+stance, weight, head, shoulders, hands at a height. It never names a held object,
+because the kit line supplies that by tier (a lute at tier 0, a legendary harp at
+tier 5; a dagger at tier 0, a relic rapier at tier 5). Naming a prop here fights
+the kit and the model draws both.
+
+Where a pose's meaning depends on the held object, phrase it as a hand position -
+"both hands stacked at waist height as if gripping a shaft" - and let {gear}
+decide what the shaft is.
 
 Occlusion rule: a weapon or hand may cross the torso only when that tier's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the tier exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
