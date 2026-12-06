@@ -656,7 +656,7 @@ Identity, taken from the path's section heading and tier row:
 - `{class_lower}`: the class inspiration in lowercase with its article, e.g. `a fighter`, `an oracle`. The image model has no concept of a "path" or a stat pair; the class word is what carries meaning.
 - `{tier}`: `0`-`5`. Manifest, filenames and review only; never render it into the prompt.
 - `{title}`: the tier's title, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
-- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
+- `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the tier-0 kit does not contain; at tier 0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a longsword and a large shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by tier.
 - `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at tier 0 and copy the same sentence into every tier of that path. A prompt without this line leaves the model to invent a face on every call.
 - `{bearing}`: condition, posture and readiness for the tier, from the band
   table (mend patches and guarded stance at tier 0, immaculate and mid-action at
@@ -858,7 +858,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Instrument-ready; rapier feint; chord-blast cast.
 
-**Category sentence ({category_sentence}):** A nimble arcane support caster carrying an instrument in one hand and a rapier in the other.
+**Category sentence ({category_sentence}):** A nimble arcane support caster carrying a hand instrument close to the body.
 
 **Tier 0 appositive:** a street minstrel, not yet a performer - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
@@ -883,9 +883,9 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Hammer-rest guard; hammer slam; blessing-ring chant.
 
-**Category sentence ({category_sentence}):** A heavy-set divine bruiser, hammer grounded in front of him, prayer beads wound around one hand.
+**Category sentence ({category_sentence}):** A heavy-set divine bruiser, both hands resting on a warhammer, prayer beads wound around one hand.
 
-**Tier 0 appositive:** a young acolyte with a mace and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**Tier 0 appositive:** a young acolyte with a light warhammer and a prayer book - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
@@ -908,9 +908,9 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Notebook-closed guard; precision thrust; clue-flash cast.
 
-**Category sentence ({category_sentence}):** A slim investigator in a long coat, rapier angled low and a notebook held at the hip, poised rather than aggressive.
+**Category sentence ({category_sentence}):** A slim investigator in a long coat, a notebook held at the hip and a lens on a cord, poised rather than aggressive.
 
-**Tier 0 appositive:** a clerk with a magnifying lens and an ink kit - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**Tier 0 appositive:** a clerk with a notebook and an ink kit - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
@@ -1008,9 +1008,9 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Motion cue:** Staff-planted guard; staff sweep; fate-thread cast.
 
-**Category sentence ({category_sentence}):** A veiled divine caster in layered robes, staff planted and an orb hovering above the open palm.
+**Category sentence ({category_sentence}):** A veiled divine caster in layered robes, a tall staff close at hand and one open palm raised.
 
-**Tier 0 appositive:** a wandering seer with a quarterstaff and a prophecy journal - append to the category sentence at tier 0 only; later tiers use their gear instead.
+**Tier 0 appositive:** a wandering seer with a wooden staff and a prophecy journal - append to the category sentence at tier 0 only; later tiers use their gear instead.
 
 | Tier | Title | Meaning | Gear / weapon progression | Magic / apparel trait | Silhouette | Posture | Effects |
 | ---- | ----- | ------- | ------------------------- | --------------------- | ---------- | ------- | ------- |
