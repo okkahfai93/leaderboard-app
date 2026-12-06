@@ -74,10 +74,10 @@ Anything not in the frozen list may vary. Anything in the frozen list may not.
 **Hair is the one crossing exception.** Hair *hue* is frozen - always the same
 colour and the same 3-tone ramp. Hair *form* is liquid - length, parting, braid,
 tie, loose or bound. A recruit with a short messy crop can be a marshal with
-shoulders-length hair tied back at tier 5, and that reads as growth rather than
+shoulders-length hair tied back at the top costume, and that reads as growth rather than
 a swap, provided the colour and the face are unchanged.
 
-The test: put tier 0 and tier 5 side by side, cover the body, and ask whether
+The test: put T0 and T3 side by side, cover the body, and ask whether
 you would recognise the same person from the head alone. If the answer depends
 on the clothes, the hair went too far.
 
@@ -279,7 +279,7 @@ ladder.
 - Put the roll into the prompt's `{appearance}` line as plain English.
 - Put the same roll into the manifest's `hair`, `gender` and `skin` fields.
 - Copy the identical `{appearance}` sentence into every tier and every state of
-  that path. A tier 3 sprite that changes hair from its tier 2 parent is a
+  that path. A later costume that changes hair from its parent is a
   different character, and the ladder stops reading as one person growing.
 - Re-roll only when explicitly asked for a variant, which creates a separate
   variant series rather than a new tier.
@@ -375,7 +375,7 @@ Armour belongs to the kit line, where the tier row supplies it verbatim. Read as
 ### Five axes of tier progression
 
 Rank is expressed on five independent axes. **Every costume moves at least three
-of them, and always includes posture.** Silhouette is required from tier 2
+of them, and always includes posture.** Silhouette is required from T1
 onward: the tier 0 to tier 1 step is a material step in every real progression,
 and demanding a new shape there forces fake accessories. Posture is required in
 every tier because it is the only axis that reads before you have parsed a
@@ -384,7 +384,7 @@ rank.
 
 **1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
 behind and above the body: pauldrons, cape, mantle, banner, floating relic,
-shoulder guard. The test is at thumbnail size - a tier 5 silhouette should be
+shoulder guard. The test is at thumbnail size - a T3 silhouette should be
 readable as bigger and more complex than tier 0 with the face and colours
 removed entirely.
 
@@ -397,11 +397,11 @@ weakening the rule.
 Spell mass progresses on three sub-axes, all visible in a single still frame:
 
 - **Scale.** A palm-sized glow at tier 1 becomes a head-sized sphere by tier 3
-  and a body-width aura or particle cloud by tier 5.
+  and a body-width aura or particle cloud by T3.
 - **Count.** One spark becomes an arc of three or four, becomes an orbiting ring
   of six to eight. Count is what reads at thumbnail size, more than brightness.
 - **Colour depth.** A flat single-colour glow gains a hot core, a mid tone and a
-  cooler edge - three or four values from the path's VFX ramp. A tier 5 spell
+  cooler edge - three or four values from the path's VFX ramp. A T3 spell
   should use all of its VFX hex; a tier 1 spell uses one.
 
 Concrete ladder for a cast-fire path: ember at the fingertip (1) > flame cup in
@@ -410,7 +410,7 @@ an orbiting ring (4) > body-width inferno with 6-8 bounded particles and a lit
 rim on the armour (5).
 
 Bounds still hold: the effect must never cover the face, the weapon, or the
-body silhouette, and must stay within one head-width of the body at tier 5 so
+body silhouette, and must stay within one head-width of the body at T3 so
 the sprite still keys and still fits the frame.
 
 **2. Equipment and props.** From makeshift to refined. A wooden training blade
@@ -467,7 +467,7 @@ Every tier must move axes 1-3 at minimum.
 ### Wear, condition and bearing
 
 Rank is not richness. A richer colour is not a higher tier; a clean, confident
-tier 0 outranks a dirty, slouched tier 5 in any real reading. Progression has
+T0 outranks a dirty, slouched T3 in any real reading. Progression has
 three axes that are cheap to render and survive downscaling.
 
 **Axis 1 - condition (wear and dirt).** The lowest tiers look *used*, not poor.
@@ -498,9 +498,9 @@ override below is layered onto it by tier.
 | T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Mid-action: slash arc, cast flourish, VFX at peak |
 
 The prompt carries this as `{bearing}` - one clause covering condition, posture
-and readiness. Example, tier 0: `guarded, chin turned slightly aside, shoulders
+and readiness. Example, T0: `guarded, chin turned slightly aside, shoulders
 in, a worn mend at one elbow, dull faded cloth, hands held close to the body`.
-Example, tier 5: `commanding, chin up and shoulders back, immaculate regalia
+Example, T3: `commanding, chin up and shoulders back, immaculate regalia
 catching light, blade raised mid-slash, arc VFX at peak`.
 
 Colour does not carry rank on its own. Keep each path's palette fixed across
