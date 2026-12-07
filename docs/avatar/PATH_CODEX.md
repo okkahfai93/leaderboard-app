@@ -4,9 +4,9 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.6                                                                                                                                         |
-| Status        | Design draft; four costumes carrying four rank titles; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; static hero template carries anatomy, held-item and fixed-view guards |
-| Date          | 2026-12-07                                                                                                                                  |
+| Version       | 2.7                                                                                                                                         |
+| Status        | Design draft; four costumes carrying four rank titles; role-bounded physique growth folded into the silhouette axis; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; static hero template carries anatomy, held-item and fixed-view guards |
+| Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
 ---
@@ -46,9 +46,9 @@ A path has **four costumes** and **four rank titles**. Each costume carries exac
 | Costume | Rank | What changes |
 | --- | --- | --- |
 | `T0` | 1 | Entry kit, cloth weight, guarded posture, patches and mud |
-| `T1` | 2 | First real mass, a specialised tool, settled posture |
-| `T2` | 3 | Signature item, pauldrons or mantle, commanding posture |
-| `T3` | 4 | Relic-grade regalia, full silhouette, mid-action posture |
+| `T1` | 2 | First real mass (physique step), a specialised tool, settled posture |
+| `T2` | 3 | One physique step, signature item, pauldrons or mantle, commanding posture |
+| `T3` | 4 | One physique step, relic-grade regalia, full silhouette, mid-action posture |
 
 The prompt renders the costume. The rank title stays in the manifest and review notes, and only reaches the prompt when it is a visual role word folded into `{category_sentence}`. One rank per costume: never invent a fifth costume or a second rank to carry a step.
 
@@ -59,7 +59,9 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 
 **Frozen across every costume, state and frame of a path:**
 
-- Body build and height
+- Head size, total figure height and head-to-body ratio
+- Shoulder and hip joint anchor heights
+- Hand and foot size
 - Head shape, face silhouette, eye colour, eye shape family, eye spacing, brow
   baseline and mouth baseline, whether visible or occluded under a visor; when
   exposed they match the predecessors exactly
@@ -68,8 +70,8 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 - Skin tone
 - Gender presentation
 - The path's palette (all hex values)
-- Stance height, proportion and ground contact; the pose arrangement may change
-  within the path's pose band
+- Stance height and ground contact; the pose arrangement may change within the
+  path's pose band
 - Pixel scale and outline weight
 
 **Liquid - these are allowed, and encouraged, to change by costume:**
@@ -77,6 +79,9 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 - Hair length and styling: a crop may grow out, a braid may be cut, a loose
   fall may be tied back. The hue never changes and the face must stay
   recognisable; this is the character ageing, not a new character.
+- Physique: body width, chest depth, torso width, upper-arm and forearm
+  thickness, and thigh and calf thickness, one ladder step per costume. Total
+  height, head size and the ground line never change.
 - Garments: cut, layers, fit, weight, trim
 - Weapons: material, quality, and in some paths the family itself
 - Accessories: sashes, badges, pennants, crowns
@@ -140,13 +145,13 @@ When in doubt: change the costume, never the person.
 
 ### Pose precedence
 
-Chibi proportions govern body ratio and stance height for every path; a path changes only limb arrangement, grip shape, accessory hang, and gear. A crouching Rogue is a crouch on the same chibi body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. Within a path's pose band, limb arrangement and grip may vary by costume; weight, weapon height and commitment belong to the bearing. Proportion, stance height and ground contact may not vary. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins.
+Chibi proportions, total height, head size and stance height are fixed for every path, costume, pose and state; a path or costume changes only limb arrangement, grip shape, accessory hang, gear, and body width. A crouching Rogue is a crouch on the same chibi body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. Within a path's pose band, limb arrangement and grip may vary by costume; weight, weapon height and commitment belong to the bearing. Body width, chest depth and limb thickness grow by costume per the physique ladder, but total height, head size, stance height and ground contact may not vary. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins; body mass is costume-owned and is supplied by `{physique}`, never by the pose.
 
 ### Art style
 
 Modern pixel-art chibi, not retro sprite art.
 
-- **Proportions:** 2.5 heads tall. Large expressive head, small compact body, short limbs. The head is the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a chibi head gets roughly 45-55 px of height, which gives the face room to read; an 8-head realistic figure would leave the face about 16 px.
+- **Proportions:** 2.5 heads tall. Large expressive head, small compact body, short limbs. The head is the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a chibi head gets roughly 45-55 px of height, which gives the face room to read; an 8-head realistic figure would leave the face about 16 px. 2.5 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
 - **Resolution:** native 128x128. This is the logical grid, drawn 1:1. No upscaling, no block scaling, no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
@@ -184,6 +189,7 @@ The prompt biases; the post-process enforces. Be clear about which is which, so 
 | No anti-aliasing, hard edges | Post-process alpha threshold |
 | Grey field present | Post-process corner-pixel check |
 | Subject, pose, gear, VFX | The prompt, and only the prompt |
+| Physique / body mass | The prompt (`{physique}`) for the one-step change; the reference image carries the body; verified by the four-costume width cap and head/height check |
 | Limb count, hand count, neck angle | The corpus QA pass (visual); the prompt can only bias, and there is no negative-prompt stage |
 | Facial expression | The prompt (`{expression}` and `{expression_pixels}`), bounded by the pixel vocabulary table and verified by the 64 px and neutral-face checks |
 | Hero pose variant | The manifest `pose_variant`, its `pose_archetype`, and the set its costume tier allows (guarded for T0/T1, extended for T2/T3); the prompt renders the selected text |
@@ -322,20 +328,26 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 
 ### Randomised appearance (v1)
 
-Hair form, hair hue, gender presentation and skin tone are randomised. Randomised
-means **rolled once per path**, not once per sprite and not once per costume. The
-roll is written into the prompt and the manifest, then carried unchanged up the
-ladder.
+Hair form, hair hue, gender presentation and skin tone are rolled once **per path**,
+not once per sprite and not once per costume. The face, hair hue and 3-tone ramp,
+gender and skin are then carried unchanged up the ladder; the hair form may change
+by costume inside the path's band. The roll is written into the prompt and the
+manifest.
 
 - Roll at T0 for each path: one hair form, one hue from that path's hue band,
   one gender presentation, one skin tone.
-- Put the roll into the prompt's `{appearance}` line as plain English.
-- Put the same roll into the manifest's `hair`, `gender` and `skin` fields.
-- Copy the identical `{appearance}` sentence into every costume and every state of
-  that path. A later costume that changes hair from its parent is a
-  different character, and the ladder stops reading as one person growing.
+- Put the roll into the prompt's `{appearance}` line as plain English, using the
+  current costume's hair form.
+- Put the rolled face values, `hair.hex`, hue ramp, gender and skin into the
+  manifest; record the costume's `hair.form` separately.
+- Copy the face, hair hue, 3-tone ramp, gender presentation and skin unchanged
+  into every costume and every state of that path. The hair-form clause may
+  change by costume inside the path's hair-form band; a later costume that
+  changes the hue or the face from its parent is a different character, and the
+  ladder stops reading as one person growing.
 - Re-roll only when explicitly asked for a variant, which creates a separate
   variant series rather than a new costume.
+- Physique is not rolled. It is costume-owned and follows the physique ladder.
 
 Rules that hold even when randomising:
 
@@ -352,13 +364,15 @@ Rules that hold even when randomising:
 - Hair hue stays inside the path's hue band. Any hue in the band is valid; a hue
   outside it is drift and is rejected.
 - Hair occupies a 3-tone ramp. Randomise which hue, keep three tones.
-- Gender presentation randomises the body frame and the words "a man" / "a woman"
-  / "a person". It never changes gear, weapon family, hero pose, path identity or
-  silhouette role. A fighter stays a fighter.
+- Gender presentation randomises the T0 baseline body frame and the words "a man"
+  / "a woman" / "a person". The physique ladder is layered on top and never
+  re-rolls the frame. It never changes gear, weapon family, hero pose, path
+  identity or silhouette role. A fighter stays a fighter.
 - Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
 
 The reference-image chain overrides randomisation: when a previous costume's
-approved PNG is supplied, match its hair, gender and skin exactly.
+approved PNG is supplied, match its face, hair hue and 3-tone ramp, gender and
+skin exactly; the hair form may change inside the path's band.
 
 ### Path-matched appearance bands
 
@@ -381,7 +395,7 @@ Randomise within a band, not across the whole space. Each band follows the path'
 
 Rules for the bands:
 
-- Hair form is the primary silhouette cue at 2.5 heads, so neighbouring entries in the list must differ visibly: Rogue is shaggy against the Investigator's slicked back, Bard's flowing against the Skald's wild.
+- Hair form is the primary head silhouette cue at 2.5 heads, so neighbouring entries in the list must differ visibly: Rogue is shaggy against the Investigator's slicked back, Bard's flowing against the Skald's wild.
 - When a helmet hides the hair, the helmet shape becomes the head silhouette cue, so it must still read as the path: heavy open or visored helm for frontliners, low hood or veil for stealth and casters. The rolled hair form is still recorded and any visible hair stays inside the form band.
 - Hue is a band, not a fixed colour. Any hue inside the band is valid; anything outside it is drift and gets rejected.
 - Keep to the 3-tone ramp within one hue. Do not blend two hues into a single ramp.
@@ -404,15 +418,19 @@ The canonical hero pose uses a three-quarter perspective, direction code `s`: th
 
 Costume numbers and most rank titles mean nothing to an image model, and "tier"
 is a word with strong unrelated priors (tiered cakes, tiered seating). So the
-prompt never says "T2 costume". Progression is carried by three things:
+prompt never says "T2 costume". Progression is carried by four things:
 
 1. **Gear nouns.** `mithral shirt; dueling sword; master instrument` reads as a
    better kit than `leather jerkin; lute; dagger` without ever naming a costume.
-2. **The reference image.** The approved previous-costume PNG plus "change only the
-   gear" is what keeps one character climbing. Without it, costumes differ only by
-   kit words and the model renders them at similar visual weight.
+2. **The reference image.** The approved previous-costume PNG plus "change the gear
+   and grow the physique one step" is what keeps one character climbing. Without
+   it, costumes differ only by kit words and the model renders them at similar
+   visual weight.
 3. **The VFX cue.** Costume intensity is the one progression axis a single image can
    state in words (see the VFX cue table).
+4. **Physique.** One ladder step per costume, stated in `{physique}`. At 2.5 heads
+   the body is the cue that reads as the character growing, not only the kit
+   changing.
 
 Rank title words are used only when the word is a visual role rather than an invented
 rank. Usable across the pilot set: `Minstrel`, `Cutpurse`, `Grand Marshal`,
@@ -434,6 +452,11 @@ resolves that conflict by over-armouring the recruit.
 Armour belongs to the kit line, where the costume row supplies it verbatim. Read as:
 *who this is* from the category sentence, *what they have on* from the kit.
 
+Build adjectives such as `broad-shouldered`, `wiry`, `heavy-set` or `slim`
+describe the path's T0 baseline and role, not a tier cap. `{physique}` owns the
+costume's mass and may exceed the sentence's adjective as the character grows.
+The sentence still never states armour weight.
+
 ### Five axes of costume progression
 
 Rank is expressed on five independent axes. **Every costume moves at least three
@@ -446,17 +469,19 @@ every costume because it is the only axis that reads before you have parsed a
 single detail. None of the five is "make the colour brighter" - richness is not
 rank.
 
-**1. Silhouette and mass.** The total footprint grows. Secondary shapes are added
-behind and above the body: pauldrons, cape, mantle, banner, floating relic,
-shoulder guard. The test is at thumbnail size - a T3 silhouette should be
-readable as bigger and more complex than T0 with the face and colours
-removed entirely.
+**1. Silhouette and mass.** The total footprint grows. The first source is the
+body itself: physique adds width, chest depth and limb thickness, one ladder step
+per costume from T1. On top of that, secondary shapes are added behind and above
+the body: pauldrons, cape, mantle, banner, floating relic, shoulder guard. The
+test is at thumbnail size - a T3 silhouette should be readable as bigger and more
+complex than T0 with the face and colours removed entirely.
 
 **Spell effects count as silhouette mass.** For magic paths - Magus, Mesmerist,
 Oracle, Warpriest, Paladin, Bard - the largest shape in the frame may be the
 spell rather than the garment. A caster does not need pauldrons; a caster grows
 the spell. This makes the casters exempt from the armour-mass reading without
-weakening the rule.
+weakening the rule. Physique growth is still required from T1 for magic paths;
+spell mass may be the larger shape, but it does not replace the body step.
 
 Spell mass progresses on three sub-axes, all visible in a single still frame:
 
@@ -512,14 +537,29 @@ moved by the time you reach each costume.
 | T2 | Pauldrons, cape or mantle, at least one secondary mass | Signature item | Commanding, chin up | Immaculate, high trim contrast | Capstone glow, ground ring |
 | T3 | Full footprint, mantle flaring past the hips, full accent | Relic-grade object | Authoritative, mid-action | Flawless regalia | Motif at peak, halo |
 
+**Physique is the Axis 1 sub-step.** Both ladders have four steps, one per costume. `Heavy` and `Medium` paths use the martial ladder; `Light` paths use the agile ladder. Each costume advances exactly one step.
+
+| Costume | Martial (`Heavy`/`Medium`) key and prompt clause | Agile (`Light`) key and prompt clause |
+| --- | --- | --- |
+| T0 | `soft` - soft, untrained build; baseline shoulder width with no added muscle; flat chest | `slight` - slight, light build; narrow through chest and limbs |
+| T1 | `toned` - toned build; shoulders and upper arms carry one step of muscle | `wiry` - wiry build; limbs defined but still narrow |
+| T2 | `broad` - broad build; chest deepened, shoulders and back thickened | `dense` - dense, compact build; chest lifted, silhouette still narrow |
+| T3 | `powerful` - powerful build; full mass, thick upper arms and thighs, deep chest | `taut` - taut, lean build; fully developed, shoulder line still narrow |
+
+Review caps, measured at the widest shoulder line on the neutral render: martial T3 is at most `1.25x` T0 width; agile T3 is at most `1.10x` T0 width. Every step is monotonic; never repeat, skip or reverse one.
+
 **The floor, stated once and strictly:**
 
 - Minimum three axes per costume.
 - Posture is mandatory at every costume, T0 upward.
-- Silhouette is mandatory from T1 upward as a real change of mass - pauldrons,
-  cloak, mantle, or a growing spell. T0 is the only cloth-weight costume: robe,
-  rags, gambeson or jerkin. Every costume after it must be visibly heavier or
-  wider.
+- Silhouette is mandatory from T1 upward as a real change of mass - physique
+  step, pauldrons, cloak, mantle, or a growing spell. T0 is the only
+  cloth-weight costume: robe, rags, gambeson or jerkin. Every costume after it
+  must be visibly heavier or wider.
+- Physique advances exactly one step at every costume from T1; it may not be
+  skipped, repeated or reversed.
+- Physique counts as the Silhouette axis but never replaces the costume's named
+  new shape at T2/T3; it supplements the gear ladder.
 - A costume that only adds accessories is not a costume, it is an outfit change.
 - A costume that only changes colour is not a costume either.
 - For magic paths, a growth in spell mass counts as the silhouette axis.
@@ -680,6 +720,8 @@ PNG output, lossless; no JPEG or lossy compression.
 2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
 outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
 Frozen mid-action, no motion blur. Character must not use the field grey.
+Head size and total height are constant across costumes; only body width, chest
+depth and limb thickness may grow.
 Exactly one character with two arms and two legs; no extra, merged or fused
 limbs; both feet planted on one shared ground line at the path's fixed stance
 height.
@@ -688,6 +730,7 @@ REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 
 CHARACTER: {category_sentence}
 Appearance: {appearance}
+Physique: {physique}
 Bearing: {bearing}
 Expression: {expression} - {expression_pixels}.
 Kit: {gear}.
@@ -744,11 +787,12 @@ Band rules:
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
 - The pose names no prop and no effect. Describe hand shape, torso line, arm line, head direction and contact only; the kit line supplies the object and the VFX line supplies the effect. A generic "vertical grip" or "vertical shaft" is a hand shape, not a prop name.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
-- Stance height, body build, head size and ground contact never change between poses; only torso line, limb arrangement, grip shape, head direction and contact do.
+- Stance height, head size and ground contact never change between poses; body mass is costume-owned and comes from `{physique}`. Only torso line, limb arrangement, grip shape, head direction and contact do.
 - A hero pose can be mid-attack or mid-cast, but it never invents an effect, projectile or second character; the VFX line supplies the effect.
 - T0 and T1 select from the guarded set; T2 and T3 select from the extended set. Never render an overhead or fully extended action at T0.
 - Use a different entry where the band allows it: T0 and T1 should not share an entry, and T2 and T3 should not share an entry. This keeps adjacent costumes visibly distinct even when the kit change is modest.
 - Record one entry per costume as `pose_variant` (e.g. `G2`) and its silhouette key as `pose_archetype` (e.g. `column`), not one per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
+- Pose text never states physique, mass, height or weapon weight; `{physique}` and `{bearing}` own those. A pose may be reused at a later costume only with the physique step applied, never by redrawing the body.
 - Two guarded and two extended entries are the minimum; the bands below carry five. Add more role-appropriate entries rather than repeating an archetype a path already uses.
 
 Hand budget: one held item.
@@ -852,7 +896,7 @@ Occlusion rule: a weapon or hand may cross the torso only when that costume's vi
 | CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Chest lifted, both arms raised and open above the shoulders with both palms open, head back, feet wide and planted. |
 | CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso arched and wrung, near arm swept high across, off hand open low, head over the lead shoulder, lead knee bent with the lead foot planted, rear foot planted. |
 
-**Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
+**Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Compare the entries at one costume tier, so physique growth does not mask a repeated archetype. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
 
 ### Animation prompt template
 
@@ -868,7 +912,7 @@ Character must not use the field grey.
 Expression: {expression} - {expression_pixels}.
 
 VFX CAP: {vfx_cue}. Use the attached image as the base character and keep its
-body, head shape, face structure, eye colour and spacing, hair, palette and
+body mass, head shape, face structure, eye colour and spacing, hair, palette and
 proportions exactly; animate only the pose and expression. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
@@ -914,7 +958,8 @@ Identity, taken from the path's section heading and costume row:
 - `{costume}`: `T0`-`T3`, the costume. The rank is metadata. Manifest, filenames and review only; never render it into the prompt.
 - `{rank_title}`: the rank title carried by the costume, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the T0 kit does not contain; at T0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a sword and a shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by costume.
-- `{appearance}`: the rolled hair, gender presentation and skin, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Take the hair form and hue from the path's appearance band; roll once at T0 and copy the same sentence into every costume of that path. A prompt without this line leaves the model to invent a face on every call. The appearance line always records the full face and hair values, even when a closed visor hides them, because the closed frame is derived from a face-visible approved frame.
+- `{appearance}`: the face, hair hue and 3-tone ramp, gender presentation, skin and the current costume's hair form, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Set the face, hue, gender and skin once at T0 and copy those values unchanged into every costume; the hair-form clause may change by costume inside the path's hair-form band. A prompt without this line leaves the model to invent a face on every call. The appearance line always records the full face and hair values, even when a closed visor hides them, because the closed frame is derived from a face-visible approved frame.
+- `{physique}`: the costume's ladder clause from the physique table, used verbatim. It owns body width, chest depth and limb thickness only; it never changes total height, head size, stance height or ground contact. It is not random: T0 is the baseline, and T1-T3 step once each.
 - `{bearing}`: condition, posture and readiness for the costume, from the
   costume Posture and Condition cells (mend patches and guarded stance at T0,
   immaculate and commanding at T3). It owns weight, weapon height and
@@ -924,8 +969,9 @@ Identity, taken from the path's section heading and costume row:
   section. Manifest and review use the key; the prompt renders the pixel clause.
 - `{expression_pixels}`: the matching brow/eye/mouth clause from the expression
   vocabulary table, plus the signature quirk when one is used.
-- `{silhouette}`: the costume table's Silhouette cell, verbatim. This is what grows:
-  shoulder line, pauldrons, cloak, mantle, banner, or for magic paths the spell.
+- `{silhouette}`: the costume table's Silhouette cell, verbatim. This is the gear
+  and armour shape that grows: shoulder line, pauldrons, cloak, mantle, banner, or
+  for magic paths the spell.
 - `{effects}`: the costume table's Effects cell, verbatim. This names the shape of
   the VFX. Size and count are capped by `{vfx_cue}`; colour depth comes from the
   path's VFX ramp.
@@ -943,9 +989,11 @@ Render and layout:
   The T0 prompt starts at `CHARACTER:`.
 
   Costumes T1-T3, previous costume attached:
-  `Use the attached image as the base character. Keep its body, head shape, face
-  structure, eye colour and spacing, hair, skin, palette and pixel scale exactly.
-  Change only the costume, pose and expression; keep the same weapon family and
+  `Use the attached image as the base character. Keep its head shape, face
+  structure, eye colour and spacing, skin, palette, pixel scale, total height and
+  stance exactly; keep the hair hue and 3-tone ramp exactly but allow the style to
+  change inside the path's hair-form band. Grow the physique one step and change
+  only the costume, pose and expression; keep the same weapon family and
   character identity.`
 
   Wrong: `Match the approved costume T2 sprite` - "approved" and "costume T2" mean
@@ -1318,6 +1366,8 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "signature": null,
   "vfx": "<the vfx_cue row text used, verbatim>",
   "palette": "str-dex",
+  "build_profile": "martial",
+  "physique": "soft",
   "hair": { "form": "cropped", "hex": "#4A3328" },
   "headwear": "none",
   "visor": "n/a",
@@ -1328,6 +1378,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
     "limbs": "pass",
     "hands": "pass",
     "neck": "pass",
+    "physique": "pass",
     "reviewed_at": "2026-12-06T13:05:00+08:00"
   },
   "prompt_hash": "sha256:<hex>",
@@ -1345,13 +1396,15 @@ Field rules:
 - `expression` is one of the seven expressions (`neutral`, `wary`, `focused`, `confident`, `joyful`, `strained`, `weary`) or a path signature name from the signature table. `expression_pixels` is the rendered clause sent to the model. `expression_source` is `costume`, `state`, or `emote`.
 - `signature` names the path preset when one is used, otherwise `null`. It is review metadata, not a second prompt field.
 - `face_visible` is `false` for a closed visor or a helm that hides the whole face; `expression` is still recorded, and the hidden expression matches the paired face-visible frame.
-- `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
+- `hair`, `gender`, `skin` record what the randomiser rolled. The face, `hair.hex`, hue ramp, gender and skin are written once at T0 and copied unchanged up the ladder. `hair.form` is costume-specific and may change inside the path's hair-form band.
+- `build_profile` is fixed per path from the category table's Armor column: `Heavy` or `Medium` is `martial`; `Light` is `agile`.
+- `physique` is the exact costume key for that profile: `soft`/`toned`/`broad`/`powerful` for martial, or `slight`/`wiry`/`dense`/`taut` for agile. It advances one step per costume and never skips, repeats or reverses a step.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif`, or `helm`; `visor` is `open`, `closed`, or `n/a`. `hair.hex` and the face values are still the rolled values even when the visor is closed; they are what reappears on any exposure.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
-- `qa` records the corpus QA pass for the frame: `limbs`, `hands` and `neck` are `pass` or `fail`, and `reviewed_at` is when the pass ran. Every hero and animation frame carries its own `qa`; a `fail` blocks approval and the parent reference.
+- `qa` records the corpus QA pass for the frame: `limbs`, `hands`, `neck` and `physique` are `pass` or `fail`, and `reviewed_at` is when the pass ran. Every hero and animation frame carries its own `qa`; a `fail` blocks approval and the parent reference.
 - States and directions that are not the canonical hero add their own manifest per frame; the costume hero manifest stays the parent reference.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `qa` object whose `limbs`, `hands` and `neck` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, a `build_profile` that matches the path's Armor mapping, a `physique` that matches the costume step for that profile, no skipped or reversed step across the four costumes, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `qa` object whose `limbs`, `hands`, `neck` and `physique` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
@@ -1362,6 +1415,14 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Weapon family matches the path and costume.
 - [ ] Gear and apparel match the costume row; no costume-inappropriate armor.
 - [ ] Silhouette matches the path; no second path's signature.
+- [ ] Physique matches the path's build profile and the costume step; one step per costume from T1; no skip, repeat or reverse.
+- [ ] Head size, face, hair hue and 3-tone ramp, skin and total height are identical across all four costumes; only width, chest depth and limb thickness change.
+- [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 is at most `1.10x` T0; no height or head scaling.
+- [ ] Stance height and ground line are unchanged; both feet stay planted.
+- [ ] Hair form may differ by costume, but hue and ramp are identical and the face is unchanged.
+- [ ] Body mass is constant across frames of one state; only the costume hero changes physique.
+- [ ] Reference line freezes head, face, hair hue, palette, pixel scale and height, and asks for one physique step rather than a new body.
+- [ ] No new palette colours are introduced for muscle; the existing 3-tone skin and clothing ramps carry the shading.
 - [ ] Palette stays inside the stat accents and path colors.
 - [ ] Every palette hex is at least 25 units from `#808080` on at least one channel; the rolled hair ramp replaces the shared hair ramp in the allowed set.
 - [ ] Effect prose avoids grey or desaturated-grey tints; use warm or cool tints so VFX cannot key out.
@@ -1371,7 +1432,7 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the grey key.
 - [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected entry from the path's hero pose band, recorded as `pose_variant` and `pose_archetype`.
 - [ ] Pose text names no prop, no weight, no weapon height, and no effect; T0/T1 use a guarded entry (`G1`/`G2`), T2/T3 an extended entry (`E1`-`E3`).
-- [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact; it does not change proportion, stance height or face.
+- [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact; it does not change total height, head size, stance height or face, and body mass comes from `{physique}`.
 - [ ] Pose names two distinct hands and both legs with both feet planted; no hand, leg or foot is left for the model to invent.
 - [ ] The rendered prompt keeps the anatomy, held-item, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate the body past the three-quarter view.
 - [ ] The frame passes the corpus QA pass below: two arms and two hands, two legs and two feet, and a neck angle inside the head-turn limit.
@@ -1386,6 +1447,7 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Expression is held across a state and changes only at a named transition.
 - [ ] Path signature matches the signature table and is used on the correct states.
 - [ ] Manifest `expression`, `expression_pixels`, `expression_source`, `signature` and `face_visible` match the frame.
+- [ ] Manifest `build_profile`, `physique` and `qa.physique` match the render.
 - [ ] Silhouette differs from every other path: shield-forward, flourish, and planted-staff reads are the easiest to confuse.
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts.
 - [ ] Pixel scale and block size identical across frames of the same state.
@@ -1408,7 +1470,8 @@ Run this pass over the whole approved corpus, not one sprite at a time: every he
 - **Feet and ground.** Both feet present and on the shared ground line. Reject a missing foot, a foot that floats, a foot that grows from a cloak, and a stance height that differs from the path baseline.
 - **Neck and head.** The head turns no more than 45° from the torso front, the chin does not pass the shoulder line, and the neck stays a single readable column. Reject a head rotated past the shoulders, a neck that twists into a spiral, and a head that faces away from the fixed `VIEW`.
 - **Headwear.** The named state only: a hood the line says is down stays on the shoulders; a closed visor paints no face; a removed helmet reveals the recorded hair and face.
+- **Physique and identity.** Lay the four costumes side by side at a neutral expression, aligned by the ground line. Head bounding box, chin height and total height must match; only width changes. Width must be monotonic and inside the profile cap; reject a step jump, a reversal, a taller figure, a larger head, longer legs, bigger hands or feet, realistic muscle striation, or new colours. Hair hue and ramp, and the face, must match even when the style changes.
 
 **How to run it.** View each frame at 64 px for silhouette, then at 2x and 4x nearest-neighbour for anatomy. Lay the four costumes of a path side by side for the neck and identity check, and lay the frames of one state in a strip for the limb-count check. A frame that fails is regenerated from its approved parent; do not patch a third limb in post.
 
-**Record it.** Set `qa.limbs`, `qa.hands` and `qa.neck` to `pass` or `fail` and `qa.reviewed_at` to the review time, in the frame's manifest. A `fail` blocks approval and blocks the frame from becoming the parent reference; the corpus is not releasable while any manifest carries a `fail`. Because the check is visual, it stays a human pass: there is no semantic model in the pipeline, and a palette or outline check cannot see a third hand.
+**Record it.** Set `qa.limbs`, `qa.hands`, `qa.neck` and `qa.physique` to `pass` or `fail` and `qa.reviewed_at` to the review time, in the frame's manifest. A `fail` blocks approval and blocks the frame from becoming the parent reference; the corpus is not releasable while any manifest carries a `fail`. Because the check is visual, it stays a human pass: there is no semantic model in the pipeline, and a palette or outline check cannot see a third hand.

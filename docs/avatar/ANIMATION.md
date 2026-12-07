@@ -4,9 +4,9 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.3                                                                                                                                           |
-| Status        | Design draft; aligned to Path Codex 2.5 (four costumes, chibi, 128x128, seven-expression faces, silhouette-archetype pose bands) |
-| Date          | 2026-12-07                                                                                                                                    |
+| Version       | 1.4                                                                                                                                           |
+| Status        | Design draft; aligned to Path Codex 2.7 (four costumes, chibi, 128x128, seven-expression faces, silhouette-archetype pose bands, role-bounded physique growth) |
+| Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [Documentation index](../README.md) |
 
 ---
@@ -35,11 +35,13 @@ The [Path Codex](PATH_CODEX.md) supplies path identity, gear, palette, and VFX c
 
 Use one frame rate across a set. Keep the contact/release frame on the same beat across paths so animations compare cleanly. Hold one expression for the run of a state and change it only at a state transition or a named keyframe; reactive states (`hurt`, `defeat`) override the costume default.
 
+Physique is a costume property. Within a state, body mass, head size and total height stay constant; do not breathe-scale, bob-scale or squash the silhouette. The approved costume hero is the mass parent for every frame.
+
 ---
 
 ## 3. Per-path animation signatures
 
-Hero pose is owned by `PATH_CODEX.md` section 2 (the per-path hero pose bands). Do not restate it here: one owner, one wording, no drift. The approved costume hero pose, with its recorded `pose_variant` and `pose_archetype`, is the canonical parent for every state; the calm `idle` loop is derived from it. This table covers the states the codex does not describe.
+Hero pose is owned by `PATH_CODEX.md` section 2 (the per-path hero pose bands). Do not restate it here: one owner, one wording, no drift. The approved costume hero pose, with its recorded `pose_variant`, `pose_archetype`, `build_profile` and `physique`, is the canonical parent for every state; the calm `idle` loop is derived from it. This table covers the states the codex does not describe.
 
 | Path                     | Attack                     | Cast / ability                 | Signature VFX                        |
 | ------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
@@ -98,6 +100,7 @@ Costume VFX must never hide the weapon, face, or path silhouette. Keep particle 
 - **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `PATH_CODEX.md` section 2.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** feet centered on the ground line; weapon pivot documented separately.
+- **Physique:** fixed per costume, one ladder step per costume; head size, total height and ground line are identical across costumes, and every frame of a state shares the approved hero's physique.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
 - **Timing:** 8–12 FPS for pixel-art motion; document the chosen rate.
 - **Metadata:** one JSON manifest per path and costume with state, direction, frame count, FPS, loop flag, anchor, and the `expression` fields defined in `PATH_CODEX.md`.
@@ -118,12 +121,14 @@ Costume VFX must never hide the weapon, face, or path silhouette. Keep particle 
 ## 7. Animation prompt template
 
 ```text
-Animate the {path_key} path at costume {costume} (rank {rank_title}) performing {state}.
+Animate the character in the attached approved hero pose performing {state}.
 Expression: {expression} - {expression_pixels}.
-{idle_or_attack_or_cast_cue}. Use {frame_count} frames at {fps} FPS,
-{loop_or_once}, PNG output, flat neutral grey field (#808080) keyed to alpha in post,
-{directions} directions. Preserve the
-silhouette, weapon family, palette, and costume VFX. {reduced_motion_or_full_motion}.
+Physique: {physique}; keep the reference's body mass, head shape, face structure,
+hair, palette and proportions unchanged. {idle_or_attack_or_cast_cue}.
+Use {frame_count} frames at {fps} FPS, {loop_or_once}, PNG output, flat neutral
+grey field (#808080) keyed to alpha in post, {directions} directions. Preserve
+the silhouette, weapon family, palette, costume VFX and physique.
+{reduced_motion_or_full_motion}.
 ```
 
 Include the negative prompt from `PATH_CODEX.md` section 2.
@@ -138,6 +143,9 @@ Include the negative prompt from `PATH_CODEX.md` section 2.
 - [ ] Emote gesture and expression match the path signature table.
 - [ ] Expression uses only the shared outline, skin and highlight colours.
 - [ ] Silhouette and weapon family match the path and costume.
+- [ ] Physique is constant within a state and matches the costume hero's `build_profile` and `physique`.
+- [ ] Head size, total height and ground line match the approved hero; only costume-to-costume width changes.
+- [ ] Hair form may change only between costumes, never within a state; hue and ramp match the parent and the face is unchanged.
 - [ ] Attack and cast keyframes are readable at the smallest size.
 - [ ] Costume VFX matches the intensity table.
 - [ ] Feet stay on the ground line; weapon pivot stays stable.

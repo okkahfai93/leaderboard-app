@@ -4,9 +4,9 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                                                                 |
 | Document type | Art direction and asset specification                                                                                                                                           |
-| Version       | 1.5                                                                                                                                                                             |
-| Status        | Design specification; path catalog and animation contract moved to dedicated references                                                                                         |
-| Date          | 2026-12-06                                                                                                                                                                      |
+| Version       | 1.6                                                                                                                                                                             |
+| Status        | Design specification; path catalog and animation contract moved to dedicated references; physique growth is mass-only and role-bounded                                                         |
+| Date          | 2026-12-08                                                                                                                                                                      |
 | Related       | [PRD](PRD.md), [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Path Codex](avatar/PATH_CODEX.md), [Animation](avatar/ANIMATION.md), [Documentation index](README.md) |
 
 ---
@@ -47,6 +47,8 @@ The avatar starts simple and develops through checkpoints. A checkpoint changes 
 | **Champion**   | Level 7 and 24 total stats                     | T2      | Distinctive, confident form, mantle     |
 | **Awakened**   | Level 10, 34 total stats, 12 attended events   | T3      | Aura, regalia, legacy frame             |
 
+Physique growth is width and thickness; height, head size and the ground line stay fixed, so the same face still reads as the same person.
+
 Each costume band carries one rank title per path; the four rank titles are listed in the [Path Codex](avatar/PATH_CODEX.md). A rank title is a display label for the visual kit. It follows the stage and grants no mechanical benefit; it never changes points, stats, eligibility, or standings.
 
 Final visual variants and artwork are pending designer review. The recommended thresholds live in [Adventure Progression Design](ADVENTURE_PROGRESSION.md); the current pilot renders all four procedural costume forms.
@@ -63,6 +65,8 @@ Section 2 defines the four stats and their accents; this section describes how g
 - **Dexterity growth** → agility and reflexes: leaner, agile build, lighter gear, movement accents.
 - **Intelligence growth** → reasoning, learned and religious knowledge, magic potency, willpower, perception, and insight: scholarly and devotional details, satchels, books, tools, focused expression, arcane accents.
 - **Charisma growth** → force of personality, personal style, and innate magic potential: open posture, expressive details, striking looks, social and community motifs, dramatic accents.
+
+Growth is mass, not scale: no taller figure and no larger head. The Path Codex physique ladder owns the per-costume amount.
 
 A member who grows mostly Charisma should look different from one who grows mostly Strength, even at the same level. **The avatar is a portrait of how someone contributes.**
 
@@ -102,7 +106,7 @@ A dedicated artist/designer supplies the image assets. Final progression designs
 ### 6.3 Keeping it practical for the pilot
 
 - A small set of base silhouettes plus swappable layers.
-- Stage-based upgrades that change scale, posture, and effects.
+- Stage-based upgrades that change build mass, posture, and effects.
 - A short reveal animation for each evolution.
 - Placeholder-compatible components, so every stage can be previewed before final art exists.
 
@@ -118,7 +122,7 @@ Because final progression designs are pending, the app can generate character sp
 
 - A **deterministic seed** is derived from the member's profile, stats, and evolution stage. The same member always gets the same look.
 - The generator composes **layers and parameters** — silhouette, build, palette, gear, accessory, aura, frame — rather than drawing free-form.
-- Each stat biases the parameters: Strength changes build and stance, Dexterity changes posture and motion accents, Intelligence changes gear, learning, and expression, Charisma changes presence, style, and social accents.
+- Each stat biases the parameters: Strength changes build mass (width and thickness, not height) and stance, Dexterity changes posture and motion accents, Intelligence changes gear, learning, and expression, Charisma changes presence, style, and social accents.
 - Evolution stages increase the parameter ranges, so growth is visible even when final designs are not ready.
 - Icons and badges can be generated from the same rules, giving each stat and achievement a consistent visual family.
 
@@ -148,6 +152,7 @@ The generator then produces **infinite variations within that direction**, and c
 - Output is cached and served as lightweight SVG or sprite sheets.
 - Generated art is reviewed for accessibility, contrast, and reduced-motion support.
 - If a generated result looks off-model, the designer can pin an override for that stage.
+- No height or head scaling; physique growth follows the Path Codex ladder.
 - Generated output must remain asset-contract-compatible so final art can replace it without a schema or route change.
 
 ---
