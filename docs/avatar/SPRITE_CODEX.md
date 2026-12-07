@@ -4,7 +4,7 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.8                                                                                                                                         |
+| Version       | 2.11                                                                                                                                         |
 | Status        | Design reference; single source for identity, physique, VFX, hero poses and sprite QA; deduplicated |
 | Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
@@ -57,7 +57,7 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 | Head size and shape; total height and head-to-body ratio; shoulder and hip anchor heights; hand and foot size | Hair form inside the path's band |
 | Face structure, eye colour, eye shape family, eye spacing, brow and mouth baselines | Physique: width, chest depth and limb thickness, one ladder step |
 | Hair hue and 3-tone ramp; skin tone; gender presentation; path palette | Garments, weapons, accessories, headwear and visor state |
-| Stance height, ground contact, pixel scale and outline weight | Mood, bearing, readiness, expression and hero pose entry |
+| Stance height, ground line, pixel scale and outline weight | Ground contact or hover height, mood, bearing, readiness, expression and hero pose entry |
 |  | Scenery cues and VFX intensity |
 
 Anything in the left column is identity and may not move. Anything in the right column may move inside the rules below.
@@ -68,9 +68,10 @@ Anything in the left column is identity and may not move. Anything in the right 
 
 **Scenery is allowed but must not break the asset contract.** The sprite is
 still one figure on a flat `#808080` field so it keys cleanly. Scenery therefore
-means ground contact and framing cues the figure can carry - a scuff of dust at
-the boots, a banner pole behind the shoulder, a spark, a soft bounce of VFX
-light - not a painted background. A painted background cannot be keyed out of a
+means grounding cues and framing cues the figure can carry - a scuff of dust at
+the boots, a soft glow under a hovering figure, a banner pole behind the
+shoulder, a spark, a soft bounce of VFX light - not a painted background. A
+painted background cannot be keyed out of a
 sprite sheet.
 
 When in doubt: change the costume, never the person.
@@ -227,23 +228,24 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 
 ### Randomised appearance (v1)
 
-Hair form, hair hue, gender presentation and skin tone are rolled once **per path**,
-not once per sprite and not once per costume. The face, hair hue and 3-tone ramp,
-gender and skin are then carried unchanged up the ladder; the hair form may change
-by costume inside the path's band. The roll is written into the prompt and the
-manifest.
+Hair form, hair hue, eye colour, gender presentation and skin tone are rolled once
+**per path**, not once per sprite and not once per costume. The face (including eye
+colour), hair hue and 3-tone ramp, gender and skin are then carried unchanged up
+the ladder; the hair form may change by costume inside the path's band. The roll is
+written into the prompt and the manifest.
 
 - Roll at T0 for each path: one hair form, one hue from that path's hue band,
-  one gender presentation, one skin tone.
+  one eye colour from the path's accent or VFX ramp (or the shared pupil for a
+  dark iris), one gender presentation, one skin tone.
 - Put the roll into the prompt's `{appearance}` line as plain English, using the
   current costume's hair form.
-- Put the rolled face values, `hair.hex`, hue ramp, gender and skin into the
-  manifest; record the costume's `hair.form` separately.
-- Copy the face, hair hue, 3-tone ramp, gender presentation and skin unchanged
-  into every costume and every state of that path. The hair-form clause may
-  change by costume inside the path's hair-form band; a later costume that
-  changes the hue or the face from its parent is a different character, and the
-  ladder stops reading as one person growing.
+- Put the rolled face values, `eye.hex`, `hair.hex`, hue ramp, gender and skin
+  into the manifest; record the costume's `hair.form` separately.
+- Copy the face, eye colour, hair hue, 3-tone ramp, gender presentation and skin
+  unchanged into every costume and every state of that path. The hair-form clause
+  may change by costume inside the path's hair-form band; a later costume that
+  changes the hue, eye colour or the face from its parent is a different
+  character, and the ladder stops reading as one person growing.
 - Re-roll only when explicitly asked for a variant, which creates a separate
   variant series rather than a new costume.
 - Physique is not rolled. It is costume-owned and follows the physique ladder.
@@ -263,6 +265,9 @@ Rules that hold even when randomising:
 - Hair hue stays inside the path's hue band. Any hue in the band is valid; a hue
   outside it is drift and is rejected.
 - Hair occupies a 3-tone ramp. Randomise which hue, keep three tones.
+- Eye colour is frozen at the T0 value for the whole path, like hair hue. Any
+  colour from the allowed set is valid; a later costume that shifts the iris
+  colour is drift, even when the face and hair are unchanged.
 - Gender presentation randomises the T0 baseline body frame and the words "a man"
   / "a woman" / "a person". The physique ladder is layered on top and never
   re-rolls the frame. It never changes gear, weapon family, hero pose, path
@@ -270,8 +275,8 @@ Rules that hold even when randomising:
 - Skin tone randomises freely across the shared 3-tone ramp and is not path-bound.
 
 The reference-image chain overrides randomisation: when a previous costume's
-approved PNG is supplied, match its face, hair hue and 3-tone ramp, gender and
-skin exactly; the hair form may change inside the path's band.
+approved PNG is supplied, match its face, eye colour, hair hue and 3-tone ramp,
+gender and skin exactly; the hair form may change inside the path's band.
 
 ### Path-matched appearance bands
 
@@ -305,7 +310,7 @@ Rules for the bands:
 - Use `128x128` for every frame in the set and state it in the prompt. Do not offer an upscale variant; the chibi style is native at this size.
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
-- Keep the character full-body with the feet on a shared ground line and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
+- Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 - Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 2.5-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
 - Request `PNG` output, lossless. Never accept JPEG, lossy WebP or AVIF: chroma subsampling smears the 2px outline and shifts the 32-colour palette before the key and quantise steps. PNG is also the format the reference-image chain feeds back in, so a lossy parent poisons every later costume.
 
@@ -545,8 +550,9 @@ Frozen mid-action, no motion blur. Character must not use the field grey.
 Head size and total height are constant across costumes; only body width, chest
 depth and limb thickness may grow.
 Exactly one character with two arms and two legs; no extra, merged or fused
-limbs; both feet planted on one shared ground line at the path's fixed stance
-height.
+limbs. The shared ground line is the compositing anchor, not a contact
+requirement: both feet rest on it, or both feet clear it by the pose's stated
+hover height. A hovering pose keeps both feet visible and separated.
 
 REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 
@@ -562,7 +568,9 @@ Effects: {effects}.
 HERO POSE: {hero_pose}
 - Exactly two hands: one holds the single held item, the other is free or
   supports that same item; never a second independently held prop.
-- The pose names the lead arm, the off arm, and both legs with both feet planted.
+- The pose names the lead arm, the off arm, and both legs with both feet; the
+  entry states ground contact (flat, ball or toe) or a hover height clear of the
+  ground line.
 - Hands may rest against the torso where the pose places them, but they never
   merge or overlap, and the held item reads clear in silhouette.
 - The held item and face stay unobstructed; nothing crosses the chest unless the
@@ -604,14 +612,15 @@ Band rules:
   - `reach` - mass on a long forward line; near arm extended away from the body, torso pitched, horizontal read.
   - `recoil` - mass withdrawn; torso leans away, elbows tucked or arms drawn behind the hips, chin tucked, narrow front read.
 - A band uses five distinct archetypes, one per entry. If a path grows past five entries, an extra entry may repeat an archetype only when it differs in all of torso pitch, head direction and leg contact. T0 and T1 must use different archetypes, and T2 and T3 must use different archetypes. Never assign the same archetype to consecutive costumes.
-- Within the guarded set, never pair two closed shapes. `coil`, `cross` and `column` all read as compact; pair one of them with `open`, `diagonal`, `reach` or `recoil`. The T0 to T1 change must alter the silhouette, not just which hand is forward.
-- Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Leg contact means both legs and both feet, not just one knee; hand lines mean two distinct hands, not "hands close" as one mass. Stance height may not change from the path baseline; weight and weapon height remain with `{bearing}`.
+- `coil`, `cross` and `column` all read as compact. Two compact entries may pair only if they differ in at least two of torso line, head direction and foot contact, and the pair passes the 64 px black-shape test below. The T0 to T1 change must alter the silhouette, not just which hand is forward.
+- Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Leg contact means both legs and both feet, not just one knee; an entry may specify flat, ball or toe contact, or a hover with both feet clear of the ground line. Hand lines mean two distinct hands, not "hands close" as one mass. The ground line and stance height — the standing figure's total height — are the compositing anchor and may not change from the path baseline; foot spacing, contact type and hover height may change with the pose. Weight and weapon height remain with `{bearing}`.
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
 - The pose names no prop and no effect. Describe hand shape, torso line, arm line, head direction and contact only; the kit line supplies the object and the VFX line supplies the effect. A generic "vertical grip" or "vertical shaft" is a hand shape, not a prop name.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
-- Stance height, head size and ground contact never change between poses; body mass is costume-owned and comes from `{physique}`. Only torso line, limb arrangement, grip shape, head direction and contact do.
+- Ground line and stance height are fixed compositing anchors; head size and total height never change between poses. Body mass is costume-owned and comes from `{physique}`. Torso line, limb arrangement, ground contact or hover height, foot spacing, grip shape and head direction may change with the pose.
 - A hero pose can be mid-attack or mid-cast, but it never invents an effect, projectile or second character; the VFX line supplies the effect.
 - T0 and T1 select from the guarded set; T2 and T3 select from the extended set. Never render an overhead or fully extended action at T0.
+- A pose may be a hover variant where the path concept supports levitation: keep the torso and arm lines, lift both feet clear of the ground line by a stated height, keep both feet visible and separated, and add no ground shadow. Keep the whole figure inside the 128x128 frame; a hover does not scale or crop the character. Record the hover height in the pose text and keep it constant across frames of a state.
 - Use a different entry where the band allows it: T0 and T1 should not share an entry, and T2 and T3 should not share an entry. This keeps adjacent costumes visibly distinct even when the kit change is modest.
 - Record one entry per costume as `pose_variant` (e.g. `G2`) and its silhouette key as `pose_archetype` (e.g. `column`), not one per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
 - Pose text never states physique, mass, height or weapon weight; `{physique}` and `{bearing}` own those. A pose may be reused at a later costume only with the physique step applied, never by redrawing the body.
@@ -660,49 +669,49 @@ Occlusion rule: a weapon or hand may cross the torso only when that costume's vi
 | STR / DEX Fighter | G1 | Guarded | `coil` | Low bash | Torso low and turned, shoulders rounded forward, lead hand cocked back at the hip, off hand forward at chest height, chin down, front foot planted with the front knee bent, rear heel planted. |
 | STR / DEX Fighter | G2 | Guarded | `recoil` | Forward brace | Torso leans back, shoulders hunched, both forearms pulled close in front of the belt with one hand over the other, chin tucked, knees soft, both feet even and planted. |
 | STR / DEX Fighter | E1 | Extended | `diagonal` | Overhead cut | Torso bladed and pitched forward, lead arm high above the far shoulder, off arm low and forward, shoulders tilted, head following the lead hand, rear leg extended with the rear foot planted, front foot planted. |
-| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso square and tall, lead hand high on a vertical line at shoulder height, off arm out and low, chest open, chin up, feet wide with both feet planted. |
+| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso square and tall, lead hand high on a vertical line at shoulder height, off arm out and low, chest open, chin up, feet wide with both feet in contact. |
 | STR / DEX Fighter | E3 | Extended | `cross` | Recover sweep | Torso wrung to camera-left, lead arm swept across the waist, off arm trailing behind the shoulder, head turned over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
 | STR / INT Paladin | G1 | Guarded | `column` | Guard brace | Torso upright and square, off forearm stacked vertically in front of the chest, lead hand low at the hip, shoulders level, chin slightly down, both feet even and planted. |
 | STR / INT Paladin | G2 | Guarded | `coil` | Low plant brace | Torso bowed, shoulders rounded, both hands stacked low in front of the belt one over the other, head down, knees soft, both feet even and planted. |
 | STR / INT Paladin | E1 | Extended | `diagonal` | Overhead strike | Torso pitched forward, lead arm raised high above the head, off arm out at shoulder height, shoulders tilted, head up, rear leg extended with the rear foot planted, front foot planted. |
 | STR / INT Paladin | E2 | Extended | `open` | Oath lift | Torso tall, chest open, both arms raised out and up at shoulder width with both palms open, chin up, feet wide and planted. |
 | STR / INT Paladin | E3 | Extended | `reach` | Aura stance | Torso pitched forward, lead arm reaching straight forward at waist height, off arm trailing back at the hip, head level, rear leg extended with the rear foot planted, front foot planted. |
-| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso turned and slightly hunched, lead hand forward at waist height, off hand tight to the chest, shoulders rounded, head level, knees soft, both feet planted. |
+| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso turned and slightly hunched, lead hand forward at waist height, off hand tight to the chest, shoulders rounded, head level, knees soft, both feet in contact. |
 | STR / CHA Magus | G2 | Guarded | `open` | Wide guard | Torso squared and pitched slightly forward, lead arm out and low to camera-right, off hand open and forward at shoulder height, head turned toward the off hand, feet wide and planted, rear knee bent. |
 | STR / CHA Magus | E1 | Extended | `reach` | Mid thrust | Torso bladed and pitched forward, lead arm straight forward at chest height, off hand open beside the ribs, head level, rear leg extended with the rear foot planted, front foot planted. |
 | STR / CHA Magus | E2 | Extended | `diagonal` | Rune-lift cast | Torso arched back, off arm raised high beside the head with an open palm, lead hand drawn back low, chin up, front heel lifted with the ball of the front foot planted, rear foot planted. |
 | STR / CHA Magus | E3 | Extended | `cross` | Spellstrike follow-through | Torso wrung, lead arm swept across the chest and down, off arm flung back behind the shoulder, head over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
-| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Crouched at the path's fixed depth, torso rounded forward, near arm reversed across the belly with the near hand at the far hip, far hand low behind the hip, head forward and low, knees deeply bent, both feet planted. |
-| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Crouched at the path's fixed depth, torso bladed, near forearm crossed low over the belly with the near hand open at the far hip, far hand drawn back at the belt, head level facing forward, both knees bent, both feet planted. |
+| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Crouched at the path's fixed depth, torso rounded forward, near arm reversed across the belly with the near hand at the far hip, far hand low behind the hip, head forward and low, knees deeply bent, both feet in contact. |
+| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Crouched at the path's fixed depth, torso bladed, near forearm crossed low over the belly with the near hand open at the far hip, far hand drawn back at the belt, head level facing forward, both knees bent, both feet in contact. |
 | DEX / STR Rogue | E1 | Extended | `reach` | Mid lunge | Torso low and long, near arm straight forward at hip height, far hand back at the hip, head level, rear leg extended with the rear foot planted, lead foot planted. |
 | DEX / STR Rogue | E2 | Extended | `diagonal` | Vault-step | Torso pitched forward, near arm high and forward, far arm swept low behind, head forward, lead knee bent with the lead foot forward and planted, rear toe planted. |
 | DEX / STR Rogue | E3 | Extended | `open` | Shadow pivot | Torso rotated open, near arm flung wide and low, far arm wide and back, chest turned to camera, head over the far shoulder, ball of the lead foot planted, rear foot planted. |
-| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso hunched, one shoulder forward, near hand at the belt, off hand low beside the near hand, head down over the hands, knees soft, both feet planted. |
-| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Crouched at the path's fixed depth, torso wrung, off hand at the belt, near hand cocked beside the ear, head tilted away from the near hand, rear knee bent, both feet planted. |
+| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso hunched, one shoulder forward, near hand at the belt, off hand low beside the near hand, head down over the hands, knees soft, both feet in contact. |
+| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Crouched at the path's fixed depth, torso wrung, off hand at the belt, near hand cocked beside the ear, head tilted away from the near hand, rear knee bent, both feet in contact. |
 | DEX / INT Alchemist | E1 | Extended | `diagonal` | Overhand throw | Torso twisted back, throwing arm cocked high behind the head, off hand at the belt, chin up, rear heel planted, front foot planted. |
 | DEX / INT Alchemist | E2 | Extended | `reach` | Reagent-cast | Torso pitched forward, both arms swept forward at shoulder height with the near palm open high and the off hand low, head level, rear leg extended with the rear foot planted, front foot planted. |
 | DEX / INT Alchemist | E3 | Extended | `open` | Follow-through spin | Torso rotated open, throwing arm swept down and wide, off arm flung out and back, chest open, head over the lead shoulder, feet wide and planted. |
-| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Hips cocked, torso turned, shoulders in, near hand low at the side, off hand at the far shoulder, head tilted, knees soft, both feet planted. |
-| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso wrung, lead hand drawn across to the chest, off hand at the opposite shoulder, elbows in, head turned toward the near shoulder, rear knee bent, both feet planted. |
+| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Hips cocked, torso turned, shoulders in, near hand low at the side, off hand at the far shoulder, head tilted, knees soft, both feet in contact. |
+| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso wrung, lead hand drawn across to the chest, off hand at the opposite shoulder, elbows in, head turned toward the near shoulder, rear knee bent, both feet in contact. |
 | DEX / CHA Bard | E1 | Extended | `reach` | Mid strum | Torso pitched forward, near arm held forward at waist height with fingers open, off arm swept back, head level, rear leg extended with the rear foot planted, front foot planted. |
 | DEX / CHA Bard | E2 | Extended | `open` | Chord-fling | Chest lifted, both arms flung out and up at shoulder width with both palms open, head back, feet wide and planted. |
 | DEX / CHA Bard | E3 | Extended | `diagonal` | Stage sweep | Torso turned, near arm swept high across at shoulder height, off arm trailing low behind, head following the near hand, lead knee bent with the lead foot planted, rear foot planted. |
 | INT / STR Warpriest | G1 | Guarded | `column` | Stacked low grip | Torso upright, both fists stacked on a vertical line in front of one hip with one fist over the other, near shoulder dropped, head level, both feet even and planted. |
-| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso leans back, shoulders hunched, both hands low and drawn behind the hip line, elbows bent, chin tucked, knees soft, both feet planted. |
+| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso leans back, shoulders hunched, both hands low and drawn behind the hip line, elbows bent, chin tucked, knees soft, both feet in contact. |
 | INT / STR Warpriest | E1 | Extended | `diagonal` | Overhead slam | Torso coiled back, both arms raised overhead and to one side with the fists stacked one over the other, shoulders tilted, chin up, rear heel planted, front foot planted. |
 | INT / STR Warpriest | E2 | Extended | `open` | Ground-shout | Chest lifted, both arms driven down and out wide with both palms open, head back, feet planted wide. |
 | INT / STR Warpriest | E3 | Extended | `cross` | Blessing sweep | Torso wrung, near arm swept across the chest at shoulder height, off arm pressed to the opposite shoulder, head turned over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
-| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso bladed, near shoulder forward, near hand close at the hip, off hand at the belt, head level, knees soft, both feet planted. |
+| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso bladed, near shoulder forward, near hand close at the hip, off hand at the belt, head level, knees soft, both feet in contact. |
 | INT / DEX Investigator | G2 | Guarded | `column` | Read-stance | Torso upright, both hands drawn together at the chest with one hand over the other, elbows in, head tilted, both feet even and planted. |
 | INT / DEX Investigator | E1 | Extended | `reach` | Mid thrust | Torso low and linear, near arm straight forward at shoulder height, off hand back at the hip, head level, rear leg extended with the rear foot planted, front foot planted. |
 | INT / DEX Investigator | E2 | Extended | `cross` | Lunge-recover | Torso low and wrung, near arm swept down across the body, off arm flung back, head over the off shoulder, rear leg straight with the rear foot planted, lead foot planted. |
 | INT / DEX Investigator | E3 | Extended | `open` | Signal-point | Chest lifted, near arm raised high and forward, off arm open and low behind, chin up, feet wide and planted. |
-| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso still, shoulders in, near palm open at the chest, off hand closed low beneath it, elbows in, head lowered, knees soft, both feet planted. |
-| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso wrung, near hand drawn up beside the far shoulder, off palm open beside the near shoulder, head turned away from the near hand, rear knee bent, both feet planted. |
+| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso still, shoulders in, near palm open at the chest, off hand closed low beneath it, elbows in, head lowered, knees soft, both feet in contact. |
+| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso wrung, near hand drawn up beside the far shoulder, off palm open beside the near shoulder, head turned away from the near hand, rear knee bent, both feet in contact. |
 | INT / CHA Mesmerist | E1 | Extended | `reach` | Mid ward | Torso pitched forward, near hand thrust forward at chest height, off hand open beside the head, head level, rear leg extended with the rear foot planted, front foot planted. |
 | INT / CHA Mesmerist | E2 | Extended | `open` | Gaze-fan | Chest lifted, both arms raised out and up beside the head with fingers spread, chin up, feet wide and planted. |
 | INT / CHA Mesmerist | E3 | Extended | `diagonal` | Mirror-turn | Torso arched and wrung, near arm swept high across and out, off hand open low, head over the lead shoulder, lead knee bent with the lead foot planted, rear foot planted. |
-| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Shoulders in, near hand at the chest, off hand at the belt, elbows in, one hip cocked, chin down, knees soft, both feet planted. |
+| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Shoulders in, near hand at the chest, off hand at the belt, elbows in, one hip cocked, chin down, knees soft, both feet in contact. |
 | CHA / STR Skald | G2 | Guarded | `column` | Low two-hand brace | Torso square, both hands stacked at one hip with one hand over the other, near shoulder dropped, head level, both feet even and planted. |
 | CHA / STR Skald | E1 | Extended | `diagonal` | Mid swing | Torso twisted, near arm swept high across at shoulder height, off hand at the chest, head following the near hand, lead knee bent with the lead foot planted, rear foot planted. |
 | CHA / STR Skald | E2 | Extended | `open` | War-chant | Chest thrown forward, both arms flung out and up with both palms open, head back, feet planted wide. |
@@ -713,7 +722,7 @@ Occlusion rule: a weapon or hand may cross the torso only when that costume's vi
 | CHA / DEX Swashbuckler | E2 | Extended | `diagonal` | Flourish | Torso arched, near arm swept high and across, off arm out and low, head back, lead foot forward and planted, rear foot planted. |
 | CHA / DEX Swashbuckler | E3 | Extended | `open` | Riposte spin | Torso wrung open, near arm flung wide and down, off arm swept wide behind, head over the lead shoulder, ball of the lead foot planted, rear foot planted. |
 | CHA / INT Oracle | G1 | Guarded | `column` | Stacked vertical grip | Torso upright, both hands stacked on a vertical line in front of the chest with one hand over the other, chin down, both feet even and planted. |
-| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso bowed, both hands drawn low in front with palms up, head down, knees soft, both feet planted. |
+| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso bowed, both hands drawn low in front with palms up, head down, knees soft, both feet in contact. |
 | CHA / INT Oracle | E1 | Extended | `reach` | Mid sweep | Torso arched, near arm swept forward at chest height, off hand open and low, head level, rear leg extended with the rear foot planted, front foot planted. |
 | CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Chest lifted, both arms raised and open above the shoulders with both palms open, head back, feet wide and planted. |
 | CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso arched and wrung, near arm swept high across, off hand open low, head over the lead shoulder, lead knee bent with the lead foot planted, rear foot planted. |
@@ -757,8 +766,8 @@ Identity, taken from the path's section heading and costume row:
 - `{costume}`: `T0`-`T3`, the costume. The rank is metadata. Manifest, filenames and review only; never render it into the prompt.
 - `{rank_title}`: the rank title carried by the costume, e.g. `Squire`. Manifest only. A title becomes prompt text only where it is a visual role word, folded into `{category_sentence}`.
 - `{category_sentence}`: the path's identity, build and posture as a sentence the model can visualise. It must not name a weapon the T0 kit does not contain; at T0 the character holds what the first row lists, not the path's signature weapon, e.g. `A broad-shouldered fighter built for the front line, grounded and defensive, with a sword and a shield.` Take the per-path wording from that path's section. Never state armour weight here; it belongs to the kit line and changes by costume.
-- `{appearance}`: the face, hair hue and 3-tone ramp, gender presentation, skin and the current costume's hair form, written as plain descriptive English: `a woman with gold wavy hair parted to one side, warm tan skin`. Set the face, hue, gender and skin once at T0 and copy those values unchanged into every costume; the hair-form clause may change by costume inside the path's hair-form band. A prompt without this line leaves the model to invent a face on every call. The appearance line always records the full face and hair values, even when a closed visor hides them, because the closed frame is derived from a face-visible approved frame.
-- `{physique}`: the costume's ladder clause from the physique table, used verbatim. It owns body width, chest depth and limb thickness only; it never changes total height, head size, stance height or ground contact. It is not random: T0 is the baseline, and T1-T3 step once each.
+- `{appearance}`: the face, eye colour, hair hue and 3-tone ramp, gender presentation, skin and the current costume's hair form, written as plain descriptive English: `a woman with grey eyes, gold wavy hair parted to one side, warm tan skin`. Set the face, eye colour, hue, gender and skin once at T0 and copy those values unchanged into every costume; the hair-form clause may change by costume inside the path's hair-form band. A prompt without this line leaves the model to invent a face on every call. The appearance line always records the full face and hair values, even when a closed visor hides them, because the closed frame is derived from a face-visible approved frame.
+- `{physique}`: the costume's ladder clause from the physique table, used verbatim. It owns body width, chest depth and limb thickness only; it never changes total height, head size, stance height, ground contact or hover height. It is not random: T0 is the baseline, and T1-T3 step once each.
 - `{bearing}`: condition, posture and readiness for the costume, from the
   costume Posture and Condition cells (mend patches and guarded stance at T0,
   immaculate and commanding at T3). It owns weight, weapon height and
@@ -790,10 +799,12 @@ Render and layout:
   Costumes T1-T3, previous costume attached:
   `Use the attached image as the base character. Keep its head shape, face
   structure, eye colour and spacing, skin, palette, pixel scale, total height and
-  stance exactly; keep the hair hue and 3-tone ramp exactly but allow the style to
-  change inside the path's hair-form band. Grow the physique one step and change
-  only the costume, pose and expression; keep the same weapon family and
-  character identity.`
+  standing height exactly; keep the hair hue and 3-tone ramp exactly but allow the
+  style to change inside the path's hair-form band. Do not copy the attached pose:
+  the limb arrangement, torso line, head direction and ground contact or hover
+  change to the new HERO POSE below. Grow the physique one step and change only
+  the costume, pose and expression; keep the same weapon family and character
+  identity.`
 
   Wrong: `Match the approved costume T2 sprite` - "approved" and "costume T2" mean
   nothing to an image model and it cannot open a file.
@@ -806,7 +817,7 @@ Render and layout:
   breaks the identity chain.
 - `{frame_size}`: always `128x128` PNG, lossless, for this style. No upscale variant; the chibi art is native at this size.
 - `{view}`: always three-quarter perspective for the canonical hero pose (camera slightly above, body turned about 45° toward camera-right, logical direction `s`). Other directions (`side view facing right`, etc.) are derived later and are not part of this document.
-- `{hero_pose}`: the selected entry from the path's hero pose band, used verbatim. It must come from the guarded set for T0/T1 and the extended set for T2/T3; record `pose_variant`, its `pose_archetype` and the rendered text in the manifest.
+- `{hero_pose}`: the selected entry from the path's hero pose band, used verbatim, except that a hover variant replaces the entry's contact clause with the stated hover height. It must come from the guarded set for T0/T1 and the extended set for T2/T3; record `pose_variant`, its `pose_archetype` and the rendered text in the manifest.
 - `{frame_pose}`: one explicit pose for an animation frame, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.
 - `{vfx_cue}`: the costume row from the VFX cue table above, used verbatim. This
   is an intensity cap, not a second effect description: it limits size and count
@@ -1146,6 +1157,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "build_profile": "martial",
   "physique": "soft",
   "hair": { "form": "cropped", "hex": "#4A3328" },
+  "eye": { "hex": "#E8B84B" },
   "headwear": "none",
   "visor": "n/a",
   "face_visible": true,
@@ -1173,7 +1185,7 @@ Field rules:
 - `expression` is one of the seven expressions (`neutral`, `wary`, `focused`, `confident`, `joyful`, `strained`, `weary`) or a path signature name from the signature table. `expression_pixels` is the rendered clause sent to the model. `expression_source` is `costume`, `state`, or `emote`.
 - `signature` names the path preset when one is used, otherwise `null`. It is review metadata, not a second prompt field.
 - `face_visible` is `false` for a closed visor or a helm that hides the whole face; `expression` is still recorded, and the hidden expression matches the paired face-visible frame.
-- `hair`, `gender`, `skin` record what the randomiser rolled. The face, `hair.hex`, hue ramp, gender and skin are written once at T0 and copied unchanged up the ladder. `hair.form` is costume-specific and may change inside the path's hair-form band.
+- `hair`, `eye`, `gender`, `skin` record what the randomiser rolled. The face, `eye.hex`, `hair.hex`, hue ramp, gender and skin are written once at T0 and copied unchanged up the ladder. `hair.form` is costume-specific and may change inside the path's hair-form band. The iris colour must be reproducible from the path palette; a later costume that changes `eye.hex` has drifted.
 - `build_profile` is fixed per path from the category table's Armor column: `Heavy` or `Medium` is `martial`; `Light` is `agile`.
 - `physique` is the exact costume key for that profile: `soft`/`toned`/`broad`/`powerful` for martial, or `slight`/`wiry`/`dense`/`taut` for agile. It advances one step per costume and never skips, repeats or reverses a step.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif`, or `helm`; `visor` is `open`, `closed`, or `n/a`. `hair.hex` and the face values are still the rolled values even when the visor is closed; they are what reappears on any exposure.
@@ -1193,12 +1205,12 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Gear and apparel match the costume row; no costume-inappropriate armor.
 - [ ] Silhouette matches the path; no second path's signature.
 - [ ] Physique matches the path's build profile and the costume step; one step per costume from T1; no skip, repeat or reverse.
-- [ ] Head size, face, hair hue and 3-tone ramp, skin and total height are identical across all four costumes; only width, chest depth and limb thickness change.
+- [ ] Head size, face, eye colour, hair hue and 3-tone ramp, skin and total height are identical across all four costumes; only width, chest depth, limb thickness and the pose's hover offset change.
 - [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 is at most `1.10x` T0; no height or head scaling.
-- [ ] Stance height and ground line are unchanged; both feet stay planted.
-- [ ] Hair form may differ by costume, but hue and ramp are identical and the face is unchanged.
+- [ ] Ground line and stance height are unchanged as the compositing anchor; both feet are visible, and the pose either contacts the ground line (flat, ball or toe) or states a consistent hover height.
+- [ ] Hair form may differ by costume, but hue and ramp are identical and the face and eye colour are unchanged.
 - [ ] Body mass is constant across frames of one state; only the costume hero changes physique.
-- [ ] Reference line freezes head, face, hair hue, palette, pixel scale and height, and asks for one physique step rather than a new body.
+- [ ] Reference line freezes head, face, eye colour, hair hue, palette, pixel scale, total height and standing height, asks for one physique step rather than a new body, and explicitly says the pose changes instead of copying the attached limb arrangement.
 - [ ] No new palette colours are introduced for muscle; the existing 3-tone skin and clothing ramps carry the shading.
 - [ ] Palette stays inside the stat accents and path colors.
 - [ ] Every palette hex is at least 25 units from `#808080` on at least one channel; the rolled hair ramp replaces the shared hair ramp in the allowed set.
@@ -1209,13 +1221,13 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the grey key.
 - [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected entry from the path's hero pose band, recorded as `pose_variant` and `pose_archetype`.
 - [ ] Pose text names no prop, no weight, no weapon height, and no effect; T0/T1 use a guarded entry (`G1`/`G2`), T2/T3 an extended entry (`E1`-`E3`).
-- [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact; it does not change total height, head size, stance height or face, and body mass comes from `{physique}`.
-- [ ] Pose names two distinct hands and both legs with both feet planted; no hand, leg or foot is left for the model to invent.
+- [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact or hover; it does not change total height, head size, stance height or face, and body mass comes from `{physique}`.
+- [ ] Pose names two distinct hands and both legs with both feet; the entry states contact (flat, ball or toe) or a hover height, and no hand, leg or foot is left for the model to invent.
 - [ ] The rendered prompt keeps the anatomy, held-item, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate the body past the three-quarter view.
 - [ ] The frame passes the corpus QA pass below: two arms and two hands, two legs and two feet, and a neck angle inside the head-turn limit.
 - [ ] The path's five entries cover five distinct archetypes, and the four selected costumes never share an archetype with the costume before them.
-- [ ] The five entries read as five different black shapes at 64 px with face and colour removed; adjacent costumes differ in archetype, or in torso line and head direction together.
-- [ ] The guarded pair is not two closed shapes (`coil` + `cross`, `coil` + `column`, `cross` + `column`); T0 and T1 change silhouette mass, not just the forward hand.
+- [ ] The five entries read as five different black shapes at 64 px with face and colour removed; adjacent costumes differ in archetype, and any pair of compact entries (`coil`, `cross`, `column`) differs in at least two of torso line, head direction and foot contact.
+- [ ] The guarded pair passes the 64 px black-shape test: if both entries are compact (`coil`, `cross`, `column`), they differ in at least two of torso line, head direction and foot contact; T0 and T1 change silhouette, not just the forward hand.
 - [ ] Neutral face at T0 and T3 matches in eye shape, eye spacing, eye colour, brow baseline, mouth baseline and face geometry.
 - [ ] Expression matches the state mapping and the costume ladder.
 - [ ] Reactive states (`hurt`, `defeat`) override the costume default.
@@ -1244,10 +1256,10 @@ Run this pass over the whole approved corpus, not one sprite at a time: every he
 
 - **Limbs.** Exactly two arms and two legs, each traced from shoulder or hip to a hand or foot. Reject a third limb, a limb that merges into the torso, a leg that ends in a point, or a hand with no arm.
 - **Hands.** Two distinct hands. Reject hands that fuse into one mass, a hand growing from the chest or weapon, a third hand, or a hand with more than five readable digits at 128 px. At 64 px the held item still reads; at 128 px each hand has a readable wrist.
-- **Feet and ground.** Both feet present and on the shared ground line. Reject a missing foot, a foot that floats, a foot that grows from a cloak, and a stance height that differs from the path baseline.
+- **Feet and ground.** Both feet present and either in contact with the shared ground line (flat, ball or toe) or clear of it by the pose's stated hover height. Reject a missing foot, an unintended floating foot when the pose states contact, an inconsistent hover height, a foot that grows from a cloak, and a stance height that differs from the path baseline.
 - **Neck and head.** The head turns no more than 45° from the torso front, the chin does not pass the shoulder line, and the neck stays a single readable column. Reject a head rotated past the shoulders, a neck that twists into a spiral, and a head that faces away from the fixed `VIEW`.
 - **Headwear.** The named state only: a hood the line says is down stays on the shoulders; a closed visor paints no face; a removed helmet reveals the recorded hair and face.
-- **Physique and identity.** Lay the four costumes side by side at a neutral expression, aligned by the ground line. Head bounding box, chin height and total height must match; only width changes. Width must be monotonic and inside the profile cap; reject a step jump, a reversal, a taller figure, a larger head, longer legs, bigger hands or feet, realistic muscle striation, or new colours. Hair hue and ramp, and the face, must match even when the style changes.
+- **Physique and identity.** Lay the four costumes side by side at a neutral expression, aligned by the ground-line anchor and correcting for any hover offset. Head bounding box size, chin-to-crown height and total standing height must match; only width, chest depth, limb thickness and vertical placement change. Width must be monotonic and inside the profile cap; reject a step jump, a reversal, a taller figure, a larger head, longer legs, bigger hands or feet, realistic muscle striation, or new colours. Hair hue and ramp, and the face, must match even when the style changes.
 
 **How to run it.** View each frame at 64 px for silhouette, then at 2x and 4x nearest-neighbour for anatomy. Lay the four costumes of a path side by side for the neck and identity check, and lay the frames of one state in a strip for the limb-count check. A frame that fails is regenerated from its approved parent; do not patch a third limb in post.
 

@@ -92,8 +92,8 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 - **Canvas:** 128×128 for every frame, native resolution. The chibi style in `SPRITE_CODEX.md` is drawn at this size with no upscaling.
 - **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
-- **Anchors:** feet centered on the ground line; weapon pivot documented separately.
-- **Physique:** fixed per costume, one ladder step per costume; head size, total height and ground line are identical across costumes, and every frame of a state shares the approved hero's physique.
+- **Anchors:** the ground line is the compositing anchor; feet may rest on it or hover above it as the pose states, and a hover state holds one hover height across its frames; weapon pivot documented separately.
+- **Physique:** fixed per costume, one ladder step per costume; head size, total height and the ground-line anchor are identical across costumes, and every frame of a state shares the approved hero's physique.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
 - **Timing:** 8–12 FPS for pixel-art motion; document the chosen rate.
 - **Metadata:** one JSON manifest per path and costume with state, direction, frame count, FPS, loop flag, anchor, and the `expression` fields defined in `SPRITE_CODEX.md`.
@@ -134,7 +134,7 @@ the silhouette, weapon family, palette, costume VFX and physique.
 - [ ] Motion, silhouette and weapon family match the path and costume; identity, physique and palette checks live in the Sprite Codex QA checklist.
 - [ ] Attack and cast keyframes are readable at the smallest size.
 - [ ] Costume VFX follows the Sprite Codex cue table and never hides the face, weapon or silhouette.
-- [ ] Feet stay on the ground line; weapon pivot stays stable.
+- [ ] Feet keep the state's ground contact or hover height; weapon pivot stays stable.
 - [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, text, extra limbs or extra weapons.
 - [ ] Reduced-motion variant exists and remains readable.
 - [ ] The animation set re-exports without changing the asset contract.
