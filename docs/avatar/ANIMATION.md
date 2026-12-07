@@ -4,8 +4,8 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.5                                                                                                                                           |
-| Status        | Design draft; aligned to Sprite Codex 2.8; motion, animation template and motion QA only |
+| Version       | 1.6                                                                                                                                           |
+| Status        | Design draft; aligned to Sprite Codex 2.13; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Documentation index](../README.md) |
 
@@ -116,8 +116,8 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 ```text
 Animate the character in the attached approved hero pose performing {state}.
 Expression: {expression} - {expression_pixels}.
-Physique: {physique}; keep the reference's body mass, head shape, face structure,
-hair, palette and proportions unchanged. {idle_or_attack_or_cast_cue}.
+Physique: {physique}; keep the reference's gender presentation, body mass, head
+shape, face structure, hair, palette and proportions unchanged. {idle_or_attack_or_cast_cue}.
 Use {frame_count} frames at {fps} FPS, {loop_or_once}, PNG output, flat neutral
 grey field (#808080) keyed to alpha in post, {directions} directions. Preserve
 the silhouette, weapon family, palette, costume VFX and physique.
