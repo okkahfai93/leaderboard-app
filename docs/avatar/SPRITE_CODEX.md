@@ -1,13 +1,13 @@
-# Path Codex
+# Sprite Codex
 
 | Field         | Value                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.7                                                                                                                                         |
-| Status        | Design draft; four costumes carrying four rank titles; role-bounded physique growth folded into the silhouette axis; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; static hero template carries anatomy, held-item and fixed-view guards |
+| Version       | 2.8                                                                                                                                         |
+| Status        | Design reference; single source for identity, physique, VFX, hero poses and sprite QA; deduplicated |
 | Date          | 2026-12-08                                                                                                                                  |
-| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
+| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
 ---
 
@@ -27,7 +27,9 @@ Target generator: a lightweight `text+image` model with reference-image input an
 
 ---
 
-## 2. Prompt recipe
+## 2. Sprite and prompt contract
+
+### Prompt recipe
 
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
@@ -41,16 +43,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 
 ### Costume vs rank
 
-A path has **four costumes** and **four rank titles**. Each costume carries exactly one rank title, and the title steps with the costume. The costume is the visual and gear family; the rank is its label.
-
-| Costume | Rank | What changes |
-| --- | --- | --- |
-| `T0` | 1 | Entry kit, cloth weight, guarded posture, patches and mud |
-| `T1` | 2 | First real mass (physique step), a specialised tool, settled posture |
-| `T2` | 3 | One physique step, signature item, pauldrons or mantle, commanding posture |
-| `T3` | 4 | One physique step, relic-grade regalia, full silhouette, mid-action posture |
-
-The prompt renders the costume. The rank title stays in the manifest and review notes, and only reaches the prompt when it is a visual role word folded into `{category_sentence}`. One rank per costume: never invent a fifth costume or a second rank to carry a step.
+A path has **four costumes** (`T0`-`T3`) and **four rank titles**; each costume carries exactly one title. The costume is the visual and gear family; the rank is its label. Rank titles live in the path tables, never render into the prompt, and are folded into `{category_sentence}` only when the word describes a visual role. One rank per costume: never invent a fifth costume or a second rank.
 
 ### Identity persistence is the first rule
 
@@ -59,80 +52,19 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 
 **Frozen across every costume, state and frame of a path:**
 
-- Head size, total figure height and head-to-body ratio
-- Shoulder and hip joint anchor heights
-- Hand and foot size
-- Head shape, face silhouette, eye colour, eye shape family, eye spacing, brow
-  baseline and mouth baseline, whether visible or occluded under a visor; when
-  exposed they match the predecessors exactly
-- Hair colour and its 3-tone ramp, whether fully visible, partly visible under
-  headwear, or revealed when headwear is removed
-- Skin tone
-- Gender presentation
-- The path's palette (all hex values)
-- Stance height and ground contact; the pose arrangement may change within the
-  path's pose band
-- Pixel scale and outline weight
+| Always fixed | May change by costume |
+| --- | --- |
+| Head size and shape; total height and head-to-body ratio; shoulder and hip anchor heights; hand and foot size | Hair form inside the path's band |
+| Face structure, eye colour, eye shape family, eye spacing, brow and mouth baselines | Physique: width, chest depth and limb thickness, one ladder step |
+| Hair hue and 3-tone ramp; skin tone; gender presentation; path palette | Garments, weapons, accessories, headwear and visor state |
+| Stance height, ground contact, pixel scale and outline weight | Mood, bearing, readiness, expression and hero pose entry |
+|  | Scenery cues and VFX intensity |
 
-**Liquid - these are allowed, and encouraged, to change by costume:**
+Anything in the left column is identity and may not move. Anything in the right column may move inside the rules below.
 
-- Hair length and styling: a crop may grow out, a braid may be cut, a loose
-  fall may be tied back. The hue never changes and the face must stay
-  recognisable; this is the character ageing, not a new character.
-- Physique: body width, chest depth, torso width, upper-arm and forearm
-  thickness, and thigh and calf thickness, one ladder step per costume. Total
-  height, head size and the ground line never change.
-- Garments: cut, layers, fit, weight, trim
-- Weapons: material, quality, and in some paths the family itself
-- Accessories: sashes, badges, pennants, crowns
-- Headwear: circlet, headband, hood, veil, coif, open-faced helmet, or visored
-  helm worn open or closed; may appear at a later costume and may be absent, with
-  the hair and face unchanged beneath
-- Mood and bearing: guarded and uncertain early, open and confident late
-- Facial expression: brow tilt, eyelid aperture, gaze direction, mouth curve, and
-  optional blush, sweat or tear pixels within the seven-expression vocabulary and
-  the path's signature preset (see "Facial expression and emotion"). Expression
-  moves the 1-2 px surface features only; it never moves eye spacing, eye shape
-  family, brow baseline, mouth baseline or face geometry.
-- Readiness: passive early, poised or mid-action late
-- Hero pose: the limb arrangement and grip selected from the path's pose band,
-  which may differ by costume; weight, weapon height and commitment belong to
-  the bearing
-- Scenery and framing: a plain ground plane early, banners, dust, sparks or a
-  lit backdrop late
-- VFX intensity
+**Crossing exceptions.** Hair hue is frozen but hair form is liquid inside the path's band; face structure is frozen but expression is liquid; headwear may cover the hair and face but never replaces the recorded hue or face. A closed visor is derived from a paired face-visible approved frame, and the hidden face matches that frame.
 
-Anything not in the frozen list may vary. Anything in the frozen list may not.
-
-**Hair is the one crossing exception.** Hair *hue* is frozen - always the same
-colour and the same 3-tone ramp. Hair *form* is liquid - length, parting, braid,
-tie, loose or bound. A recruit with a short messy crop can be a marshal with
-shoulders-length hair tied back at the top costume, and that reads as growth rather than
-a swap, provided the colour and the face are unchanged.
-
-**Face structure is frozen; expression is liquid.** Eye colour, eye shape family,
-eye spacing, brow baseline, mouth baseline, nose treatment and face geometry are
-identity and never change. The expression layer - brow tilt, eyelid aperture,
-gaze, mouth curve, and optional 1-2 px blush, sweat or tear - may change by
-costume and state inside the seven-expression vocabulary and the path's signature
-preset. This is the same crossing exception as hair: the structure stays, the
-surface mood moves. Run the face test at a neutral expression, so expression is
-never an excuse for a new face.
-
-**Headwear is liquid; the head under it is not.** A helmet, coif, hood or circlet
-is a garment and may be added at a later costume, including a visored helm worn
-closed. A closed visor may hide the face and hair in that frame, but it never
-replaces them: the face, eyes, hair hue and 3-tone ramp recorded for the path stay
-the same underneath, and they match their predecessors exactly whenever the visor
-opens, hair shows at a fringe, sideburn, braid tail or nape, or the helmet is
-removed. The form may have grown or been tied, the hue may not change. A helmet is
-never a way to introduce a new head.
-
-The test: put T0 and T3 side by side at a neutral expression, cover the body, and
-ask whether you would recognise the same person from the head alone. Run it with
-visors open or helmets off. If a top costume wears a closed visor, the face test moves to a paired
-visor-up render of that same costume, and the closed frame must reuse that face;
-silhouette, palette, stance and gear carry recognition while the visor is shut.
+**Identity test.** Put T0 and T3 side by side at a neutral expression, cover the body, and ask whether you would recognise the same person from the head alone. Run it with visors open or helmets off; if a top costume wears a closed visor, use its paired visor-up render and reuse that face.
 
 **Scenery is allowed but must not break the asset contract.** The sprite is
 still one figure on a flat `#808080` field so it keys cleanly. Scenery therefore
@@ -142,10 +74,6 @@ light - not a painted background. A painted background cannot be keyed out of a
 sprite sheet.
 
 When in doubt: change the costume, never the person.
-
-### Pose precedence
-
-Chibi proportions, total height, head size and stance height are fixed for every path, costume, pose and state; a path or costume changes only limb arrangement, grip shape, accessory hang, gear, and body width. A crouching Rogue is a crouch on the same chibi body, not a shorter character. A floating Oracle rises by at most a few pixels, not a different build. Within a path's pose band, limb arrangement and grip may vary by costume; weight, weapon height and commitment belong to the bearing. Body width, chest depth and limb thickness grow by costume per the physique ladder, but total height, head size, stance height and ground contact may not vary. When the silhouette instruction and the proportion rule appear to conflict, the proportion rule wins; body mass is costume-owned and is supplied by `{physique}`, never by the pose.
 
 ### Art style
 
@@ -162,40 +90,11 @@ Do not drift toward realistic or semi-realistic proportions, and do not drift to
 
 ### Palette budget
 
-32 colours is tight once materials are counted, so the split is fixed.
+32 colours maximum, fixed split: 11 shared (outline, 3-tone skin, eye white and pupil, 3-tone hair, two highlights) and up to 21 path-owned (cloth, accent, metal and VFX ramps). The hex tables below are the source of truth. If a path needs more, drop the VFX ramp to two tones before dropping cloth; silhouette and gear carry identity, and VFX is the cheapest to compress.
 
-Shared across all paths (11 colours, never path-specific):
+### What the prompt can and cannot enforce
 
-- Outline: 1 warm near-black, `#241C20`.
-- Skin: 3-tone ramp.
-- Eyes: eye white plus pupil, 2.
-- Hair: 3-tone ramp. Hair colour and style are randomised per generated sprite for v1; see below.
-- Highlight: 2 for specular on metal and rim on cloth.
-
-Path-owned, up to 21 colours per path: clothing ramp, accent ramp, metal ramp, VFX ramp. The exact hex for every path is in the Hex palettes table below.
-
-If a path needs more than 21, drop the VFX ramp to two tones before dropping clothing tones. Silhouette and the gear ladder carry identity; VFX glow is the cheapest thing to compress.
-
-### Where each constraint is actually enforced
-
-The prompt biases; the post-process enforces. Be clear about which is which, so nobody assumes a model is counting colours or measuring outlines.
-
-| Constraint | Enforced by |
-| --- | --- |
-| 32-colour cap, exact palette | Post-process quantiser (see the post-process step) |
-| Uniform 2px outline | Manual check; a prompt cannot reliably control line weight |
-| Resolution 128x128 native | Model output setting plus a resize assertion |
-| Lossless PNG output | Generator output setting plus a PNG header check in post |
-| No anti-aliasing, hard edges | Post-process alpha threshold |
-| Grey field present | Post-process corner-pixel check |
-| Subject, pose, gear, VFX | The prompt, and only the prompt |
-| Physique / body mass | The prompt (`{physique}`) for the one-step change; the reference image carries the body; verified by the four-costume width cap and head/height check |
-| Limb count, hand count, neck angle | The corpus QA pass (visual); the prompt can only bias, and there is no negative-prompt stage |
-| Facial expression | The prompt (`{expression}` and `{expression_pixels}`), bounded by the pixel vocabulary table and verified by the 64 px and neutral-face checks |
-| Hero pose variant | The manifest `pose_variant`, its `pose_archetype`, and the set its costume tier allows (guarded for T0/T1, extended for T2/T3); the prompt renders the selected text |
-| A hidden face under a closed visor | Reference-image reuse of an approved face-visible frame; the prompt cannot enforce a face it cannot see |
-
-Keeping "32 colours maximum" in the prompt is deliberate: it biases the model toward flat fills, which quantise better. It is a prior, not a guarantee.
+The prompt biases; the post-process and the QA pass enforce. Keep "32 colours maximum" in the prompt as a prior toward flat fills, but do not assume the model counts colours or measures outlines. Geometries that the prompt cannot guarantee - limb count, outline weight, exact palette - are checked in post and in the corpus pass.
 
 ### Hex palettes
 
@@ -416,21 +315,7 @@ The canonical hero pose uses a three-quarter perspective, direction code `s`: th
 
 ### What carries the ladder
 
-Costume numbers and most rank titles mean nothing to an image model, and "tier"
-is a word with strong unrelated priors (tiered cakes, tiered seating). So the
-prompt never says "T2 costume". Progression is carried by four things:
-
-1. **Gear nouns.** `mithral shirt; dueling sword; master instrument` reads as a
-   better kit than `leather jerkin; lute; dagger` without ever naming a costume.
-2. **The reference image.** The approved previous-costume PNG plus "change the gear
-   and grow the physique one step" is what keeps one character climbing. Without
-   it, costumes differ only by kit words and the model renders them at similar
-   visual weight.
-3. **The VFX cue.** Costume intensity is the one progression axis a single image can
-   state in words (see the VFX cue table).
-4. **Physique.** One ladder step per costume, stated in `{physique}`. At 2.5 heads
-   the body is the cue that reads as the character growing, not only the kit
-   changing.
+Costume codes and rank titles never render into the prompt. Progression is carried by gear nouns, the approved previous-costume image, the VFX cue and `{physique}`. One ladder step per costume; the image carries identity.
 
 Rank title words are used only when the word is a visual role rather than an invented
 rank. Usable across the pilot set: `Minstrel`, `Cutpurse`, `Grand Marshal`,
@@ -443,19 +328,7 @@ drop the rest.
 
 ### Category sentences are costume-neutral
 
-A category sentence describes identity, build, posture and what the character
-carries. It never states armour weight, because armour weight is a costume property:
-a fighter is padded cloth at T0 and full plate at T2. A path sentence
-that says "heavily armoured" contradicts its own lowest costumes, and the model
-resolves that conflict by over-armouring the recruit.
-
-Armour belongs to the kit line, where the costume row supplies it verbatim. Read as:
-*who this is* from the category sentence, *what they have on* from the kit.
-
-Build adjectives such as `broad-shouldered`, `wiry`, `heavy-set` or `slim`
-describe the path's T0 baseline and role, not a tier cap. `{physique}` owns the
-costume's mass and may exceed the sentence's adjective as the character grows.
-The sentence still never states armour weight.
+A category sentence describes identity, role and T0 baseline build; it never states armour weight, which belongs to the kit line. Build adjectives are a baseline, not a cap: `{physique}` owns the costume's mass.
 
 ### Five axes of costume progression
 
@@ -527,15 +400,14 @@ the top costumes. Effects must never cover the face, weapon or silhouette.
 
 **How the axes map onto the existing rungs.** The six-rung list (garment weight,
 trim, shoulders, cape, accessories, VFX) is the *implementation vocabulary* for
-axes 1, 2 and 4. The band table below is the per-costume floor: what must have
-moved by the time you reach each costume.
+axes 1, 2 and 4. The per-costume floor table below is what must have moved by the time you reach each costume. Rank is not richness: a clean, confident T0 outranks a dirty, slouched T3, and posture reads before gear.
 
-| Costume | Silhouette | Equipment | Posture | Materials | Effects |
-| --- | --- | --- | --- | --- | --- |
-| T0 | Baseline footprint, one worn element (sash, strap, hood) | Makeshift, worn | Guarded, hunched | Raw, dull, patched | None |
-| T1 | Real mass: broader shoulders, gauntlets, first cloak | Specialised tool appears | Settled, squared | Clean, fitted | Weapon edge, local effect |
-| T2 | Pauldrons, cape or mantle, at least one secondary mass | Signature item | Commanding, chin up | Immaculate, high trim contrast | Capstone glow, ground ring |
-| T3 | Full footprint, mantle flaring past the hips, full accent | Relic-grade object | Authoritative, mid-action | Flawless regalia | Motif at peak, halo |
+| Costume | Physique | Silhouette | Equipment | Posture / readiness | Condition / bearing | Materials | Effects |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T0 | `soft` / `slight` | Baseline footprint, one worn element (sash, strap, hood) | Makeshift, worn | Guarded, hunched; short action, weight back | Patches and mud; shoulders in, chin aside | Raw, dull, patched | None |
+| T1 | `toned` / `wiry` | Real mass: broader shoulders, gauntlets, first cloak | Specialised tool appears | Settled, squared; controlled, weight even | Dull but even, one strap; squared, feet apart | Clean, fitted | Weapon edge, local effect |
+| T2 | `broad` / `dense` | Pauldrons, cape or mantle, at least one secondary mass | Signature item | Commanding, chin up; committed, weight forward | Immaculate trim; chin up, one foot back | Immaculate, high trim contrast | Capstone glow, ground ring |
+| T3 | `powerful` / `taut` | Full footprint, mantle flaring past the hips, full accent | Relic-grade object | Authoritative, mid-action; peak action, full extension | Flawless; still, unhurried | Flawless regalia | Motif at peak, halo |
 
 **Physique is the Axis 1 sub-step.** Both ladders have four steps, one per costume. `Heavy` and `Medium` paths use the martial ladder; `Light` paths use the agile ladder. Each costume advances exactly one step.
 
@@ -572,57 +444,7 @@ smaller halo.
 
 Every costume must move axes 1-3 at minimum.
 
-### Wear, condition and bearing
-
-Rank is not richness. A richer colour is not a higher costume; a clean, confident
-T0 outranks a dirty, slouched T3 in any real reading. Progression has
-three axes that are cheap to render and survive downscaling.
-
-**Axis 1 - condition (wear and dirt).** The lowest costumes look *used*, not poor.
-Mend patches on the elbow and knee, a frayed hem, a repaired strap, mud at the
-boot line, soot on the cuffs, a sun-bleached shoulder. Dull, desaturated
-fabric. By mid costumes the repairs disappear and the cloth is even. At the top
-there is no dirt at all - the garment is immaculate, and immaculate is itself a
-signal of rank.
-
-**Axis 2 - bearing (how the body carries itself).** Early costumes are guarded:
-shoulders slightly rounded, chin down or turned aside, weight on the back foot,
-one hand close to the body. Late costumes are open and settled: chin level,
-shoulders back, weight even, hands relaxed and low. Bearing is free - it costs no
-pixels of gear and is the strongest read of all. Facial expression is a separate
-layer owned by `{expression}`; bearing sets the body, expression sets the face.
-
-**Axis 3 - commitment.** Every hero pose is caught mid-action. Early costumes
-commit less: shorter arcs, weight back, weapon low, few limbs extended, gear
-plain and VFX absent. Late costumes commit fully: full extension, weight forward,
-cape or spell caught mid-motion, and the costume VFX at peak. The selected
-hero-pose entry is the *base*; the commitment layer below is layered onto it by
-costume.
-
-| Costume | Condition | Bearing | Readiness |
-| --- | --- | --- | --- |
-| T0 | Patches and mud | Guarded, shoulders in, chin aside | Short guarded action; weight back |
-| T1 | Dull but even, one replaced strap | Settled, squared, weight on both feet | Controlled action; weight even |
-| T2 | Immaculate, trim bright | Commanding, chin up, one foot back | Committed action; weight forward |
-| T3 | Flawless, regalia sharp | Authoritative, still, unhurried | Peak action; full extension; VFX at maximum |
-
-Readiness sets commitment and weight only. Weapon height and limb extension come
-from the selected pose variant and the costume Posture cell; do not add a second
-weapon-height ladder here.
-
-The prompt carries this as `{bearing}` - one clause covering condition, posture
-and commitment. Example, T0: `guarded, chin turned slightly aside, shoulders
-in, a patch at one elbow, dull faded cloth, weapon drawn back low`.
-Example, T3: `commanding, chin up and shoulders back, immaculate regalia
-catching light, blade raised mid-slash, arc VFX at peak`.
-
-Facial expression is not part of `{bearing}`. It is a separate layer supplied by
-`{expression}` from the vocabulary below, so the body and the face never fight
-over the same word.
-
-Colour does not carry rank on its own. Keep each path's palette fixed across
-costumes - the same cloth hex at T3 as at T0, only cleaner and better cut.
-Brightening the palette to signal rank is a bug, not a feature.
+`{bearing}` carries condition, posture and commitment in one clause; `{expression}` owns the face. Keep the path palette fixed across costumes: the same cloth hex at T3 as at T0, only cleaner and better cut.
 
 ### Facial expression and emotion
 
@@ -898,32 +720,9 @@ Occlusion rule: a weapon or hand may cross the torso only when that costume's vi
 
 **Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Compare the entries at one costume tier, so physique growth does not mask a repeated archetype. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
 
-### Animation prompt template
+### Animation prompt assembly
 
-```text
-A single 2D fantasy game character sprite frame showing a {class_lower},
-performing the {state} animation, frame {i} of {frame_count}:
-{frame_pose}. One character only, centered on a flat neutral grey field
-(#808080, uniform, no gradient). 128x128 canvas, native resolution, no
-upscaling, PNG output, lossless. Modern pixel-art chibi, 2.5 heads tall, uniform
-2px dark outline, cel-shaded 3-4 tone ramps, no gradients, no dithering.
-Character must not use the field grey.
-
-Expression: {expression} - {expression_pixels}.
-
-VFX CAP: {vfx_cue}. Use the attached image as the base character and keep its
-body mass, head shape, face structure, eye colour and spacing, hair, palette and
-proportions exactly; animate only the pose and expression. {motion_cue}.
-
-Draw the character full-body, feet on the ground line at a constant torso
-height, exactly two arms and two legs with two distinct hands, no extra or
-merged limbs, weapon fully separated from the body, chibi proportions, uniform 2px
-dark outline, no anti-aliasing, no blur. Character must not use the field grey.
-
-Single character only - no grid, no multiple frames, no duplicates.
-```
-
-To build an animation, generate one frame per prompt with a fixed seed and the approved costume idle as the image reference, then composite the frames into the sheet. Keep leg alternation explicit (left leg leads the first half, right leg leads the second). For a walk, keep at least one foot planted in every frame, use a wide stride, and hold the torso at a constant height with no flight phase; a run may include an airborne pair of frames. Never describe a walk as a run. Hold the state's expression across every frame and change it only at a named keyframe.
+Animation prompt assembly and frame building live in [Animation](ANIMATION.md); this codex supplies the hero pose, gear, VFX cap and physique line it consumes.
 
 ### VFX cue per costume
 
@@ -1029,7 +828,7 @@ Render and layout:
 | **Intelligence** | INT  | Reasoning, memory, learned and religious knowledge, magic potency, willpower, perception, and insight. |
 | **Charisma**     | CHA  | Force of personality, persuasiveness, leadership, presence, personal style, and innate magic potential. |
 
-The meanings follow the Pathfinder archetypes with two merges: Constitution's health, stamina, and endurance fold into Strength, and Wisdom's willpower, perception, insight, and religious devotion fold into Intelligence. Strength covers physical force; Dexterity covers agility and precision; Intelligence covers reasoning, learned and religious knowledge, magic potency, and insight; Charisma covers presence, persuasion, personal style, and innate magic potential. These meanings guide path identity and avatar appearance; they do not add magic, combat, or scoring mechanics to the app. Visual accents and crests are defined in [Avatar and Visual Progression](../AVATAR_ART.md).
+The meanings follow the Pathfinder archetypes with two merges: Constitution's health, stamina, and endurance fold into Strength, and Wisdom's willpower, perception, insight, and religious devotion fold into Intelligence. Strength covers physical force; Dexterity covers agility and precision; Intelligence covers reasoning, learned and religious knowledge, magic potency, and insight; Charisma covers presence, persuasion, personal style, and innate magic potential. These meanings guide path identity and avatar appearance; they do not add magic, combat, or scoring mechanics to the app. Visual accents and crests are defined in [Avatar System](../AVATAR_SYSTEM.md).
 
 ### Path categories
 
@@ -1048,13 +847,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 | CHA / DEX | Swashbuckler      | Mobile duelist     | Melee         | Martial              | Light  | Rapier + buckler       | Striker / skirmisher | Agile            |
 | CHA / INT | Oracle            | Divine caster      | Ranged        | Divine               | Light  | Staff + orb            | Caster / support     | Grounded / float |
 
+The T0 appositive below each category sentence is appended at T0 only; later costumes use their gear instead.
+
 ---
 
 ## 4. STR / DEX — Fighter
 
 **Path identity:** Fighter-inspired weapon master; heavy melee, armor, and shield discipline. Primary Strength, secondary Dexterity.
-
-**Category:** Frontline melee · martial · heavy armor · longsword + shield · tank/striker · grounded.
 
 **Prompt cues:** Broad armored silhouette; shield forward; orange and gold unit colours; banner flutter from T2; no magic.
 
@@ -1062,7 +861,7 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Category sentence ({category_sentence}):** A broad-shouldered, square-jawed fighter built for the front line, grounded and defensive with a sword and a shield.
 
-**T0 appositive:** a raw recruit still learning the sword - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a raw recruit still learning the sword
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1077,15 +876,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Paladin-inspired divine champion; heavy melee, oath magic, and party support. Primary Strength, secondary Intelligence.
 
-**Category:** Divine tank · melee · divine · heavy armor · sacred blade + aura · tank/support · grounded.
-
 **Prompt cues:** Upright shield stance; halo and aura; gold and white divine glow; cape at elite costumes; calm, resolute posture.
 
 **Motion cue:** Shield planted; smite slam; aura-pulse oath.
 
 **Category sentence ({category_sentence}):** An upright, unwavering holy warrior, calm and resolute, carrying a long blade and a tall shield bearing a sun emblem.
 
-**T0 appositive:** an oath-sworn novice guarding a shrine - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** an oath-sworn novice guarding a shrine
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1100,15 +897,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Magus-inspired spellblade; melee weapon plus arcane spellstrike. Primary Strength, secondary Charisma.
 
-**Category:** Hybrid striker · melee/close · arcane · medium armor · spellblade + spellbook · striker/controller · grounded.
-
 **Prompt cues:** Sword-forward with an arcane focus; rune glow; blue and orange mix; arcane sigils orbit the blade.
 
 **Motion cue:** Blade raised; spellstrike slash; rune-circle cast.
 
 **Category sentence ({category_sentence}):** A spellblade poised between steel and sorcery, an arcane focus close by.
 
-**T0 appositive:** an apprentice spellblade with a training blade and a worn spellbook - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** an apprentice spellblade with a training blade and a worn spellbook
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1123,15 +918,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Rogue-inspired infiltrator; finesse melee, stealth, and dirty tricks. Primary Dexterity, secondary Strength.
 
-**Category:** Stealth striker · melee · martial · light armor · daggers + tools · striker/skill · agile.
-
 **Prompt cues:** Crouched light silhouette; twin daggers or dagger and short sword; teal and dark palette; smoke at the feet at higher costumes.
 
 **Motion cue:** Crouched guard; dagger flurry; smoke-step vanish.
 
 **Category sentence ({category_sentence}):** A small, wiry hooded thief, crouched and compact, a blade held close and reversed.
 
-**T0 appositive:** a street cutpurse working crowded markets - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a street cutpurse working crowded markets
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1146,15 +939,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Alchemist-inspired ranged chemist; bombs, mutagens, and precision crossbows. Primary Dexterity, secondary Intelligence.
 
-**Category:** Ranged controller · ranged · alchemical · light armor · bombs + crossbow · controller/striker · agile.
-
 **Prompt cues:** Harness silhouette; throwing arm cocked; teal and amber palette; bomb arc and fumes; goggles reflect light.
 
 **Motion cue:** Vial-ready stance; bomb throw; mutagen surge.
 
 **Category sentence ({category_sentence}):** A bomb-thrower with a reagent pouch at the belt and a crossbow slung low.
 
-**T0 appositive:** a tinkering alchemist with a belt pouch of unstable flasks - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a tinkering alchemist with a belt pouch of unstable flasks
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1169,15 +960,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Bard-inspired arcane support; songs, illusions, and mobile ranged combat. Primary Dexterity, secondary Charisma.
 
-**Category:** Arcane support · mixed · arcane · light armor · instrument + rapier · support/controller · agile.
-
 **Prompt cues:** Instrument in one hand, rapier ready; teal and gold performance colors; note-shaped glow; stage-light sparkle.
 
 **Motion cue:** Instrument-ready; rapier feint; chord-blast cast.
 
 **Category sentence ({category_sentence}):** A nimble arcane support caster carrying a hand instrument.
 
-**T0 appositive:** a street minstrel, not yet a performer - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a street minstrel, not yet a performer
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1192,15 +981,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Warpriest-inspired divine bruiser; heavy melee reinforced by blessings and buffs. Primary Intelligence, secondary Strength.
 
-**Category:** Divine bruiser · melee · divine · heavy armor · hammer + blessings · striker/support · grounded.
-
 **Prompt cues:** Heavy hammer stance; prayer beads; blue and gold divine light; blessing ring; armor reads heavier than a Paladin.
 
 **Motion cue:** Hammer-rest guard; hammer slam; blessing-ring chant.
 
 **Category sentence ({category_sentence}):** A heavy-set divine bruiser, both hands on a warhammer, prayer beads wound around one wrist.
 
-**T0 appositive:** a scarred acolyte with a light warhammer and a prayer book - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a scarred acolyte with a light warhammer and a prayer book
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1215,15 +1002,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Investigator-inspired precision striker; studied combat, forensic skills, and precision tools. Primary Intelligence, secondary Dexterity.
 
-**Category:** Precision striker · mixed · mundane/alchemical · light armor · rapier + crossbow · striker/skill · agile.
-
 **Prompt cues:** Long coat and notebook silhouette; rapier and crossbow; blue and teal palette; lens glint and clue flash.
 
 **Motion cue:** Notebook-closed guard; precision thrust; clue-flash cast.
 
 **Category sentence ({category_sentence}):** A slim investigator in a long coat, a notebook held at the hip and a lens on a cord, controlled rather than reckless.
 
-**T0 appositive:** a clerk with a notebook and a chipped dagger - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a clerk with a notebook and a chipped dagger
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1238,15 +1023,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Mesmerist-inspired psychic controller; illusions, charms, and mind magic. Primary Intelligence, secondary Charisma.
 
-**Category:** Psychic controller · ranged · psychic · light armor · wand + gaze · controller/support · agile.
-
 **Prompt cues:** Masked, veiled silhouette; wand or open palm; blue and gold hypnotic rings; mirror ripple around the head.
 
 **Motion cue:** Open-palm guard; wand feint; gaze-beam ripple.
 
 **Category sentence ({category_sentence}):** A veiled psychic controller in colourful cloth, one empty palm turned outward, gaze fixed and unsettling.
 
-**T0 appositive:** a charming street seer with a wand and a wide hat - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a charming street seer with a wand and a wide hat
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1261,15 +1044,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Skald-inspired war chanter; raging song, melee support, and battlefield leadership. Primary Charisma, secondary Strength.
 
-**Category:** Melee support · melee · primal/arcane · medium armor · axe + horn · support/striker · grounded.
-
 **Prompt cues:** Fur and horn silhouette; axe ready; gold and orange rune glow; sound-wave pulse from the horn; wolf pelt at higher costumes.
 
 **Motion cue:** Horn-low guard; axe swing; war-chant pulse.
 
 **Category sentence ({category_sentence}):** A fur-clad war-chanter with an axe at the ready and a horn slung across the chest.
 
-**T0 appositive:** a rowdy war poet with a fur sash and a war horn - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a rowdy war poet with a fur sash and a war horn
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1284,15 +1065,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Swashbuckler-inspired duelist; finesse, panache, and acrobatic melee. Primary Charisma, secondary Dexterity.
 
-**Category:** Mobile duelist · melee · martial · light armor · rapier + buckler · striker/skirmisher · agile.
-
 **Prompt cues:** Plumed hat and cape; rapier flourish; gold and teal palette; motion arcs and swirling cape; theatrical stance.
 
 **Motion cue:** Rapier flourish; riposte lunge; cape-swirl pose.
 
 **Category sentence ({category_sentence}):** A plumed duelist with hips cocked, rapier in a ready flourish and a small buckler on the off side.
 
-**T0 appositive:** a brash bravo in borrowed finery - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a brash bravo in borrowed finery
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
@@ -1307,15 +1086,13 @@ The meanings follow the Pathfinder archetypes with two merges: Constitution's he
 
 **Path identity:** Oracle-inspired divine caster; prophecy, fate magic, and spontaneous divine spells. Primary Charisma, secondary Intelligence.
 
-**Category:** Divine caster · ranged · divine · light armor · staff + orb · caster/support · grounded/float.
-
 **Prompt cues:** Veiled staff caster; orb in off-hand; gold and blue fate threads; floating runes and stars; calm prophetic posture.
 
 **Motion cue:** Staff-planted guard; staff sweep; fate-thread cast.
 
 **Category sentence ({category_sentence}):** A veiled divine caster in robes, a tall staff close at hand and one hand open at the waist.
 
-**T0 appositive:** a wandering seer with a wooden staff and a worn robe - append to the category sentence at T0 only; later costumes use their gear instead.
+**T0 appositive:** a wandering seer with a wooden staff and a worn robe
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |

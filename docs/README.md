@@ -8,8 +8,8 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | 1     | [Product Requirements Document](PRD.md)                  | What the product must do, for whom, with which release gates, plus the product narrative and pilot ask.                                     | Normative source of truth               |
 | 2     | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) | How points, stats, level, characters, retirement, and Adventure Mode work.                                                                  | Normative design specification          |
-| 3     | [Avatar and Visual Progression](AVATAR_ART.md)           | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together.                                         | Design specification; final art pending |
-| 4     | [Path Codex](avatar/PATH_CODEX.md)                       | The four stat meanings, 12 path identities, categories, four-costume progression, four rank titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
+| 3     | [Avatar System](AVATAR_SYSTEM.md)           | How avatars evolve, how stats shape appearance, and how art and procedural generation fit together.                                         | Design specification; final art pending |
+| 4     | [Sprite Codex](avatar/SPRITE_CODEX.md)                       | The four stat meanings, 12 path identities, categories, four-costume progression, four rank titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
 | 5     | [Animation](avatar/ANIMATION.md)                         | Animation states, per-path signatures, costume VFX, frame and direction rules, and motion prompts.                                             | Design reference; prompt context        |
 | 6     | [Pilot implementation](../README.md)                     | What is built and runnable today.                                                                                                           | As-built reference                      |
 | 7     | [Diagrams](diagrams/)                                    | Architecture, data model, award flow, and delivery shape.                                                                                   | Supporting reference                    |
@@ -27,8 +27,8 @@ Implementation plans live in `.kilo/plans/` and are working documents. They are 
 | ------------------------------------------------------------------------ | -------------------------------------------------------- |
 | What are we building, and why?                                           | [PRD](PRD.md)                                            |
 | How does progression behave?                                             | [Adventure Progression Design](ADVENTURE_PROGRESSION.md) |
-| How do avatars and visual progression work?                              | [Avatar and Visual Progression](AVATAR_ART.md)           |
-| What do the stats mean, and what are the path identities, rank titles, and sprite/animation prompts? | [Path Codex](avatar/PATH_CODEX.md)                       |
+| How do avatars and visual progression work?                              | [Avatar System](AVATAR_SYSTEM.md)           |
+| What do the stats mean, and what are the path identities, rank titles, and sprite/animation prompts? | [Sprite Codex](avatar/SPRITE_CODEX.md)                       |
 | How should avatar animations behave?                                     | [Animation](avatar/ANIMATION.md)                         |
 | What is implemented today?                                               | [Root README](../README.md)                              |
 | What titles exist and how are they awarded?                              | [Titles Catalog](TITLES.md)                              |
@@ -39,8 +39,8 @@ When documents disagree, use this precedence:
 
 1. **PRD** for required behavior and scope.
 2. **Adventure Progression Design** for progression rules.
-3. **Avatar and Visual Progression** for art and avatar behavior.
-4. **Path Codex and Animation** for path, sprite, and motion prompt detail.
+3. **Avatar System** for art and avatar behavior.
+4. **Sprite Codex and Animation** for path, sprite, and motion prompt detail.
 5. **Root README** for as-built behavior.
 
 Update the PRD first when requirements change, then the design documents, then code. The PRD is the only place where product scope is decided.

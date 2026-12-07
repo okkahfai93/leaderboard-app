@@ -4,10 +4,10 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.4                                                                                                                                           |
-| Status        | Design draft; aligned to Path Codex 2.7 (four costumes, chibi, 128x128, seven-expression faces, silhouette-archetype pose bands, role-bounded physique growth) |
+| Version       | 1.5                                                                                                                                           |
+| Status        | Design draft; aligned to Sprite Codex 2.8; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
-| Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Path Codex](PATH_CODEX.md), [Documentation index](../README.md) |
+| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Documentation index](../README.md) |
 
 ---
 
@@ -15,7 +15,7 @@
 
 This document defines the shared animation contract for avatar paths. It keeps idle, movement, combat, ability, reaction, emote, and reveal animations consistent across generated assets.
 
-The [Path Codex](PATH_CODEX.md) supplies path identity, gear, palette, and VFX cues for each costume. This document supplies the motion, timing, frame, direction, and accessibility rules.
+The [Sprite Codex](SPRITE_CODEX.md) supplies path identity, gear, palette, and VFX cues for each costume. This document supplies the motion, timing, frame, direction, and accessibility rules.
 
 ---
 
@@ -41,7 +41,7 @@ Physique is a costume property. Within a state, body mass, head size and total h
 
 ## 3. Per-path animation signatures
 
-Hero pose is owned by `PATH_CODEX.md` section 2 (the per-path hero pose bands). Do not restate it here: one owner, one wording, no drift. The approved costume hero pose, with its recorded `pose_variant`, `pose_archetype`, `build_profile` and `physique`, is the canonical parent for every state; the calm `idle` loop is derived from it. This table covers the states the codex does not describe.
+Hero pose is owned by `SPRITE_CODEX.md` section 2 (the per-path hero pose bands). Do not restate it here: one owner, one wording, no drift. The approved costume hero pose, with its recorded `pose_variant`, `pose_archetype`, `build_profile` and `physique`, is the canonical parent for every state; the calm `idle` loop is derived from it. This table covers the states the codex does not describe.
 
 | Path                     | Attack                     | Cast / ability                 | Signature VFX                        |
 | ------------------------ | -------------------------- | ------------------------------ | ------------------------------------ |
@@ -58,11 +58,11 @@ Hero pose is owned by `PATH_CODEX.md` section 2 (the per-path hero pose bands). 
 | CHA / DEX - Swashbuckler | Riposte lunge.             | Panache pose or cape swirl.    | Motion arcs, gold sparkle.           |
 | CHA / INT - Oracle       | Staff sweep.               | Fate threads or starfall.      | Fate threads, floating runes.        |
 
-Signature VFX is the path's motif, not its costume intensity. The costume cue - spark size, ring size, particle bounds - comes from the `PATH_CODEX.md` VFX cue table; combine both when writing an animation prompt.
+Signature VFX is the path's motif, not its costume intensity. The costume cue - spark size, ring size, particle bounds - comes from the `SPRITE_CODEX.md` VFX cue table; combine both when writing an animation prompt.
 
 ### 3.1 Per-path emote and expression
 
-The `emote` state is one held personality beat. The gesture and the expression must match the path signature defined in `PATH_CODEX.md`; the emote never introduces a new expression. The expression vocabulary, pixel cues, costume ladder, and state-to-expression mapping are owned by `PATH_CODEX.md`; this table only pairs each path's emote with its signature.
+The `emote` state is one held personality beat. The gesture and the expression must match the path signature defined in `SPRITE_CODEX.md`; the emote never introduces a new expression. The expression vocabulary, pixel cues, costume ladder, and state-to-expression mapping are owned by `SPRITE_CODEX.md`; this table only pairs each path's emote with its signature.
 
 | Path                     | Emote                                                    | Expression    |
 | ------------------------ | -------------------------------------------------------- | ------------- |
@@ -81,30 +81,23 @@ The `emote` state is one held personality beat. The gesture and the expression m
 
 ---
 
-## 4. Costume VFX progression
+## 4. VFX handoff
 
-| Costume | Intensity | Prompt cue                                             |
-| ------- | --------- | ------------------------------------------------------ |
-| T0      | None to faint | Rank 1: no glow beyond palette speculars. Rank 2: one 3-4 px spark at the weapon tip or a single accessory. |
-| T1      | Local     | A 2-3 px coloured edge on the weapon and one hand; a readable class effect, still behind the silhouette. |
-| T2      | Strong    | One capstone ring or mantle glow, no larger than the head, plus a thin censer or trail accent. Must not cover face or weapon. |
-| T3      | Full      | One halo wider than the head plus one ground ring, 4 sparks at most, plus one plume or trail. Never more than four glowing elements total. |
-
-Costume VFX must never hide the weapon, face, or path silhouette. Keep particle counts bounded and reusable across frames. The concrete render per costume - spark size, ring size, particle bounds - is defined in the `PATH_CODEX.md` VFX cue table; use that wording in the prompt rather than the intensity word alone.
+The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-costume). Use that wording in the prompt; this document only adds the animation rule: accents count as groups, stay behind the silhouette, and never hide the face or weapon.
 
 ---
 
 ## 5. Technical contract
 
-- **Canvas:** 128×128 for every frame, native resolution. The chibi style in `PATH_CODEX.md` is drawn at this size with no upscaling.
-- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `PATH_CODEX.md` section 2.
+- **Canvas:** 128×128 for every frame, native resolution. The chibi style in `SPRITE_CODEX.md` is drawn at this size with no upscaling.
+- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** feet centered on the ground line; weapon pivot documented separately.
 - **Physique:** fixed per costume, one ladder step per costume; head size, total height and ground line are identical across costumes, and every frame of a state shares the approved hero's physique.
 - **Frames:** fixed count per state so sheets align; no variable frame counts inside one state.
 - **Timing:** 8–12 FPS for pixel-art motion; document the chosen rate.
-- **Metadata:** one JSON manifest per path and costume with state, direction, frame count, FPS, loop flag, anchor, and the `expression` fields defined in `PATH_CODEX.md`.
-- **Naming:** follow `PATH_CODEX.md` section 16.
+- **Metadata:** one JSON manifest per path and costume with state, direction, frame count, FPS, loop flag, anchor, and the `expression` fields defined in `SPRITE_CODEX.md`.
+- **Naming:** follow `SPRITE_CODEX.md` section 16.
 
 ---
 
@@ -131,24 +124,17 @@ the silhouette, weapon family, palette, costume VFX and physique.
 {reduced_motion_or_full_motion}.
 ```
 
-Include the negative prompt from `PATH_CODEX.md` section 2.
-
 ---
 
 ## 8. QA checklist
 
 - [ ] State, frame count, FPS, loop flag, and direction match the manifest.
-- [ ] Each state carries its mapped expression; no blank doll face.
-- [ ] Expression does not drift within a state and changes only at a named keyframe.
+- [ ] Each state carries its mapped expression; expression is held across the state and changes only at a named keyframe.
 - [ ] Emote gesture and expression match the path signature table.
-- [ ] Expression uses only the shared outline, skin and highlight colours.
-- [ ] Silhouette and weapon family match the path and costume.
-- [ ] Physique is constant within a state and matches the costume hero's `build_profile` and `physique`.
-- [ ] Head size, total height and ground line match the approved hero; only costume-to-costume width changes.
-- [ ] Hair form may change only between costumes, never within a state; hue and ramp match the parent and the face is unchanged.
+- [ ] Motion, silhouette and weapon family match the path and costume; identity, physique and palette checks live in the Sprite Codex QA checklist.
 - [ ] Attack and cast keyframes are readable at the smallest size.
-- [ ] Costume VFX matches the intensity table.
+- [ ] Costume VFX follows the Sprite Codex cue table and never hides the face, weapon or silhouette.
 - [ ] Feet stay on the ground line; weapon pivot stays stable.
-- [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, no text, extra limbs, or extra weapons.
+- [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, text, extra limbs or extra weapons.
 - [ ] Reduced-motion variant exists and remains readable.
-- [ ] Animation set can be re-exported without changing the asset contract.
+- [ ] The animation set re-exports without changing the asset contract.

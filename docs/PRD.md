@@ -10,7 +10,7 @@
 | Status | Draft for review |
 | Date | 2026-12-06 |
 | Owners | Product + Community Operations |
-| Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md), [Pilot implementation](../README.md) |
+| Supporting documents | [Adventure Progression Design](ADVENTURE_PROGRESSION.md), [Avatar System](AVATAR_SYSTEM.md), [Documentation index](README.md), [Pilot implementation](../README.md) |
 
 ---
 
@@ -18,9 +18,9 @@
 
 This PRD defines the product requirements for a community progression web application that increases member engagement through seasonal points, events, tournaments, and recognition. It translates the product narrative into testable requirements, user journeys, release scopes, and acceptance criteria.
 
-The document is the source of truth for **what** the product must do. The [Adventure Progression Design](ADVENTURE_PROGRESSION.md) covers progression rules; the [Avatar and Visual Progression](AVATAR_ART.md) covers the visual system; the [root README](../README.md) covers what is built today.
+The document is the source of truth for **what** the product must do. The [Adventure Progression Design](ADVENTURE_PROGRESSION.md) covers progression rules; the [Avatar System](AVATAR_SYSTEM.md) covers the visual system; the [root README](../README.md) covers what is built today.
 
-**Document precedence:** PRD for required behavior and scope, Adventure Progression Design for progression mechanics, Avatar and Visual Progression for art and avatar behavior, root README for as-built behavior. The PRD's full product scope is broader than the current pilot; see the [documentation index](README.md) for the current build status.
+**Document precedence:** PRD for required behavior and scope, Adventure Progression Design for progression mechanics, Avatar System for art and avatar behavior, root README for as-built behavior. The PRD's full product scope is broader than the current pilot; see the [documentation index](README.md) for the current build status.
 
 ### 1.1 Product summary
 
@@ -623,7 +623,7 @@ Progression rules:
 - No stat or level may grant points, bonuses, matchmaking priority, or event eligibility.
 - Career stats are derived by summing character snapshots and the active character; no separate career progression engine is maintained.
 
-Avatar stages, stat-driven visual variants, and the asset contract are specified in [Avatar and Visual Progression](AVATAR_ART.md).
+Avatar stages, stat-driven visual variants, and the asset contract are specified in [Avatar System](AVATAR_SYSTEM.md).
 
 ### 7.16 Sharing, Guest Access, and Public Links
 
@@ -1206,7 +1206,7 @@ No. Because growth follows what a member actually does, characters diverge by pi
 The original is a shared scoreboard built around ranking. Community Quest is a personal growth system built around a character, with a seasonal ladder underneath. They share the same objectives and can be run together.
 
 **Why start with placeholder avatars?**
-The artist/designer is still finalizing the progression designs and assets. Using placeholders early lets engineering prove the system — stats, stages, and evolution triggers — without waiting on final art. When the designs are ready, they drop in through the agreed asset contract. See [Avatar and Visual Progression](AVATAR_ART.md).
+The artist/designer is still finalizing the progression designs and assets. Using placeholders early lets engineering prove the system — stats, stages, and evolution triggers — without waiting on final art. When the designs are ready, they drop in through the agreed asset contract. See [Avatar System](AVATAR_SYSTEM.md).
 
 **Where do announcements and news live?**
 In the same app, in one feed alongside events, results, and milestones. Organizers can target posts, pin important notices, schedule them, and track acknowledgement. Announcements are informational and do not award points.

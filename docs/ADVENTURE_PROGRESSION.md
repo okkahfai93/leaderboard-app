@@ -7,7 +7,7 @@
 | Version | 1.2 |
 | Status | Draft for review |
 | Date | 2026-12-06 |
-| Related | [PRD](PRD.md), [Avatar and Visual Progression](AVATAR_ART.md), [Documentation index](README.md) |
+| Related | [PRD](PRD.md), [Avatar System](AVATAR_SYSTEM.md), [Documentation index](README.md) |
 
 ---
 
@@ -24,7 +24,7 @@ This document records the recommended design for Adventure Mode progression. It 
 
 It is a design specification, not a migration plan. The schema sketch in Section 8 is intended to guide implementation.
 
-The [PRD](PRD.md) is the source of truth for product requirements. This document provides the detailed design that satisfies them. The [Avatar and Visual Progression](AVATAR_ART.md) document covers the visual system and asset contract.
+The [PRD](PRD.md) is the source of truth for product requirements. This document provides the detailed design that satisfies them. The [Avatar System](AVATAR_SYSTEM.md) document covers the visual system and asset contract.
 
 ---
 
@@ -301,7 +301,7 @@ Base attendance spaces the stages about four events apart: Novice through event 
 
 The stage is frozen on the retired character. The new character starts at Novice. A legacy frame or visual accent may be equipped based on prior seasons, but it grants no mechanical benefit.
 
-Avatar appearance, asset contracts, and procedural generation are defined in [Avatar and Visual Progression](AVATAR_ART.md).
+Avatar appearance, asset contracts, and procedural generation are defined in [Avatar System](AVATAR_SYSTEM.md).
 
 ### 6.6 Level and Adventure Mode
 
