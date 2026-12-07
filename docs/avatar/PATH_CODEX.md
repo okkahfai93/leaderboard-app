@@ -4,8 +4,8 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.5                                                                                                                                         |
-| Status        | Design draft; four costumes carrying four rank titles; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; tuned for gemini-3.1-flash-lite-image |
+| Version       | 2.6                                                                                                                                         |
+| Status        | Design draft; four costumes carrying four rank titles; guarded/extended pose bands built from seven silhouette archetypes; seven-expression face system; static hero template carries anatomy, held-item and fixed-view guards |
 | Date          | 2026-12-07                                                                                                                                  |
 | Related       | [Avatar and Visual Progression](../AVATAR_ART.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
 
@@ -17,13 +17,13 @@ This document is the prompt context for generating path sprites and animations. 
 
 Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
 
-Target generator: `google/gemini-3.1-flash-lite-image` (Nano Banana 2 Lite). It is a fast, cost-optimised `text+image` model with a 65k context and no structured outputs. Tune every prompt to its weaknesses:
+Target generator: a lightweight `text+image` model with reference-image input and native lossless PNG output. Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- It imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
-- It follows a supplied reference image far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
-- It is weak on fine negative constraints. Use the negative-prompt field; do not bury "no X" clauses in the positive prompt.
-- VFX glow is its weakest area. Inspect glow frames by hand; no automated check catches a soft halo.
+- The model imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
+- A supplied reference image is followed far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
+- Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
+- VFX glow is unreliable. Inspect glow frames by hand; no automated check catches a soft halo.
 
 ---
 
@@ -184,6 +184,7 @@ The prompt biases; the post-process enforces. Be clear about which is which, so 
 | No anti-aliasing, hard edges | Post-process alpha threshold |
 | Grey field present | Post-process corner-pixel check |
 | Subject, pose, gear, VFX | The prompt, and only the prompt |
+| Limb count, hand count, neck angle | The corpus QA pass (visual); the prompt can only bias, and there is no negative-prompt stage |
 | Facial expression | The prompt (`{expression}` and `{expression_pixels}`), bounded by the pixel vocabulary table and verified by the 64 px and neutral-face checks |
 | Hero pose variant | The manifest `pose_variant`, its `pose_archetype`, and the set its costume tier allows (guarded for T0/T1, extended for T2/T3); the prompt renders the selected text |
 | A hidden face under a closed visor | Reference-image reuse of an approved face-visible frame; the prompt cannot enforce a face it cannot see |
@@ -679,6 +680,9 @@ PNG output, lossless; no JPEG or lossy compression.
 2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
 outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
 Frozen mid-action, no motion blur. Character must not use the field grey.
+Exactly one character with two arms and two legs; no extra, merged or fused
+limbs; both feet planted on one shared ground line at the path's fixed stance
+height.
 
 REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 
@@ -690,15 +694,32 @@ Kit: {gear}.
 Silhouette: {silhouette}.
 Effects: {effects}.
 
-HERO POSE: {hero_pose}. Weapon and hands readable in silhouette; face and
-weapon unobstructed; feet on the ground line; weapons scaled to the chibi body.
+HERO POSE: {hero_pose}
+- Exactly two hands: one holds the single held item, the other is free or
+  supports that same item; never a second independently held prop.
+- The pose names the lead arm, the off arm, and both legs with both feet planted.
+- Hands may rest against the torso where the pose places them, but they never
+  merge or overlap, and the held item reads clear in silhouette.
+- The held item and face stay unobstructed; nothing crosses the chest unless the
+  Silhouette line places the visible change where the arm cannot hide it.
+- Headwear is only what CHARACTER and Silhouette name, worn in the state they
+  name (down, open, absent); never add, raise or recolour it.
+- Weapons scaled to the chibi body and fully separated from the body.
 
 COLORS: {path_palette}.
 
 VFX CAP: {vfx_cue}
 
-VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s.
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
 ```
+
+**Why the template changed.** The old HERO POSE line said "Weapon and hands readable in silhouette" while many band entries place both hands at the chest or ribs, inside the torso outline. The model cannot satisfy both, so it invents a third hand or shoves an arm out. The new template fixes this class of failure in order:
+
+- The anatomy line and the two hand/leg bullets stop extra, merged or invented limbs. A pose that names only one leg, or only "both hands at the ribs", is under-specified and the model fills the gap.
+- The held-item and chest-crossing bullets stop occlusion and props clipping the torso.
+- The headwear bullet stops category drift, such as "hooded thief" becoming a raised hood when the Silhouette line says "hood down".
+- The fixed `VIEW` sentence stops a pose from stacking a second rotation on the three-quarter camera, which is what produces the broken-neck angle.
+- "Hands may rest against the torso" deliberately overrides the old readable-in-silhouette demand, so guarded poses with hands at the chest stay legal.
 
 ### Hero pose bands per path
 
@@ -719,7 +740,7 @@ Band rules:
   - `recoil` - mass withdrawn; torso leans away, elbows tucked or arms drawn behind the hips, chin tucked, narrow front read.
 - A band uses five distinct archetypes, one per entry. If a path grows past five entries, an extra entry may repeat an archetype only when it differs in all of torso pitch, head direction and leg contact. T0 and T1 must use different archetypes, and T2 and T3 must use different archetypes. Never assign the same archetype to consecutive costumes.
 - Within the guarded set, never pair two closed shapes. `coil`, `cross` and `column` all read as compact; pair one of them with `open`, `diagonal`, `reach` or `recoil`. The T0 to T1 change must alter the silhouette, not just which hand is forward.
-- Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Stance height may not change from the path baseline; weight and weapon height remain with `{bearing}`.
+- Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Leg contact means both legs and both feet, not just one knee; hand lines mean two distinct hands, not "hands close" as one mass. Stance height may not change from the path baseline; weight and weapon height remain with `{bearing}`.
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
 - The pose names no prop and no effect. Describe hand shape, torso line, arm line, head direction and contact only; the kit line supplies the object and the VFX line supplies the effect. A generic "vertical grip" or "vertical shaft" is a hand shape, not a prop name.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
@@ -770,66 +791,66 @@ Occlusion rule: a weapon or hand may cross the torso only when that costume's vi
 
 | Path | Entry | Commitment | Silhouette | Beat | Geometry |
 | --- | --- | --- | --- | --- | --- |
-| STR / DEX Fighter | G1 | Guarded | `coil` | Low bash | Torso low and turned, shoulders rounded forward, lead arm cocked back at the hip, off arm forward at chest height, chin down, front knee bent, rear heel planted. |
-| STR / DEX Fighter | G2 | Guarded | `recoil` | Forward brace | Torso leans back, shoulders hunched, both forearms pulled close in front of the belt, chin tucked, knees soft, feet even. |
-| STR / DEX Fighter | E1 | Extended | `diagonal` | Overhead cut | Torso bladed and pitched forward, lead arm high above the far shoulder, off arm low and forward, shoulders tilted, head following the lead hand, rear leg extended. |
-| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso square and tall, lead hand high on a vertical line at shoulder height, off arm out and low, chest open, chin up, feet wide. |
-| STR / DEX Fighter | E3 | Extended | `cross` | Recover sweep | Torso wrung to camera-left, lead arm swept across the waist, off arm trailing behind the shoulder, head turned over the off shoulder, lead knee bent. |
-| STR / INT Paladin | G1 | Guarded | `column` | Guard brace | Torso upright and square, off forearm stacked vertically in front of the chest, lead arm low at the hip, shoulders level, chin slightly down, feet even. |
-| STR / INT Paladin | G2 | Guarded | `coil` | Low plant brace | Torso bowed, shoulders rounded, both hands stacked low in front of the belt, head down, knees soft, feet even. |
-| STR / INT Paladin | E1 | Extended | `diagonal` | Overhead strike | Torso pitched forward, lead arm raised high above the head, off arm out at shoulder height, shoulders tilted, head up, rear leg extended. |
-| STR / INT Paladin | E2 | Extended | `open` | Oath lift | Torso tall, chest open, both arms raised out and up at shoulder width, palms open, chin up, feet wide. |
-| STR / INT Paladin | E3 | Extended | `reach` | Aura stance | Torso pitched forward, lead arm reaching straight forward at waist height, off arm trailing back at the hip, head level, rear leg extended. |
-| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso turned and slightly hunched, lead arm forward at waist height, off hand tight to the chest, shoulders rounded, head level, knees soft. |
-| STR / CHA Magus | G2 | Guarded | `open` | Wide guard | Torso squared and pitched slightly forward, lead arm out and low to camera-right, off hand open and forward at shoulder height, head turned toward the off hand, feet wide, rear knee bent. |
-| STR / CHA Magus | E1 | Extended | `reach` | Mid thrust | Torso bladed and pitched forward, lead arm straight forward at chest height, off hand open beside the ribs, head level, rear leg extended. |
-| STR / CHA Magus | E2 | Extended | `diagonal` | Rune-lift cast | Torso arched back, off arm raised high beside the head with an open palm, lead arm drawn back low, chin up, front heel lifted. |
-| STR / CHA Magus | E3 | Extended | `cross` | Spellstrike follow-through | Torso wrung, lead arm swept across the chest and down, off arm flung back behind the shoulder, head over the off shoulder, lead knee bent. |
-| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Crouched at the path's fixed depth, torso rounded forward, near arm reversed across the belly, far arm low behind the hip, head forward under the hood, knees deeply bent. |
-| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Crouched, torso bladed, near shoulder dropped, both hands close at the ribs, head turned over the near shoulder, rear knee bent. |
-| DEX / STR Rogue | E1 | Extended | `reach` | Mid lunge | Torso low and long, near arm straight forward at hip height, far arm back at the hip, head level, rear leg extended. |
-| DEX / STR Rogue | E2 | Extended | `diagonal` | Vault-step | Torso pitched forward, near arm high and forward, far arm swept low behind, head forward, lead knee high, rear toe planted. |
-| DEX / STR Rogue | E3 | Extended | `open` | Shadow pivot | Torso rotated open, near arm flung wide and low, far arm wide and back, chest turned to camera, head over the far shoulder, ball of the lead foot planted. |
-| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso hunched, one shoulder forward, both hands close at the belt, head down over the kit, knees soft. |
-| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Crouched, torso wrung, off hand at the belt, near hand cocked beside the ear, head tilted away from the near hand, rear knee bent. |
-| DEX / INT Alchemist | E1 | Extended | `diagonal` | Overhand throw | Torso twisted back, throwing arm cocked high behind the head, off hand at the belt, chin up, rear heel planted. |
-| DEX / INT Alchemist | E2 | Extended | `reach` | Reagent-cast | Torso pitched forward, both arms swept forward at shoulder height, near palm open high, off hand low, head level, rear leg extended. |
-| DEX / INT Alchemist | E3 | Extended | `open` | Follow-through spin | Torso rotated open, throwing arm swept down and wide, off arm flung out and back, chest open, head over the lead shoulder, feet wide. |
-| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Hips cocked, torso turned, shoulders in, near hand low at the side, off hand at the shoulder strap, head tilted, knees soft. |
-| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso wrung, both hands drawn to the chest, elbows in, head turned over the near shoulder, rear knee bent. |
-| DEX / CHA Bard | E1 | Extended | `reach` | Mid strum | Torso pitched forward, near arm held forward at waist height with fingers open, off arm swept back, head level, rear leg extended. |
-| DEX / CHA Bard | E2 | Extended | `open` | Chord-fling | Chest lifted, both arms flung out and up at shoulder width, head back, feet wide. |
-| DEX / CHA Bard | E3 | Extended | `diagonal` | Stage sweep | Torso turned, near arm swept high across at shoulder height, off arm trailing low behind, head following the near hand, lead knee bent. |
-| INT / STR Warpriest | G1 | Guarded | `column` | Stacked low grip | Torso upright, both fists stacked on a vertical line in front of one hip, near shoulder dropped, head level, feet even. |
-| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso leans back, shoulders hunched, both hands low and drawn behind the hip line, elbows bent, chin tucked, knees soft. |
-| INT / STR Warpriest | E1 | Extended | `diagonal` | Overhead slam | Torso coiled back, both arms raised overhead and to one side, fists stacked on a vertical line, shoulders tilted, chin up, rear heel planted. |
-| INT / STR Warpriest | E2 | Extended | `open` | Ground-shout | Chest lifted, both arms driven down and out wide, palms open, head back, feet planted wide. |
-| INT / STR Warpriest | E3 | Extended | `cross` | Blessing sweep | Torso wrung, near arm swept across the chest at shoulder height, off arm pressed to the opposite shoulder, head turned over the off shoulder, lead knee bent. |
-| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso bladed, near shoulder forward, near hand close at the hip, off hand at the belt, head level, knees soft. |
-| INT / DEX Investigator | G2 | Guarded | `column` | Read-stance | Torso upright, both hands drawn together at the chest, elbows in, head tilted, feet even. |
-| INT / DEX Investigator | E1 | Extended | `reach` | Mid thrust | Torso low and linear, near arm straight forward at shoulder height, off hand back at the hip, head level, rear leg extended. |
-| INT / DEX Investigator | E2 | Extended | `cross` | Lunge-recover | Torso low and wrung, near arm swept down across the body, off arm flung back, head over the off shoulder, rear leg straight. |
-| INT / DEX Investigator | E3 | Extended | `open` | Signal-point | Chest lifted, near arm raised high and forward, off arm open and low behind, chin up, feet wide. |
-| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso still, shoulders in, both hands close at the chest, near palm open, head lowered, knees soft. |
-| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso wrung, both hands drawn up beside the opposite shoulder, palms out, head turned away from the near hand, rear knee bent. |
-| INT / CHA Mesmerist | E1 | Extended | `reach` | Mid ward | Torso pitched forward, near hand thrust forward at chest height, off hand open beside the head, head level, rear leg extended. |
-| INT / CHA Mesmerist | E2 | Extended | `open` | Gaze-fan | Chest lifted, both arms raised out and up beside the head, fingers spread, chin up, feet wide. |
-| INT / CHA Mesmerist | E3 | Extended | `diagonal` | Mirror-turn | Torso arched and wrung, near arm swept high across and out, off hand open low, head over the lead shoulder, lead knee bent. |
-| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Shoulders in, both hands close at the chest, elbows in, one hip cocked, chin down, knees soft. |
-| CHA / STR Skald | G2 | Guarded | `column` | Low two-hand brace | Torso square, both hands stacked at one hip, near shoulder dropped, head level, feet even. |
-| CHA / STR Skald | E1 | Extended | `diagonal` | Mid swing | Torso twisted, near arm swept high across at shoulder height, off hand at the chest, head following the near hand, lead knee bent. |
-| CHA / STR Skald | E2 | Extended | `open` | War-chant | Chest thrown forward, both arms flung out and up, head back, feet planted wide. |
-| CHA / STR Skald | E3 | Extended | `reach` | Follow-through | Torso pitched forward and rotated, near arm swept down and forward, off arm trailing back, head level, rear leg extended. |
-| CHA / DEX Swashbuckler | G1 | Guarded | `coil` | Low guard | Hips turned, near arm low across the belly, off arm close at the waist, near shoulder forward, head level, rear toe planted. |
-| CHA / DEX Swashbuckler | G2 | Guarded | `column` | Poised guard | Torso upright and square, both hands drawn to one hip, chin up, feet even. |
-| CHA / DEX Swashbuckler | E1 | Extended | `reach` | Mid lunge | Torso pitched forward, near arm straight forward at shoulder height, off arm thrown up and back, head level, rear leg straight. |
-| CHA / DEX Swashbuckler | E2 | Extended | `diagonal` | Flourish | Torso arched, near arm swept high and across, off arm out and low, head back, one foot forward. |
-| CHA / DEX Swashbuckler | E3 | Extended | `open` | Riposte spin | Torso wrung open, near arm flung wide and down, off arm swept wide behind, head over the lead shoulder, ball of the lead foot planted. |
-| CHA / INT Oracle | G1 | Guarded | `column` | Stacked vertical grip | Torso upright, both hands stacked on a vertical line in front of the chest, chin down, feet even. |
-| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso bowed, both hands drawn low in front, palms up, head down, knees soft. |
-| CHA / INT Oracle | E1 | Extended | `reach` | Mid sweep | Torso arched, near arm swept forward at chest height, off hand open and low, head level, rear leg extended. |
-| CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Chest lifted, both arms raised and open above the shoulders, head back, feet wide. |
-| CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso arched and wrung, near arm swept high across, off hand open low, head over the lead shoulder, lead knee bent. |
+| STR / DEX Fighter | G1 | Guarded | `coil` | Low bash | Torso low and turned, shoulders rounded forward, lead hand cocked back at the hip, off hand forward at chest height, chin down, front foot planted with the front knee bent, rear heel planted. |
+| STR / DEX Fighter | G2 | Guarded | `recoil` | Forward brace | Torso leans back, shoulders hunched, both forearms pulled close in front of the belt with one hand over the other, chin tucked, knees soft, both feet even and planted. |
+| STR / DEX Fighter | E1 | Extended | `diagonal` | Overhead cut | Torso bladed and pitched forward, lead arm high above the far shoulder, off arm low and forward, shoulders tilted, head following the lead hand, rear leg extended with the rear foot planted, front foot planted. |
+| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso square and tall, lead hand high on a vertical line at shoulder height, off arm out and low, chest open, chin up, feet wide with both feet planted. |
+| STR / DEX Fighter | E3 | Extended | `cross` | Recover sweep | Torso wrung to camera-left, lead arm swept across the waist, off arm trailing behind the shoulder, head turned over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
+| STR / INT Paladin | G1 | Guarded | `column` | Guard brace | Torso upright and square, off forearm stacked vertically in front of the chest, lead hand low at the hip, shoulders level, chin slightly down, both feet even and planted. |
+| STR / INT Paladin | G2 | Guarded | `coil` | Low plant brace | Torso bowed, shoulders rounded, both hands stacked low in front of the belt one over the other, head down, knees soft, both feet even and planted. |
+| STR / INT Paladin | E1 | Extended | `diagonal` | Overhead strike | Torso pitched forward, lead arm raised high above the head, off arm out at shoulder height, shoulders tilted, head up, rear leg extended with the rear foot planted, front foot planted. |
+| STR / INT Paladin | E2 | Extended | `open` | Oath lift | Torso tall, chest open, both arms raised out and up at shoulder width with both palms open, chin up, feet wide and planted. |
+| STR / INT Paladin | E3 | Extended | `reach` | Aura stance | Torso pitched forward, lead arm reaching straight forward at waist height, off arm trailing back at the hip, head level, rear leg extended with the rear foot planted, front foot planted. |
+| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso turned and slightly hunched, lead hand forward at waist height, off hand tight to the chest, shoulders rounded, head level, knees soft, both feet planted. |
+| STR / CHA Magus | G2 | Guarded | `open` | Wide guard | Torso squared and pitched slightly forward, lead arm out and low to camera-right, off hand open and forward at shoulder height, head turned toward the off hand, feet wide and planted, rear knee bent. |
+| STR / CHA Magus | E1 | Extended | `reach` | Mid thrust | Torso bladed and pitched forward, lead arm straight forward at chest height, off hand open beside the ribs, head level, rear leg extended with the rear foot planted, front foot planted. |
+| STR / CHA Magus | E2 | Extended | `diagonal` | Rune-lift cast | Torso arched back, off arm raised high beside the head with an open palm, lead hand drawn back low, chin up, front heel lifted with the ball of the front foot planted, rear foot planted. |
+| STR / CHA Magus | E3 | Extended | `cross` | Spellstrike follow-through | Torso wrung, lead arm swept across the chest and down, off arm flung back behind the shoulder, head over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
+| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Crouched at the path's fixed depth, torso rounded forward, near arm reversed across the belly with the near hand at the far hip, far hand low behind the hip, head forward and low, knees deeply bent, both feet planted. |
+| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Crouched at the path's fixed depth, torso bladed, near forearm crossed low over the belly with the near hand open at the far hip, far hand drawn back at the belt, head level facing forward, both knees bent, both feet planted. |
+| DEX / STR Rogue | E1 | Extended | `reach` | Mid lunge | Torso low and long, near arm straight forward at hip height, far hand back at the hip, head level, rear leg extended with the rear foot planted, lead foot planted. |
+| DEX / STR Rogue | E2 | Extended | `diagonal` | Vault-step | Torso pitched forward, near arm high and forward, far arm swept low behind, head forward, lead knee bent with the lead foot forward and planted, rear toe planted. |
+| DEX / STR Rogue | E3 | Extended | `open` | Shadow pivot | Torso rotated open, near arm flung wide and low, far arm wide and back, chest turned to camera, head over the far shoulder, ball of the lead foot planted, rear foot planted. |
+| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso hunched, one shoulder forward, near hand at the belt, off hand low beside the near hand, head down over the hands, knees soft, both feet planted. |
+| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Crouched at the path's fixed depth, torso wrung, off hand at the belt, near hand cocked beside the ear, head tilted away from the near hand, rear knee bent, both feet planted. |
+| DEX / INT Alchemist | E1 | Extended | `diagonal` | Overhand throw | Torso twisted back, throwing arm cocked high behind the head, off hand at the belt, chin up, rear heel planted, front foot planted. |
+| DEX / INT Alchemist | E2 | Extended | `reach` | Reagent-cast | Torso pitched forward, both arms swept forward at shoulder height with the near palm open high and the off hand low, head level, rear leg extended with the rear foot planted, front foot planted. |
+| DEX / INT Alchemist | E3 | Extended | `open` | Follow-through spin | Torso rotated open, throwing arm swept down and wide, off arm flung out and back, chest open, head over the lead shoulder, feet wide and planted. |
+| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Hips cocked, torso turned, shoulders in, near hand low at the side, off hand at the far shoulder, head tilted, knees soft, both feet planted. |
+| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso wrung, lead hand drawn across to the chest, off hand at the opposite shoulder, elbows in, head turned toward the near shoulder, rear knee bent, both feet planted. |
+| DEX / CHA Bard | E1 | Extended | `reach` | Mid strum | Torso pitched forward, near arm held forward at waist height with fingers open, off arm swept back, head level, rear leg extended with the rear foot planted, front foot planted. |
+| DEX / CHA Bard | E2 | Extended | `open` | Chord-fling | Chest lifted, both arms flung out and up at shoulder width with both palms open, head back, feet wide and planted. |
+| DEX / CHA Bard | E3 | Extended | `diagonal` | Stage sweep | Torso turned, near arm swept high across at shoulder height, off arm trailing low behind, head following the near hand, lead knee bent with the lead foot planted, rear foot planted. |
+| INT / STR Warpriest | G1 | Guarded | `column` | Stacked low grip | Torso upright, both fists stacked on a vertical line in front of one hip with one fist over the other, near shoulder dropped, head level, both feet even and planted. |
+| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso leans back, shoulders hunched, both hands low and drawn behind the hip line, elbows bent, chin tucked, knees soft, both feet planted. |
+| INT / STR Warpriest | E1 | Extended | `diagonal` | Overhead slam | Torso coiled back, both arms raised overhead and to one side with the fists stacked one over the other, shoulders tilted, chin up, rear heel planted, front foot planted. |
+| INT / STR Warpriest | E2 | Extended | `open` | Ground-shout | Chest lifted, both arms driven down and out wide with both palms open, head back, feet planted wide. |
+| INT / STR Warpriest | E3 | Extended | `cross` | Blessing sweep | Torso wrung, near arm swept across the chest at shoulder height, off arm pressed to the opposite shoulder, head turned over the off shoulder, lead knee bent with the lead foot planted, rear foot planted. |
+| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso bladed, near shoulder forward, near hand close at the hip, off hand at the belt, head level, knees soft, both feet planted. |
+| INT / DEX Investigator | G2 | Guarded | `column` | Read-stance | Torso upright, both hands drawn together at the chest with one hand over the other, elbows in, head tilted, both feet even and planted. |
+| INT / DEX Investigator | E1 | Extended | `reach` | Mid thrust | Torso low and linear, near arm straight forward at shoulder height, off hand back at the hip, head level, rear leg extended with the rear foot planted, front foot planted. |
+| INT / DEX Investigator | E2 | Extended | `cross` | Lunge-recover | Torso low and wrung, near arm swept down across the body, off arm flung back, head over the off shoulder, rear leg straight with the rear foot planted, lead foot planted. |
+| INT / DEX Investigator | E3 | Extended | `open` | Signal-point | Chest lifted, near arm raised high and forward, off arm open and low behind, chin up, feet wide and planted. |
+| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso still, shoulders in, near palm open at the chest, off hand closed low beneath it, elbows in, head lowered, knees soft, both feet planted. |
+| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso wrung, near hand drawn up beside the far shoulder, off palm open beside the near shoulder, head turned away from the near hand, rear knee bent, both feet planted. |
+| INT / CHA Mesmerist | E1 | Extended | `reach` | Mid ward | Torso pitched forward, near hand thrust forward at chest height, off hand open beside the head, head level, rear leg extended with the rear foot planted, front foot planted. |
+| INT / CHA Mesmerist | E2 | Extended | `open` | Gaze-fan | Chest lifted, both arms raised out and up beside the head with fingers spread, chin up, feet wide and planted. |
+| INT / CHA Mesmerist | E3 | Extended | `diagonal` | Mirror-turn | Torso arched and wrung, near arm swept high across and out, off hand open low, head over the lead shoulder, lead knee bent with the lead foot planted, rear foot planted. |
+| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Shoulders in, near hand at the chest, off hand at the belt, elbows in, one hip cocked, chin down, knees soft, both feet planted. |
+| CHA / STR Skald | G2 | Guarded | `column` | Low two-hand brace | Torso square, both hands stacked at one hip with one hand over the other, near shoulder dropped, head level, both feet even and planted. |
+| CHA / STR Skald | E1 | Extended | `diagonal` | Mid swing | Torso twisted, near arm swept high across at shoulder height, off hand at the chest, head following the near hand, lead knee bent with the lead foot planted, rear foot planted. |
+| CHA / STR Skald | E2 | Extended | `open` | War-chant | Chest thrown forward, both arms flung out and up with both palms open, head back, feet planted wide. |
+| CHA / STR Skald | E3 | Extended | `reach` | Follow-through | Torso pitched forward and rotated, near arm swept down and forward, off arm trailing back, head level, rear leg extended with the rear foot planted, front foot planted. |
+| CHA / DEX Swashbuckler | G1 | Guarded | `coil` | Low guard | Hips turned, near arm low across the belly, off arm close at the waist, near shoulder forward, head level, lead foot planted, rear toe planted. |
+| CHA / DEX Swashbuckler | G2 | Guarded | `column` | Poised guard | Torso upright and square, both hands drawn to one hip with one hand over the other, chin up, both feet even and planted. |
+| CHA / DEX Swashbuckler | E1 | Extended | `reach` | Mid lunge | Torso pitched forward, near arm straight forward at shoulder height, off arm thrown up and back, head level, rear leg straight with the rear foot planted, lead foot planted. |
+| CHA / DEX Swashbuckler | E2 | Extended | `diagonal` | Flourish | Torso arched, near arm swept high and across, off arm out and low, head back, lead foot forward and planted, rear foot planted. |
+| CHA / DEX Swashbuckler | E3 | Extended | `open` | Riposte spin | Torso wrung open, near arm flung wide and down, off arm swept wide behind, head over the lead shoulder, ball of the lead foot planted, rear foot planted. |
+| CHA / INT Oracle | G1 | Guarded | `column` | Stacked vertical grip | Torso upright, both hands stacked on a vertical line in front of the chest with one hand over the other, chin down, both feet even and planted. |
+| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso bowed, both hands drawn low in front with palms up, head down, knees soft, both feet planted. |
+| CHA / INT Oracle | E1 | Extended | `reach` | Mid sweep | Torso arched, near arm swept forward at chest height, off hand open and low, head level, rear leg extended with the rear foot planted, front foot planted. |
+| CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Chest lifted, both arms raised and open above the shoulders with both palms open, head back, feet wide and planted. |
+| CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso arched and wrung, near arm swept high across, off hand open low, head over the lead shoulder, lead knee bent with the lead foot planted, rear foot planted. |
 
 **Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
 
@@ -851,7 +872,8 @@ body, head shape, face structure, eye colour and spacing, hair, palette and
 proportions exactly; animate only the pose and expression. {motion_cue}.
 
 Draw the character full-body, feet on the ground line at a constant torso
-height, weapon fully separated from the body, chibi proportions, uniform 2px
+height, exactly two arms and two legs with two distinct hands, no extra or
+merged limbs, weapon fully separated from the body, chibi proportions, uniform 2px
 dark outline, no anti-aliasing, no blur. Character must not use the field grey.
 
 Single character only - no grid, no multiple frames, no duplicates.
@@ -877,24 +899,6 @@ one accent, and four sparks are one spark group. The `{effects}` cell names the
 shape; this table only caps size and count.
 
 VFX never hides the face, weapon, or path silhouette, and never exceeds the 21-colour path budget: each path has 1-2 VFX colours in its hex table.
-
-### Negative prompt
-
-Provide this list in the model's dedicated negative-prompt field (or `--no ...` in Midjourney). Do not paste "no ..." phrases into the positive prompt, because models tend to ignore or invert them.
-
-```text
-multiple characters, sprite sheet, grid, duplicate poses, extra limbs, extra
-arms, extra weapons, merged or overlapping props, narrow stance, legs together,
-skipping, hopping, jumping, character floating, both feet off the ground, exaggerated
-vertical bounce, blurry, anti-aliasing, gradient background, 3D render,
-realistic, text, labels, frame numbers, watermark, shadows, checkerboard,
-background scenery, inconsistent character, costume or palette drift,
-mismatched pixel scale, grey tint on character, modern clothing,
-science-fiction guns, costume-inappropriate gear, second path's signature VFX, glow
-or halo around the character at T0 or T1, doll face, blank stare, no mouth,
-mismatched eyes, realistic lips, painted-on smile, expression drift across frames,
-identity drift, face reshaping, extra facial features
-```
 
 ### Placeholders
 
@@ -1303,11 +1307,11 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "state": "hero",
   "direction": "s",
   "frame": 0,
-  "model": "google/gemini-3.1-flash-lite-image",
+  "model": "<generator model id>",
   "seed": 1847301932,
   "pose_variant": "G1",
   "pose_archetype": "coil",
-  "pose": "Torso low and turned, shoulders rounded forward, lead arm cocked back at the hip, off arm forward at chest height, chin down, front knee bent, rear heel planted.",
+  "pose": "Torso low and turned, shoulders rounded forward, lead hand cocked back at the hip, off hand forward at chest height, chin down, front foot planted with the front knee bent, rear heel planted.",
   "expression": "wary",
   "expression_pixels": "inner brow tips raised 1px, eyes narrowed to 2px, mouth a 3px flat line",
   "expression_source": "costume",
@@ -1320,6 +1324,12 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "face_visible": true,
   "gender": "masculine",
   "skin": "mid",
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "reviewed_at": "2026-12-06T13:05:00+08:00"
+  },
   "prompt_hash": "sha256:<hex>",
   "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
   "generated_at": "2026-12-06T12:40:00+08:00"
@@ -1338,9 +1348,10 @@ Field rules:
 - `hair`, `gender`, `skin` record what the randomiser rolled. They are written once at T0 and copied unchanged up the ladder.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif`, or `helm`; `visor` is `open`, `closed`, or `n/a`. `hair.hex` and the face values are still the rolled values even when the visor is closed; they are what reappears on any exposure.
 - `source_image` is relative and lets a later migration map the file into `public/` without rewriting metadata.
+- `qa` records the corpus QA pass for the frame: `limbs`, `hands` and `neck` are `pass` or `fail`, and `reviewed_at` is when the pass ran. Every hero and animation frame carries its own `qa`; a `fail` blocks approval and the parent reference.
 - States and directions that are not the canonical hero add their own manifest per frame; the costume hero manifest stays the parent reference.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `qa` object whose `limbs`, `hands` and `neck` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
@@ -1361,6 +1372,9 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Hero pose view is three-quarter perspective (camera slightly above, body turned about 45° toward camera-right, logical direction `s`), and the pose is the selected entry from the path's hero pose band, recorded as `pose_variant` and `pose_archetype`.
 - [ ] Pose text names no prop, no weight, no weapon height, and no effect; T0/T1 use a guarded entry (`G1`/`G2`), T2/T3 an extended entry (`E1`-`E3`).
 - [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction, and leg contact; it does not change proportion, stance height or face.
+- [ ] Pose names two distinct hands and both legs with both feet planted; no hand, leg or foot is left for the model to invent.
+- [ ] The rendered prompt keeps the anatomy, held-item, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate the body past the three-quarter view.
+- [ ] The frame passes the corpus QA pass below: two arms and two hands, two legs and two feet, and a neck angle inside the head-turn limit.
 - [ ] The path's five entries cover five distinct archetypes, and the four selected costumes never share an archetype with the costume before them.
 - [ ] The five entries read as five different black shapes at 64 px with face and colour removed; adjacent costumes differ in archetype, or in torso line and head direction together.
 - [ ] The guarded pair is not two closed shapes (`coil` + `cross`, `coil` + `column`, `cross` + `column`); T0 and T1 change silhouette mass, not just the forward hand.
@@ -1380,3 +1394,21 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] A closed-visor frame records an expression but paints no face on the helm; exposed eyes use the frozen eye colours.
 - [ ] Opening the visor, or removing the helmet, reveals the same face and hair hue as the path's predecessors.
 - [ ] Any eye-slit, fringe, sideburn, braid or nape showing under a helmet uses the frozen eye and hair colours.
+
+### Corpus QA pass: limbs, hands and neck
+
+Run this pass over the whole approved corpus, not one sprite at a time: every hero frame plus every animation frame, for every path and costume. It catches the failures a prompt can only bias - extra or merged hands, a third leg, a foot off the ground, and a neck twisted past the shoulders - and it is the gate that fills the manifest's `qa` object.
+
+**When it runs.** At T0 approval, then after each costume batch, and again after animation frames are composited. Re-run the whole corpus before a release; a pass on the hero does not cover a derived walk frame.
+
+**What it checks.**
+
+- **Limbs.** Exactly two arms and two legs, each traced from shoulder or hip to a hand or foot. Reject a third limb, a limb that merges into the torso, a leg that ends in a point, or a hand with no arm.
+- **Hands.** Two distinct hands. Reject hands that fuse into one mass, a hand growing from the chest or weapon, a third hand, or a hand with more than five readable digits at 128 px. At 64 px the held item still reads; at 128 px each hand has a readable wrist.
+- **Feet and ground.** Both feet present and on the shared ground line. Reject a missing foot, a foot that floats, a foot that grows from a cloak, and a stance height that differs from the path baseline.
+- **Neck and head.** The head turns no more than 45° from the torso front, the chin does not pass the shoulder line, and the neck stays a single readable column. Reject a head rotated past the shoulders, a neck that twists into a spiral, and a head that faces away from the fixed `VIEW`.
+- **Headwear.** The named state only: a hood the line says is down stays on the shoulders; a closed visor paints no face; a removed helmet reveals the recorded hair and face.
+
+**How to run it.** View each frame at 64 px for silhouette, then at 2x and 4x nearest-neighbour for anatomy. Lay the four costumes of a path side by side for the neck and identity check, and lay the frames of one state in a strip for the limb-count check. A frame that fails is regenerated from its approved parent; do not patch a third limb in post.
+
+**Record it.** Set `qa.limbs`, `qa.hands` and `qa.neck` to `pass` or `fail` and `qa.reviewed_at` to the review time, in the frame's manifest. A `fail` blocks approval and blocks the frame from becoming the parent reference; the corpus is not releasable while any manifest carries a `fail`. Because the check is visual, it stays a human pass: there is no semantic model in the pipeline, and a palette or outline check cannot see a third hand.
