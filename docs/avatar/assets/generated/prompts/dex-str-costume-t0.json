@@ -10,38 +10,40 @@
   "pose_variant": null,
   "pose_archetype": null,
   "pose": null,
-  "expression": "wary",
-  "expression_pixels": "inner brow tips raised 1px, eyes narrowed to 2px, mouth a 3px flat line",
+  "expression": "neutral",
+  "expression_pixels": "brows level with a slight inner drop, wide steady eyes with bright highlights, small 3px neutral mouth",
   "expression_source": "costume",
   "signature": null,
-  "vfx": "No glow beyond palette speculars",
+  "vfx": "Faint pale-blue smoke wisps curling around the boots",
   "palette": "dex-str",
   "build_profile": "agile",
-  "physique": "slight",
+  "physique": "athletic",
   "hair": {
-    "form": "shaggy",
-    "hue": "teal-black",
-    "hex": "#2B3D40",
-    "ramp": ["#192730", "#2B3D40", "#579B8E"]
+    "form": "long shaggy",
+    "hue": "dark teal-green with mint streaks",
+    "hex": "#1B2B28",
+    "ramp": ["#15211F", "#2C4A44", "#6FE0BC"]
   },
   "eye": {
-    "hex": "#2E7D74",
+    "hex": "#38D6C2",
     "name": "teal",
-    "highlight": "#58A89C"
+    "highlight": "#9BF2E2"
   },
   "headwear": "hood",
   "headwear_state": "down",
   "visor": "n/a",
   "face_visible": true,
-  "gender": "masculine",
+  "gender": "feminine",
+  "gender_cues": "winged upper lash line, soft rounded chin, small nose, small mouth, long layered hair, slim athletic frame",
   "skin": "tan",
-  "skin_ramp": ["#C48565", "#EEB478", "#EED8BE"],
-  "appearance_prompt": "a man with teal eyes, teal-black shaggy hair, warm tan skin",
+  "skin_ramp": ["#A36B45", "#D49B6C", "#EFC596"],
+  "appearance_prompt": "bright teal eyes, long shaggy dark teal-green hair with mint streaks, warm tan skin",
   "qa": {
     "limbs": null,
     "hands": null,
     "neck": null,
     "physique": null,
+    "gender": null,
     "reviewed_at": null
   },
   "prompt_hash": null,
@@ -50,8 +52,8 @@
   "status": "appearance_recorded",
   "appearance_roll": {
     "method": "derived from reference image",
-    "recorded_at": "2026-12-07T18:23:23Z",
-    "source_image": "assets/rogue0.png",
-    "notes": "Hair, eye, skin and gender read from the supplied T0 reference; these values replace the earlier random roll."
+    "recorded_at": "2026-12-07T19:35:45Z",
+    "source_image": "assets/rogue1.png",
+    "notes": "Hair, eye, skin, gender and build read from the supplied T0 reference (rogue1.png); these values replace the earlier rogue0 roll."
   }
 }

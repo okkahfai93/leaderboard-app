@@ -513,7 +513,7 @@ emote peaks, and never let a brow or mouth pixel cross into comedy.
 ### Static hero pose prompt template
 
 ```text
-A chibi pixel-art {class_lower} caught in a hero pose, centred on a
+Generate an image: a chibi pixel-art {class_lower} caught in a hero pose, centred on a
 flat grey field (#808080, no gradient or shadow). 128x128 native resolution,
 PNG output, lossless; no JPEG or lossy compression.
 2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
@@ -526,8 +526,6 @@ Exactly one character with two arms and two legs; no extra, merged or fused
 limbs. The shared ground line is the compositing anchor, not a contact
 requirement: both feet rest on it, or both feet clear it by the pose's stated
 hover height. A hovering pose keeps both feet visible and separated.
-
-REFERENCE IMAGE (T1-T3 only, omit at T0): {reference_line}
 
 CHARACTER: {category_sentence}
 Gender: {gender}
@@ -559,6 +557,8 @@ VFX CAP: {vfx_cue}
 
 VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
 ```
+
+The block above is the T0 prompt: it carries no reference line. For T1-T3, add one line, `REFERENCE IMAGE: {reference_line}`, directly above `CHARACTER:` and attach the approved previous-costume PNG. At T0 omit the line entirely; never write that there is no reference.
 
 ### Hero pose bands per path
 
@@ -744,7 +744,7 @@ the manifest and file paths.
 | `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
 | `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
 
-`{reference_line}` describes the image actually attached, never the workflow. At T0 omit the `REFERENCE IMAGE` block entirely (do not say there is no reference); the prompt starts at `CHARACTER:`. At T1-T3 use:
+`{reference_line}` describes the image actually attached, never the workflow. At T1-T3 insert a single line, `REFERENCE IMAGE: {reference_line}`, directly above `CHARACTER:`. At T0 the line is absent (the template above already omits it); do not say there is no reference, and start the prompt at `CHARACTER:`. At T1-T3 use:
 
 > Use the attached image as the base character. Keep its head shape, face structure, gender presentation and face cues (jaw, brow, lash, lip, hairline), eye colour and spacing, skin, palette, pixel scale, total height and standing height exactly; keep the hair hue and 3-tone ramp exactly but allow the style to change inside the path's hair-form band. Do not copy the attached pose: the limb arrangement, torso line, head direction and ground contact or hover change to the new HERO POSE below. Grow the physique one step and change only the costume, pose and expression; keep the same weapon family and character identity.
 
