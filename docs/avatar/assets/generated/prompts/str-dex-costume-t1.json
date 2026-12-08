@@ -1,0 +1,61 @@
+{
+  "path": "str-dex",
+  "costume": "T1",
+  "rank_title": "Swordarm",
+  "state": "hero",
+  "direction": "s",
+  "frame": 0,
+  "model": null,
+  "seed": null,
+  "pose_variant": "G2",
+  "pose_archetype": "recoil",
+  "pose": "Torso=leans back,hunched | Lead=forearm at belt | Off=forearm over lead at belt | Head=chin tucked | Feet=even,both flat",
+  "expression": "neutral",
+  "expression_pixels": "brows level at 1px, eyes open at baseline about 3px, mouth a 3px level line",
+  "expression_source": "costume",
+  "signature": null,
+  "vfx": "One small coloured accent on the gear (weapon, shield rim, lens, or harness) plus at most one readable class effect; keep it behind the silhouette",
+  "palette": "str-dex",
+  "build_profile": "martial",
+  "physique": "toned",
+  "physique_clause": "toned build; shoulders and upper arms carry one step of muscle",
+  "hair": {
+    "form": "tied back",
+    "hue": "dark blonde",
+    "hex": "#9C7C4A",
+    "ramp": ["#6B5334", "#9C7C4A", "#C6A468"]
+  },
+  "eye": {
+    "hex": "#F6D98A",
+    "name": "pale gold",
+    "highlight": "#FFF3D6"
+  },
+  "headwear": "none",
+  "headwear_state": "none",
+  "visor": "n/a",
+  "face_visible": true,
+  "gender": "masculine",
+  "gender_cues": "squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane",
+  "skin": "light",
+  "skin_ramp": ["#A87050", "#D9A277", "#F3D2B0"],
+  "appearance_prompt": "pale gold eyes, dark blonde hair tied back, light warm skin",
+  "reference_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
+  "qa": {
+    "limbs": null,
+    "hands": null,
+    "neck": null,
+    "physique": null,
+    "gender": null,
+    "reviewed_at": null
+  },
+  "prompt_hash": "sha256:595d70fcf9b8fe0e6b595aad99d3179d61313400350145abd73b4b275aec297e",
+  "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t1.prompt.txt",
+  "source_image": null,
+  "generated_at": null,
+  "status": "prompt_assembled",
+  "inheritance": {
+    "from": "docs/avatar/assets/generated/prompts/str-dex-costume-t0.json",
+    "frozen": ["face", "eye colour", "hair hue and 3-tone ramp", "gender", "gender_cues", "skin", "palette", "pixel scale", "total height", "standing height"],
+    "changed": ["physique step to toned", "costume kit and silhouette", "pose G1 coil -> G2 recoil", "expression wary -> neutral", "VFX local accent"]
+  }
+}

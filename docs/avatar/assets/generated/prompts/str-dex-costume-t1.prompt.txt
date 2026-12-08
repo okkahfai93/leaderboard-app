@@ -1,0 +1,51 @@
+Generate an image: chibi pixel art of a fighter caught in a hero pose, centred on a
+flat single-colour mid-grey field (#808080, exact, uniform, no gradient, no
+vignette, no shadow, no noise, no texture). PNG output, lossless; no JPEG or lossy
+compression.
+Effective 128x128 sprite: draw on a 128x128 logical pixel grid with every logical
+pixel a crisp square block, so the sprite reads with the pixel density and clarity
+of a 128x128 sprite at any display size. Snap outlines, edges and shading steps to
+that grid: chunky pixel clusters, uniform 2-logical-pixel dark outline on every
+form, silhouette and interior alike.
+2.5 heads tall, large expressive head, short compact limbs. Cel-shaded, 3-4 tone
+ramps, 32 flat colours maximum, no anti-aliasing, no dithering, no soft gradients.
+Frozen mid-action, no motion blur. Character must not use the field grey. Body
+turned about 45 degrees toward camera-right in three-quarter view, face toward
+camera, not front-facing.
+Head size and total height are constant across costumes; only body width, chest
+depth and limb thickness may grow. Gender presentation and its face cues are
+constant; the figure must read as the stated gender at 64px.
+Exactly one character with two arms and two legs; no extra, merged or fused
+limbs. The shared ground line is the compositing anchor: both feet rest on it.
+Both hands readable: the shield hand shows a wrist behind the rim, the sword
+hand shows fingers on the hilt.
+
+REFERENCE IMAGE: Use the attached image as the base character. Keep its head shape, face structure, gender presentation and face cues (jaw, brow, lash, lip, hairline), eye colour and spacing, skin, palette, pixel scale, total height and standing height exactly; keep the hair hue and 3-tone ramp exactly but allow the style to change inside the path's hair-form band. Do not copy the attached pose: the limb arrangement, torso line, head direction and ground contact or hover change to the new HERO POSE below. Grow the physique one step and change only the costume, pose and expression; keep the same weapon family and character identity.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: toned build; shoulders and upper arms carry one step of muscle.
+Bearing: Settled and squared, feet apart, weight even; chain dull under the plate, one strap replaced.
+Expression: neutral - brows level at 1px, eyes open at baseline about 3px, mouth a 3px level line.
+Kit: Half-plate over chain; masterwork longsword; heater shield.
+Silhouette: Half-plate broadens the shoulder line; heater shield adds a tall mass at one side.
+Effects: A 2-3 px steel edge along the blade.
+
+HERO POSE: Torso=leans back,hunched | Lead=forearm at belt | Off=forearm over lead at belt | Head=chin tucked | Feet=even,both flat
+- Exactly two hands: the lead hand grips the single held item, the off hand
+  supports the heater shield; never a second independently held prop.
+- The pose names the lead arm, the off arm, and both legs with both feet; both
+  feet are flat and even on the ground line.
+- Hands never merge or overlap, and the held item reads clear in silhouette.
+- The held item and face stay unobstructed; nothing crosses the chest unless the
+  Silhouette line places the visible change where the arm cannot hide it.
+- Headwear is only what CHARACTER and Silhouette name (none); never add, raise
+  or recolour it.
+- Weapons scaled to the chibi body and fully separated from the body.
+
+COLORS: Cloth #6B3A26 #A0522D #CE7A3E; Accent #B8862B #E8B84B #F6D98A; Metal #5E646B #93999F #C8CED4; VFX #F0E2B6. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Highlights #FFF3D6 #D9E4EA.
+
+VFX CAP: One small coloured accent on the gear (weapon, shield rim, lens, or harness) plus at most one readable class effect; keep it behind the silhouette.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
