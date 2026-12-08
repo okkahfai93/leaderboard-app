@@ -1,0 +1,54 @@
+Generate an image: a semi-chibi pixel-art oracle in the guarded column staff pose, centred on
+a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of its border and interior marks; render the character alone. Take the pose and
+silhouette from the blockout, not its flat colours, and do not copy its eye dashes, hood seam,
+belt line, dagger lines, staff wood tone, shading, soft outline or other interior detail.
+
+CHARACTER: A veiled divine caster in robes with a tall wooden staff held close, a wandering seer with a worn robe.
+Gender: a woman - tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line.
+Appearance: pale blue eyes, silver hair very long and loose under the veil with two short side locks framing the face, light skin.
+Physique: slight, light build; narrow through chest and limbs.
+Bearing: guarded and bowed, chin slightly down, face toward camera, hands stacked on the staff at chest height, staff planted beside the near foot, weight even, robe worn at the hem.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Robes; wooden staff; dagger.
+Silhouette: Plain robes, veil, staff close at hand.
+Effects: None.
+Prop orientation: Wooden staff: gripped by both stacked hands at chest height in front of the torso, lead hand below and off hand over it, the plain rounded knob above the hands and the straight shaft running down to the ground beside the near foot, shaft and knob toward the camera. Short dagger: sheathed flat at the belt with its small crossguard and round pommel toward the camera, not held. Veil: worn over the head and containing the hair, its front edge framing the face with two short side locks showing.
+
+HERO POSE (G1, column): Torso=upright | Lead=in front of chest | Off=over lead,vertical at chest | Head=chin down | Feet=even,both flat
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot. Both feet rest flat on the shared ground line.
+- Two separated hands with readable wrists: both hands stack on the single wooden staff at chest height, the lead hand below and the off hand over it (one held item).
+- Keep the staff knob, the face and the veil clear and unobstructed; the shaft runs straight down to the ground beside the near foot.
+- Keep the head as CHARACTER and Silhouette name it, with the veil worn on the head and two short side locks showing; no hair mass spills behind the shoulders.
+- The dagger stays sheathed flat at the belt and is not held; the staff is the only held item.
+- Hold the staff scaled to the chibi body, vertical in the image plane, grip at chest height, knob above the hands and clear of the face.
+
+COLORS (only the slots used at T0): Cloth #2A3560 #45518A #6B78B4; Metal #74797F #A7ACB2 #D4D8DC. Shared: Outline #241C20; Skin #D89A78 #E9B696 #FCD8B8; Hair #7A7EA5 #B0B3CD #E1E3EB; Eye #9FC4F5; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.

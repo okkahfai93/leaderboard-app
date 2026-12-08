@@ -1,0 +1,33 @@
+Generate an image: a flat colour-block character blockout for oracle, on a flat uniform
+magenta field (#FF00FF). Lossless PNG output.
+Native 1024x1024 (1:1) with coarse flat blocks and hard edges, framed to
+match the final sprite: figure filling about 90% of the canvas height with a thin border,
+standing on a shared ground line.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+the body is two head-heights, so the head stays large and the limbs short.
+Front three-quarter view: the character faces the camera, so the front of the torso and both eyes
+read; body turned about 45 degrees toward camera-right, far shoulder behind the near shoulder,
+head level enough that the face plane looks at the viewer, logical direction s. Exactly one figure
+with two separate arms and two separate legs, each traced to a visible hand or foot. Exactly two
+hands total: both hands stack on one straight wooden staff planted beside the near foot and held
+vertically at chest height, the off hand resting over the lead hand; a short dagger stays sheathed
+flat at the belt, and a veil covers the head and contains the hair.
+This is a flat blockout: every region is one solid flat colour with hard edges and a single tone
+per material slot, on hard square steps. Every garment reads as one plain mass with a flat
+surface: the robe and trousers are single cloth masses with the belt merged into the cloth, the
+veil is one cloth mass containing the hair and framing a plain skin-tone face plane with two short
+side locks, and each held or worn prop is one flat mass in the picture plane: the wooden staff is
+one straight vertical shaft reaching from the ground to above the upper hand, with a plain rounded
+knob at the top and the shaft continuous through both stacked hands, and the dagger is a short
+flat slab at the belt with a small crossguard and round pommel toward the camera. The head reads
+as one solid veil mass with a plain skin-tone face plane and two short side locks; the torso,
+limbs and gear are simple solid blocks.
+
+POSE: Torso=upright | Lead=in front of chest | Off=over lead,vertical at chest | Head=chin down | Feet=even,both flat
+Bearing: guarded and bowed, chin slightly down, hands stacked on the staff at chest height, staff planted beside the near foot, weight even, robe worn at the hem
+Physique: slight, light build; narrow through chest and limbs
+Silhouette masses: plain robes with soft shoulders and a flared hem; a veil containing the hair with only the face and two short side locks showing; one tall wooden staff planted beside the near foot, its shaft held vertically at chest height by both stacked hands and its plain rounded knob above them; a short dagger sheathed flat at the belt, not held; no shoulder mass
+
+BLOCKOUT COLOURS (one flat mid-tone per slot; the path accent appears only where the costume carries accent trim): Cloth #45518A; Metal #A7ACB2; Skin #E9B696; Hair #B0B3CD.
+
+It is a structural guide: camera, pose, silhouette, mass blocks and prop axes only.
