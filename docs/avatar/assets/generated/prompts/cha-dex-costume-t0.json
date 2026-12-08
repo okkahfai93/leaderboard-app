@@ -47,7 +47,7 @@
   "reference_mode": "master+structure",
   "prompt_file": "docs/avatar/assets/generated/prompts/cha-dex-costume-t0.prompt.txt",
   "prompt_hash": "sha256:a582df9abe257dc801b931af8b86e080a28c55bd07d057754a84de81e7c1b7fd",
-  "source_image": "docs/avatar/assets/generated/prompts/microsoft-mai-image-2.7-flash-generated (34).png",
+  "source_image": "docs/avatar/assets/generated/paths/cha-dex/costume-t0/bravo.png",
   "source_sha256": "sha256:afba8c226b12fe1fd8f8189cb366064797e9929b37ae9ec97bb7282ae04b5c7e",
   "source_dimensions": "1024x1024",
   "background_strategy": "background-key",

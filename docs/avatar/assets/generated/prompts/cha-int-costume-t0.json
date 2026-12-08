@@ -49,7 +49,7 @@
   "reference_mode": "master+structure",
   "prompt_file": "docs/avatar/assets/generated/prompts/cha-int-costume-t0.prompt.txt",
   "prompt_hash": "sha256:83797714bac111f91ad3ea3334043647a12394f89cd80add2e6894b91135fe4d",
-  "source_image": "docs/avatar/assets/generated/prompts/microsoft-mai-image-2.7-flash-generated (32).png",
+  "source_image": "docs/avatar/assets/generated/paths/cha-int/costume-t0/seer.png",
   "source_sha256": "sha256:e83eb3a338bd0e07cb269450fd1ee2b20738f871cbd97c3ebeea0593b8ce9033",
   "source_dimensions": "1024x1024",
   "background_strategy": "background-key",

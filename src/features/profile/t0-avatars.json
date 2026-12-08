@@ -1,4 +1,7 @@
 {
+  "cha-dex": "/sprites/avatars/t0/cha-dex.png?v=7f913c5a",
+  "cha-int": "/sprites/avatars/t0/cha-int.png?v=b1f38a38",
+  "cha-str": "/sprites/avatars/t0/cha-str.png?v=7e238258",
   "dex-cha": "/sprites/avatars/t0/dex-cha.png?v=4a9ec4a8",
   "dex-int": "/sprites/avatars/t0/dex-int.png?v=5d4290dc",
   "dex-str": "/sprites/avatars/t0/dex-str.png?v=ab883c35",

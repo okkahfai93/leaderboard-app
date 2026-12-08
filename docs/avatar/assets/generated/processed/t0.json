@@ -1,6 +1,81 @@
 {
-  "generated_at": "2026-12-08T16:17:50.244Z",
+  "generated_at": "2026-12-08T16:42:45.105Z",
   "items": [
+    {
+      "path": "cha-dex",
+      "source": "docs/avatar/assets/generated/paths/cha-dex/costume-t0/bravo.png",
+      "source_sha256": "afba8c226b12fe1fd8f8189cb366064797e9929b37ae9ec97bb7282ae04b5c7e",
+      "output": "public/sprites/avatars/t0/cha-dex.png",
+      "output_sha256": "7f913c5ae1072e1b4c7e31aa4ec4469c6e58b63cd472bad70d379c7ba58f3ef4",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "key_color": "#FD0EE6",
+      "key_tolerance": 12,
+      "transparent_pixels": 770476,
+      "despilled_pixels": 0,
+      "removed_fringe": 12810,
+      "removed_specks": 84,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 4,
+      "opaque_bbox": {
+        "minX": 247,
+        "minY": 15,
+        "maxX": 836,
+        "maxY": 1004
+      },
+      "issues": []
+    },
+    {
+      "path": "cha-int",
+      "source": "docs/avatar/assets/generated/paths/cha-int/costume-t0/seer.png",
+      "source_sha256": "e83eb3a338bd0e07cb269450fd1ee2b20738f871cbd97c3ebeea0593b8ce9033",
+      "output": "public/sprites/avatars/t0/cha-int.png",
+      "output_sha256": "b1f38a386571b10f4eee57c21a82ca8b549a2ae11cec5c639b8be549e93846b7",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "key_color": "#FE058B",
+      "key_tolerance": 12,
+      "transparent_pixels": 738018,
+      "despilled_pixels": 0,
+      "removed_fringe": 5705,
+      "removed_specks": 16,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 6,
+      "opaque_bbox": {
+        "minX": 296,
+        "minY": 21,
+        "maxX": 737,
+        "maxY": 1004
+      },
+      "issues": []
+    },
+    {
+      "path": "cha-str",
+      "source": "docs/avatar/assets/generated/paths/cha-str/costume-t0/war-poet.png",
+      "source_sha256": "5ae137c55cd82674af89f56731ea2c9dd13f0e8dff7b38d57f83c209ea6e6d03",
+      "output": "public/sprites/avatars/t0/cha-str.png",
+      "output_sha256": "7e2382580015eedd9b06367a8c74324c0fb6ee2519c8c24f48441505bc76924a",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "key_color": "#FD0AC2",
+      "key_tolerance": 12,
+      "transparent_pixels": 707267,
+      "despilled_pixels": 0,
+      "removed_fringe": 8622,
+      "removed_specks": 12,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 1,
+      "opaque_bbox": {
+        "minX": 237,
+        "minY": 23,
+        "maxX": 1000,
+        "maxY": 1006
+      },
+      "issues": []
+    },
     {
       "path": "dex-cha",
       "source": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/minstrel.png",
