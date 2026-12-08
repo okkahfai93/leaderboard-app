@@ -1,0 +1,34 @@
+Generate an image: a flat colour-block character blockout for skald, on a flat uniform
+magenta field (#FF00FF). Lossless PNG output.
+Native 1024x1024 (1:1) with coarse flat blocks and hard edges, framed to
+match the final sprite: figure filling about 90% of the canvas height with a thin border,
+standing on a shared ground line.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+the body is two head-heights, so the head stays large and the limbs short.
+Front three-quarter view: the character faces the camera, so the front of the torso and both eyes
+read; body turned about 45 degrees toward camera-right, far shoulder behind the near shoulder,
+head level enough that the face plane looks at the viewer, logical direction s. Exactly one figure
+with two separate arms and two separate legs, each traced to a visible hand or foot. Exactly two
+hands total: the off hand grips the single war axe haft low at the belt, the lead hand rests flat
+on the horn strap at the mid-chest; the war horn is slung across the mid-chest on a strap and is
+not held.
+This is a flat blockout: every region is one solid flat colour with hard edges and a single tone
+per material slot, on hard square steps. Every garment reads as one plain mass with a flat
+surface: the jerkin and trousers are single cloth masses with the belt merged into the cloth, the
+fur sash is one plain shoulder mass, the war axe is one straight haft with a single head at the
+far end in profile, and the war horn is one tapered curved mass across the mid-chest, narrow
+mouthpiece at the near shoulder end and wide bell at the far lower ribs, in front of the jerkin
+and clear of the beard, hands and axe haft, not held. Two arms end in exactly two hands; the lead
+hand holds no prop. The head reads as one solid mass in the hair tone with a plain skin-tone face
+plane; the torso, limbs and gear are simple solid blocks.
+
+PROP AXES: the war axe runs haft to head on one straight axis in the picture plane, haft in the off fist at the belt and head up and slightly out from the body, flat cheek of the head toward the camera so the bit and poll read in silhouette; the war horn is slung on its strap from the near shoulder to the far lower ribs, narrow mouthpiece at the near shoulder end and wide bell at the far ribs end just above the belt, the whole horn lying across the mid-chest below the beard and inboard of the axe haft, bell facing the camera and curve in the picture plane, never edge-on and never held.
+
+POSE: Torso=shoulders in,elbows in,one hip cocked | Lead(near)=at chest | Off=at belt | Head=chin down | Feet=soft knees,both contact
+Bearing: guarded and rowdy, chin down, shoulders in, weight settled, chest half hidden, axe low at the belt, horn slung low across the mid-chest and clear of the beard, jerkin patched, fur matted, dust at the boots
+Physique: soft, untrained build; baseline shoulder width with no added muscle
+Silhouette masses: a plain leather jerkin over trousers with a patched, fur-matted sash at one shoulder and no shoulder mass; a war axe held low at the belt in the off hand, head up and out; a war horn slung low across the mid-chest on a strap, mouthpiece at the near shoulder and bell at the far lower ribs, bell toward the camera; no shield or cloak at T0
+
+BLOCKOUT COLOURS (one flat mid-tone per slot; the path accent appears only where the costume carries accent trim): Cloth #8A5C34; Metal #8E959B; Skin #D2874E; Hair #AB2E23.
+
+It is a structural guide: camera, pose, silhouette, mass blocks and prop axes only.

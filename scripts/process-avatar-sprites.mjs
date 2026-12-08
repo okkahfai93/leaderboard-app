@@ -10,12 +10,19 @@ const APP_MAP = resolve(ROOT, "src/features/profile/t0-avatars.json");
 const PROMPTS_DIR = resolve(ROOT, "docs/avatar/assets/generated/prompts");
 const BACKGROUND_TOLERANCE = 12;
 const BACKGROUND_CLEANUP_TOLERANCE = 10;
+const MAGENTA_CLEANUP_TOLERANCE = 120;
+const MAGENTA_FRINGE_DOMINANCE = 18;
+const MAGENTA_FRINGE_MIN_CHANNEL = 16;
+const MAGENTA_FRINGE_MAX_PASSES = 20;
 const KEY_SCAN_RATIO = 0.1;
 const CHROMA_KEY_MIN_GREEN = 60;
 const CHROMA_KEY_DOMINANCE = 12;
 const CHROMA_KEY_STRONG_DOMINANCE = 100;
 const CHROMA_KEY_DESPILL_RADIUS = 2;
 const GREEN_SCREEN_DOMINANCE = 80;
+const MAGENTA_KEY_MIN_CHANNEL = 100;
+const MAGENTA_KEY_DOMINANCE = 24;
+const MAGENTA_KEY_DESPILL_RADIUS = 2;
 
 async function discoverApprovedPaths() {
   const files = await readdir(PROMPTS_DIR);
@@ -101,6 +108,11 @@ function isChromaGreen(data, index) {
 function isGreenScreenField(background) {
   const [r, g, b] = background;
   return g > 150 && g - Math.max(r, b) >= 100;
+}
+
+function isMagentaField(background) {
+  const [r, g, b] = background;
+  return r > 150 && b > 100 && g < Math.min(r, b) - 50;
 }
 
 function isChromaBackground(data, width, height) {
@@ -227,6 +239,123 @@ function keyChromaBackground(data, width, height) {
   return { transparentPixels, despilledPixels };
 }
 
+function isMagentaScreen(data, index) {
+  const offset = index * 4;
+  const r = data[offset];
+  const g = data[offset + 1];
+  const b = data[offset + 2];
+  return Math.min(r, b) > MAGENTA_KEY_MIN_CHANNEL && Math.min(r, b) - g >= MAGENTA_KEY_DOMINANCE;
+}
+
+function keyMagentaBackground(data, width, height) {
+  const total = width * height;
+  const nearRemoved = new Uint8Array(total);
+  let transparentPixels = 0;
+
+  for (let index = 0; index < total; index += 1) {
+    if (!isMagentaScreen(data, index)) continue;
+    const x = index % width;
+    const y = Math.floor(index / width);
+    const offset = index * 4;
+    data[offset] = 0;
+    data[offset + 1] = 0;
+    data[offset + 2] = 0;
+    data[offset + 3] = 0;
+    transparentPixels += 1;
+
+    for (
+      let offsetY = -MAGENTA_KEY_DESPILL_RADIUS;
+      offsetY <= MAGENTA_KEY_DESPILL_RADIUS;
+      offsetY += 1
+    ) {
+      for (
+        let offsetX = -MAGENTA_KEY_DESPILL_RADIUS;
+        offsetX <= MAGENTA_KEY_DESPILL_RADIUS;
+        offsetX += 1
+      ) {
+        const nextX = x + offsetX;
+        const nextY = y + offsetY;
+        if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
+        nearRemoved[nextY * width + nextX] = 1;
+      }
+    }
+  }
+
+  let despilledPixels = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!nearRemoved[index]) continue;
+    const offset = index * 4;
+    if (data[offset + 3] === 0) continue;
+    const cap = data[offset + 1];
+    const r = data[offset];
+    const b = data[offset + 2];
+    if (r > cap || b > cap) {
+      data[offset] = Math.min(r, cap);
+      data[offset + 2] = Math.min(b, cap);
+      despilledPixels += 1;
+    }
+  }
+
+  return { transparentPixels, despilledPixels };
+}
+
+function isMagentaFringe(data, index) {
+  const offset = index * 4;
+  const r = data[offset];
+  const g = data[offset + 1];
+  const b = data[offset + 2];
+  return (
+    Math.min(r, b) >= MAGENTA_FRINGE_MIN_CHANNEL && Math.min(r, b) - g >= MAGENTA_FRINGE_DOMINANCE
+  );
+}
+
+function removeMagentaFringe(data, width, height) {
+  let removed = 0;
+
+  for (let pass = 0; pass < MAGENTA_FRINGE_MAX_PASSES; pass += 1) {
+    const toRemove = [];
+
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const index = y * width + x;
+        if (data[index * 4 + 3] === 0 || !isMagentaFringe(data, index)) continue;
+
+        let onEdge = false;
+        for (let offsetY = -1; offsetY <= 1 && !onEdge; offsetY += 1) {
+          for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+            if (offsetX === 0 && offsetY === 0) continue;
+            const nextX = x + offsetX;
+            const nextY = y + offsetY;
+            if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) {
+              onEdge = true;
+              break;
+            }
+            if (data[(nextY * width + nextX) * 4 + 3] === 0) {
+              onEdge = true;
+              break;
+            }
+          }
+        }
+
+        if (onEdge) toRemove.push(index);
+      }
+    }
+
+    if (toRemove.length === 0) break;
+
+    for (const index of toRemove) {
+      const offset = index * 4;
+      data[offset] = 0;
+      data[offset + 1] = 0;
+      data[offset + 2] = 0;
+      data[offset + 3] = 0;
+      removed += 1;
+    }
+  }
+
+  return removed;
+}
+
 function removeEnclosedScreen(data, width, height, background) {
   const total = width * height;
   const labels = new Int32Array(total);
@@ -337,7 +466,14 @@ function removeEnclosedScreen(data, width, height, background) {
   return { removed, despilled };
 }
 
-function keyBackground(data, width, height, background, greenScreen = false) {
+function keyBackground(
+  data,
+  width,
+  height,
+  background,
+  greenScreen = false,
+  cleanupTolerance = BACKGROUND_CLEANUP_TOLERANCE,
+) {
   const visited = new Uint8Array(width * height);
   const queue = new Int32Array(width * height);
   let head = 0;
@@ -402,7 +538,7 @@ function keyBackground(data, width, height, background, greenScreen = false) {
     const offset = index * 4;
     if (data[offset + 3] === 0) continue;
     const distance = colorDistance([data[offset], data[offset + 1], data[offset + 2]], background);
-    if (distance <= BACKGROUND_CLEANUP_TOLERANCE) {
+    if (distance <= cleanupTolerance) {
       data[offset] = 0;
       data[offset + 1] = 0;
       data[offset + 2] = 0;
@@ -653,13 +789,24 @@ async function processPath(path) {
     .toBuffer({ resolveWithObject: true });
   const background = scanKeyColor(data, info.width, info.height);
   const greenScreen = isGreenScreenField(background);
+  const cleanupTolerance = isMagentaField(background)
+    ? MAGENTA_CLEANUP_TOLERANCE
+    : BACKGROUND_CLEANUP_TOLERANCE;
   const requestedStrategy = manifest.background_strategy ?? "auto";
+  const magentaKey = requestedStrategy === "magenta-key";
   const chroma =
     requestedStrategy === "chroma-key" ||
     (requestedStrategy === "auto" && isChromaBackground(data, info.width, info.height));
-  const keyed = chroma
-    ? keyChromaBackground(data, info.width, info.height)
-    : keyBackground(data, info.width, info.height, background, greenScreen);
+  const keyed = magentaKey
+    ? keyMagentaBackground(data, info.width, info.height)
+    : chroma
+      ? keyChromaBackground(data, info.width, info.height)
+      : keyBackground(data, info.width, info.height, background, greenScreen, cleanupTolerance);
+  const removedFringe =
+    cleanupTolerance === MAGENTA_CLEANUP_TOLERANCE
+      ? removeMagentaFringe(data, info.width, info.height)
+      : 0;
+  keyed.transparentPixels += removedFringe;
   const removedSpecks = removeSpecks(data, info.width, info.height);
   // Hole fill disabled for now: leave interior transparent holes as-is.
   // const holeFill = fillInteriorHoles(data, info.width, info.height, background);
@@ -685,14 +832,19 @@ async function processPath(path) {
     output: `public/sprites/avatars/t0/${path}.png`,
     output_sha256: sha256(outputBuffer),
     dimensions: `${info.width}x${info.height}`,
-    strategy: chroma ? "chroma-key" : "background-key",
+    strategy: magentaKey ? "magenta-key" : chroma ? "chroma-key" : "background-key",
     key_color: `#${background
       .map((value) => value.toString(16).padStart(2, "0"))
       .join("")
       .toUpperCase()}`,
-    key_tolerance: chroma ? CHROMA_KEY_DOMINANCE : BACKGROUND_TOLERANCE,
+    key_tolerance: magentaKey
+      ? MAGENTA_KEY_DOMINANCE
+      : chroma
+        ? CHROMA_KEY_DOMINANCE
+        : BACKGROUND_TOLERANCE,
     transparent_pixels: keyed.transparentPixels,
     despilled_pixels: keyed.despilledPixels,
+    removed_fringe: removedFringe,
     removed_specks: removedSpecks,
     filled_holes: holeFill.filledHoles,
     filled_pixels: holeFill.filledPixels,

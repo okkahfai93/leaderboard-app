@@ -1,8 +1,11 @@
 {
+  "dex-cha": "/sprites/avatars/t0/dex-cha.png?v=4a9ec4a8",
+  "dex-int": "/sprites/avatars/t0/dex-int.png?v=5d4290dc",
   "dex-str": "/sprites/avatars/t0/dex-str.png?v=ab883c35",
   "int-cha": "/sprites/avatars/t0/int-cha.png?v=a0a2bf3a",
   "int-dex": "/sprites/avatars/t0/int-dex.png?v=cbe9df86",
   "int-str": "/sprites/avatars/t0/int-str.png?v=a0ba2990",
+  "str-cha": "/sprites/avatars/t0/str-cha.png?v=adf00a84",
   "str-dex": "/sprites/avatars/t0/str-dex.png?v=9f7b6270",
   "str-int": "/sprites/avatars/t0/str-int.png?v=d5a6058a"
 }

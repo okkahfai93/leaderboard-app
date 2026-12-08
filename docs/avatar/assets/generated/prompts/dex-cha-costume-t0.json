@@ -58,7 +58,7 @@
   "source_image": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/minstrel.png",
   "source_sha256": "sha256:f776e1e3b3a4dee300bbcfe03c8feedc15696d46163b290c75d0df25e995e923",
   "source_dimensions": "1024x1024",
-  "background_strategy": "background-key",
+  "background_strategy": "magenta-key",
   "status": "approved",
   "appearance_roll": {
     "method": "single roll inside the path bands; feminine",
@@ -113,7 +113,7 @@
   },
   "post_process": {
     "status": "pending",
-    "note": "Key the measured magenta field (#FD0FF5 dominant), remove detached specks, and keep the native 1024 render. The blue cloth (#1060A0 dominant), light piping and boots remain outside the path hex table because scripts/process-avatar-sprites.mjs keys the field but does not quantise; fold them to the cloth/metal ramps if a quantise pass is added."
+    "note": "Key the measured magenta field (#FD0FF5 dominant) with the global magenta strategy so the anti-aliased halo and the enclosed background gap between the lute and torso go transparent, then remove detached specks. Keep the native 1024 render. The blue cloth (#1060A0 dominant), light piping and boots remain outside the path hex table because scripts/process-avatar-sprites.mjs does not quantise; fold them to the cloth/metal ramps if a quantise pass is added."
   },
   "next": "Post-process the T0 sprite into public/sprites/avatars/t0/dex-cha.png and add its app map entry, then build the T0 animation states from this hero and use it as the T1 gear-continuity reference."
 }

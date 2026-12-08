@@ -1,0 +1,55 @@
+Generate an image: a semi-chibi pixel-art skald in the low guarded coil pose, centred on
+a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of its border and interior marks; render the character alone. Take the pose and
+silhouette from the blockout, not its flat colours, and do not copy its eyes, brows, beard, hair
+strands, rune marks, belt and seam lines, shading, soft outline or other interior detail.
+
+CHARACTER: A fur-clad war-chanter with an axe at the ready and a horn slung across the chest, a rowdy war poet with a fur sash and a war horn.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: bright gold eyes, red swept-up hair with a single side braid and a close-cropped temple, warm tan skin.
+Physique: soft, untrained build; baseline shoulder width with no added muscle.
+Bearing: guarded and rowdy, chin slightly down, face toward camera, shoulders in, weight settled, chest half hidden, axe low at the belt, horn slung low across the lower chest and clear of the hands and beard, jerkin patched, fur matted, dust at the boots.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Leather jerkin; axe; war horn.
+Silhouette: Fur sash only, plain jerkin, horn across the chest; jerkin patched, fur matted.
+Effects: None.
+Prop orientation: War axe: haft in the off fist at the belt, head up and slightly out from the body at the far end of one straight axis in the picture plane, flat cheek of the head toward the camera so the bit and poll read in silhouette. War horn: hangs from its strap across the lower chest, mouthpiece tucked under the near armpit and wide bell at the far lower ribs just above the belt, the strap visibly joining both ends, bell toward the camera and curve in the picture plane, not held and not touched by either hand.
+
+HERO POSE (G1, coil): Torso=shoulders in,elbows in,one hip cocked | Lead(near)=at chest | Off=at belt | Head=chin down | Feet=soft knees,both contact
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists: the off hand holds the single war axe low at the belt, the lead hand is empty, palm flat on the jerkin over the heart with fingers open and clear of the horn, its strap and the axe (one held item).
+- Both feet sit flat on the shared ground line with soft knees.
+- Keep the axe and face clear and unobstructed, with the fur sash, patched jerkin and horn visible.
+- The horn hangs from its strap below the lead hand, the strap visibly joining the mouthpiece under the near armpit to the bell at the far lower ribs; neither hand touches it, and it does not cross the beard or the axe haft.
+- Keep the axe scaled to the chibi body, head clear of the body, cheek toward camera.
+- The head is bare with no headwear; the recorded red swept-up hair, single side braid and close-cropped temple show clearly.
+
+COLORS (only the slots used at T0): Cloth #5A3A22 #8A5C34 #B0824E; Metal #5A6067 #8E959B #BEC5CB. Shared: Outline #241C20; Skin #B86838 #D2874E #F6B773; Hair #5A1418 #AB2E23 #E35027; Eye #EDB845; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
