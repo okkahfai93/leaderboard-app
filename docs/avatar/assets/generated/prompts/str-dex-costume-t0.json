@@ -9,12 +9,12 @@
   "seed": null,
   "pose_variant": "G1",
   "pose_archetype": "coil",
-  "pose": "Torso=low and turned, shoulders forward | Lead=cocked back behind the hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel lifted",
+  "pose": "Torso=low,turned,fwd shoulders | Lead=cocked back at hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel flat",
   "expression": "wary",
-  "expression_pixels": "inner brow tips raised 1px, outer tips down, eyes narrowed to 2px with gaze to one side, mouth a 3px flat line slightly down",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down",
   "expression_source": "costume",
   "signature": null,
-  "vfx": "No glow beyond palette speculars",
+  "vfx": "Flat lighting with palette speculars on the metal only",
   "palette": "str-dex",
   "build_profile": "martial",
   "physique": "soft",
@@ -39,54 +39,25 @@
   "skin": "light",
   "skin_ramp": ["#A87050", "#D9A277", "#F3D2B0"],
   "appearance_prompt": "pale gold eyes, dark blonde hair tied back, light warm skin",
-  "qa": {
-    "limbs": "pass",
-    "hands": "pass",
-    "neck": "pass",
-    "physique": "pass",
-    "gender": "pass",
-    "reviewed_at": "2026-12-08T05:39:00Z"
-  },
-  "qa_history": [
-    {
-      "source_image": "assets/fighter0.png",
-      "status": "fail",
-      "reviewed_at": "2026-12-08T05:32:00Z",
-      "notes": "hands fail; costume reads T1 (steel sword, pauldron, bracers); frontal view; upright pose; 1024x1024 with 66393 colours; background ~#7E7F81; expression neutral."
-    },
-    {
-      "source_image": "assets/fighter0.png",
-      "status": "fail",
-      "reviewed_at": "2026-12-08T05:39:00Z",
-      "notes": "Anatomy pass; expression wary pass. Content fail: near-frontal view; upright guard not G1 low coil, rear heel flat; clean gold-trimmed tabard with no T0 patches or mud; sword reads steel. Technical: 960x960 RGB, 69731 colours, background #939496 instead of #808080 (9 units from metal mid #93999F). 128 palette preview reaches 19 colours."
-    }
-  ],
-  "prompt_hash": "sha256:082927e25c5962f1f59e047c89380882b2a419cf17580b72c8a99341ec03019c",
-  "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t0.prompt.txt",
+  "master_sheet": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
+  "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
   "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
+  "prompt_hash": "sha256:2fd273ab22ad098aa3911631b6ae743286da94fae79df229e5e50e04c0c3a0bd",
+  "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t0.prompt.txt",
   "generated_at": null,
-  "status": "approved",
-  "approval": {
-    "approved_at": "2026-12-08T05:41:30Z",
-    "approved_by": "user",
-    "master": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
-    "post_process": "960x960 raw -> per-pixel distance to #939496 with a soft alpha ramp -> premultiplied BOX downscale to 128 -> alpha threshold -> nearest mapping to the 21-colour str-dex set, eye sclera forced to eye white; 19 opaque colours, binary RGBA.",
-    "revisions": [
-      "2026-12-08T05:44:00Z: rebuilt the master with premultiplied alpha keying to remove grey background-halo pixels along the head and body edges; eye sclera remapped from metal grey to #F3EDE4."
-    ],
-    "waivers": [
-      "View is near-frontal, not 45 degrees toward camera-right.",
-      "Pose reads as an upright guard, not the low G1 coil; rear heel is flat, not lifted.",
-      "T0 condition is clean and gold-trimmed; no elbow patches or boot mud.",
-      "Raw generation used a #939496 field, not #808080; background was keyed in post.",
-      "Generation model id and seed were not recorded, so the reproduction triple is incomplete."
-    ]
-  },
+  "status": "prompt_assembled",
+  "qa": null,
   "appearance_roll": {
     "method": "seeded re-roll inside the path bands, gender fixed masculine",
     "seed": 20261209,
     "recorded_at": "2026-12-08T05:19:00Z",
     "source_image": null,
     "notes": "Fresh roll with gender fixed to masculine. Hair form, hue and ramp inside the Fighter band (brown/black/dark blonde; practical, no loose length). Eye colour taken from the path accent ramp. Skin shifts the shared 3-tone ramp together. Supersedes the seed 20261208 roll. Frozen for every costume; only hair.form may change."
-  }
+  },
+  "supersedes": {
+    "file": "_deprecated/avatar/assets/generated/prompts/str-dex-costume-t0.pre-overhaul.json",
+    "reason": "Pre-overhaul manifest described the deprecated 2.5-head squire.png and had no master sheet or blockout references. Refreshed to the 2.18 pipeline; identity roll preserved."
+  },
+  "notes": "Pose string aligned to the approved G1 blockout (lead at hip, rear heel flat). Status is prompt_assembled; fill model/seed and set source_image at generation, then QA and approve the new T0 render."
 }

@@ -4,7 +4,7 @@
 | ------------- | --------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                         |
 | Document type | Operating procedure for sprite production                                               |
-| Version       | 1.3                                                                                     |
+| Version       | 1.5                                                                                     |
 | Status        | Workflow guide; the Sprite Codex remains the source for every value                     |
 | Date          | 2026-12-08                                                                              |
 | Related       | [Sprite Codex](SPRITE_CODEX.md), [Animation](ANIMATION.md), [Avatar System](../AVATAR_SYSTEM.md), [Documentation index](../README.md) |
@@ -70,7 +70,7 @@ The roll seed is bookkeeping for the appearance decision; the image seed is reco
 Both references are images, not prose; see the reference-assets subsection in [Sprite Codex](SPRITE_CODEX.md). Build them before assembling any costume prompt.
 
 1. **Master sheet (once per path).** Generate and approve one frozen `master-sheet.png` from the T0 roll using the **Master sheet prompt template** (Codex section 2): full-body three-quarter neutral view, head-and-shoulders closeup, palette swatches, flat `#808080` field, 1:1. It carries face structure, eye colour, hair hue and 3-tone ramp, skin, gender and palette for every costume, including T0.
-2. **Blockout (once per costume and pose).** Build one flat colour-block `blockout.png` in the selected hero pose: exact `s` camera, ground line and pose geometry, one flat mid-tone per material slot (cloth, accent, metal, skin, hair, VFX). No face, eyes, shading, outline, texture or interior detail.
+2. **Blockout (once per costume and pose).** Build one flat colour-block `blockout.png` in the selected hero pose using the **Blockout prompt template** (Codex section 2): exact `s` camera, ground line and pose geometry, one flat mid-tone per material slot (cloth, accent, metal, skin, hair, VFX). No face, eyes, shading, outline, texture or interior detail.
 3. Save the master sheet at `docs/avatar/assets/generated/paths/<path_key>/master-sheet.png` and the blockout at `.../costume-t<n>/blockout.png`; record both in the manifest.
 
 Exit gate: the master sheet matches the T0 roll; the blockout matches the selected band entry and uses only path mid-tones.
@@ -94,7 +94,7 @@ Exit gate: every placeholder traces to the chosen costume row, the prompt names 
 
 ## 4. Stage 3 - You generate
 
-1. Configure the generator once per session: text+image model with reference-image input (and structural conditioning where available), lossless PNG, square 1024x1024 (1:1) native output, fixed seed and recorded model id. Ask the prompt for the look of a 128x128 logical grid; the delivered 128x128 frame comes from an area/box downscale in post.
+1. Configure the generator once per session: text+image model with reference-image input (and structural conditioning where available), lossless PNG, square 1024x1024 (1:1) native output, fixed seed and recorded model id. Ask the prompt for the 8x block grid (one logical pixel = one 8x8 block); the delivered 128x128 frame comes from an area/box downscale in post.
 2. Generate the hero frame first, on the flat `#808080` field with no gradient, shadow or texture. The character must not use the field grey.
 3. Attach the master sheet unmodified on every costume; attach the blockout as structure where supported; at T1-T3 optionally attach the approved parent PNG for gear continuity. Do not resize or re-encode any reference.
 4. For animation states, use [Animation](ANIMATION.md) section 3 for the motion cue and section 7 for the frame prompt, and derive every frame from the approved costume hero. Generate one frame per call and composite the sheet afterwards.
@@ -199,7 +199,7 @@ One manifest per path and costume, plus one per non-hero frame, with `source_ima
 - [ ] Identity rolled once, inside the path bands, and frozen in the manifest.
 - [ ] Prompt assembled from one costume row with no invented gear or effects.
 - [ ] Master sheet built from the T0 roll and attached on every costume; blockout built per costume and pose and attached where supported; previous costume only at T1-T3.
-- [ ] One generation per frame, square `1024x1024` (1:1) native, area/box downscaled to exactly `128x128`, flat grey field, 3-head proportion (head 36-44 px).
+- [ ] One generation per frame, square `1024x1024` (1:1) native, area/box downscaled to exactly `128x128`, flat grey field, 3-head proportion (head 36-42 px).
 - [ ] Grey keyed to transparency and palette quantised to the hex tables.
 - [ ] `qa` fields all `pass`, `reviewed_at` set, corpus pass run.
 - [ ] Human approval recorded; only approved frames used as parents.

@@ -1,0 +1,54 @@
+{
+  "path": "str-dex",
+  "document": "master-sheet",
+  "class": "fighter",
+  "state": "reference",
+  "direction": "n/a",
+  "model": null,
+  "seed": null,
+  "reference": null,
+  "appearance": {
+    "gender": "masculine",
+    "gender_cues": "squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane",
+    "hair": {
+      "form": "tied back",
+      "hue": "dark blonde",
+      "hex": "#9C7C4A",
+      "ramp": ["#6B5334", "#9C7C4A", "#C6A468"]
+    },
+    "eye": {
+      "hex": "#F6D98A",
+      "name": "pale gold",
+      "highlight": "#FFF3D6"
+    },
+    "skin": "light",
+    "skin_ramp": ["#A87050", "#D9A277", "#F3D2B0"],
+    "appearance_roll_seed": 20261209
+  },
+  "palette": "str-dex",
+  "proportions": "3-head semi-chibi",
+  "source_image": "assets/image.png",
+  "master": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T08:32:57Z",
+    "approved_by": "user",
+    "waivers": [
+      "Full-body view is near-frontal rather than the 45-degree three-quarter; accepted because the T0 blockout is the structural control that carries the 's' camera and pose.",
+      "Sheet is 480x480 RGB, not the 1024x1024 native reference size; acceptable as an identity reference and not upscaled.",
+      "Background is #797A7E (about 7 units from #808080) and the sheet is anti-aliased with many colours; acceptable for a reference anchor, since final sprites are keyed and quantised separately.",
+      "Palette swatch groups are approximate rather than exact one-to-one slot swatches; the hex tables remain the source of truth for quantising."
+    ]
+  },
+  "qa": {
+    "proportion": "pass",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "neutral_kit": "pass",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T08:32:57Z"
+  },
+  "next": "Build the T0 G1 (coil) blockout from this master sheet; the master sheet is the identity anchor for every costume."
+}

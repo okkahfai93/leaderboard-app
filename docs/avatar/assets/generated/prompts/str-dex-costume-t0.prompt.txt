@@ -1,0 +1,49 @@
+Generate an image: a chibi pixel-art fighter caught in a hero pose, centred on a flat
+grey field (#808080, no gradient or shadow). PNG output, lossless; no JPEG or lossy
+compression.
+Render at 1024x1024 (1:1), drawn as chunky pixel art on an 8x block grid: every logical
+pixel is one crisp 8x8 block of the canvas, so the image reads as a 128-pixel sprite at
+8x scale. Snap outlines, edges and shading steps to that block grid: chunky pixel
+clusters, uniform dark outline 2 logical pixels (16 canvas pixels) thick, no
+anti-aliasing, no smooth gradients, no dithering, no detail finer than one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of total standing
+height and never more; the head is about 36-42 logical pixels tall and the whole figure
+fits inside the frame with a small margin. The body is two head-heights with short
+compact limbs. Do not enlarge the head or shorten the body below three heads. Cel-shaded,
+3-4 tone ramps, 32 colours maximum.
+Frozen mid-action, no motion blur. Character must not use the field grey.
+Head size and total height are constant across costumes; only body width, chest depth
+and limb thickness may grow. Gender presentation and its face cues are constant across
+costumes; the figure must read as the stated gender at 64px.
+Exactly one character with two arms and two legs; no extra, merged or fused limbs. Both
+feet rest on the shared ground line.
+
+MASTER SHEET: Use the attached master sheet as the identity and style anchor: keep the
+head shape, face structure, gender presentation and face cues, eye colour and spacing,
+skin, hair hue and 3-tone ramp, palette, pixel scale and total height exactly.
+STRUCTURE: Follow the attached blockout for camera, pose, silhouette and mass blocks only;
+do not copy its flat colours or lack of interior detail into the render.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready, a raw recruit still learning the sword.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: soft, untrained build; baseline shoulder width with no added muscle.
+Bearing: guarded and hunched, weight back, shoulders in, chin aside; short committed action; patches and mud at the boots.
+Expression: wary - inner brow tips raised 1px, outer tips down, eyes narrowed to 2px with gaze to one side, mouth a 3px flat line slightly down.
+Kit: Padded gambeson; wooden training sword; buckler.
+Silhouette: Loose tabard over gambeson, no shoulder mass.
+Effects: None.
+
+HERO POSE: Torso=low,turned,fwd shoulders | Lead=cocked back at hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel flat
+- Exactly two hands: the lead hand grips the wooden training sword; the off hand is free, with the buckler strapped to the off forearm as worn gear, never a second independently held prop.
+- The pose names the lead arm, the off arm, and both legs with both feet; both feet are on the ground line, the front foot flat with the knee bent and the rear heel flat.
+- Hands never merge or overlap, and the held item reads clear in silhouette.
+- The held item and face stay unobstructed; nothing crosses the chest unless the Silhouette line places the visible change where the arm cannot hide it.
+- Headwear is only what CHARACTER and Silhouette name (none); never add, raise or recolour it.
+- Weapons scaled to the chibi body and fully separated from the body.
+
+COLORS: Cloth #6B3A26 #A0522D #CE7A3E; Accent #B8862B #E8B84B #F6D98A; Metal #5E646B #93999F #C8CED4; VFX #F0E2B6. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Eye #F6D98A; Highlights #FFF3D6 #D9E4EA.
+
+VFX CAP: No glow beyond palette speculars.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
