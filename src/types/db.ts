@@ -126,6 +126,21 @@ export interface ProfileTitle {
   celebrated_at: string | null;
 }
 
+export interface ProgressionCelebration {
+  id: string;
+  profile_id: string;
+  character_id: string;
+  season_id: string;
+  from_stage: string;
+  to_stage: string;
+  from_stat_totals: StatTotals;
+  to_stat_totals: StatTotals;
+  avatar_seed: string | null;
+  source: string;
+  created_at: string;
+  celebrated_at: string | null;
+}
+
 export interface Character {
   id: string;
   profile_id: string;
@@ -414,6 +429,7 @@ export interface AwardAttendanceResult {
   title_award_id: string | null;
   auto_titles_added: number;
   level_up: boolean;
+  progression_celebration: ProgressionCelebration | null;
 }
 
 export interface JoinEventResult {
@@ -425,6 +441,7 @@ export interface JoinEventResult {
   award_id: string;
   participant: EventParticipant;
   character: Character;
+  progression_celebration: ProgressionCelebration | null;
 }
 
 export interface UndoJoinResult {
@@ -458,6 +475,7 @@ export interface EventTitleAssignment {
     award_id: string;
   }>;
   level_up: boolean;
+  progression_celebration: ProgressionCelebration | null;
 }
 
 export interface ProgressionStageRequirement {
@@ -553,6 +571,7 @@ export type Database = {
       titles: Table<Title>;
       event_participants: Table<EventParticipant>;
       profile_titles: Table<ProfileTitle>;
+      progression_celebrations: Table<ProgressionCelebration>;
       characters: Table<Character>;
       point_awards: Table<PointAward>;
       level_thresholds: Table<LevelThreshold>;
@@ -612,6 +631,10 @@ export type Database = {
       };
       acknowledge_profile_titles: {
         Args: { p_profile_title_ids: string[] };
+        Returns: number;
+      };
+      acknowledge_progression_celebrations: {
+        Args: { p_ids: string[] };
         Returns: number;
       };
       character_progression: {

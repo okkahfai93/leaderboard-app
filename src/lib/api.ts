@@ -26,6 +26,7 @@ import type {
   LevelThreshold,
   Profile,
   ProfileTitle,
+  ProgressionCelebration,
   PublicEventPreview,
   RsvpStatus,
   Season,
@@ -577,6 +578,28 @@ export async function acknowledgeProfileTitles(profileTitleIds: string[]): Promi
   if (profileTitleIds.length === 0) return 0;
   const { data, error } = await supabase.rpc("acknowledge_profile_titles", {
     p_profile_title_ids: profileTitleIds,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
+export async function fetchPendingProgressionCelebrations(
+  profileId: string,
+): Promise<ProgressionCelebration[]> {
+  const { data, error } = await supabase
+    .from("progression_celebrations")
+    .select("*")
+    .eq("profile_id", profileId)
+    .is("celebrated_at", null)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}
+
+export async function acknowledgeProgressionCelebrations(ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const { data, error } = await supabase.rpc("acknowledge_progression_celebrations", {
+    p_ids: ids,
   });
   if (error) throw new Error(error.message);
   return data ?? 0;

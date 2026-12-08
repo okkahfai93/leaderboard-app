@@ -32,6 +32,7 @@ declare
   v_count integer;
   v_curve_events uuid[];
   v_curve uuid;
+  v_ids uuid[];
   i integer;
 begin
   insert into auth.users (
@@ -598,7 +599,7 @@ begin
     true
   );
   for i in 1..12 loop
-    perform public.join_event(v_curve_events[i]);
+    v_result := public.join_event(v_curve_events[i]);
   end loop;
   select * into v_char from public.characters where profile_id = v_member2 and season_id = v_season;
   if v_char.positive_points <> 120 or v_char.level <> 10 then
@@ -606,6 +607,29 @@ begin
   end if;
   if v_char.total_stat_points <> 34 or v_char.stage <> 'awakened' then
     raise exception '12 events should be 34 total stats / Awakened, got % / %', v_char.total_stat_points, v_char.stage;
+  end if;
+  if v_result #>> '{progression_celebration,from_stage}' is distinct from 'champion'
+     or v_result #>> '{progression_celebration,to_stage}' is distinct from 'awakened' then
+    raise exception '12th join did not report the Champion -> Awakened celebration';
+  end if;
+  select count(*) into v_count
+    from public.progression_celebrations
+    where profile_id = v_member2 and celebrated_at is null;
+  if v_count <> 3 then
+    raise exception '12 events should persist 3 stage-up celebrations, got %', v_count;
+  end if;
+  select array_agg(id) into v_ids
+    from public.progression_celebrations
+    where profile_id = v_member2 and celebrated_at is null;
+  v_ack := public.acknowledge_progression_celebrations(v_ids);
+  if v_ack <> 3 then
+    raise exception 'Expected to acknowledge 3 progression celebrations, got %', v_ack;
+  end if;
+  select count(*) into v_count
+    from public.progression_celebrations
+    where profile_id = v_member2 and celebrated_at is null;
+  if v_count <> 0 then
+    raise exception 'Progression celebrations were not acknowledged';
   end if;
 
   perform set_config(
@@ -669,6 +693,10 @@ begin
   select count(*) into v_count from public.audit_logs;
   if v_count <> 0 then
     raise exception 'RLS leak: viewer saw % audit logs', v_count;
+  end if;
+  select count(*) into v_count from public.progression_celebrations;
+  if v_count <> 0 then
+    raise exception 'RLS leak: viewer saw % progression celebrations', v_count;
   end if;
 
   begin

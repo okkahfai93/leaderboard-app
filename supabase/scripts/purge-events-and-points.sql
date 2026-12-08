@@ -75,6 +75,7 @@ begin
   if exists (select 1 from public.point_awards)
      or exists (select 1 from public.event_participants)
      or exists (select 1 from public.profile_titles)
+     or exists (select 1 from public.progression_celebrations)
      or exists (select 1 from public.events)
      or exists (select 1 from public.event_series)
      or exists (select 1 from public.characters) then

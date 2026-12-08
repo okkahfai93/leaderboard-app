@@ -731,6 +731,14 @@ const zhCN = {
     continue: "继续",
     preview: "预览成就",
     previewTitle: "预览称号",
+    tierUp: {
+      eyebrow: "阶段进阶",
+      requirementsMet: "条件已达成",
+      heading: "阶级提升",
+      unlocked: "已解锁 {{stage}}",
+      skip: "点击任意处跳过",
+      ariaLabel: "阶级进阶动画",
+    },
   },
   organizer: {
     console: "组织者控制台 · 自动运行的单一赛季",

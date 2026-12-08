@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { TitleKind } from "@/types/db";
+import type { StatTotals, TitleKind } from "@/types/db";
 
 export type AchievementCelebrationInput =
   | {
@@ -17,6 +17,15 @@ export type AchievementCelebrationInput =
       eventTitle: string | null;
       points: number;
       preview?: boolean;
+    }
+  | {
+      kind: "tier";
+      celebrationId: string;
+      fromStage: string;
+      toStage: string;
+      fromStats: StatTotals;
+      toStats: StatTotals;
+      seed: string | null;
     };
 
 export type AchievementCelebrationItem = AchievementCelebrationInput & { id: string };
@@ -41,6 +50,16 @@ export const useAchievementCelebrationStore = create<AchievementCelebrationState
   queue: [],
   celebrateAchievement: (input) =>
     set((state) => {
+      if (input.kind === "tier") {
+        const alreadyQueued =
+          (state.current?.kind === "tier" &&
+            state.current.celebrationId === input.celebrationId) ||
+          state.queue.some(
+            (item) =>
+              item.kind === "tier" && item.celebrationId === input.celebrationId,
+          );
+        if (alreadyQueued) return state;
+      }
       const item = createCelebrationItem(input);
       if (!state.current) return { current: item };
       return { queue: [...state.queue, item] };

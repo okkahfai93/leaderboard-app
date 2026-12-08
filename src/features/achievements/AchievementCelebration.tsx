@@ -3,8 +3,12 @@ import type { CSSProperties } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
 import { Sparkles, Trophy } from "lucide-react";
+import { TierUpOverlay } from "@/features/achievements/TierUpOverlay";
 import { Button } from "@/components/ui/button";
-import { acknowledgeProfileTitles } from "@/lib/api";
+import {
+  acknowledgeProfileTitles,
+  acknowledgeProgressionCelebrations,
+} from "@/lib/api";
 import { playAchievementChime } from "@/lib/achievementSound";
 import { TITLE_TYPE_META, titleTypeOf } from "@/lib/titles";
 import { useAchievementCelebrationStore } from "@/stores/achievementCelebration";
@@ -29,6 +33,9 @@ export function AchievementCelebration() {
   const dismissAchievement = useAchievementCelebrationStore((state) => state.dismissAchievement);
   const playedIdRef = useRef<string | null>(null);
   const currentId = current?.id;
+  const currentKind = current?.kind;
+  const currentTierCelebrationId =
+    current?.kind === "tier" ? current.celebrationId : null;
 
   useEffect(() => {
     if (!currentId) {
@@ -37,14 +44,15 @@ export function AchievementCelebration() {
     }
     if (playedIdRef.current === currentId) return;
     playedIdRef.current = currentId;
+    if (currentKind === "tier") return;
     playAchievementChime();
-  }, [currentId]);
+  }, [currentId, currentKind]);
 
   useEffect(() => {
-    if (!currentId) return;
+    if (!currentId || currentKind === "tier") return;
     const timer = window.setTimeout(() => dismissAchievement(), CELEBRATION_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [currentId, dismissAchievement]);
+  }, [currentId, currentKind, dismissAchievement]);
 
   const currentProfileTitleId =
     current?.kind === "title" && !current.preview ? current.profileTitleId : null;
@@ -54,10 +62,30 @@ export function AchievementCelebration() {
     void acknowledgeProfileTitles([currentProfileTitleId]).catch(() => undefined);
   }, [currentProfileTitleId]);
 
+  useEffect(() => {
+    if (!currentTierCelebrationId) return;
+    void acknowledgeProgressionCelebrations([currentTierCelebrationId]).catch(
+      () => undefined,
+    );
+  }, [currentTierCelebrationId]);
+
   const CelebrationIcon =
     current?.kind === "title"
       ? TITLE_TYPE_META[titleTypeOf(current.titleKind)].icon
       : Trophy;
+
+  if (current?.kind === "tier") {
+    return (
+      <TierUpOverlay
+        fromStage={current.fromStage}
+        toStage={current.toStage}
+        fromStats={current.fromStats}
+        toStats={current.toStats}
+        seed={current.seed}
+        onDone={dismissAchievement}
+      />
+    );
+  }
 
   return (
     <DialogPrimitive.Root

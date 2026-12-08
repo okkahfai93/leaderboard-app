@@ -766,6 +766,14 @@ const en = {
     continue: "Continue",
     preview: "Preview achievement",
     previewTitle: "Preview title",
+    tierUp: {
+      eyebrow: "Stage progression",
+      requirementsMet: "Requirements met",
+      heading: "Tier up",
+      unlocked: "{{stage}} unlocked",
+      skip: "Click anywhere to skip",
+      ariaLabel: "Tier progression animation",
+    },
   },
   organizer: {
     console: "Organizer console · one auto-running season",

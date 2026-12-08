@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/features/theme/ThemeProvider";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { AchievementCelebration } from "@/features/achievements/AchievementCelebration";
 import { DevPreviewDock } from "@/features/dev/DevPreviewDock";
+import { ProgressionCelebrationWatcher } from "@/features/achievements/ProgressionCelebrationWatcher";
 import { TitleAchievementWatcher } from "@/features/achievements/TitleAchievementWatcher";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <BrowserRouter>
             <AuthProvider>
               <TitleAchievementWatcher />
+              <ProgressionCelebrationWatcher />
               <ErrorBoundary>{children}</ErrorBoundary>
               <Toaster />
               <AchievementCelebration />

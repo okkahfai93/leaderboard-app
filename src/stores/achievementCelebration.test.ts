@@ -18,6 +18,16 @@ const titleCelebration = {
   points: 2,
 };
 
+const tierCelebration = {
+  kind: "tier" as const,
+  celebrationId: "progression-1",
+  fromStage: "novice",
+  toStage: "adept",
+  fromStats: { str: 2, dex: 2, int: 2, cha: 2 },
+  toStats: { str: 4, dex: 4, int: 4, cha: 4 },
+  seed: "wanderer",
+};
+
 const store = useAchievementCelebrationStore;
 
 beforeEach(() => {
@@ -40,9 +50,9 @@ describe("achievement celebration store", () => {
     store.getState().celebrateAchievement({ ...firstCelebration, eventTitle: "Board Game Night" });
 
     const { current, queue } = store.getState();
-    expect(current?.eventTitle).toBe("Community Game Night");
+    expect(current).toMatchObject({ eventTitle: "Community Game Night" });
     expect(queue).toHaveLength(1);
-    expect(queue[0].eventTitle).toBe("Board Game Night");
+    expect(queue[0]).toMatchObject({ eventTitle: "Board Game Night" });
   });
 
   it("advances to the queued celebration and empties when done", () => {
@@ -50,7 +60,7 @@ describe("achievement celebration store", () => {
     store.getState().celebrateAchievement({ ...firstCelebration, eventTitle: "Board Game Night" });
 
     store.getState().dismissAchievement();
-    expect(store.getState().current?.eventTitle).toBe("Board Game Night");
+    expect(store.getState().current).toMatchObject({ eventTitle: "Board Game Night" });
     expect(store.getState().queue).toEqual([]);
 
     store.getState().dismissAchievement();
@@ -63,6 +73,23 @@ describe("achievement celebration store", () => {
 
     expect(store.getState().current).toMatchObject(titleCelebration);
     expect(store.getState().queue).toEqual([]);
+  });
+
+  it("supports tier celebrations and ignores duplicate celebration ids", () => {
+    store.getState().celebrateAchievement(tierCelebration);
+    store.getState().celebrateAchievement(tierCelebration);
+
+    expect(store.getState().current).toMatchObject(tierCelebration);
+    expect(store.getState().queue).toEqual([]);
+  });
+
+  it("queues a tier celebration behind the join card", () => {
+    store.getState().celebrateAchievement(firstCelebration);
+    store.getState().celebrateAchievement(tierCelebration);
+
+    expect(store.getState().current).toMatchObject(firstCelebration);
+    expect(store.getState().queue).toHaveLength(1);
+    expect(store.getState().queue[0]).toMatchObject(tierCelebration);
   });
 
   it("clears current and queued celebrations", () => {

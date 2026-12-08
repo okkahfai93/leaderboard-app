@@ -18,6 +18,7 @@ import { invalidateAll, joinEvent, rsvpEvent, usePublicEvent, useSettings } from
 import { formatRange } from "@/lib/format";
 import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { homeCtaLabel, homeLabel, homePath } from "@/lib/modeHome";
+import { celebrateProgression } from "@/lib/progressionCelebration";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
@@ -59,6 +60,7 @@ export function PublicEventPage() {
           levelUp: result.level_up,
           level: result.character.level,
         });
+        celebrateProgression(result.progression_celebration);
       }
       await Promise.all([refresh(), invalidateAll()]);
     } catch (cause) {

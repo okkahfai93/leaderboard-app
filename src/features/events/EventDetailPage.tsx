@@ -43,6 +43,7 @@ import { describeRecurrence, hasRepeatPattern } from "@/lib/recurrence";
 import { localizedTitleName, statShort } from "@/i18n/catalog";
 import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { celebrateProgression } from "@/lib/progressionCelebration";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
 import type { RsvpStatus } from "@/types/db";
 
@@ -93,6 +94,7 @@ export function EventDetailPage() {
           levelUp: result.level_up,
           level: result.character.level,
         });
+        celebrateProgression(result.progression_celebration);
       }
       await Promise.all([refresh(), mutate(swrKeys.events(data.event.season_id)), invalidateAll()]);
     } catch (cause) {

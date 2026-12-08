@@ -63,6 +63,7 @@ import {
   useEventDetail,
 } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { celebrateProgression } from "@/lib/progressionCelebration";
 import { localizedTitleName, statShort } from "@/i18n/catalog";
 import {
   STAT_KEYS,
@@ -433,11 +434,12 @@ function ParticipantCard({
   async function restore() {
     setBusy(true);
     try {
-      await awardAttendance({
+      const result = await awardAttendance({
         eventId: row.participant.event_id,
         profileId: row.profile.id,
         titleId: null,
       });
+      if (isSelf) celebrateProgression(result.progression_celebration);
       await onRefresh();
       toast.success(t("organizer.participationRestored"), {
         description: `${row.profile.display_name} · +10 ${t("common.points")}`,
@@ -697,6 +699,7 @@ function AddTitleDialog({
   onDone: () => Promise<void>;
 }) {
   const { t } = useTranslation();
+  const { session } = useAuth();
   const [mode, setMode] = useState<string>("existing");
   const [titleId, setTitleId] = useState<string>("");
   const [name, setName] = useState("");
@@ -733,7 +736,10 @@ function AddTitleDialog({
         resolvedTitleId = created.id;
       }
       if (!resolvedTitleId) throw new Error(t("organizer.chooseTitleError"));
-      await assignEventTitle(eventId, profileId, resolvedTitleId);
+      const result = await assignEventTitle(eventId, profileId, resolvedTitleId);
+      if (result.progression_celebration?.profile_id === session?.user.id) {
+        celebrateProgression(result.progression_celebration);
+      }
       await onDone();
       onOpenChange(false);
       toast.success(t("organizer.titleAssigned"), {
