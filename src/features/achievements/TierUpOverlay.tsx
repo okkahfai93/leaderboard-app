@@ -63,11 +63,17 @@ export function TierUpOverlay({
     >
       <div aria-hidden="true" className="tier-grid pointer-events-none absolute inset-0" />
 
-      <p className="relative z-10 mb-3 font-display text-xs font-semibold uppercase tracking-[0.55em] text-sky-200/80 sm:text-sm">
+      <p className="relative z-10 mb-3 whitespace-nowrap font-display text-xs font-semibold uppercase tracking-[0.55em] text-sky-200/80 sm:text-sm">
         {t("achievements.tierUp.eyebrow")}
       </p>
 
-      <div className="relative z-10 grid h-[min(58vw,17rem)] w-[min(58vw,17rem)] place-items-center">
+      <div
+        className="relative z-10 grid place-items-center"
+        style={{
+          width: "min(58vw, 17rem, 42vh)",
+          height: "min(58vw, 17rem, 42vh)",
+        }}
+      >
         <span aria-hidden="true" className="tier-aura absolute inset-[8%] rounded-full" />
         <span aria-hidden="true" className="tier-ring absolute inset-[4%] rounded-full" />
 
@@ -82,26 +88,26 @@ export function TierUpOverlay({
         <span aria-hidden="true" className="tier-burst pointer-events-none absolute inset-[14%] rounded-full" />
       </div>
 
-      <div className="relative z-10 mt-5 h-16">
-        <div className="tier-copy-intro absolute inset-x-0">
-          <p className="text-sm font-medium uppercase tracking-[0.35em] text-sky-100/80">
+      <div className="relative z-10 mt-4 flex h-20 w-full max-w-md items-start justify-center px-2">
+        <div className="tier-copy-intro absolute inset-x-0 top-0">
+          <p className="whitespace-nowrap text-sm font-medium uppercase tracking-[0.35em] text-sky-100/80">
             {t("achievements.tierUp.requirementsMet")}
           </p>
-          <p className="mt-2 text-xs text-sky-100/50">
+          <p className="mt-2 whitespace-nowrap text-xs text-sky-100/50">
             {currentLabel} → {nextLabel}
           </p>
         </div>
-        <div className="tier-copy-outro absolute inset-x-0">
-          <p className="font-display text-3xl font-semibold uppercase tracking-[0.2em] text-amber-200 sm:text-4xl">
+        <div className="tier-copy-outro absolute inset-x-0 top-0">
+          <p className="whitespace-nowrap font-display text-3xl font-semibold uppercase tracking-[0.2em] text-amber-200 sm:text-4xl">
             {t("achievements.tierUp.heading")}
           </p>
-          <p className="mt-2 text-sm font-medium uppercase tracking-[0.35em] text-amber-100/70">
+          <p className="mt-2 whitespace-nowrap text-sm font-medium uppercase tracking-[0.35em] text-amber-100/70">
             {t("achievements.tierUp.unlocked", { stage: nextLabel })}
           </p>
         </div>
       </div>
 
-      <div className="relative z-10 mt-6 w-[min(84vw,22rem)]">
+      <div className="relative z-10 mt-4 w-[min(84vw,22rem)]">
         <div className="relative flex items-start justify-between">
           <span
             aria-hidden="true"
