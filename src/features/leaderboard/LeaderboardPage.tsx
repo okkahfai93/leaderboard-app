@@ -5,7 +5,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { SeasonTabs } from "@/components/SeasonTabs";
 import { JoinQrButton } from "@/features/join/JoinQr";
-import { Avatar } from "@/features/profile/Avatar";
+import { AvatarHoverPreview } from "@/features/profile/AvatarHoverPreview";
 import { StatSummary } from "@/components/StatChip";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,7 +34,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
     >
       <div className="absolute right-3 top-3 text-xs font-semibold text-muted-foreground">{formatOrdinal(place)}</div>
       <div className={cn("relative h-24 w-20", place === 1 && "h-28 w-24")}>
-        <Avatar
+        <AvatarHoverPreview
           seed={entry.character.avatar_seed}
           stage={entry.character.stage}
           stats={entry.character.stat_totals}
@@ -143,7 +143,7 @@ export function LeaderboardPage() {
                           {formatOrdinal(entry.rank)}
                         </span>
                         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border border-border bg-muted/60">
-                          <Avatar
+                          <AvatarHoverPreview
                             seed={entry.character.avatar_seed}
                             stage={entry.character.stage}
                             stats={entry.character.stat_totals}

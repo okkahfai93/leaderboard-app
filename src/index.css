@@ -164,6 +164,29 @@
   }
 }
 
+/* Leaderboard avatar hover preview */
+.avatar-preview-float {
+  transform-origin: center;
+  animation: avatar-preview-float 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes avatar-preview-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-preview-float {
+    animation: none;
+  }
+}
+
 /* Achievement celebration */
 .achievement-card {
   transform: translate(-50%, -50%);
