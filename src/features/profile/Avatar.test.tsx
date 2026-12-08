@@ -1,0 +1,35 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { Avatar } from "@/features/profile/Avatar";
+
+const coveredStats = { str: 5, dex: 3, int: 2, cha: 2 };
+const uncoveredStats = { str: 5, cha: 4, dex: 1, int: 0 };
+
+describe("Avatar T0 sprites", () => {
+  it("renders the T0 sprite for a novice on a covered path", () => {
+    render(<Avatar seed="seed-1" stage="novice" stats={coveredStats} />);
+
+    const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
+    expect(image).toHaveAttribute("src", "/sprites/avatars/t0/str-dex.png");
+  });
+
+  it("treats the legacy apprentice stage as Novice", () => {
+    render(<Avatar seed="seed-1" stage="apprentice" stats={coveredStats} />);
+
+    expect(screen.getByRole("img")).toHaveAttribute("src", "/sprites/avatars/t0/str-dex.png");
+  });
+
+  it("keeps the procedural avatar for later stages", () => {
+    render(<Avatar seed="seed-1" stage="adept" stats={coveredStats} />);
+
+    const image = screen.getByRole("img", { name: "Procedural character at Adept stage" });
+    expect(image).not.toHaveAttribute("src");
+  });
+
+  it("keeps the procedural avatar for an uncovered path", () => {
+    render(<Avatar seed="seed-1" stage="novice" stats={uncoveredStats} />);
+
+    const image = screen.getByRole("img", { name: "Procedural character at Novice stage" });
+    expect(image).not.toHaveAttribute("src");
+  });
+});

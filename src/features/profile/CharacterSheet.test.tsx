@@ -97,7 +97,7 @@ describe("CharacterSheet viewer-centric rendering", () => {
     renderSheet({ adventure: true });
 
     expect(
-      screen.getByRole("img", { name: "Procedural character at Novice stage" }),
+      screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Level 1").length).toBeGreaterThan(0);
     expect(screen.queryByText("Final standing")).not.toBeInTheDocument();
@@ -107,7 +107,9 @@ describe("CharacterSheet viewer-centric rendering", () => {
     renderSheet({ adventure: false });
 
     expect(screen.getByText("Points")).toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "Procedural character at Novice stage" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "T0 pixel-art character at Novice stage" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("Level 1")).not.toBeInTheDocument();
   });
 

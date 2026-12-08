@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Novice characters on the six completed T0 paths now use full-resolution transparent, hole-filled pixel-art avatars; other paths and later stages keep the procedural avatar.
 - Character stats now render as a four-corner diamond chart with stat icons, and stat values appear when hovering the chart instead of always showing bars and numbers.
 - Charisma now uses a purple accent everywhere stats are shown, matching its character icon.
 - Avatar progression now uses four costumes carrying six path rank titles, and the evolution stages are Novice, Adept, Champion, and Awakened, with updated stage gates.

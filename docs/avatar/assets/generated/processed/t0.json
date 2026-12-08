@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-12-08T13:14:55.025Z",
+  "items": [
+    {
+      "path": "dex-str",
+      "source": "docs/avatar/assets/generated/paths/dex-str/costume-t0/cutpurse.png",
+      "source_sha256": "dcb6541d9aea6e1e6c415a034b874e4fb5c7c32a8deba64ccd9781023b46e7fa",
+      "output": "public/sprites/avatars/t0/dex-str.png",
+      "output_sha256": "11515c7f6d26edf2cac6de6be7d7ec1efc60ff1440c1399b8bd4ad5d714a5f88",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#939292",
+      "transparent_pixels": 696645,
+      "removed_specks": 10,
+      "filled_holes": 55,
+      "filled_pixels": 467,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 223,
+        "minY": 47,
+        "maxX": 804,
+        "maxY": 993
+      },
+      "issues": []
+    },
+    {
+      "path": "int-cha",
+      "source": "docs/avatar/assets/generated/paths/int-cha/costume-t0/charmspeaker.png",
+      "source_sha256": "92d8a75006f84e444c44ade765193c06935f401fbd60edcd7bebcd3de73717fe",
+      "output": "public/sprites/avatars/t0/int-cha.png",
+      "output_sha256": "569fa8d44e1ece1fd19743c2bcfe671a97c00b7d9ab1f734d81df5a680de2eea",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#959594",
+      "transparent_pixels": 763321,
+      "removed_specks": 0,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 248,
+        "minY": 24,
+        "maxX": 783,
+        "maxY": 999
+      },
+      "issues": []
+    },
+    {
+      "path": "int-dex",
+      "source": "docs/avatar/assets/generated/paths/int-dex/costume-t0/apprentice-clerk.png",
+      "source_sha256": "be6aa9bee1eca955a07bb735a6b6c0c203ee2d5c70ee4e9e258208008c9ccef0",
+      "output": "public/sprites/avatars/t0/int-dex.png",
+      "output_sha256": "8d7aafe5e2948323a23c98d8a8a0f2e8604023615cfb8be8712cc35846b9f5b1",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#91918F",
+      "transparent_pixels": 814497,
+      "removed_specks": 30,
+      "filled_holes": 125,
+      "filled_pixels": 2134,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 300,
+        "minY": 41,
+        "maxX": 707,
+        "maxY": 991
+      },
+      "issues": []
+    },
+    {
+      "path": "int-str",
+      "source": "docs/avatar/assets/generated/paths/int-str/costume-t0/acolyte.png",
+      "source_sha256": "89b3120a54ec3afce545719976ea602658e81026aab6642cb60c279189d82a7f",
+      "output": "public/sprites/avatars/t0/int-str.png",
+      "output_sha256": "7b3a07b1c4985727f3233c3c1993c36b5ff6afd66818f341d2e726c44b5f4800",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#88898D",
+      "transparent_pixels": 726376,
+      "removed_specks": 76,
+      "filled_holes": 99,
+      "filled_pixels": 2094,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 180,
+        "minY": 20,
+        "maxX": 737,
+        "maxY": 1000
+      },
+      "issues": []
+    },
+    {
+      "path": "str-dex",
+      "source": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
+      "source_sha256": "fbb772625fe5666546d4dbd68f8663634a19f08505f0dfc650675dfa84d26336",
+      "output": "public/sprites/avatars/t0/str-dex.png",
+      "output_sha256": "5b4d167d69b1a5e46afcddff621ea8d9c6dc761fbb921ac5abc41d8b06afc5b1",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#9C9C9C",
+      "transparent_pixels": 712097,
+      "removed_specks": 365,
+      "filled_holes": 73,
+      "filled_pixels": 298,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 211,
+        "minY": 22,
+        "maxX": 750,
+        "maxY": 999
+      },
+      "issues": []
+    },
+    {
+      "path": "str-int",
+      "source": "docs/avatar/assets/generated/paths/str-int/costume-t0/oathsworn.png",
+      "source_sha256": "76b7b55d25a74efb45829860ab048c83f815fc617ca782a6c0be6dfc313f7913",
+      "output": "public/sprites/avatars/t0/str-int.png",
+      "output_sha256": "dfb9f68672653508139efe7e646a16dda7ea76e6d51f9fed6d5e5d8ab40a9513",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "background_sample": "#7F7F84",
+      "transparent_pixels": 725615,
+      "removed_specks": 313,
+      "filled_holes": 233,
+      "filled_pixels": 1083,
+      "remaining_holes": 0,
+      "opaque_bbox": {
+        "minX": 252,
+        "minY": 19,
+        "maxX": 762,
+        "maxY": 998
+      },
+      "issues": []
+    }
+  ]
+}

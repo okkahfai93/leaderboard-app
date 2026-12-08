@@ -4,6 +4,7 @@ import { STAT_META, STAGE_ORDER, highestStat } from "@/lib/scoring";
 import { stageName } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
 import { cn } from "@/lib/utils";
+import { t0AvatarSrc } from "@/features/profile/avatarPath";
 
 function hashString(value: string): number {
   let hash = 2166136261;
@@ -76,6 +77,22 @@ export function Avatar({ seed, stage, focus, stats, className, label }: AvatarPr
   const { scale, bulk, bodyWidth, bodyHeight, headRadius, shoulderShift, auraCount } = art;
   const bodyTop = 112 - bodyHeight * 0.04;
   const headY = 92 - stageValue * 0.4;
+  const spriteSrc = stageValue === 0 ? t0AvatarSrc(stats, seedValue) : undefined;
+
+  if (spriteSrc) {
+    return (
+      <img
+        src={spriteSrc}
+        alt={label ?? t("avatar.spriteLabel", { stage: stageName(stage) })}
+        width={1024}
+        height={1024}
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        className={cn("h-full w-full object-contain", className)}
+      />
+    );
+  }
 
   return (
     <svg
