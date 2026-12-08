@@ -1,10 +1,22 @@
 import { STAT_KEYS } from "@/lib/scoring";
 import type { StatCode, StatTotals } from "@/types/db";
-import avatarSources from "@/features/profile/t0-avatars.json";
+import t0AvatarSources from "@/features/profile/t0-avatars.json";
+import t1AvatarSources from "@/features/profile/t1-avatars.json";
+import t2AvatarSources from "@/features/profile/t2-avatars.json";
+import t3AvatarSources from "@/features/profile/t3-avatars.json";
 
-export type CoveredAvatarPath = keyof typeof avatarSources;
+type AvatarSourceMap = Record<string, string>;
 
-export const T0_AVATAR_SRC = avatarSources;
+export type CoveredAvatarPath = keyof typeof t0AvatarSources;
+
+export const T0_AVATAR_SRC = t0AvatarSources;
+
+const TIER_AVATAR_SRC: AvatarSourceMap[] = [
+  t0AvatarSources,
+  t1AvatarSources,
+  t2AvatarSources,
+  t3AvatarSources,
+];
 
 function hashString(value: string): number {
   let hash = 2166136261;
@@ -36,8 +48,9 @@ function seededStatOrder(seed: string): StatCode[] {
   return order;
 }
 
-function isCoveredPath(path: string): path is CoveredAvatarPath {
-  return Object.prototype.hasOwnProperty.call(T0_AVATAR_SRC, path);
+function spriteForPath(map: AvatarSourceMap | undefined, path: string): string | undefined {
+  if (!map || !Object.prototype.hasOwnProperty.call(map, path)) return undefined;
+  return map[path];
 }
 
 export function avatarPath(
@@ -61,7 +74,16 @@ export function t0AvatarSrc(
   stats: Partial<StatTotals> | null | undefined,
   seed: string | null | undefined,
 ): string | undefined {
+  return avatarSpriteSrc(stats, seed, 0);
+}
+
+export function avatarSpriteSrc(
+  stats: Partial<StatTotals> | null | undefined,
+  seed: string | null | undefined,
+  stageValue: number,
+): string | undefined {
   if (!stats) return undefined;
-  const path = avatarPath(stats, seed);
-  return isCoveredPath(path) ? T0_AVATAR_SRC[path] : undefined;
+  const map = TIER_AVATAR_SRC[stageValue];
+  if (!map) return undefined;
+  return spriteForPath(map, avatarPath(stats, seed));
 }

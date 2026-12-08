@@ -1,7 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { T0_AVATAR_SRC, avatarPath, t0AvatarSrc } from "@/features/profile/avatarPath";
+import {
+  T0_AVATAR_SRC,
+  avatarPath,
+  avatarSpriteSrc,
+  t0AvatarSrc,
+} from "@/features/profile/avatarPath";
+import t1AvatarSources from "@/features/profile/t1-avatars.json";
+import t2AvatarSources from "@/features/profile/t2-avatars.json";
+import t3AvatarSources from "@/features/profile/t3-avatars.json";
 
 function publicPath(src: string) {
   return resolve(process.cwd(), "public", src.replace(/^\//, "").split("?")[0]);
@@ -85,6 +93,38 @@ describe("t0AvatarSrc", () => {
       const file = readFileSync(publicPath(src));
       expect(file.readUInt32BE(16)).toBe(1024);
       expect(file.readUInt32BE(20)).toBe(1024);
+    }
+  });
+});
+
+describe("avatarSpriteSrc", () => {
+  const coveredStats = { str: 5, dex: 3, int: 2, cha: 2 };
+
+  it("returns the T1, T2 and T3 sprites for the fighter path", () => {
+    expect(avatarSpriteSrc(coveredStats, "seed-1", 1)).toMatch(
+      /^\/sprites\/avatars\/t1\/str-dex\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(avatarSpriteSrc(coveredStats, "seed-1", 2)).toMatch(
+      /^\/sprites\/avatars\/t2\/str-dex\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(avatarSpriteSrc(coveredStats, "seed-1", 3)).toMatch(
+      /^\/sprites\/avatars\/t3\/str-dex\.png\?v=[a-f0-9]{8}$/,
+    );
+  });
+
+  it("returns undefined for an uncovered tier or path", () => {
+    expect(avatarSpriteSrc(coveredStats, "seed-1", 4)).toBeUndefined();
+    expect(avatarSpriteSrc({ cha: 5, int: 3, dex: 2, str: 1 }, "seed-1", 2)).toBeUndefined();
+    expect(avatarSpriteSrc(null, "seed-1", 2)).toBeUndefined();
+  });
+
+  it("delivers every tier sprite at 1024x1024", () => {
+    for (const sourceMap of [t1AvatarSources, t2AvatarSources, t3AvatarSources]) {
+      for (const src of Object.values(sourceMap)) {
+        const file = readFileSync(publicPath(src));
+        expect(file.readUInt32BE(16)).toBe(1024);
+        expect(file.readUInt32BE(20)).toBe(1024);
+      }
     }
   });
 });

@@ -1,20 +1,20 @@
 # Background Removal Strategy
 
-This is the current post-process pipeline for approved T0 hero renders. It keeps the native 1024x1024 pixel-art image and removes the flat field (magenta `#FF00FF` by default, or the green `#00FF00` fallback) or a noisy saturated green screen. It does not downscale or quantise the app delivery, it keeps the character's cast/ground shadow, and it leaves interior transparent pixels as-is (no hole filling).
+This is the current post-process pipeline for approved costume hero renders. It keeps the native 1024x1024 pixel-art image and removes the flat field (magenta `#FF00FF` by default, or the green `#00FF00` fallback) or a noisy saturated green screen. It does not downscale or quantise the app delivery, it keeps the character's cast/ground shadow, and it leaves interior transparent pixels as-is (no hole filling).
 
 Script: `scripts/process-avatar-sprites.mjs`
 
 ## Inputs and outputs
 
-| Item               | Path                                                              |
-| ------------------ | ----------------------------------------------------------------- |
-| Approved manifests | `docs/avatar/assets/generated/prompts/*-costume-t0.json`          |
-| Source renders     | `docs/avatar/assets/generated/paths/<path>/costume-t0/<hero>.png` |
-| App assets         | `public/sprites/avatars/t0/<path>.png`                            |
-| Processing summary | `docs/avatar/assets/generated/processed/t0.json`                  |
-| Generated app map  | `src/features/profile/t0-avatars.json`                            |
+| Item               | Path                                                                |
+| ------------------ | ------------------------------------------------------------------- |
+| Approved manifests | `docs/avatar/assets/generated/prompts/*-costume-t<N>.json`          |
+| Source renders     | `docs/avatar/assets/generated/paths/<path>/costume-t<N>/<hero>.png` |
+| App assets         | `public/sprites/avatars/t<N>/<path>.png`                            |
+| Processing summary | `docs/avatar/assets/generated/processed/t<N>.json`                  |
+| Generated app map  | `src/features/profile/t<N>-avatars.json`                            |
 
-The script scans the prompt directory, reads every manifest with `status: "approved"`, and processes all of them. A future completed path is picked up automatically once its approved manifest and source image exist. A manifest may set `background_strategy` to `background-key` or `chroma-key` to override the automatic key selection.
+The script scans the prompt directory for every costume tier (`t0`-`t3`), reads each manifest with `status: "approved"`, and writes one asset, summary and app map per tier. A future completed tier is picked up automatically once its approved manifest and source image exist. A manifest may set `background_strategy` to `background-key` or `chroma-key` to override the automatic key selection. Tiers with no approved manifests are skipped, so an existing app map for those tiers is left untouched.
 
 ## Why not remove the most common colour globally
 
@@ -33,7 +33,7 @@ The generation field is chosen per path (see [Sprite Codex](SPRITE_CODEX.md#key-
 1. Read the four corner blocks, each 10% of the image width and height (`102x102` at `1024`).
 2. Count exact RGB values across those corner blocks.
 3. Use the most frequent exact RGB as the image's key colour.
-4. Record it as `key_color` in `docs/avatar/assets/generated/processed/t0.json`.
+4. Record it as `key_color` in the tier's `docs/avatar/assets/generated/processed/t<N>.json`.
 
 The scan handles any flat field. A green fallback field then takes the chroma path below; the default magenta field stays on the exact-colour flood with no despill, so the path palette must keep clear of its 24-unit exclusion zone.
 
@@ -88,13 +88,13 @@ The summary also records the source/output SHA-256, dimensions, key strategy, ke
 
 ## Reuse for future paths
 
-1. Add the approved `*-costume-t0.json` manifest and its source render.
+1. Add the approved `*-costume-t<N>.json` manifest and its source render.
 2. Set the manifest `status` to `approved`.
 3. Run `node scripts/process-avatar-sprites.mjs`.
 
-The script regenerates:
+The script regenerates, for each tier with approved manifests:
 
-- the 1024x1024 transparent app asset in `public/sprites/avatars/t0/`,
+- the 1024x1024 transparent app assets in `public/sprites/avatars/t<N>/`,
 - the processing summary,
 - and the app path map.
 

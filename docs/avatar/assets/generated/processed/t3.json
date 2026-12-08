@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-12-08T18:27:37.567Z",
+  "tier": "t3",
+  "items": [
+    {
+      "path": "str-dex",
+      "source": "docs/avatar/assets/generated/paths/str-dex/costume-t3/grand-marshal.png",
+      "source_sha256": "fcb101dde3488172d9ab021d69d247712a927da6828ca26b137b343e762e4a69",
+      "output": "public/sprites/avatars/t3/str-dex.png",
+      "output_sha256": "a0883d7f6ccf62ddc7144db26e580f020eda4cda0caa20efe5309dfd4bab099c",
+      "dimensions": "1024x1024",
+      "strategy": "background-key",
+      "key_color": "#FD0EF0",
+      "key_tolerance": 12,
+      "transparent_pixels": 510640,
+      "despilled_pixels": 0,
+      "removed_fringe": 25298,
+      "removed_specks": 5049,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 6,
+      "opaque_bbox": {
+        "minX": 10,
+        "minY": 15,
+        "maxX": 993,
+        "maxY": 967
+      },
+      "issues": []
+    }
+  ]
+}

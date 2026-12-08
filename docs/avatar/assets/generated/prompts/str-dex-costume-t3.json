@@ -45,7 +45,7 @@
   "master_sheet": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
   "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t3/blockout.png",
   "reference_mode": "master+structure",
-  "source_image": "docs/avatar/assets/generated/prompts/t44.png",
+  "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t3/grand-marshal.png",
   "source_sha256": "sha256:fcb101dde3488172d9ab021d69d247712a927da6828ca26b137b343e762e4a69",
   "source_dimensions": "1024x1024",
   "prompt_hash": "sha256:e87d9669979badc556e490e6f3f198c4a860ab8aebca11d68c9bb27805913480",
@@ -83,6 +83,6 @@
     "status": "pending",
     "note": "Downscale to 128x128 (area/box), key the magenta, quantise to the str-dex palette, and normalise the 2px outline."
   },
-  "notes": "T3 hero prompt assembled from the approved T3 blockout (prompts/b3.png) and the approved master sheet. This render (prompts/t44.png, sha256 fcb101dd…4a69) passes all six QA checks. Accepted deviation: the off hand is visible at the shield's inner edge rather than fully hidden, but it grips the strap with the wrist aligned and the shield face covers the front. Minor pose drift: the head faces forward rather than following the lead hand.",
+  "notes": "T3 hero prompt assembled from the approved T3 blockout (prompts/b3.png) and the approved master sheet. This render (paths/str-dex/costume-t3/grand-marshal.png, sha256 fcb101dd…4a69) passes all six QA checks. Accepted deviation: the off hand is visible at the shield's inner edge rather than fully hidden, but it grips the strap with the wrist aligned and the shield face covers the front. Minor pose drift: the head faces forward rather than following the lead hand.",
   "next": "The T3 hero is immutable. It is the parent for animation states and the gear-continuity reference for future costumes. Post-process the 128 delivery (key, quantise, outline)."
 }

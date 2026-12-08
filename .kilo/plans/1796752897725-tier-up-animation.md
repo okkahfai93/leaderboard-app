@@ -224,3 +224,28 @@ Do not touch `_deprecated/`.
 - Changing stage thresholds or scoring math.
 - Adding new animation art; reuse the existing tier overlay.
 - Realtime push subscriptions; focus/interval refresh is sufficient.
+
+## Follow-up: Fighter-Path Dev Preview
+
+Goal: make the dev-only tier-up preview consistently show the STR/DEX fighter path at every stage using the existing avatar renderer. This does not change production avatars or wire raw generated costume art.
+
+Change `PREVIEW_STATS` in `src/features/dev/TierUpPreview.tsx` so every stage has a strict stat order of STR > DEX > INT > CHA:
+
+- Novice: `{ str: 3, dex: 2, int: 1, cha: 1 }`
+- Adept: `{ str: 5, dex: 4, int: 3, cha: 2 }`
+- Champion: `{ str: 8, dex: 7, int: 5, cha: 4 }`
+- Awakened: `{ str: 10, dex: 9, int: 8, cha: 7 }`
+
+Why this works:
+
+- `t0AvatarSrc` resolves the top two stats to `str-dex`, so Novice renders the processed T0 fighter sprite.
+- For Adept/Champion/Awakened the procedural `Avatar` uses `highestStat(stats)`, which is `str`, giving the fighter-style bulky focus.
+- Use a stable dev seed such as `"str-dex-fighter-preview"`; the strict stat order means the path does not depend on tie-breaking.
+
+Validation:
+
+- Run the dev server and use the dev dock "Tier up" button.
+- Capture all three pairs and confirm Novice uses the `str-dex` T0 sprite and every later stage renders with STR focus.
+- Check desktop and a narrow viewport; the existing clipping fix must remain intact.
+- Run `npm run typecheck`, `npm run lint`, and `npm test`.
+

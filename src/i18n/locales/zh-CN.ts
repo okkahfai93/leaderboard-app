@@ -1060,7 +1060,7 @@ const zhCN = {
   },
   avatar: {
     label: "{{stage}}阶段的程序生成角色",
-    spriteLabel: "{{stage}}阶段的 T0 像素角色",
+    spriteLabel: "{{stage}}阶段的 {{tier}} 像素角色",
   },
   joinQr: {
     publicJoin: "公开加入二维码",

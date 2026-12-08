@@ -13,8 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Novice characters on all twelve T0 paths now use full-resolution transparent pixel-art avatars; later stages keep the procedural render.
+- Novice characters on all twelve T0 paths now use full-resolution transparent pixel-art avatars; Fighter Adept, Champion, and Awakened characters now use tier-specific sprites, and other paths keep the procedural render.
 - The Bard Minstrel T0 avatar now uses a transparent pixel-art render, and magenta-field sprites are keyed without the pink halo or enclosed background gaps.
+- Avatar sprite processing now handles every approved costume tier and writes a per-tier asset folder, processing summary, and app path map.
 
 ## [0.8.0] - 2026-12-08
 

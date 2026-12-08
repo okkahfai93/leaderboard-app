@@ -5,7 +5,7 @@ import { TierUpOverlay } from "@/features/achievements/TierUpOverlay";
 import { STAGE_ORDER } from "@/lib/scoring";
 import type { StatTotals } from "@/types/db";
 
-const PREVIEW_SEED = "tier-preview-wanderer";
+const PREVIEW_SEED = "str-dex-fighter-preview";
 
 type Stage = (typeof STAGE_ORDER)[number];
 
@@ -17,10 +17,10 @@ const TIER_PAIRS: Array<{ from: Stage; to: Stage }> = STAGE_ORDER.slice(0, -1).m
 );
 
 const PREVIEW_STATS: Record<Stage, StatTotals> = {
-  novice: { str: 2, dex: 2, int: 2, cha: 2 },
-  adept: { str: 4, dex: 4, int: 4, cha: 4 },
-  champion: { str: 6, dex: 6, int: 6, cha: 5 },
-  awakened: { str: 9, dex: 9, int: 9, cha: 8 },
+  novice: { str: 3, dex: 2, int: 1, cha: 1 },
+  adept: { str: 5, dex: 4, int: 3, cha: 2 },
+  champion: { str: 8, dex: 7, int: 5, cha: 4 },
+  awakened: { str: 10, dex: 9, int: 8, cha: 7 },
 };
 
 export function TierUpPreview() {

@@ -1113,7 +1113,7 @@ const en = {
   },
   avatar: {
     label: "Procedural character at {{stage}} stage",
-    spriteLabel: "T0 pixel-art character at {{stage}} stage",
+    spriteLabel: "{{tier}} pixel-art character at {{stage}} stage",
   },
   joinQr: {
     publicJoin: "Public join QR",

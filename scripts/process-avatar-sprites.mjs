@@ -4,10 +4,11 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const OUT_DIR = resolve(ROOT, "public/sprites/avatars/t0");
-const SUMMARY = resolve(ROOT, "docs/avatar/assets/generated/processed/t0.json");
-const APP_MAP = resolve(ROOT, "src/features/profile/t0-avatars.json");
+const AVATARS_DIR = resolve(ROOT, "public/sprites/avatars");
+const PROCESSED_DIR = resolve(ROOT, "docs/avatar/assets/generated/processed");
+const PROFILE_DIR = resolve(ROOT, "src/features/profile");
 const PROMPTS_DIR = resolve(ROOT, "docs/avatar/assets/generated/prompts");
+const TIERS = ["t0", "t1", "t2", "t3"];
 const BACKGROUND_TOLERANCE = 12;
 const BACKGROUND_CLEANUP_TOLERANCE = 10;
 const MAGENTA_CLEANUP_TOLERANCE = 120;
@@ -24,18 +25,37 @@ const MAGENTA_KEY_MIN_CHANNEL = 100;
 const MAGENTA_KEY_DOMINANCE = 24;
 const MAGENTA_KEY_DESPILL_RADIUS = 2;
 
-async function discoverApprovedPaths() {
+function tierOrder(tier) {
+  const index = TIERS.indexOf(tier);
+  return index < 0 ? TIERS.length : index;
+}
+
+function tierPaths(tier) {
+  return {
+    outDir: resolve(AVATARS_DIR, tier),
+    summary: resolve(PROCESSED_DIR, `${tier}.json`),
+    appMap: resolve(PROFILE_DIR, `${tier}-avatars.json`),
+  };
+}
+
+async function discoverApprovedManifests() {
   const files = await readdir(PROMPTS_DIR);
-  const paths = [];
+  const entries = [];
 
   for (const file of files) {
-    if (!file.endsWith("-costume-t0.json")) continue;
+    const match = /^(.+)-costume-(t\d+)\.json$/.exec(file);
+    if (!match || file.endsWith("-blockout.json")) continue;
     const manifest = JSON.parse(await readFile(resolve(PROMPTS_DIR, file), "utf8"));
     if (manifest.status !== "approved" || !manifest.source_image || !manifest.path) continue;
-    paths.push(manifest.path);
+    entries.push({ tier: match[2], path: manifest.path, manifest });
   }
 
-  return [...new Set(paths)].sort();
+  const byKey = new Map();
+  for (const entry of entries) byKey.set(`${entry.tier}:${entry.path}`, entry);
+  return [...byKey.values()].sort(
+    (left, right) =>
+      tierOrder(left.tier) - tierOrder(right.tier) || left.path.localeCompare(right.path),
+  );
 }
 
 function sha256(buffer) {
@@ -770,16 +790,14 @@ function validateCanvas(data, width, height) {
   return issues;
 }
 
-async function processPath(path) {
-  const promptPath = resolve(ROOT, `docs/avatar/assets/generated/prompts/${path}-costume-t0.json`);
-  const manifest = JSON.parse(await readFile(promptPath, "utf8"));
+async function processManifest({ tier, path, manifest }) {
   const sourcePath = resolve(ROOT, manifest.source_image);
   const sourceBuffer = await readFile(sourcePath);
   const sourceMeta = await sharp(sourceBuffer).metadata();
 
   if (sourceMeta.width !== 1024 || sourceMeta.height !== 1024) {
     throw new Error(
-      `${path}: expected 1024x1024 source, got ${sourceMeta.width}x${sourceMeta.height}`,
+      `${tier}/${path}: expected 1024x1024 source, got ${sourceMeta.width}x${sourceMeta.height}`,
     );
   }
 
@@ -822,14 +840,15 @@ async function processPath(path) {
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
 
-  await mkdir(OUT_DIR, { recursive: true });
-  await writeFile(resolve(OUT_DIR, `${path}.png`), outputBuffer);
+  const { outDir } = tierPaths(tier);
+  await mkdir(outDir, { recursive: true });
+  await writeFile(resolve(outDir, `${path}.png`), outputBuffer);
 
   return {
     path,
     source: manifest.source_image,
     source_sha256: sha256(sourceBuffer),
-    output: `public/sprites/avatars/t0/${path}.png`,
+    output: `public/sprites/avatars/${tier}/${path}.png`,
     output_sha256: sha256(outputBuffer),
     dimensions: `${info.width}x${info.height}`,
     strategy: magentaKey ? "magenta-key" : chroma ? "chroma-key" : "background-key",
@@ -854,40 +873,50 @@ async function processPath(path) {
   };
 }
 
-const PATHS = await discoverApprovedPaths();
-if (PATHS.length === 0) throw new Error(`No approved T0 manifests found in ${PROMPTS_DIR}`);
+const MANIFESTS = await discoverApprovedManifests();
+if (MANIFESTS.length === 0)
+  throw new Error(`No approved costume manifests found in ${PROMPTS_DIR}`);
 
-const results = [];
-for (const path of PATHS) {
-  const result = await processPath(path);
-  results.push(result);
+const resultsByTier = new Map();
+for (const entry of MANIFESTS) {
+  const result = await processManifest(entry);
+  const tierResults = resultsByTier.get(entry.tier) ?? [];
+  tierResults.push(result);
+  resultsByTier.set(entry.tier, tierResults);
   const suffix = result.issues.length ? ` issues: ${result.issues.join("; ")}` : " ok";
   console.log(
-    `${path}: ${result.dimensions}, key ${result.key_color}, ${Math.round((result.transparent_pixels / (1024 * 1024)) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
+    `${entry.tier}/${entry.path}: ${result.dimensions}, key ${result.key_color}, ${Math.round((result.transparent_pixels / (1024 * 1024)) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
   );
 }
 
-await mkdir(resolve(ROOT, "docs/avatar/assets/generated/processed"), { recursive: true });
-await writeFile(
-  SUMMARY,
-  `${JSON.stringify({ generated_at: new Date().toISOString(), items: results }, null, 2)}\n`,
-);
-await writeFile(
-  APP_MAP,
-  `${JSON.stringify(
-    Object.fromEntries(
-      results.map((result) => [
-        result.path,
-        `/${result.output.replace(/^public\//, "")}?v=${result.output_sha256.slice(0, 8)}`,
-      ]),
-    ),
-    null,
-    2,
-  )}\n`,
-);
+await mkdir(PROCESSED_DIR, { recursive: true });
+const failures = [];
+const generatedAt = new Date().toISOString();
+for (const [tier, results] of [...resultsByTier.entries()].sort(
+  (left, right) => tierOrder(left[0]) - tierOrder(right[0]),
+)) {
+  const paths = tierPaths(tier);
+  await writeFile(
+    paths.summary,
+    `${JSON.stringify({ generated_at: generatedAt, tier, items: results }, null, 2)}\n`,
+  );
+  await writeFile(
+    paths.appMap,
+    `${JSON.stringify(
+      Object.fromEntries(
+        results.map((result) => [
+          result.path,
+          `/${result.output.replace(/^public\//, "")}?v=${result.output_sha256.slice(0, 8)}`,
+        ]),
+      ),
+      null,
+      2,
+    )}\n`,
+  );
+  failures.push(...results.filter((result) => result.issues.length > 0));
+}
 
-const failures = results.filter((result) => result.issues.length > 0);
 if (failures.length > 0) {
-  console.error(`Validation issues in ${failures.length} sprite(s); see ${SUMMARY}`);
+  console.error(`Validation issues in ${failures.length} sprite(s); see ${PROCESSED_DIR}`);
   process.exitCode = 1;
 }

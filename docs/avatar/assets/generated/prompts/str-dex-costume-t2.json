@@ -45,13 +45,13 @@
   "master_sheet": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
   "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t2/blockout.png",
   "reference_mode": "master+structure",
-  "source_image": "docs/avatar/assets/generated/prompts/t2.png",
+  "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t2/battle-captain.png",
   "source_sha256": "sha256:8dbe1b3f09f6771738a617cbf3df9e92f06af5ca45dd51e6c3dcb0083a0bbb13",
   "source_dimensions": "1024x1024",
   "prompt_hash": "sha256:3ae112c07c2ff8ce096d429577274cdcefcce0dc5ffb70ef2632b96f861324d1",
   "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t2.prompt.txt",
   "generated_at": "2026-12-08T17:59:00Z",
-  "status": "qa_passed",
+  "status": "approved",
   "qa": {
     "limbs": "pass",
     "hands": "pass",
@@ -69,11 +69,17 @@
       "Pose reads as E2 open: square, tall torso, lead high, off low, chin up, feet wide; expression reads confident with one mouth corner up; face stays the same young masculine identity; field is flat magenta with no grid."
     ]
   },
-  "approval": null,
+  "approval": {
+    "approved_at": "2026-12-08T18:25:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved for app delivery under the user's instruction to wire the remaining Fighter tier avatars into the app.",
+    "waivers": []
+  },
   "post_process": {
     "status": "pending",
     "note": "Downscale to 128x128 (area/box), key the magenta, quantise to the str-dex palette, and normalise the 2px outline."
   },
-  "notes": "T2 hero prompt assembled from the approved T2 blockout (prompts/b.png, sha256 09071da4…93a1) and the approved master sheet. This render (prompts/t2.png, sha256 8dbe1b3f…bb13) is the post-off-hand-fix attempt: the shield fully covers the off hand and wrist, with no fingers above the rim, and all six QA checks pass. It supersedes the earlier T2 attempts.",
-  "next": "Human approval: confirm prompt_hash, model, seed, source_image, pose_variant, pose_archetype, expression and all six QA fields describe the file, then set status to approved."
+  "notes": "T2 hero prompt assembled from the approved T2 blockout (prompts/b.png, sha256 09071da4…93a1) and the approved master sheet. This render (paths/str-dex/costume-t2/battle-captain.png, sha256 8dbe1b3f…bb13) is the post-off-hand-fix attempt: the shield fully covers the off hand and wrist, with no fingers above the rim, and all six QA checks pass. It supersedes the earlier T2 attempts.",
+  "next": "The T2 hero is approved and immutable. Post-process it with scripts/process-avatar-sprites.mjs and use it as the gear-continuity reference for T3 animation states."
 }
