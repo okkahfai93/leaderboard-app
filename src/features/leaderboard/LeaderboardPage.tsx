@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Sparkles, Users } from "lucide-react";
+import { Award, Crown, Medal, Sparkles, Users } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { PageHeader } from "@/components/PageHeader";
 import { SeasonTabs } from "@/components/SeasonTabs";
@@ -19,33 +19,62 @@ import { useAdventureMode } from "@/lib/useAdventureMode";
 import type { LeaderboardEntry } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
+function podiumOrder(place: number) {
+  return place === 1 ? "sm:order-2" : place === 2 ? "sm:order-1" : "sm:order-3";
+}
+
+function podiumSteps(place: number) {
+  return place === 1 ? [56, 72, 86, 100] : place === 2 ? [64, 80, 100] : [72, 100];
+}
+
 function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }) {
-  const { t } = useTranslation();
-  const order = place === 1 ? "sm:order-2 sm:-translate-y-3" : place === 2 ? "sm:order-1" : "sm:order-3";
+  const metalClass =
+    place === 1
+      ? "podium-stairs--gold"
+      : place === 2
+        ? "podium-stairs--silver"
+        : "podium-stairs--bronze";
+  const PodiumIcon = place === 1 ? Crown : place === 2 ? Medal : Award;
+  const iconClass =
+    place === 1
+      ? "text-amber-500 dark:text-amber-300"
+      : place === 2
+        ? "text-slate-400 dark:text-slate-200"
+        : "text-orange-600 dark:text-orange-300";
 
   return (
     <Link
       to={`/profile/${entry.profile.id}`}
-      className={cn(
-        "surface group relative flex flex-col items-center overflow-hidden p-4 text-center transition-transform hover:-translate-y-1",
-        place === 1 && "border-amber-400/40 bg-amber-400/[0.08] dark:border-amber-300/25",
-        order,
-      )}
+      className={cn("group relative flex flex-col items-center text-center", podiumOrder(place))}
     >
-      <div className="absolute right-3 top-3 text-xs font-semibold text-muted-foreground">{formatOrdinal(place)}</div>
-      <div className={cn("relative h-24 w-20", place === 1 && "h-28 w-24")}>
+      <span className="sr-only">{formatOrdinal(place)}</span>
+      <div
+        className={cn(
+          "relative -mb-3 h-24 w-20 transition-transform group-hover:-translate-y-1 drop-shadow-[0_16px_18px_rgba(15,23,42,0.25)] dark:drop-shadow-[0_16px_18px_rgba(0,0,0,0.55)]",
+          place === 1 && "h-28 w-24",
+        )}
+      >
         <AvatarHoverPreview
           seed={entry.character.avatar_seed}
           stage={entry.character.stage}
           stats={entry.character.stat_totals}
         />
       </div>
-      <p className="mt-1 w-full truncate font-display text-sm font-semibold">{entry.profile.display_name}</p>
-      <p className="text-[11px] text-muted-foreground">
-        {t("common.lv")} {entry.character.level} · {stageLabel(entry.character.stage)}
-      </p>
-      <p className="mt-2 font-mono text-lg font-semibold text-amber-700 dark:text-amber-200">{entry.character.positive_points}</p>
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("common.points")}</p>
+      <div
+        aria-hidden
+        className={cn("podium-stairs flex w-1/2 min-w-36 flex-col items-center", metalClass)}
+      >
+        {podiumSteps(place).map((width) => (
+          <div key={width} className="podium-step" style={{ width: `${width}%` }} />
+        ))}
+        <span className="podium-rank-medallion">{place}</span>
+      </div>
+      <div className="mt-2 flex w-full items-center justify-center gap-1.5 px-1">
+        <PodiumIcon className={cn("h-3.5 w-3.5 shrink-0", iconClass)} aria-hidden />
+        <p className="min-w-0 truncate font-display text-sm font-semibold transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-200">
+          {entry.profile.display_name}
+        </p>
+      </div>
     </Link>
   );
 }
@@ -107,10 +136,21 @@ export function LeaderboardPage() {
 
       {!isLoading && season && !docs && entries && entries.length > 0 && adventure && (
         <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
-            {entries.slice(0, 3).map((entry) => (
-              <PodiumCard key={entry.character.id} entry={entry} place={entry.rank} />
-            ))}
+          <div className="podium-stage relative isolate rounded-2xl border px-3 pb-5 pt-7 sm:px-5 sm:pt-9">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl"
+            >
+              <div className="podium-stage-halo absolute inset-x-[8%] top-0 h-64" />
+              <div className="podium-stage-floor-grid absolute inset-x-0 bottom-0 h-36" />
+              <div className="podium-stage-vignette absolute inset-0" />
+              <div className="podium-stage-rim absolute inset-x-6 bottom-3 h-px" />
+            </div>
+            <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
+              {entries.slice(0, 3).map((entry) => (
+                <PodiumCard key={entry.character.id} entry={entry} place={entry.rank} />
+              ))}
+            </div>
           </div>
 
           <Card>

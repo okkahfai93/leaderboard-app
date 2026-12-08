@@ -119,6 +119,208 @@
     background-size: 32px 32px;
   }
 
+  .podium-stage {
+    background:
+      radial-gradient(80% 120% at 50% -15%, hsl(35 95% 58% / 0.5), transparent 58%),
+      radial-gradient(55% 80% at 50% 108%, hsl(28 90% 52% / 0.22), transparent 70%),
+      linear-gradient(180deg, hsl(36 70% 95%), hsl(32 55% 88%));
+    border-color: hsl(38 85% 60% / 0.42);
+  }
+
+  .dark .podium-stage {
+    background:
+      radial-gradient(80% 120% at 50% -15%, hsl(38 92% 55% / 0.42), transparent 58%),
+      radial-gradient(55% 80% at 50% 108%, hsl(28 90% 50% / 0.18), transparent 70%),
+      linear-gradient(180deg, hsl(226 45% 12%), hsl(229 50% 6%));
+    border-color: hsl(38 92% 60% / 0.24);
+  }
+
+  .podium-stage-halo {
+    background: radial-gradient(
+      55% 60% at 50% 8%,
+      hsl(42 100% 64% / 0.42),
+      hsl(38 95% 56% / 0.16) 42%,
+      transparent 72%
+    );
+    filter: blur(8px);
+  }
+
+  .dark .podium-stage-halo {
+    background: radial-gradient(
+      55% 60% at 50% 8%,
+      hsl(42 100% 62% / 0.36),
+      hsl(38 95% 56% / 0.14) 42%,
+      transparent 72%
+    );
+  }
+
+  .podium-stage-floor-grid {
+    background-image:
+      linear-gradient(to right, hsl(38 92% 46% / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(38 92% 46% / 0.36) 1px, transparent 1px);
+    background-size: 38px 30px;
+    transform: perspective(180px) rotateX(62deg) scale(1.15);
+    transform-origin: bottom;
+    -webkit-mask-image: linear-gradient(to top, black, transparent 82%);
+    mask-image: linear-gradient(to top, black, transparent 82%);
+    opacity: 0.42;
+  }
+
+  .dark .podium-stage-floor-grid {
+    background-image:
+      linear-gradient(to right, hsl(42 100% 62% / 0.5) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(42 100% 62% / 0.38) 1px, transparent 1px);
+    opacity: 0.36;
+  }
+
+  .podium-stage-vignette {
+    background: radial-gradient(
+      115% 105% at 50% -5%,
+      transparent 42%,
+      hsl(30 45% 28% / 0.14) 82%,
+      hsl(30 40% 20% / 0.22) 100%
+    );
+  }
+
+  .dark .podium-stage-vignette {
+    background: radial-gradient(
+      115% 105% at 50% -5%,
+      transparent 38%,
+      hsl(229 60% 3% / 0.45) 82%,
+      hsl(229 60% 2% / 0.7) 100%
+    );
+  }
+
+  .podium-stage-rim {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(42 100% 72% / 0.9) 18%,
+      hsl(42 100% 72% / 0.9) 82%,
+      transparent
+    );
+    box-shadow: 0 0 22px hsl(42 100% 62% / 0.55);
+  }
+
+  .dark .podium-stage-rim {
+    box-shadow: 0 0 26px hsl(42 100% 62% / 0.5);
+  }
+
+  .podium-stairs {
+    position: relative;
+    filter: drop-shadow(0 18px 22px var(--step-shadow));
+  }
+
+  .podium-step {
+    position: relative;
+    height: 18px;
+    border: 1px solid var(--step-border);
+    border-bottom: 0;
+    background: linear-gradient(
+      180deg,
+      var(--step-tread) 0,
+      var(--step-tread) 5px,
+      var(--step-face) 5px,
+      var(--step-face-dark) 100%
+    );
+    box-shadow:
+      inset 0 1px 0 var(--step-highlight),
+      inset 0 -10px 12px -10px var(--step-shadow);
+  }
+
+  .podium-step + .podium-step {
+    margin-top: -1px;
+  }
+
+  .podium-step:first-child {
+    border-radius: 3px 3px 0 0;
+  }
+
+  .podium-step:last-child {
+    height: 36px;
+    border-bottom: 1px solid var(--step-border);
+    border-radius: 0 0 8px 8px;
+    box-shadow:
+      inset 0 1px 0 var(--step-highlight),
+      inset 0 -10px 12px -10px var(--step-shadow),
+      0 18px 24px -18px var(--step-shadow);
+  }
+
+  .podium-rank-medallion {
+    @apply absolute left-1/2 top-1/2 z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 font-display text-xl font-bold leading-none sm:h-10 sm:w-10 sm:text-2xl;
+    border-color: var(--step-highlight);
+    background: linear-gradient(180deg, var(--step-tread), var(--step-face-dark));
+    color: var(--step-rank);
+    box-shadow:
+      0 8px 16px -8px var(--step-shadow),
+      inset 0 1px 0 var(--step-highlight);
+    text-shadow: 0 1px 0 var(--step-highlight);
+  }
+
+  .podium-stairs--gold {
+    --step-tread: hsl(42 100% 82%);
+    --step-face: hsl(40 95% 60%);
+    --step-face-dark: hsl(30 85% 44%);
+    --step-border: hsl(32 75% 34% / 0.65);
+    --step-highlight: hsl(48 100% 94% / 0.95);
+    --step-shadow: hsl(35 70% 20% / 0.4);
+    --step-rank: hsl(30 75% 12% / 0.95);
+    filter: drop-shadow(0 18px 22px var(--step-shadow))
+      drop-shadow(0 0 14px hsl(42 100% 62% / 0.28));
+  }
+
+  .dark .podium-stairs--gold {
+    --step-tread: hsl(42 95% 68%);
+    --step-face: hsl(40 88% 50%);
+    --step-face-dark: hsl(30 80% 34%);
+    --step-border: hsl(38 80% 60% / 0.32);
+    --step-highlight: hsl(48 100% 88% / 0.55);
+    --step-shadow: hsl(35 70% 4% / 0.75);
+    --step-rank: hsl(48 100% 92% / 0.95);
+    filter: drop-shadow(0 18px 22px var(--step-shadow))
+      drop-shadow(0 0 18px hsl(42 100% 62% / 0.34));
+  }
+
+  .podium-stairs--silver {
+    --step-tread: hsl(210 30% 94%);
+    --step-face: hsl(214 20% 78%);
+    --step-face-dark: hsl(217 20% 58%);
+    --step-border: hsl(215 25% 38% / 0.55);
+    --step-highlight: hsl(210 40% 99% / 0.95);
+    --step-shadow: hsl(215 40% 20% / 0.35);
+    --step-rank: hsl(215 40% 12% / 0.95);
+  }
+
+  .dark .podium-stairs--silver {
+    --step-tread: hsl(210 22% 72%);
+    --step-face: hsl(214 18% 52%);
+    --step-face-dark: hsl(217 22% 34%);
+    --step-border: hsl(215 25% 70% / 0.28);
+    --step-highlight: hsl(210 40% 90% / 0.5);
+    --step-shadow: hsl(220 50% 3% / 0.75);
+    --step-rank: hsl(210 40% 96% / 0.95);
+  }
+
+  .podium-stairs--bronze {
+    --step-tread: hsl(28 70% 78%);
+    --step-face: hsl(24 70% 55%);
+    --step-face-dark: hsl(18 65% 38%);
+    --step-border: hsl(20 60% 28% / 0.65);
+    --step-highlight: hsl(34 100% 88% / 0.9);
+    --step-shadow: hsl(20 60% 16% / 0.4);
+    --step-rank: hsl(20 70% 10% / 0.95);
+  }
+
+  .dark .podium-stairs--bronze {
+    --step-tread: hsl(28 60% 62%);
+    --step-face: hsl(24 60% 44%);
+    --step-face-dark: hsl(18 55% 28%);
+    --step-border: hsl(20 60% 60% / 0.28);
+    --step-highlight: hsl(34 90% 78% / 0.5);
+    --step-shadow: hsl(20 60% 3% / 0.75);
+    --step-rank: hsl(34 100% 90% / 0.95);
+  }
+
   .safe-bottom {
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   }
