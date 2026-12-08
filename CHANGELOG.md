@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
 ### Changed
 
 - Novice characters on the six completed T0 paths now use full-resolution transparent pixel-art avatars; other paths and later stages keep the procedural avatar.
@@ -296,4 +298,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.6.4]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.3...v0.6.4
 [0.7.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.6.4...v0.7.0
 [0.7.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.0...v0.7.1
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.1...HEAD
+[0.8.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.1...v0.8.0
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.0...HEAD

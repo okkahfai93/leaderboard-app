@@ -421,7 +421,7 @@
       <a href="#roadmap">Roadmap</a>
       <a class="v2" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Live app ↗</a>
     </div>
-    <span class="tag v2">Pilot build · v0.7.1</span>
+    <span class="tag v2">Pilot build · v0.8.0</span>
   </div>
 </nav>
 
@@ -430,7 +430,7 @@
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves through four stages — Novice, Adept, Champion, and Awakened — all rendered procedurally in the pilot. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves through four stages — Novice, Adept, Champion, and Awakened — with the six completed T0 paths rendered as pixel art and other forms generated procedurally. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#progression">Explore what's built</a>
@@ -445,7 +445,7 @@
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Adept · Lv 5</span></div>
+        <div class="stage-label"><span class="stage-pill">Adept · Lv 4</span></div>
         <div id="heroAvatar"></div>
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
@@ -581,8 +581,8 @@
         <p class="muted" style="font-size:.74rem;margin:-4px 0 4px">Bar height is the cumulative points needed to reach that level.</p>
         <div class="chips">
           <span class="chip">Lv 1 · <b>Novice</b></span>
-          <span class="chip">Lv 5 · <b>Adept</b></span>
-          <span class="chip">Lv 9 · <b>Champion</b></span>
+          <span class="chip">Lv 4 · <b>Adept</b></span>
+          <span class="chip">Lv 7 · <b>Champion</b></span>
           <span class="chip">Lv 10 · <b>Awakened</b></span>
         </div>
       </div>
@@ -591,9 +591,9 @@
     <div class="divider" style="margin:34px 0"></div>
 
     <div class="sec-head reveal" style="margin-bottom:26px">
-      <span class="eyebrow">Visual growth · live procedural</span>
+      <span class="eyebrow">Visual growth · pixel art + procedural</span>
       <h2>Four stages, one ladder.</h2>
-      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Adept</strong> (Lv 4, 14 stats), <strong>Champion</strong> (Lv 7, 24 stats), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). All four procedural forms render in the pilot build; final artist-designed art can replace them without changing progression. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
+      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Adept</strong> (Lv 4, 14 stats), <strong>Champion</strong> (Lv 7, 24 stats), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). The six completed T0 paths use full-resolution transparent pixel-art avatars, while other paths and later stages keep the procedural render. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
@@ -756,7 +756,7 @@
           <li>Standard Mode default with opt-in Adventure Mode</li>
           <li>Shareable RSVP, join, and public feedback links; feedback archive; and Character/Season Cards at rollover</li>
         </ul>
-        <div class="status shipped">Shipped · v0.7.1</div>
+        <div class="status shipped">Shipped · v0.8.0</div>
         <div class="ok">Success: a season runs end to end and members see real growth.</div>
       </article>
       <article class="phase next reveal">
@@ -824,7 +824,7 @@
 
 <footer class="wrap">
   <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.7.1; all four procedural avatar stages are live, with final avatar art pending.</div>
+  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.8.0; the six completed T0 paths use full-resolution pixel-art avatars, other forms keep the procedural render, and final avatar art is pending.</div>
 </footer>
 
 <script>
@@ -1014,8 +1014,8 @@
     if(!grid) return;
     var stages = [
       {name:"Novice", req:"Start · Lv 1", focus:"cha"},
-      {name:"Adept", req:"Lv 5 · 16 stats", focus:"int"},
-      {name:"Champion", req:"Lv 9 · 31 stats", focus:"str"},
+      {name:"Adept", req:"Lv 4 · 14 stats", focus:"int"},
+      {name:"Champion", req:"Lv 7 · 24 stats", focus:"str"},
       {name:"Awakened", req:"Lv 10 · 34 stats · 12 joins", focus:"cha"}
     ];
     grid.innerHTML = stages.map(function(st, i){
