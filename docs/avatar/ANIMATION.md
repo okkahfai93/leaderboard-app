@@ -4,8 +4,8 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.7                                                                                                                                           |
-| Status        | Design draft; aligned to Sprite Codex 2.15; motion, animation template and motion QA only |
+| Version       | 1.8                                                                                                                                           |
+| Status        | Design draft; aligned to Sprite Codex 2.17; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
@@ -89,8 +89,9 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 
 ## 5. Technical contract
 
-- **Canvas:** effective 128×128 for every delivered frame. The prompt asks for a 128×128 logical pixel grid of crisp square blocks; the model renders at its native size, then the frame is downscaled to exactly 128×128. The chibi style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
+- **Canvas:** native 1024x1024 (1:1), delivered 128×128 for every frame. The prompt asks for the look of a 128×128 logical pixel grid of crisp square blocks; the model renders a square 1024×1024 native frame, then the frame is area/box downscaled to exactly 128×128. The 3-head style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
 - **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
+- **References:** derive every frame from the approved costume hero; attach the frozen master sheet for identity/style and, where the model supports compositional guidance, a per-frame blockout for structure. See the reference-assets subsection in `SPRITE_CODEX.md`.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** the ground line is the compositing anchor; feet may rest on it or hover above it as the pose states, and a hover state holds one hover height across its frames; weapon pivot documented separately.
 - **Physique:** fixed per costume, one ladder step per costume; head size, total height and the ground-line anchor are identical across costumes, and every frame of a state shares the approved hero's physique.

@@ -4,8 +4,8 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.15                                                                                                                                        |
-| Status        | Design reference; single source for identity, physique, VFX, hero poses and sprite QA |
+| Version       | 2.17                                                                                                                                        |
+| Status        | Design reference; single source for identity, physique, VFX, hero poses, reference assets and sprite QA |
 | Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
@@ -15,13 +15,13 @@
 
 This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, costume-by-costume gear and magic progression, silhouette, palette, and VFX cues.
 
-Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules. The production order - roll, assemble, generate, QA, approve, ladder, animate, validate the corpus - is in the [Usage guide](USAGE_GUIDE.md).
+Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules. The production order - roll, master sheet, blockout, assemble, generate, QA, approve, ladder, animate, validate the corpus - is in the [Usage guide](USAGE_GUIDE.md).
 
-Target generator: a lightweight `text+image` model with reference-image input and native lossless PNG output. Tune every prompt to the generator's known weaknesses:
+Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square 1024x1024 (1:1) size. Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; ask for an effective 128x128 logical grid of crisp square blocks, then downscale to exactly 128x128 and quantise to the exact palette. Nearest-neighbour upscaling is for inspection only.
-- A supplied reference image is followed far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
+- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; generate a square 1024x1024 native frame and ask for the *look* of a 128x128 logical grid of crisp square blocks, then downscale (area/box) to exactly 128x128, key the grey, and quantise to the exact palette. Nearest-neighbour upscaling is for inspection only.
+- A supplied image is followed far better than prose. Send the frozen master sheet as the identity/style reference on every costume, and the costume blockout as compositional (structural) guidance where the model supports it; at T1-T3 the previous costume's approved PNG may ride along for gear continuity. Keep the roles separate or the blockout's flat fills leak into the final.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
 - VFX glow is unreliable. Inspect glow frames by hand; no automated check catches a soft halo.
 
@@ -36,7 +36,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
 2. Copy the path identity, category line, prompt cues, hero pose, and costume row. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
-4. Generate at the model's native resolution on a flat neutral mid-grey field `#808080` with the effective 128x128 grid instruction, then downscale to `128x128` and key the grey to transparency in post (see below).
+4. Generate a 1024x1024 (1:1) native frame on a flat neutral mid-grey field `#808080` with the effective 128x128 grid instruction and roughly 15-20% margin around the figure; attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the grey to transparency, and quantise to the palette in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
 7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
@@ -97,7 +97,7 @@ Randomise within a band, not across the whole space. Each band follows the path'
 
 Rules for the bands:
 
-- Hair form is the primary head silhouette cue at 2.5 heads, so neighbouring entries in the list must differ visibly: Rogue is shaggy against the Investigator's slicked back, Bard's flowing against the Skald's wild.
+- Hair form is the primary head silhouette cue at 3 heads, so neighbouring entries in the list must differ visibly: Rogue is shaggy against the Investigator's slicked back, Bard's flowing against the Skald's wild.
 - When a helmet hides the hair, the helmet shape becomes the head silhouette cue, so it must still read as the path: heavy open or visored helm for frontliners, low hood or veil for stealth and casters. The rolled hair form is still recorded and any visible hair stays inside the form band.
 - Hue is a band, not a fixed colour. Any hue inside the band is valid; anything outside it is drift and gets rejected.
 - Keep to the 3-tone ramp within one hue. Do not blend two hues into a single ramp.
@@ -105,7 +105,7 @@ Rules for the bands:
 
 ### Gender presentation
 
-Gender is a persistent identity axis, not a costume or a mood. At 2.5 heads the **face and hair framing carry it first**; body proportion is a **subordinate T0 baseline** only. Apply the first *visible* cue: if armour, a hood or a visor hides one cue, the next visible cue carries gender and must not fall back to a default. An unspecified gender is drift.
+Gender is a persistent identity axis, not a costume or a mood. At 3 heads the **face and hair framing carry it first**; body proportion is a **subordinate T0 baseline** only. Apply the first *visible* cue: if armour, a hood or a visor hides one cue, the next visible cue carries gender and must not fall back to a default. An unspecified gender is drift.
 
 Two presentations exist: `masculine` and `feminine`. There is no neutral or androgynous roll and no "a person"; a result that reads as neither is rejected.
 
@@ -138,16 +138,16 @@ Example `{gender}` clauses:
 
 ### Art style
 
-Modern pixel-art chibi, not retro sprite art.
+Modern 3-head pixel-art chibi, not retro sprite art.
 
-- **Proportions:** 2.5 heads tall. Large expressive head, small compact body, short limbs. The head is the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a chibi head gets roughly 45-55 px of height, which gives the face room to read; an 8-head realistic figure would leave the face about 16 px. 2.5 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
-- **Resolution:** effective 128x128. The prompt asks for a 128x128 logical pixel grid rendered as crisp square blocks; the delivered file is exactly 128x128 after downscaling the model's native render. Judge the logical grid: head 45-55 logical px, 2-logical-px outline, no sub-pixel detail. No upscaling and no 64x64-then-2x.
+- **Proportions:** 3 heads tall. Large expressive head, compact body, short limbs. The head is still the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a 3-head head gets roughly 36-44 px of height, enough for the face to read while leaving about two-thirds of the figure for costume and effect progression; an 8-head realistic figure would leave the face about 16 px. 3 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
+- **Resolution:** native 1024x1024 (1:1), delivered 128x128. The prompt asks for the *look* of a 128x128 logical pixel grid rendered as crisp square blocks; the model renders a square 1024x1024 native frame and the delivered file is exactly 128x128 after an area/box downscale. Judge the logical grid: head 36-44 logical px, 2-logical-px outline, no sub-pixel detail. No upscaling and no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
 - **Palette:** 32 colours maximum per sprite, including outline and skin.
 - **Readability:** silhouette must read at 64 px display size. Downscale every idle to 64 px and check before approving.
 
-Do not drift toward realistic or semi-realistic proportions, and do not drift toward 16-bit retro chunk. The target is modern indie-RPG chibi.
+Do not drift toward realistic or semi-realistic proportions, and do not drift toward 16-bit retro chunk. The target is modern 3-head indie-RPG chibi.
 
 ### Palette budget
 
@@ -297,18 +297,77 @@ Hair form, hair hue, eye colour, gender presentation and skin tone are rolled on
 - Re-roll only when explicitly asked for a variant; a variant is a separate series, not a new costume.
 - Physique is not rolled; it is costume-owned and follows the physique ladder.
 
-Randomise within the bands defined in **Identity persistence is the first rule** above, never across the whole space. The reference-image chain overrides randomisation: when a previous costume's approved PNG is supplied, match its face, eye colour, hair hue and 3-tone ramp, gender and skin exactly, and change only the hair form inside the path's band.
+Randomise within the bands defined in **Identity persistence is the first rule** above, never across the whole space. The reference-image chain overrides randomisation: the frozen master sheet supplies the face, eye colour, hair hue and 3-tone ramp, gender and skin, and at T1-T3 an approved previous costume may ride along for gear continuity. Match those values exactly and change only the hair form inside the path's band.
 
 ### Canvas, pixel scale, and background
 
-**Effective 128x128.** An image model cannot emit a true 128x128 raster, so the prompt asks for the *look* of a 128x128 logical grid: crisp square pixel blocks, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The delivered file is then downscaled to exactly 128x128. Treat the grid as a prompt and post-process target; the model's native output is larger.
+**Native 1024x1024, delivered 128x128.** An image model cannot emit a true 128x128 raster, so the prompt asks for the *look* of a 128x128 logical grid: crisp square pixel blocks, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. Generate on a square 1024x1024 (1:1) canvas and downscale to exactly 128x128 in post; treat the grid as a prompt and post-process target, not a native raster.
 
-- Use `128x128` for every frame in the set and ask for an effective 128x128 logical grid in the prompt. The delivered file is 128x128 after downscaling the model's native render; never upscale a smaller render to 128.
+- Use `1024x1024` (1:1) for every generation and ask for an effective 128x128 logical grid in the prompt. Frame the figure at roughly 70-80% of canvas height with ~15-20% margin so nothing crops; the delivered file is 128x128 after an area/box downscale of the native render. Never upscale a smaller render to 128.
+- Downscale in this order: area/box resize to 128x128, key the grey to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise after the downscale, never before, and do not dither.
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
-- Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 2.5-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
+- Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 3-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
 - Request `PNG` output, lossless. Never accept JPEG, lossy WebP or AVIF: chroma subsampling smears the 2px outline and shifts the 32-colour palette before the key and quantise steps. PNG is also the format the reference-image chain feeds back in, so a lossy parent poisons every later costume.
+
+### Reference assets: master sheet and blockout
+
+Generation runs from images, not prose. Build two fixed references per path and keep their roles separate; a single image cannot carry both identity and structure without one leaking into the other.
+
+**Master sheet (identity and style).** One frozen PNG per path, built at T0 from the rolled identity, before any costume. It shows the character full-body in three-quarter neutral view, a head-and-shoulders closeup, and a row of palette swatches, all on the flat `#808080` field at 1:1. It is the constant anchor for face structure, eye colour, hair hue and 3-tone ramp, skin, gender presentation and palette. Attach it on every costume, T0 included; it replaces the previous costume as the *identity* reference and stops drift accumulating down the ladder.
+
+Generate it from this template, then approve it before any costume:
+
+```text
+Generate an image: a 3-head semi-chibi pixel-art character master sheet for {class_lower},
+centred on a flat neutral mid-grey field (#808080, exact, uniform, no gradient, no vignette,
+no shadow, no texture). PNG output, lossless; no JPEG or lossy compression.
+Native 1024x1024 (1:1), rendered with the look of a crisp logical pixel grid: square blocks,
+uniform 2-logical-pixel dark outline (#241C20) on every form, cel-shaded 3-4 tone ramps,
+32 flat colours maximum, no anti-aliasing, no smooth gradients, no dithering.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of total standing height
+and never more; the body is two head-heights with short compact limbs. Do not enlarge the head
+or shorten the body below three heads.
+Three panels on the grey field: (1) full-body three-quarter view, body turned about 45 degrees
+toward camera-right, far shoulder behind the near shoulder, face turned to camera; (2) head-and-
+shoulders closeup, front-on; (3) a row of flat palette swatches. One character; the head size,
+face, eye colour and hair are identical in the body and the closeup. The character must not use
+the field grey.
+
+CHARACTER: a {class_lower}, neutral identity stance; plain worn tunic and trousers in the path's
+cloth mid-tone; no armour, no weapon, no effects.
+Gender: {gender}
+Appearance: {appearance}
+Physique: {physique}
+
+COLORS: {path_palette}
+
+IDENTITY GUARDS:
+- Gender cues exactly as the {gender} clause: do not soften the jaw, add a lash line, thicken or
+  lower the brows, or drift to the other presentation.
+- Hair hue and 3-tone ramp as recorded; only the style reads as the path's hair-form band.
+- Skin ramp as recorded, three tones shifted together.
+- Neutral clothing only; the palette swatches show the exact cloth, accent, metal, VFX and shared
+  ramps as slot groups, not a continuous gradient.
+```
+
+The template uses `{class_lower}`, `{gender}`, `{appearance}`, the T0 `{physique}` step and `{path_palette}`. It has no costume row, so it names no gear and no effect.
+
+**Blockout (compositional or structural guidance).** One flat colour-block PNG per costume and selected hero pose, built to the exact `s` camera, torso and limb arrangement and ground line of the chosen band entry. Fill each material slot with one flat mid-tone from the path palette - cloth, accent, metal, skin, hair and VFX, one flat colour per region. Add no face, eyes, shading, outline, texture or interior detail: the blockout carries silhouette, mass blocks and pose only. The generator reads it as compositional (structural) guidance, not as style.
+
+**Roles and capability.** Send structure from the blockout and identity/style from the master sheet.
+
+- If the model accepts structural conditioning or multiple reference images (for example a ControlNet-style control image or a multi-image reference API), supply both: blockout as structure, master sheet as identity. The T1-T3 previous approved costume PNG may ride along for gear continuity.
+- If the model accepts only one reference image, attach the master sheet for identity and use the blockout as a QA silhouette guide only. Do not feed the blockout to a style-reference model: it will pull the output toward flat blobs.
+- Record which image played which role in the manifest `reference_mode`.
+
+**Blockout rules.**
+
+- Flat fills only: one colour per material slot, no gradients, no dithering, no anti-aliasing.
+- No face, eyes, mouth, hair strands, seams or trim; the head is a single hair- or skin-coloured block matching the costume's headwear state.
+- Same camera, ground line, total height and pose geometry as the approved band entry; it is a control image, not a thumbnail.
+- Use the palette's mid tone, not black or grey, so the key and the quantiser still accept it if it is ever composited.
 
 ### Hero pose direction
 
@@ -316,7 +375,7 @@ The canonical hero pose uses a three-quarter perspective, direction code `s`: th
 
 ### What carries the ladder
 
-Costume codes and rank titles never render into the prompt. Progression is carried by gear nouns, the approved previous-costume image, the VFX cue and `{physique}`. One ladder step per costume; the image carries identity.
+Costume codes and rank titles never render into the prompt. Progression is carried by gear nouns, the master sheet, the VFX cue and `{physique}`; the master sheet carries identity, and the previous-costume image is optional gear continuity.
 
 Rank title words are used only when the word is a visual role rather than an invented
 rank. Usable across the pilot set: `Minstrel`, `Cutpurse`, `Grand Marshal`,
@@ -427,7 +486,7 @@ Review caps, measured at the widest shoulder line on the neutral render: martial
 
 ### Facial expression and emotion
 
-The face is the focal point at 2.5 heads, so emotion is cheap variety: a 1-2 px
+The face is the focal point at 3 heads, so emotion is cheap variety: a 1-2 px
 change in brow, eyelid or mouth reads at 64 px and costs no new pixels of gear.
 Use it, but keep it on a short leash. The vocabulary is seven expressions plus one
 signature preset per path; anything outside that set is drift.
@@ -523,7 +582,7 @@ pixel a crisp square block, so the sprite reads with the pixel density and clari
 of a 128x128 sprite at any display size. Snap outlines, edges and shading steps to
 that grid: chunky pixel clusters, uniform 2-logical-pixel dark outline, no
 anti-aliasing, no smooth gradients, no dithering.
-2.5 heads tall, large expressive head, short compact limbs. Cel-shaded, 3-4 tone
+3 heads tall, large expressive head, short compact limbs. Cel-shaded, 3-4 tone
 ramps, 32 colours maximum.
 Frozen mid-action, no motion blur. Character must not use the field grey.
 Head size and total height are constant across costumes; only body width, chest
@@ -565,7 +624,13 @@ VFX CAP: {vfx_cue}
 VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
 ```
 
-The block above is the T0 prompt: it carries no reference line. For T1-T3, add one line, `REFERENCE IMAGE: {reference_line}`, directly above `CHARACTER:` and attach the approved previous-costume PNG. At T0 omit the line entirely; never write that there is no reference.
+The block above is the prompt shell. Add reference lines directly above `CHARACTER:`:
+
+- `MASTER SHEET: {master_sheet_line}` on every costume, T0 included, and attach the frozen master sheet as the identity/style anchor.
+- `STRUCTURE: {blockout_line}` on a separate line only where the model accepts compositional (structural) guidance, and attach the costume blockout.
+- `PREVIOUS COSTUME: {reference_line}` at T1-T3 for gear continuity only when the model accepts an extra reference; omit it at T0 and never write that there is no reference.
+
+Keep the roles separate: structure comes from the blockout, identity/style from the master sheet. If the model cannot take both, attach the master sheet and use the blockout as a QA silhouette guide only.
 
 ### Hero pose bands per path
 
@@ -576,7 +641,7 @@ Hero poses may be dramatic, but they are always still frames: no motion blur, no
 Band rules:
 
 - Every pose in a band must look cool as a freeze-frame and read at 64 px display size, staying inside the path's silhouette signature.
-- **The archetype is the primary difference, not which hand is forward.** Seven archetypes cover the readable shapes at 2.5 heads:
+- **The archetype is the primary difference, not which hand is forward.** Seven archetypes cover the readable shapes at 3 heads:
   - `coil` - mass low and tight to the torso; elbows in, hands inside the body outline, shoulders rounded.
   - `column` - mass vertical and narrow; arms stacked on or near the body centreline, shoulders level.
   - `diagonal` - mass on a high-low diagonal; one arm high, one arm low or back, shoulders tilted.
@@ -625,7 +690,7 @@ that per costume. "Both hands stacked as though resting on the top of a vertical
 shaft" works for a light mace at T0 and a relic warhammer at T3; "warhammer held
 head-down" only works for one of them.
 
-Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 2.5 heads the torso is the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
+Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 3 heads the torso is still the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
 
 Geometry notation: each row states all five required fields — `Torso=` pitch/twist and shoulder line; `Lead=` lead-arm line; `Off=` off-arm line; `Head=` head direction; `Feet=` both legs and both feet with contact (flat, ball, toe, or a stated hover height).
 
@@ -742,7 +807,10 @@ the manifest and file paths.
 | `{gear}` | Costume Kit cell | Verbatim; the only place the weapon is stated. |
 | `{path_key}` | — | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only. |
 | `{motion_cue}` | [Animation](ANIMATION.md) section 3 | Path motion cue, animation states only. |
-| `{frame_size}` | — | Effective `128x128`: a 128-logical-pixel grid of crisp blocks; delivered file exactly `128x128` after downscale; no upscale variant. |
+| `{frame_size}` | — | Native `1024x1024` (1:1), delivered `128x128`: a 128-logical-pixel grid of crisp blocks; delivered file exactly `128x128` after area/box downscale; no upscale variant. |
+| `{master_sheet_line}` | Master sheet asset | Identity/style reference line; attached on every costume including T0. |
+| `{blockout_line}` | Costume blockout asset | Compositional (structural) guidance line; attached only where the model supports it. |
+| `{reference_line}` | Previous costume PNG | Optional T1-T3 gear-continuity line; absent at T0. |
 | `{view}` | Hero pose direction | Always three-quarter, direction `s`; other directions are derived later. |
 | `{hero_pose}` | Path pose band | Selected entry verbatim (a hover replaces the contact clause); guarded set T0/T1, extended set T2/T3; record `pose_variant` and `pose_archetype`. |
 | `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
@@ -751,11 +819,13 @@ the manifest and file paths.
 | `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
 | `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
 
-`{reference_line}` describes the image actually attached, never the workflow. At T1-T3 insert a single line, `REFERENCE IMAGE: {reference_line}`, directly above `CHARACTER:`. At T0 the line is absent (the template above already omits it); do not say there is no reference, and start the prompt at `CHARACTER:`. At T1-T3 use:
+`{master_sheet_line}`, `{blockout_line}` and `{reference_line}` describe the images actually attached, never the workflow. Use a short positive instruction for each:
 
-> Use the attached image as the base character. Keep its head shape, face structure, gender presentation and face cues (jaw, brow, lash, lip, hairline), eye colour and spacing, skin, palette, pixel scale, total height and standing height exactly; keep the hair hue and 3-tone ramp exactly but allow the style to change inside the path's hair-form band. Do not copy the attached pose: the limb arrangement, torso line, head direction and ground contact or hover change to the new HERO POSE below. Grow the physique one step and change only the costume, pose and expression; keep the same weapon family and character identity.
+- Master sheet, attached on every costume: `Use the attached master sheet as the identity and style anchor: keep the head shape, face structure, gender presentation and face cues, eye colour and spacing, skin, hair hue and 3-tone ramp, palette, pixel scale and total height exactly.`
+- Blockout, attached where the model accepts structural guidance: `Follow the attached blockout for camera, pose, silhouette and mass blocks only; do not copy its flat colours or lack of interior detail into the render.`
+- Previous costume, optional at T1-T3 for gear continuity: `Use the attached previous costume as the base for gear and character identity: keep its head shape, face, eye colour, hair hue and 3-tone ramp, skin, palette, pixel scale and total height exactly; allow the hair style to change inside the path's hair-form band. Do not copy its pose; grow the physique one step and change only the costume, pose and expression, keeping the same weapon family.`
 
-Wrong: `Match the approved costume T2 sprite` ("approved" and "costume T2" mean nothing to an image model, and it cannot open a file). Right: `Use the attached image as the base character`. The attachment is the only thing that carries the ladder; attach the approved PNG unmodified, because resizing or lossy re-encoding breaks the identity chain.
+Wrong: `Match the approved costume T2 sprite` ("approved" and "costume T2" mean nothing to an image model, and it cannot open a file). Right: `Use the attached master sheet as the identity and style anchor`. The master sheet is the constant identity; the blockout is only structure. Attach both unmodified, because resizing or lossy re-encoding breaks the identity chain.
 
 ---
 
@@ -983,6 +1053,8 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 Working prompt assets:
 
 ```text
+docs/avatar/assets/generated/paths/<path_key>/master-sheet.png
+docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/blockout.png
 docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png
 docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.png
 docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
@@ -1031,6 +1103,9 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
     "gender": "pass",
     "reviewed_at": "2026-12-06T13:05:00+08:00"
   },
+  "master_sheet": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
+  "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
   "prompt_hash": "sha256:<hex>",
   "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
   "generated_at": "2026-12-06T12:40:00+08:00"
@@ -1040,6 +1115,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
 Field rules:
 
 - `palette` is a key into the hex tables, never a copy; `prompt_hash` is the SHA-256 of the fully rendered prompt; and `seed` + `model` + `prompt_hash` is the reproduction triple (without all three a rerun is a re-roll).
+- `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
 - `pose_variant` names the selected band entry (`G1`, `G2`, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
 - `expression` is one of the seven expressions or a path signature, `expression_pixels` is the rendered clause, `expression_source` is `costume`, `state` or `emote`, and `signature` names the preset or is `null` (review metadata, not a prompt field).
 - `face_visible` is `false` for a closed visor or full helm, but `expression` is still recorded and matches the paired face-visible frame.
@@ -1049,7 +1125,7 @@ Field rules:
 - `source_image` is relative so a later migration into `public/` needs no metadata rewrite; non-hero states and directions carry their own manifest per frame, with the costume hero manifest as the parent reference.
 - `qa` records the corpus pass for the frame: `limbs`, `hands`, `neck`, `physique` and `gender` are `pass` or `fail`, `reviewed_at` is the review time, and a `fail` blocks approval and parent use.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, a `build_profile` that matches the path's Armor mapping, a `physique` that matches the costume step for that profile, no skipped or reversed step across the four costumes, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `gender` in `{masculine, feminine}`, a `gender_cues` clause consistent with that presentation, a `qa` object whose `limbs`, `hands`, `neck`, `physique` and `gender` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, a `build_profile` that matches the path's Armor mapping, a `physique` that matches the costume step for that profile, no skipped or reversed step across the four costumes, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `gender` in `{masculine, feminine}`, a `gender_cues` clause consistent with that presentation, valid `master_sheet`/`blockout` paths and a `reference_mode` in its allowed set, a `qa` object whose `limbs`, `hands`, `neck`, `physique` and `gender` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
 
 ---
 
@@ -1062,7 +1138,9 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Gender presentation matches the T0 roll and the `{gender}` / `gender_cues` clause; the path's masculine and feminine T0 neutral renders read as different people from the head alone at 64 px; no costume, state or visor re-rolls it.
 - [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 at most `1.10x` T0; width is monotonic with no height or head scaling, and body mass is constant across frames of one state.
 - [ ] Reference line freezes head, face, gender presentation and face cues, eye colour, hair hue, palette, pixel scale, total height and standing height, asks for one physique step, and says the pose changes instead of copying the attached limbs.
-- [ ] The prompt asks for an effective 128x128 logical grid (square blocks, 2-logical-pixel outline, no anti-aliasing or sub-pixel detail); the delivered file is exactly 128x128 after downscaling and reads at 64 px.
+- [ ] Generation is 1024x1024 (1:1) native with ~15-20% margin; the prompt asks for the look of a 128x128 logical grid (square blocks, 2-logical-pixel outline, no anti-aliasing or sub-pixel detail); the delivered file is exactly 128x128 after an area/box downscale, and reads at 64 px.
+- [ ] Head is 36-44 logical px (3-head proportion); face structure, eye shape and spacing, and hair form still read at 64 px.
+- [ ] A master sheet exists, follows the master-sheet template (3-head, three-quarter, recorded gender and palette) and is attached as identity/style on every costume; where supported, the blockout matches the approved pose and carries flat slot colours with no face, shading or interior detail.
 
 **Physique and costume**
 
