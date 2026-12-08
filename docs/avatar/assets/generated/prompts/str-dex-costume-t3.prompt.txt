@@ -1,0 +1,58 @@
+Generate an image: a semi-chibi pixel-art fighter in the overhead cut pose, centred on a
+flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of drawn scenery; the render shows the character alone, with the pose and
+silhouette read from the blockout rather than its flat colours or interior marks.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: powerful build; full mass, thick upper arms and thighs, deep chest.
+Bearing: authoritative, mid-action, blade raised across the body, chin up, weight driving forward, front knee bent and hips shifted into the swing, face toward camera; flawless plate, gold filigree bright, no dust on the plate.
+Expression: focused - inner brows down 1 logical pixel, mouth set 4 logical pixels, level stare.
+Kit: Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest.
+Silhouette: Layered pauldrons, full cape flaring past the hips, banner pole planted at the side.
+Effects: Dust plume, steel sparks, crest glow, banner flutter.
+Prop orientation: Relic longsword: hilt in the lead fist high above the far shoulder with a slight elbow bend, pommel outside the little finger and crossguard just past the fist, blade angled up and out across the body, passing above the head rather than behind it, tip in open space beyond the far shoulder and clear of the head, banner and shield, edge toward the camera, blade flat 30-45 degrees to camera so the width reads, one straight blade and one tip. Bulwark shield: tall broad front-facing shield carried on the off arm by a hand strap behind the face and a guige around the neck, front face and gold crest toward the camera, gold rim upright and unbroken, held low and forward at the off side, never edge-on or back-out, no central boss. Banner pole: straight shaft planted in the ground at the near side, banner unfurled and fluttering outward behind the near shoulder line, not held, not strapped to the back and not attached to the shield, and not crossing the sword arm, head or shield.
+
+HERO POSE (E1, diagonal): Torso=bladed,pitched fwd,tilted shoulders | Lead=high above far shoulder | Off=low,forward | Head=follows lead hand | Feet=rear extended,rear flat; front flat
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot. The rear foot is extended and flat, the front foot is flat with the knee bent, and both feet rest on the shared ground line.
+- Two separated hands: the lead hand grips the relic longsword hilt high above the far shoulder with a slight elbow bend; the shield completely covers the off hand and wrist, and no skin-coloured fingers or hand appear above, below or beside the bulwark shield; only the off sleeve and pauldron show behind it, and the hand strap is hidden behind the face.
+- The relic longsword is raised above the head and angled into open space, one straight blade and one tip, with the tip clear of the head, banner and shield; the gold filigree hilt reads.
+- The bulwark shield face and gold crest stay toward the camera, the gold rim upright and unbroken, held low and forward at the off side, never edge-on or back-out.
+- The banner pole is planted in the ground at the near side with the banner unfurled and fluttering outward; it is not held, not strapped to the back and not attached to the shield, and it never crosses the sword arm, head or shield.
+- The full cape flares past the hips, the layered pauldrons and gold filigree plate read, and no short cloak or banner crosses the body.
+- The plate is flawless and the filigree bright; no dust sits on the plate, and the dust plume stays at the feet.
+- The torso turns into the wind-up with a slight elbow bend, not a stiff vertical arm; the front knee is bent and the hips are shifted for drive.
+- The head follows the raised lead hand while the face plane stays readable toward the camera.
+- The plate, relic sword and bulwark shield use the Metal ramp; the cape and banner cloth use the Cloth ramp; the gold filigree, crest and rim use the Accent ramp.
+- One dominant effect (the dust plume at the feet) plus up to three secondary accents (steel sparks near the blade, crest glow on the shield, banner flutter), all behind the silhouette and never covering the face or weapon.
+
+COLORS (only the slots used at T3): Cloth #6B3A26 #A0522D #CE7A3E; Accent #B8862B #E8B84B #F6D98A; Metal #5E646B #93999F #C8CED4; VFX #F0E2B6. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Eye #F6D98A; Highlights #FFF3D6 #D9E4EA. The full plate, relic longsword and bulwark shield use the Metal ramp; the full cape and banner cloth use the Cloth ramp; the gold filigree, shield rim, crest and sword hilt use the Accent ramp; the dust plume, steel sparks and crest glow use the VFX ramp. These hexes override any colours sampled from the reference.
+
+VFX CAP: One dominant effect up to one body-width overall, extending no more than one head-width beyond the silhouette, plus at most three secondary accents (ground ring, spark group, plume, or trail). Never cover face or weapon.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
