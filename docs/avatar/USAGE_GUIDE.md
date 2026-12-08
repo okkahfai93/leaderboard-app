@@ -1,0 +1,199 @@
+# Sprite Usage Guide
+
+| Field         | Value                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
+| Product       | Community Quest                                                                         |
+| Document type | Operating procedure for sprite production                                               |
+| Version       | 1.1                                                                                     |
+| Status        | Workflow guide; the Sprite Codex remains the source for every value                     |
+| Date          | 2026-12-08                                                                              |
+| Related       | [Sprite Codex](SPRITE_CODEX.md), [Animation](ANIMATION.md), [Avatar System](../AVATAR_SYSTEM.md), [Documentation index](../README.md) |
+
+---
+
+## 1. What this guide is
+
+This guide is the order of operations for turning one path into an approved costume ladder. It does not restate palette hexes, pose tables or QA rules: [Sprite Codex](SPRITE_CODEX.md) owns those, and a step below cites the section to copy from. Use this document to decide what happens next, what artifact it produces, and what must be true before moving on.
+
+The unit of work is one path, one costume, one frame at a time. Never batch a whole path, and never ask one generation for a sprite sheet.
+
+```mermaid
+flowchart LR
+  S1["1 Roll identity"] --> S2["2 Assemble prompt"]
+  S2 --> S3["3 Generate"]
+  S3 --> S4["4 QA and record"]
+  S4 -->|fail| S3
+  S4 -->|pass| S5["5 Approve"]
+  S5 --> S6["6 Ladder one rung"]
+  S6 -->|next costume| S2
+  S6 -->|T3 approved| S7["7 States and animation"]
+  S7 --> S8["8 Validate the corpus"]
+  S8 -->|fail| Fix["Return to owning stage"]
+  S8 -->|pass| Done["Release"]
+```
+
+| Stage | Scope | Produces | Exit gate |
+| --- | --- | --- | --- |
+| 1. Roll identity | Once per path, at T0 | Manifest with the frozen identity roll | Roll is inside the path bands and recorded |
+| 2. Assemble prompt | Once per costume | Rendered prompt and its hash | Every placeholder resolves to one costume row |
+| 3. Generate | Once per frame | Lossless PNG on the grey field | One character, correct pixel scale, stated settings |
+| 4. QA and record | Once per frame, plus a corpus pass | Keyed sprite and filled `qa` object | All five QA fields pass |
+| 5. Approve | Once per costume hero | Immutable approved parent PNG | Human sign-off and matching hash |
+| 6. Ladder one rung | T0 to T3 | The next costume prompt | Exactly one physique step and a new shape |
+| 7. States and animation | Once per path, after its heroes | State and direction frames plus manifests | Every state and direction passes its QA |
+| 8. Validate the corpus | Whole set, before release | Corpus validation report | No `fail` in any manifest; assets match manifests |
+
+---
+
+## 2. Stage 1 - Roll identity (once per path, at T0)
+
+Identity is rolled once and then frozen; every later costume copies it. Do this before writing any costume prompt.
+
+1. Pick the path key and read its row in **Path categories** (Codex section 3) and its appearance band in **Identity persistence is the first rule**.
+2. Roll, in this order:
+   - Hair form from the path's band; hue from the path's hue band, then rebuild the 3-tone ramp inside that hue.
+   - Eye colour from the path's accent or VFX ramp, or the shared pupil for a dark iris.
+   - Gender presentation, `masculine` or `feminine`, with its full cue clause from **Gender presentation**.
+   - Skin tone on the shared 3-tone ramp, shifting the three tones together.
+3. Check the roll against the bands: no neutral gender, no hair hue outside the band, no ramp that blends two hues, and every chosen hex at least 25 units from `#808080` on all three channels.
+4. Plan against the **identity test** and **gender read test** (Codex section 2): the head alone must read as this path and as the rolled presentation. Both tests are run for real on the T0 render before approval.
+5. Write `docs/avatar/assets/generated/prompts/<path_key>-costume-t0.json` with the roll, the roll seed and the method, and set `status` to `appearance_recorded`. This is the only stage where `hair`, `eye`, `gender`, `gender_cues` and `skin` are decided; later costumes may change `hair.form` inside the band, but never the hue or ramp.
+
+The roll seed is bookkeeping for the appearance decision; the image seed is recorded separately in stage 3. Do not re-roll unless a variant is explicitly requested, and record a variant as a separate series.
+
+---
+
+## 3. Stage 2 - Assemble the prompt
+
+1. Copy the **Static hero pose prompt template** (Codex section 2) and fill the placeholders from the **Placeholders** table. Take kit, silhouette and effects verbatim from the costume row; take physique from the ladder table, and derive bearing and expression from the costume ladder.
+2. Fill identity lines from the stage 1 manifest, unchanged. `{gender}` and `{appearance}` are copies, never rewrites.
+3. Choose the costume defaults:
+   - Physique is the next ladder step: `soft`/`toned`/`broad`/`powerful` for Heavy and Medium paths, `slight`/`wiry`/`dense`/`taut` for Light paths.
+   - Pose is from the guarded set at T0/T1 and the extended set at T2/T3. Pick an archetype not used by the adjacent costume.
+   - Expression follows the costume ladder: `wary`, `neutral`, `confident`, then signature or `confident`/`joyful`.
+   - VFX follows the cue cap: none at T0, local at T1, strong at T2, full at T3.
+4. At T0, stop the prompt at `CHARACTER:` with no reference line. At T1-T3, add one line, `REFERENCE IMAGE: {reference_line}`, directly above `CHARACTER:` and attach the approved previous-costume PNG.
+5. Keep the prompt short and front-load the hard constraints: canvas, pixel art, outline, palette, one character, one pose, and the fixed three-quarter `s` view. Do not append extra prose after `VIEW:`.
+6. Record `prompt_hash` (SHA-256 of the fully rendered prompt) and set `status` to `prompt_assembled`.
+
+Exit gate: every placeholder traces to the chosen costume row, the prompt names one held item at most, and the prompt names no prop inside `HERO POSE`.
+
+---
+
+## 4. Stage 3 - You generate
+
+1. Configure the generator once per session: text-and-image model with reference-image input, lossless PNG at its native output size, fixed seed and recorded model id. Ask the prompt for an effective 128x128 logical grid; the delivered 128x128 frame comes from downscaling the native render in post.
+2. Generate the hero frame first, on the flat `#808080` field with no gradient, shadow or texture. The character must not use the field grey.
+3. For costume T1-T3, attach the approved parent PNG unmodified. Do not resize or re-encode it; the attachment is the identity chain.
+4. For animation states, use [Animation](ANIMATION.md) section 3 for the motion cue and section 7 for the frame prompt, and derive every frame from the approved costume hero. Generate one frame per call and composite the sheet afterwards.
+5. Save the PNG to `docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png`. Record `model`, `seed`, `generated_at` and `source_image` in the manifest and set `status` to `generated`.
+6. Reject immediately, before QA, if the raw output is JPEG or lossy WebP/AVIF, is not lossless PNG, adds a second character, or changes pixel scale between frames. After downscaling, reject a delivered frame that is not exactly `128x128`.
+
+---
+
+## 5. Stage 4 - QA and record
+
+1. Downscale the native render to exactly `128x128`, key the grey field to transparency, then quantise to the path palette. The rolled hair ramp replaces the shared hair ramp before quantising; anything else outside the tables is drift.
+2. Run the **Prompt QA checklist** (Codex section 17) on the frame, then run the **Corpus QA pass: limbs, hands and neck** at T0, after each costume batch, after animation compositing, and before a release.
+3. Check the identity chain: place T0 and the current costume side by side at neutral expression and align them by the ground line. Head, face, hair hue and ramp, skin and gender must match; only width, depth, limb thickness and hover offset may move.
+4. Inspect VFX by hand at 64 px and 2x/4x nearest-neighbour. No automated check catches a soft halo, a third hand or a hidden foot.
+5. Fill `qa.limbs`, `qa.hands`, `qa.neck`, `qa.physique` and `qa.gender` with `pass` or `fail`, set `qa.reviewed_at`, and set `status` to `qa_passed` only when all five pass.
+6. On any `fail`, regenerate from the approved parent, never patch the pixels in post. Leave `status` at `generated` and record which check failed.
+
+Exit gate: all five QA fields pass, the sprite reads at 64 px, and the palette and transparent key are clean.
+
+---
+
+## 6. Stage 5 - Approve
+
+Approval is a human sign-off and makes the frame immutable.
+
+1. Confirm the manifest's `prompt_hash`, `model`, `seed`, `source_image`, `pose_variant`, `pose_archetype`, expression and QA fields describe the file being approved.
+2. Confirm the paired face-visible frame exists whenever a closed visor or full helm is used; the hidden expression matches it.
+3. Set `status` to `approved`. The approved PNG becomes the only legal parent for the next costume and for every animation state.
+4. Do not edit an approved frame or manifest in place. A correction is a new generation with its own seed and hash, and the superseded record is replaced deliberately.
+
+Exit gate: an approved costume hero exists for the current rung and is the attached reference for the next one.
+
+---
+
+## 7. Stage 6 - Ladder one rung
+
+Moving from `Tn` to `Tn+1` is one costume step, not a re-roll.
+
+1. Copy the approved `Tn` manifest as the base for `Tn+1`, then change only what the ladder owns:
+   - Physique advances exactly one step, never skipped, repeated or reversed.
+   - Silhouette changes: the first real armour at T1, pauldrons/cape/mantle/signature item at T2, full footprint at T3. Magic paths may grow spell mass instead of armour, but still take the physique step.
+   - Posture and `{bearing}` move forward one rung; expression follows the costume ladder.
+   - VFX moves to the next cap; palette hexes stay fixed, only finish and trim contrast improve.
+   - Pose switches set at T2 and never repeats the adjacent costume's archetype.
+2. Update kit, silhouette and effects from the next costume row. Keep the same weapon family and identity, and attach the approved `Tn` PNG.
+3. Set the new manifest's `status` to `prompt_assembled` and return to stage 2.
+
+A path's costume ladder is complete when T0-T3 heroes are approved and every hero is immutable. Stage 7 then derives its states, directions and sheets from those approved heroes.
+
+---
+
+## 8. Stage 7 - States and animation
+
+The hero frame is already approved; this stage animates the nine states in [Animation](ANIMATION.md) section 2 and derives the remaining directions. Work per path, after its costume heroes exist.
+
+1. Read the animation contract before generating: section 2 for states, frame counts, loops and expression mapping; section 3 for the per-path attack, cast and signature VFX; section 3.1 for emotes; section 5 for the technical contract; section 7 for the prompt template.
+2. Choose one direction set, four (`s`, `w`, `n`, `e`) or eight, and never mix sets. The approved hero supplies `s`; derive every other direction from that hero, one frame at a time.
+3. Fix the plan per state: frame count, loop flag, the contact or release beat, and one frame rate for the set, 8-12 FPS. Do not vary frame counts or rates inside one state.
+4. Build each frame prompt from the Animation section 7 template with the approved costume hero attached. Use the state's mapped expression, the path's motion cue, the costume's VFX cap and the reduced-motion clause.
+5. Generate one frame per call with a fixed per-frame seed and the recorded model. Keep body mass, head size, total height and ground or hover anchor constant; no motion blur, speed lines, baked background or sprite sheet request.
+6. Save frames as `<state>-<direction>.png` and record a manifest per frame: parent `source_image`, `state`, `direction`, `frame`, `frame_count`, `fps`, loop flag, anchor and the expression fields from the Codex.
+7. Run the Animation section 8 QA checklist and the Codex corpus pass on the frames, then composite the sheets horizontally by state. Masters stay keyed and lossless; sheets are an export, not a new source.
+8. Approve only frames that pass. Regenerate a failing frame from its approved parent; never patch one frame or borrow a limb, weapon or effect from another.
+
+Exit gate: every state has the planned frames and manifest, the sheets align, and the emote and reveal match the path signature.
+
+---
+
+## 9. Stage 8 - Validate the corpus
+
+Corpus validation is the release gate, not only a final step. Run it at T0 approval, after each costume batch, after animation compositing, and before any release.
+
+1. Scope the run to the whole corpus: every path, costume, state and direction, heroes and animation frames alike.
+2. Validate manifests with a script, not by eye. Assert the Codex section 16 rules: existing path key, valid costume and rank title, allowed `pose_variant` and matching `pose_archetype`, no shared archetype on adjacent costumes, correct `build_profile` and one-step `physique`, allowed expression and state mapping, valid `gender` and `gender_cues`, all `qa` fields `pass`, and a `prompt_hash` that matches the rendered prompt it describes.
+3. Verify the asset contract: every manifest resolves to an existing relative `source_image`, every frame names its approved parent, no orphan or missing frame, sheet counts match frame counts, and no approved file was edited after approval.
+4. Check the visual invariants across the set: 64 px black-shape silhouettes for all twelve paths, the T0-to-T3 head-only identity test, the masculine/feminine read test, palette quantisation to the tables, a clean transparent key, and lossless PNG throughout.
+5. Run the corpus QA pass over every frame: two arms and two hands, two legs and two feet, a neck inside the head-turn limit, named headwear state, and consistent physique. One `fail` blocks the frame, its children and the release.
+6. Confirm the reduced-motion variant exists, removes flashing and rapid particle bursts, and keeps idle and walk readable.
+7. Record the report with the run date, counts checked and failing manifest ids. Regenerate failures at their owning stage, then re-run the full pass rather than the failed subset alone.
+8. Release only when the report shows zero failures, every manifest is valid, and the parent chain is intact.
+
+Exit gate: a clean corpus report. Any `fail` returns the frame to stage 4 or the animation to stage 7; no release while a failure is open.
+
+---
+
+## 10. File layout and records
+
+```text
+docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png
+docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
+```
+
+One manifest per path and costume, plus one per non-hero frame, with `source_image` pointing at its parent hero. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can move into `public/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.
+
+---
+
+## 11. Stage checklist
+
+- [ ] Identity rolled once, inside the path bands, and frozen in the manifest.
+- [ ] Prompt assembled from one costume row with no invented gear or effects.
+- [ ] Reference line present at T1-T3 and absent at T0.
+- [ ] One generation per frame, lossless PNG at the model's native size, downscaled to exactly `128x128`, flat grey field.
+- [ ] Grey keyed to transparency and palette quantised to the hex tables.
+- [ ] `qa` fields all `pass`, `reviewed_at` set, corpus pass run.
+- [ ] Human approval recorded; only approved frames used as parents.
+- [ ] One physique step, one new shape and one changed gesture per costume.
+- [ ] Adjacent costumes use different pose archetypes; T0/T1 guarded, T2/T3 extended.
+- [ ] Identity survives the T0-to-T3 side-by-side head test.
+- [ ] Every state and direction derives from the approved hero; sheets composite cleanly with fixed counts and one FPS.
+- [ ] Reduced-motion variant exists and stays readable.
+- [ ] Corpus report is clean: manifests valid, parent chain and prompt hashes intact, no `fail` anywhere.
+
+**Never:** batch costumes, request a sprite sheet, reuse a lossy parent, patch a limb in post, change the palette between costumes, or let a prompt decide identity values that stage 1 already froze.

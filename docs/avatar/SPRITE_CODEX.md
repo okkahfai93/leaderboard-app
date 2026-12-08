@@ -4,10 +4,10 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.13                                                                                                                                         |
+| Version       | 2.15                                                                                                                                        |
 | Status        | Design reference; single source for identity, physique, VFX, hero poses and sprite QA |
 | Date          | 2026-12-08                                                                                                                                  |
-| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Documentation index](../README.md) |
+| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
 ---
 
@@ -15,12 +15,12 @@
 
 This document is the prompt context for generating path sprites and animations. It defines the stat meanings, each path's class inspiration, visual categories, costume-by-costume gear and magic progression, silhouette, palette, and VFX cues.
 
-Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules.
+Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules. The production order - roll, assemble, generate, QA, approve, ladder, animate, validate the corpus - is in the [Usage guide](USAGE_GUIDE.md).
 
 Target generator: a lightweight `text+image` model with reference-image input and native lossless PNG output. Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- The model imitates pixel art rather than producing it. Palette quantisation to an exact set and nearest-neighbour upscaling are mandatory, not optional.
+- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; ask for an effective 128x128 logical grid of crisp square blocks, then downscale to exactly 128x128 and quantise to the exact palette. Nearest-neighbour upscaling is for inspection only.
 - A supplied reference image is followed far better than prose. Always send the previous costume's approved PNG as the reference when one exists.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
 - VFX glow is unreliable. Inspect glow frames by hand; no automated check catches a soft halo.
@@ -36,7 +36,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
 2. Copy the path identity, category line, prompt cues, hero pose, and costume row. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
-4. Generate on a flat neutral mid-grey field `#808080`, then key the grey to transparency in post (see below).
+4. Generate at the model's native resolution on a flat neutral mid-grey field `#808080` with the effective 128x128 grid instruction, then downscale to `128x128` and key the grey to transparency in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
 7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
@@ -141,7 +141,7 @@ Example `{gender}` clauses:
 Modern pixel-art chibi, not retro sprite art.
 
 - **Proportions:** 2.5 heads tall. Large expressive head, small compact body, short limbs. The head is the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a chibi head gets roughly 45-55 px of height, which gives the face room to read; an 8-head realistic figure would leave the face about 16 px. 2.5 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
-- **Resolution:** native 128x128. This is the logical grid, drawn 1:1. No upscaling, no block scaling, no 64x64-then-2x.
+- **Resolution:** effective 128x128. The prompt asks for a 128x128 logical pixel grid rendered as crisp square blocks; the delivered file is exactly 128x128 after downscaling the model's native render. Judge the logical grid: head 45-55 logical px, 2-logical-px outline, no sub-pixel detail. No upscaling and no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
 - **Palette:** 32 colours maximum per sprite, including outline and skin.
@@ -301,7 +301,9 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 
 ### Canvas, pixel scale, and background
 
-- Use `128x128` for every frame in the set and state it in the prompt. Do not offer an upscale variant; the chibi style is native at this size.
+**Effective 128x128.** An image model cannot emit a true 128x128 raster, so the prompt asks for the *look* of a 128x128 logical grid: crisp square pixel blocks, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The delivered file is then downscaled to exactly 128x128. Treat the grid as a prompt and post-process target; the model's native output is larger.
+
+- Use `128x128` for every frame in the set and ask for an effective 128x128 logical grid in the prompt. The delivered file is 128x128 after downscaling the model's native render; never upscale a smaller render to 128.
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
@@ -514,10 +516,15 @@ emote peaks, and never let a brow or mouth pixel cross into comedy.
 
 ```text
 Generate an image: a chibi pixel-art {class_lower} caught in a hero pose, centred on a
-flat grey field (#808080, no gradient or shadow). 128x128 native resolution,
-PNG output, lossless; no JPEG or lossy compression.
-2.5 heads tall, large expressive head, short compact limbs. Uniform 2px dark
-outline on every form. Cel-shaded, 3-4 tone ramps, 32 colours maximum.
+flat grey field (#808080, no gradient or shadow). PNG output, lossless; no JPEG or
+lossy compression.
+Effective 128x128 sprite: draw on a 128x128 logical pixel grid with every logical
+pixel a crisp square block, so the sprite reads with the pixel density and clarity
+of a 128x128 sprite at any display size. Snap outlines, edges and shading steps to
+that grid: chunky pixel clusters, uniform 2-logical-pixel dark outline, no
+anti-aliasing, no smooth gradients, no dithering.
+2.5 heads tall, large expressive head, short compact limbs. Cel-shaded, 3-4 tone
+ramps, 32 colours maximum.
 Frozen mid-action, no motion blur. Character must not use the field grey.
 Head size and total height are constant across costumes; only body width, chest
 depth and limb thickness may grow. Gender presentation and its face cues are
@@ -735,7 +742,7 @@ the manifest and file paths.
 | `{gear}` | Costume Kit cell | Verbatim; the only place the weapon is stated. |
 | `{path_key}` | — | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only. |
 | `{motion_cue}` | [Animation](ANIMATION.md) section 3 | Path motion cue, animation states only. |
-| `{frame_size}` | — | Always `128x128` PNG, lossless; no upscale variant. |
+| `{frame_size}` | — | Effective `128x128`: a 128-logical-pixel grid of crisp blocks; delivered file exactly `128x128` after downscale; no upscale variant. |
 | `{view}` | Hero pose direction | Always three-quarter, direction `s`; other directions are derived later. |
 | `{hero_pose}` | Path pose band | Selected entry verbatim (a hover replaces the contact clause); guarded set T0/T1, extended set T2/T3; record `pose_variant` and `pose_archetype`. |
 | `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
@@ -1055,6 +1062,7 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Gender presentation matches the T0 roll and the `{gender}` / `gender_cues` clause; the path's masculine and feminine T0 neutral renders read as different people from the head alone at 64 px; no costume, state or visor re-rolls it.
 - [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 at most `1.10x` T0; width is monotonic with no height or head scaling, and body mass is constant across frames of one state.
 - [ ] Reference line freezes head, face, gender presentation and face cues, eye colour, hair hue, palette, pixel scale, total height and standing height, asks for one physique step, and says the pose changes instead of copying the attached limbs.
+- [ ] The prompt asks for an effective 128x128 logical grid (square blocks, 2-logical-pixel outline, no anti-aliasing or sub-pixel detail); the delivered file is exactly 128x128 after downscaling and reads at 64 px.
 
 **Physique and costume**
 

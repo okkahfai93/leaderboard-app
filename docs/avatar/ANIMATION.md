@@ -4,10 +4,10 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.6                                                                                                                                           |
-| Status        | Design draft; aligned to Sprite Codex 2.13; motion, animation template and motion QA only |
+| Version       | 1.7                                                                                                                                           |
+| Status        | Design draft; aligned to Sprite Codex 2.15; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
-| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Documentation index](../README.md) |
+| Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
 ---
 
@@ -89,7 +89,7 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 
 ## 5. Technical contract
 
-- **Canvas:** 128×128 for every frame, native resolution. The chibi style in `SPRITE_CODEX.md` is drawn at this size with no upscaling.
+- **Canvas:** effective 128×128 for every delivered frame. The prompt asks for a 128×128 logical pixel grid of crisp square blocks; the model renders at its native size, then the frame is downscaled to exactly 128×128. The chibi style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
 - **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** the ground line is the compositing anchor; feet may rest on it or hover above it as the pose states, and a hover state holds one hover height across its frames; weapon pivot documented separately.
@@ -117,7 +117,9 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 Animate the character in the attached approved hero pose performing {state}.
 Expression: {expression} - {expression_pixels}.
 Physique: {physique}; keep the reference's gender presentation, body mass, head
-shape, face structure, hair, palette and proportions unchanged. {idle_or_attack_or_cast_cue}.
+shape, face structure, hair, palette, proportions and effective 128x128 pixel grid
+(crisp square blocks, no anti-aliasing or sub-pixel detail) unchanged.
+{idle_or_attack_or_cast_cue}.
 Use {frame_count} frames at {fps} FPS, {loop_or_once}, PNG output, flat neutral
 grey field (#808080) keyed to alpha in post, {directions} directions. Preserve
 the silhouette, weapon family, palette, costume VFX and physique.

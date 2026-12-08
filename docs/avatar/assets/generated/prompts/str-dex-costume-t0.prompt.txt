@@ -1,0 +1,48 @@
+Generate an image: chibi pixel art of a fighter caught in a hero pose, centred on a
+flat single-colour mid-grey field (#808080, exact, uniform, no gradient, no
+vignette, no shadow, no noise, no texture). PNG output, lossless; no JPEG or lossy
+compression.
+Effective 128x128 sprite: draw on a 128x128 logical pixel grid with every logical
+pixel a crisp square block, so the sprite reads with the pixel density and clarity
+of a 128x128 sprite at any display size. Snap outlines, edges and shading steps to
+that grid: chunky pixel clusters, uniform 2-logical-pixel dark outline on every
+form, silhouette and interior alike.
+2.5 heads tall, large expressive head, short compact limbs. Cel-shaded, 3-4 tone
+ramps, 32 flat colours maximum, no anti-aliasing, no dithering, no soft gradients.
+Frozen mid-action, no motion blur. Character must not use the field grey. Body
+turned about 45 degrees toward camera-right in three-quarter view, face toward
+camera, not front-facing.
+Head size and total height are constant across costumes; only body width, chest
+depth and limb thickness may grow. Gender presentation and its face cues are
+constant; the figure must read as the stated gender at 64px.
+Exactly one character with two arms and two legs; no extra, merged or fused
+limbs. The shared ground line is the compositing anchor: both feet rest on it.
+Both hands readable: the shield hand shows a wrist behind the rim, the sword
+hand shows fingers on the hilt.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready; a raw recruit still learning the sword.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: soft, untrained build; baseline shoulder width with no added muscle.
+Bearing: Hunched and guarded, weight back and hands close; patches at both elbows, mud at the boots.
+Expression: wary - inner brow tips raised 1px, outer tips down, eyes narrowed to 2px with gaze to one side, mouth a 3px flat line slightly down.
+Kit: Padded brown gambeson under a loose belted tabard, soft cloth shoulders and cloth forearms; a plain wooden training sword held point-down; a small round wooden buckler with a plain iron boss.
+Silhouette: Loose tabard over padded gambeson, shoulders soft and level with the arms.
+Effects: None.
+
+HERO POSE: Torso=low and turned, shoulders forward | Lead=cocked back behind the hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel lifted
+- Exactly two hands: the lead hand grips the single held item, the off hand
+  supports the buckler; never a second independently held prop.
+- The pose names the lead arm, the off arm, and both legs with both feet; the
+  front foot is flat with a bent knee and the rear heel is lifted.
+- Hands never merge or overlap, and the held item reads clear in silhouette.
+- The held item and face stay unobstructed; nothing crosses the chest.
+- Headwear is only what CHARACTER and Silhouette name (none); never add, raise
+  or recolour it.
+- Weapons scaled to the chibi body and fully separated from the body.
+
+COLORS: Cloth #6B3A26 #A0522D #CE7A3E; Accent #B8862B #E8B84B #F6D98A; Metal #5E646B #93999F #C8CED4; VFX #F0E2B6. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Highlights #FFF3D6 #D9E4EA.
+
+VFX CAP: No glow beyond palette speculars.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. This view is fixed: the pose twists inside it but never re-rotates the torso or head past it, and the face stays toward camera.
