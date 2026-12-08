@@ -43,11 +43,11 @@
   "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t0/blockout.png",
   "reference_mode": "master+structure",
   "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
-  "source_sha256": "sha256:54e009dca1d1c4f41f5ff5b31b19ae630e7ec5e10cc340552046317446143a14",
+  "source_sha256": "sha256:fbb772625fe5666546d4dbd68f8663634a19f08505f0dfc650675dfa84d26336",
   "source_dimensions": "1024x1024",
   "prompt_hash": "sha256:48fe5067e72ec165cf8de5ecb505346a909908c508f2420e6b2eb161276a334f",
   "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t0.prompt.txt",
-  "generated_at": "2026-12-08T10:14:51Z",
+  "generated_at": "2026-12-08T11:44:13Z",
   "status": "approved",
   "qa": {
     "limbs": "pass",
@@ -55,19 +55,19 @@
     "neck": "pass",
     "physique": "pass",
     "gender": "pass",
-    "reviewed_at": "2026-12-08T10:14:51Z"
+    "reviewed_at": "2026-12-08T11:44:13Z"
   },
   "approval": {
-    "approved_at": "2026-12-08T10:14:51Z",
+    "approved_at": "2026-12-08T11:44:13Z",
     "approved_by": "user",
     "master": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
     "model_source": "model name inferred from the source filename; seed not recorded, so the reproduction triple is incomplete.",
     "waivers": [
-      "Replaces the previously approved T0 render; the prior squire is preserved at _deprecated/avatar/assets/generated/paths/str-dex/costume-t0/squire.pre-mai.png.",
-      "Pose is mirrored relative to the approved blockout (buckler camera-left, sword camera-right); accepted by the user, and this hero defines the path's s hero.",
-      "Expression reads stern/focused rather than the T0 default wary; accepted.",
+      "Replaces the previously approved T0 render (source_sha256 54e009dc…); the prior squire was approved 2026-12-08T10:14:51Z.",
+      "Pose now matches the approved blockout (buckler camera-right, sword camera-left), resolving the earlier mirror waiver.",
+      "Expression reads focused rather than the T0 default wary; accepted.",
       "Bearing reads as a wide guarded-ready stance rather than hunched and weight-back; accepted.",
-      "Background is #919295 and within 24 units of metal #93999F; the 128 key must be tight and protect the shield rim and boss.",
+      "Background samples near #9D9E9A and is within 24 units of metal #93999F; the 128 key must be tight and protect the shield rim and boss.",
       "Stored master is the 1024x1024 render; the 128x128 downscale, grey key, palette quantise and outline normalise are pending."
     ]
   },
@@ -86,5 +86,5 @@
     "file": "_deprecated/avatar/assets/generated/prompts/str-dex-costume-t0.pre-overhaul.json",
     "reason": "Pre-overhaul manifest described the deprecated 2.5-head squire.png and had no master sheet or blockout references. Refreshed to the 2.18 pipeline; identity roll preserved."
   },
-  "notes": "T0 hero approved from the microsoft-mai-image-2.7-flash render (model inferred from filename). Pose is mirrored versus the blockout; this hero is now the source of truth for the path's s direction. The 128 delivery (key/quantise) is still pending."
+  "notes": "T0 hero re-rendered from the microsoft-mai-image-2.7-flash source (model inferred from filename). Pose now matches the approved blockout (buckler camera-right, sword camera-left); this hero is the source of truth for the path's s direction. The 128 delivery (key/quantise) is still pending."
 }
