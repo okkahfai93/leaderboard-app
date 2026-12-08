@@ -1,6 +1,6 @@
 Generate an image: a semi-chibi pixel-art fighter in the low guarded coil pose, centred on a
 flat uniform mid-grey field (#808080). Lossless PNG output.
-Render as chunky pixel art on a consistent square block grid: large crisp pixel blocks, so the
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
 sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
 shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
 2 logical pixels thick, detail stopping at one block.

@@ -89,7 +89,7 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 
 ## 5. Technical contract
 
-- **Canvas:** native 1024x1024 (1:1), delivered 128×128 for every frame. The prompt asks for chunky pixel art on an 8x block grid (one logical pixel = one 8×8 block of the 1024 render); the frame is area/box downscaled to exactly 128×128. The 3-head style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
+- **Canvas:** native 1024x1024 (1:1), delivered 128×128 for every frame. The prompt asks for pixel art on an 8x block grid (one logical pixel = one 8×8 block of the 1024 render); the frame is area/box downscaled to exactly 128×128. The 3-head style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
 - **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **References:** derive every frame from the approved costume hero; attach the frozen master sheet for identity and, where the model supports compositional guidance, a per-frame blockout for structure. See the reference-assets subsection in `SPRITE_CODEX.md`.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
