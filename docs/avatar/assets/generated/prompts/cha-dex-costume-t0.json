@@ -1,0 +1,101 @@
+{
+  "path": "cha-dex",
+  "costume": "T0",
+  "rank_title": "Bravo",
+  "state": "hero",
+  "direction": "s",
+  "frame": 0,
+  "model": "microsoft-mai-image-2.7-flash",
+  "seed": null,
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=hips turned,near shoulder fwd | Lead(near)=low across belly | Off=close at waist | Head=level | Feet=lead flat; rear toe",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down",
+  "expression_source": "costume",
+  "signature": null,
+  "vfx": "None; flat T0 lighting with palette speculars on the metal only",
+  "palette": "cha-dex",
+  "field": "#FF00FF",
+  "build_profile": "agile",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "prop": "rapier",
+  "prop_orientation": "Rapier: hilt in the lead fist low across the belly, pommel outside the little finger and crossguard just past the fist, blade along the hand line with the tip down and away from the body, blade flat 30-45 degrees to camera so the width reads, one straight blade and one tip. Buckler: carried on the off arm at the waist and held on its centre grip, front face and boss toward the camera; the off arm crosses slightly in front of the waist so the buckler is centred directly over the off fist, with the boss over the knuckles and the disc completely covering the hand; only the off wrist and sleeve show above the rim. The hand does not touch the rim, and no fingers are visible beside the disc. The rim is upright, a small slightly elliptical disc, never edge-on or back-out, not a second weapon",
+  "hair": {
+    "form": "long, swept up and back with loose curls at the temples",
+    "hue": "raven-black",
+    "hex": "#352D3E",
+    "ramp": ["#140C18", "#352D3E", "#554C54"]
+  },
+  "eye": {
+    "hex": "#9FE0D8",
+    "name": "pale sea-glass teal",
+    "highlight": "#FFF3D6"
+  },
+  "headwear": "none",
+  "headwear_state": "plumed hat as part of the T0 silhouette; raven hair visible at the temples and nape",
+  "visor": "n/a",
+  "face_visible": true,
+  "gender": "feminine",
+  "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+  "skin": "tan",
+  "skin_ramp": ["#CC7C40", "#E19A5C", "#F3B673"],
+  "appearance_prompt": "pale sea-glass teal eyes, raven-black hair swept up and back with loose curls at the temples, tan skin",
+  "master_sheet": "docs/avatar/assets/generated/paths/cha-dex/master-sheet.png",
+  "blockout": "docs/avatar/assets/generated/paths/cha-dex/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
+  "prompt_file": "docs/avatar/assets/generated/prompts/cha-dex-costume-t0.prompt.txt",
+  "prompt_hash": "sha256:a582df9abe257dc801b931af8b86e080a28c55bd07d057754a84de81e7c1b7fd",
+  "source_image": "docs/avatar/assets/generated/prompts/microsoft-mai-image-2.7-flash-generated (34).png",
+  "source_sha256": "sha256:afba8c226b12fe1fd8f8189cb366064797e9929b37ae9ec97bb7282ae04b5c7e",
+  "source_dimensions": "1024x1024",
+  "background_strategy": "background-key",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine fixed",
+    "seed": 20261217,
+    "recorded_at": "2026-12-08T16:24:32Z",
+    "notes": "Copied unchanged from the approved master sheet manifest: raven-black hair swept up and back with loose curls at the temples, ramp #140C18/#352D3E/#554C54; pale sea-glass teal eyes #9FE0D8; tan skin ramp #CC7C40/#E19A5C/#F3B673; feminine cues. Only hair.form may change later."
+  },
+  "post_process": {
+    "status": "pending",
+    "note": "Key the measured magenta (#FD0DE6 dominant), remove detached specks, quantise to the T0 palette (cloth and metal plus the shared and rolled hair/skin ramps), fold the grey trousers, dark boots and any off-palette paints into allowed cloth, metal and highlight steps, and normalise the 2px outline. The app currently keeps the native 1024 render."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T16:40:32Z",
+    "approved_by": "user",
+    "model_source": "microsoft-mai-image-2.7-flash",
+    "supersedes": null,
+    "notes": "Approved under the user's explicit instruction: 'approve it, it looks good', after three renders and a prop-read saga on the buckler hand.",
+    "waivers": [
+      "Background is a noisy magenta around #FD0DE6 rather than flat #FF00FF; the post-process scans the corners and keys the measured colour. No palette hex sits near it.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; accepted as the T0 guarded read, with the face turned to camera.",
+      "Figure is about 2.8 heads to the hat crown (about 350 px) and fills about 97% of canvas height rather than exactly 3 heads at 90%; accepted for the pilot.",
+      "The off hand shows at the buckler's near rim rather than fully hidden behind the boss. The buckler is boss-forward, rim upright and slightly elliptical, not edge-on or back-out, and is not a second weapon; accepted under the user's explicit approval as the carried T0 read.",
+      "The plume hat is large and the coat hem is deeply ragged; accepted as the T0 flashy hat and frayed-hem silhouette, with no cape or shoulder mass.",
+      "The trousers read grey-blue, the boots dark grey and the belt a blue cloth strip rather than the exact cloth hexes; the quantiser folds these to the cloth and metal ramps.",
+      "Image is anti-aliased with about 131k unique colours; the quantiser must fold it to the cha-dex palette."
+    ]
+  },
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "props": "pass",
+    "physique": "pass",
+    "gender": "pass",
+    "reviewed_at": "2026-12-08T16:40:32Z",
+    "notes": [
+      "One figure with two arms and two legs; both boots sit on the shared ground line and the G1 stance reads, with the lead foot flat and the rear boot planted.",
+      "Two hands: the lead hand grips the rapier hilt low across the belly; the off hand shows at the near buckler rim. The one held weapon is the rapier; the buckler is carried on the off arm and is not a second weapon.",
+      "The buckler reads as a small front-facing slightly elliptical disc with its boss toward the camera and its rim upright; it is not edge-on or back-out. The off hand appears at the near rim rather than fully behind the boss, accepted by the user.",
+      "The rapier shows one straight blade and one tip in the picture plane, hilt low at the belly and tip down and away from the body.",
+      "Feminine cues hold: tapered jaw and rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck and waist taper.",
+      "Hair reads as the recorded raven-black updo with loose temple curls under the plumed hat; eyes read pale sea-glass teal and skin reads tan.",
+      "The T0 kit reads as a flashy blue coat with a frayed hem, blue-grey trousers, dark boots, a blue cloth belt, plumed hat, rapier and buckler, with no accent trim and no VFX.",
+      "The only defects are the accepted buckler-hand read and paints the quantiser folds, as listed in the approval waivers."
+    ]
+  },
+  "next": "Post-process the T0 sprite into public/sprites/avatars/t0/cha-dex.png, then build the T0 animation states from this hero and use it as the T1 gear-continuity reference."
+}

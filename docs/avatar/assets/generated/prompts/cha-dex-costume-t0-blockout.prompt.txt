@@ -1,0 +1,36 @@
+Generate an image: a flat colour-block character blockout for swashbuckler, on a flat uniform
+magenta field (#FF00FF). Lossless PNG output.
+Native 1024x1024 (1:1) with coarse flat blocks and hard edges, framed to
+match the final sprite: figure filling about 90% of the canvas height with a thin border,
+standing on a shared ground line.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+the body is two head-heights, so the head stays large and the limbs short.
+Front three-quarter view: the character faces the camera, so the front of the torso and both eyes
+read; body turned about 45 degrees toward camera-right, far shoulder behind the near shoulder,
+head level enough that the face plane looks at the viewer, logical direction s. Exactly one figure
+with two separate arms and two separate legs, each traced to a visible hand or foot. Exactly two
+hands total: the lead hand grips the rapier hilt low across the belly, and the off fist sits
+behind the buckler's centre grip at the waist; the buckler is carried on the off arm and is not a
+second weapon.
+This is a flat blockout: every region is one solid flat colour with hard edges and a single tone
+per material slot, on hard square steps. Every garment reads as one plain mass with a flat
+surface: the coat and trousers are single cloth masses with the belt merged into the cloth and a
+frayed coat hem; the plume hat is one flat cloth mass with a single hair-tone plume rising at the
+near side; the rapier is one straight blade with a single tip; the buckler is one small
+front-facing disc. Two arms end in exactly two hands. The head reads as one solid hat-and-hair
+mass with a plain skin-tone face plane; the torso, limbs and gear are simple solid blocks.
+
+PROP AXES: the rapier runs hilt to tip on one straight axis in the picture plane, hilt in the lead
+fist low across the belly, tip down and away from the body, blade flat 30-45 degrees to camera so
+the width reads, one straight blade and one tip, no bent or doubled blade; the buckler is a small
+slightly elliptical disc with its front face and boss toward the camera on the off arm at the
+waist, fist behind the boss on the centre grip, rim upright, never edge-on or back-out.
+
+POSE: Torso=hips turned,near shoulder fwd | Lead(near)=low across belly | Off=close at waist | Head=level | Feet=lead flat; rear toe
+Bearing: brash but guarded, shoulders in, chin slightly down, weight settled, hips turned, coat frayed at the hem
+Physique: slight, light build; narrow through chest and limbs
+Silhouette masses: a flashy coat with a frayed hem, a plume hat with a single plume, and no shoulder mass, the belt merged into the cloth; a rapier as one straight blade held low across the belly, tip down and away; a small round buckler on the off arm at the waist with its boss toward the camera; no cape or shoulder mass at T0
+
+BLOCKOUT COLOURS (one flat mid-tone per slot; the path accent appears only where the costume carries accent trim): Cloth #3A5C70; Metal #A2A8AD; Skin #E19A5C; Hair #352D3E.
+
+It is a structural guide: camera, pose, silhouette, mass blocks and prop axes only.

@@ -1,0 +1,56 @@
+Generate an image: a semi-chibi pixel-art swashbuckler in the low guarded coil pose, centred on
+a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of its border and interior marks; render the character alone. Take the pose and
+silhouette from the blockout, not its flat colours, and do not copy its block face plane, hat
+seam lines, collar, belt, seams, shading, soft outline or other interior detail.
+
+CHARACTER: A plumed duelist with a rapier at the ready and a small buckler on the off side, a brash bravo in borrowed finery.
+Gender: a woman - tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line.
+Appearance: pale sea-glass teal eyes, raven-black hair swept up and back with loose curls at the temples, tan skin.
+Physique: slight, light build; narrow through chest and limbs.
+Bearing: brash but guarded, shoulders in, chin slightly down, face toward camera, weight settled, hips turned, rapier low across the belly, buckler close at the waist, coat frayed at the hem.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Flashy clothes; rapier; buckler.
+Silhouette: Flashy coat, plume hat, buckler on the off arm; coat frayed at the hem.
+Effects: None.
+Prop orientation: Rapier: hilt in the lead fist low across the belly, pommel outside the little finger and crossguard just past the fist, blade along the hand line with the tip down and away from the body, blade flat 30-45 degrees to camera so the width reads, one straight blade and one tip. Buckler: carried on the off arm at the waist and held on its centre grip, front face and boss toward the camera; the off arm crosses slightly in front of the waist so the buckler is centred directly over the off fist, with the boss over the knuckles and the disc completely covering the hand; only the off wrist and sleeve show above the rim. The hand does not touch the rim, and no fingers are visible beside the disc. The rim is upright, a small slightly elliptical disc, never edge-on or back-out, not a second weapon.
+
+HERO POSE (G1, coil): Torso=hips turned,near shoulder fwd | Lead(near)=low across belly | Off=close at waist | Head=level | Feet=lead flat; rear toe
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separate hands with readable wrists: the lead hand grips the single rapier hilt low across the belly; the off arm crosses slightly in front of the waist so the buckler sits directly over the off fist, the boss over the knuckles, the disc completely hiding the hand, and only the off wrist and sleeve show above the rim. The rapier is the one held weapon; the buckler is carried on the off arm and is not a second weapon.
+- The lead foot sits flat on the shared ground line and the rear foot is on the toe, both visible and separated.
+- Keep the rapier blade, the buckler face and the face clear and unobstructed, with the coat front and frayed hem visible.
+- The buckler stays on the off arm with the boss toward the camera, never edge-on or back-out; the rapier blade stays in the image plane with one straight blade and one tip, tip down and away from the body.
+- Keep the rapier scaled to the chibi body: the blade no longer than about one body height, and the buckler about half a body height.
+- The plumed hat is worn; the recorded raven-black hair shows at the temples and nape under the brim, and the hat brim leaves the face clear.
+- All metal is on the rapier and the buckler; the belt is a strip of the coat's blue cloth tied at the waist, and the hat, coat and trousers are blue cloth.
+
+COLORS (only the slots used at T0): Cloth #22394A #3A5C70 #5D8494; Metal #6E7479 #A2A8AD #D0D5D9. Shared: Outline #241C20; Skin #CC7C40 #E19A5C #F3B673; Hair #140C18 #352D3E #554C54; Eye #9FE0D8; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The hat, coat and trousers use the Cloth ramp and the plume uses the Hair ramp; the rapier and buckler use the Metal ramp. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
