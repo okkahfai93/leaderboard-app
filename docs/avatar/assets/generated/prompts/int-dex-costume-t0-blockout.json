@@ -1,0 +1,60 @@
+{
+  "path": "int-dex",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=bladed,near shoulder fwd | Lead(near)=close at hip | Off=at belt | Head=level | Feet=soft knees,both contact",
+  "bearing": "guarded, one shoulder forward, chin slightly down, face toward camera, weight settled back",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "silhouette_masses": "plain long coat with soft shoulders and a straight fall to the knee; small notebook slab held low at the lead hip; small lens disc at the chest on a single cord; dagger sheathed at the off hip",
+  "palette": "int-dex",
+  "blockout_colours": {
+    "cloth": "#3F556F",
+    "accent": null,
+    "metal": "#9AA1A7",
+    "skin": "#C98F63",
+    "hair": "#6B4A36",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "prompt_file": "docs/avatar/assets/generated/prompts/int-dex-costume-t0-blockout.prompt.txt",
+  "source_image": "assets/image-1 (10).png",
+  "blockout": "docs/avatar/assets/generated/paths/int-dex/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:049cb37a36be22e03fc5d44c55d8e7abdd5427624f0b465f3886f1db1fca32d4",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T10:23:03Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "waivers": [
+      "Figure is about 3.8 heads rather than exactly 3; accepted as structural guidance with the hero prompt restating the 3-head grid.",
+      "Pose reads upright with arms tucked rather than a low, rounded coil; accepted as the T0 guarded low-ready structure, with the final hero watched against the G1 coil text.",
+      "Light interior cord and notebook-edge detail; masses are otherwise flat with one tone per slot.",
+      "Background is about #939393 with a thin border; it is a control image and is never keyed."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "waived",
+    "front_view": "pass",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "waived",
+    "flatness": "pass",
+    "figure_count": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T10:22:00Z",
+    "notes": [
+      "Figure measures about 930 px tall and fills about 91% of canvas height; framing passes.",
+      "Head is about 242 px, roughly 3.8 heads rather than exactly 3; waived because this is structural guidance and the hero prompt restates the 3-head grid.",
+      "Pose reads upright with arms tucked rather than a low, rounded coil; accepted as a guarded low-ready structure, but the final hero must be watched against the G1 coil text.",
+      "A thin cord squiggle and a bright notebook edge read as light interior detail; the masses are otherwise flat and one tone per slot.",
+      "Background is about #939393 with a thin border and no drawn ground line; it is a control image and is never keyed.",
+      "One figure with two arms, two legs, two hands and both feet on a shared line; the notebook is held low at the lead hip and the off hand sits at the belt."
+    ]
+  },
+  "next": "Approve the blockout, then generate the T0 hero with the approved master sheet as identity and this blockout as structure."
+}

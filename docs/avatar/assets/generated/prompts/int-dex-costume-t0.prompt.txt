@@ -1,0 +1,51 @@
+Generate an image: a semi-chibi pixel-art investigator in the low guarded coil pose, centred on
+a flat uniform mid-grey field (#808080). Lossless PNG output.
+Render as chunky pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only mid-grey in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; the figure
+reads as the stated gender at small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks. Keep the
+flat field clear of drawn scenery; the render shows the character alone, with the pose and
+silhouette read from the blockout rather than its flat colours or interior marks.
+
+CHARACTER: A controlled investigator in a long coat, a notebook held at the hip and a lens on a cord, careful rather than reckless, a clerk with a notebook and a chipped dagger.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale teal eyes, dark brown hair neat short with one strand escaping, mid warm skin.
+Physique: slight, light build; narrow through chest and limbs.
+Bearing: guarded, one shoulder forward, chin slightly down, face toward camera, weight settled back, coat threadbare at the cuff.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Threadbare plain long coat over light padded armour; notebook; small lens on a cord at the chest; chipped dagger.
+Silhouette: Plain threadbare long coat with soft shoulders and a straight fall to the knee, notebook held low, lens on a cord at the chest.
+Effects: None.
+
+HERO POSE (G1, coil): Torso=bladed,near shoulder fwd | Lead(near)=close at hip | Off=at belt | Head=level | Feet=soft knees,both contact
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists: the lead hand holds the notebook low at the hip, the off hand rests at the belt beside the sheathed dagger (one held item).
+- Both feet sit flat on the shared ground line with soft knees.
+- Keep the notebook and face clear and unobstructed, with the coat front and lens clearly visible.
+- The head is bare with the recorded hair in its neat-short form and one escaping strand.
+- The chipped dagger stays sheathed and scaled to the chibi body.
+
+COLORS (only the slots used at T0): Cloth #27364A #3F556F #5C7895; Metal #666C72 #9AA1A7 #C9CFD4. Shared: Outline #241C20; Skin #8C5A3C #C98F63 #EFC9A4; Hair #3A2A24 #6B4A36 #9C7050; Eye #86C6CC; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
