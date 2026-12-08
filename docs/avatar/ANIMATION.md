@@ -90,7 +90,7 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 ## 5. Technical contract
 
 - **Canvas:** native 1024x1024 (1:1), delivered 128×128 for every frame. The prompt asks for pixel art on an 8x block grid (one logical pixel = one 8×8 block of the 1024 render); the frame is area/box downscaled to exactly 128×128. The 3-head style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
-- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on the path's flat `{field}` key (neutral grey `#808080` by default, or a saturated green/blue/magenta key for steel/iron and near-grey palettes) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
+- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on the path's flat `{field}` key (magenta `#FF00FF` by default, or the green `#00FF00` fallback when the palette is too close to magenta) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **References:** derive every frame from the approved costume hero; attach the frozen master sheet for identity and, where the model supports compositional guidance, a per-frame blockout for structure. See the reference-assets subsection in `SPRITE_CODEX.md`.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** the ground line is the compositing anchor; feet may rest on it or hover above it as the pose states, and a hover state holds one hover height across its frames; weapon pivot documented separately.

@@ -1,6 +1,6 @@
 # Background Removal Strategy
 
-This is the current post-process pipeline for approved T0 hero renders. It keeps the native 1024x1024 pixel-art image and removes the flat field (grey by default, or a saturated per-path key) or a saturated green screen. It does not downscale or quantise the app delivery, it keeps the character's cast/ground shadow, and it leaves interior transparent pixels as-is (no hole filling).
+This is the current post-process pipeline for approved T0 hero renders. It keeps the native 1024x1024 pixel-art image and removes the flat field (magenta `#FF00FF` by default, or the green `#00FF00` fallback) or a noisy saturated green screen. It does not downscale or quantise the app delivery, it keeps the character's cast/ground shadow, and it leaves interior transparent pixels as-is (no hole filling).
 
 Script: `scripts/process-avatar-sprites.mjs`
 
@@ -24,18 +24,18 @@ The background is flat, but a global colour key is risky:
 - Character greys can sit close to the key and would be punched out.
 - Enclosed metal, eyes, and highlights can match the field and still be part of the character.
 
-Instead, grey renders use a **border-connected flood fill**. A pixel is removed only when it is within the key tolerance and connected to the canvas edge. Enclosed character colours are never reached from the outside. Green-screen renders are covered below: a global chroma key is used when the character has no saturated green, and a border-connected green flood is used when it does.
+Instead, magenta renders use a **border-connected flood fill**. A pixel is removed only when it is within the key tolerance and connected to the canvas edge. Enclosed character colours are never reached from the outside. Green-screen renders are covered below: a global chroma key is used when the character has no saturated green, and a border-connected green flood is used when it does.
 
 ## Per-image key selection
 
-The generation field is chosen per path (see [Sprite Codex](SPRITE_CODEX.md#key-field-colour-per-path)): `#808080` by default, or a saturated green/blue/magenta key when a path palette sits near grey. Whatever the field, the saved render rarely lands on the target exactly, so the key is scanned per image instead of hardcoded:
+The generation field is chosen per path (see [Sprite Codex](SPRITE_CODEX.md#key-field-colour-per-path)): `#FF00FF` by default, or the `#00FF00` fallback when a path palette sits too close to magenta. Whatever the field, the saved render rarely lands on the target exactly, so the key is scanned per image instead of hardcoded:
 
 1. Read the four corner blocks, each 10% of the image width and height (`102x102` at `1024`).
 2. Count exact RGB values across those corner blocks.
 3. Use the most frequent exact RGB as the image's key colour.
 4. Record it as `key_color` in `docs/avatar/assets/generated/processed/t0.json`.
 
-The scan handles any flat field. A green field then takes the chroma path below; a blue or magenta field stays on the exact-colour flood with no despill, so the path palette must keep clear of it.
+The scan handles any flat field. A green fallback field then takes the chroma path below; the default magenta field stays on the exact-colour flood with no despill, so the path palette must keep clear of its 24-unit exclusion zone.
 
 The corners are used rather than a thin border band because they are the most reliable pure-field region: the feet, props, and the ground shadow can reach the mid-edges but not the corners.
 
@@ -56,7 +56,7 @@ For a green field in this mode the flood accepts a pixel when it is within the 1
 
 ## Removal and cleanup
 
-1. **Flood fill.** Start from every border pixel and walk 8-connected. Remove pixels that fall inside the key's **12-unit exclusion zone**: all three channels within `12` of the scanned key (a per-channel box, not a Euclidean radius). This is half the 24-unit palette rule, applied around the scanned key rather than `#808080`.
+1. **Flood fill.** Start from every border pixel and walk 8-connected. Remove pixels that fall inside the key's **12-unit exclusion zone**: all three channels within `12` of the scanned key (a per-channel box, not a Euclidean radius). This is half the 24-unit palette rule, applied around the scanned key rather than a fixed hex.
 2. **Residual key cleanup.** After the flood, remove any remaining opaque pixel whose Euclidean RGB distance from the key is within `10` (`BACKGROUND_CLEANUP_TOLERANCE`), regardless of connectivity to the border. This clears near-key fringe left inside the silhouette; with hole filling disabled, these removals show up as the remaining interior transparent pixels.
 3. **Transparent RGB.** Set removed pixels to `rgba(0,0,0,0)` so the high-res PNG has no grey or black fringe when composited.
 4. **Detached specks.** Remove tiny opaque components, and remove small components in the bottom 15% of the canvas that are detached shadow fragments. Keep the main character component, the ground shadow, and mid-body accessories.

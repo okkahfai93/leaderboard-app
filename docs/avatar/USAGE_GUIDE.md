@@ -95,7 +95,7 @@ Exit gate: every placeholder traces to the chosen costume row or the Prop orient
 ## 4. Stage 3 - You generate
 
 1. Configure the generator once per session: text+image model with reference-image input (and structural conditioning where available), lossless PNG, square 1024x1024 (1:1) native output, fixed seed and recorded model id. Ask the prompt for the 8x block grid (one logical pixel = one 8x8 block); the delivered 128x128 frame comes from an area/box downscale in post.
-2. Generate the hero frame first, on the flat `{field}` field (`#808080` by default, or the path's saturated key) with no gradient, shadow or texture. The character must not use the field key.
+2. Generate the hero frame first, on the flat `{field}` field (`#FF00FF` by default, or the `#00FF00` fallback when the palette is too close to magenta) with no gradient, shadow or texture. The character must not use the field key.
 3. Attach the master sheet unmodified on every costume; attach the blockout as structure where supported; at T1-T3 optionally attach the approved parent PNG for gear continuity. Do not resize or re-encode any reference.
 4. For animation states, use [Animation](ANIMATION.md) section 3 for the motion cue and section 7 for the frame prompt, and derive every frame from the approved costume hero. Generate one frame per call and composite the sheet afterwards.
 5. Save the PNG to `docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png`. Record `model`, `seed`, `generated_at` and `source_image` in the manifest and set `status` to `generated`.

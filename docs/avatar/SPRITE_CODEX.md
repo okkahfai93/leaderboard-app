@@ -17,10 +17,10 @@ This document is the prompt context for generating path sprites and animations. 
 
 Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules. The production order - roll, master sheet, blockout, assemble, generate, QA, approve, ladder, animate, validate the corpus - is in the [Usage guide](USAGE_GUIDE.md).
 
-Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square native size that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback). Tune every prompt to the generator's known weaknesses:
+Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square 1024x1024 native size. Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; the pipeline generates a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback), and the prompt asks for pixel art with large crisp blocks, then downscales (area/box) to exactly 128x128, keys the field, and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
+- The model imitates pixel art rather than producing it and cannot render a true low-resolution raster; the pipeline generates a square 1024x1024 native frame, and the prompt asks for pixel art with large crisp blocks, then keys the field and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
 - A supplied image is followed far better than prose. Send the frozen master sheet as the identity reference on every costume, and the costume blockout as compositional (structural) guidance where the model supports it; at T1-T3 the previous costume's approved PNG may ride along for gear continuity. Keep the roles separate or the blockout's flat fills leak into the final.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
 - Prop orientation is unreliable. A pose states hands, not which way a shield, blade or hafted head points, so give each prop a grip or mount, a business end or readable face, and a camera-facing read in short positive words, and inspect orientation by hand.
@@ -37,7 +37,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
 2. Copy the path identity, category line, prompt cues, hero pose and costume row; write the prop-orientation clause for the row's held and worn items from the Prop orientation table. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
-4. Generate on a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback) on a flat neutral field `{field}` (default `#808080`), asking for pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the field to transparency, and quantise to the palette in post (see below).
+4. Generate on a square 1024x1024 native frame on a flat `{field}` field (default `#FF00FF`), asking for pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then key the field to transparency and quantise to the palette in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family, prop orientation and VFX intensity consistent with the costume.
 7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, mirrors or reorients a prop against its stated grip or mount and camera-facing read, or drifts the palette or pixel scale.
@@ -141,8 +141,8 @@ Example `{gender}` clauses:
 
 Modern 3-head pixel-art chibi, not retro sprite art.
 
-- **Proportions:** 3 heads tall. Large expressive head, compact body, short limbs. The head is still the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a 3-head head gets roughly 36-42 px of height, enough for the face to read while leaving about two-thirds of the figure for costume and effect progression; an 8-head realistic figure would leave the face about 16 px. 3 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
-- **Resolution:** delivered 128x128. The pipeline sets the native render to an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback); the prompt asks for pixel art with large crisp blocks rather than a specific N. The delivered file is exactly 128x128 after an area/box downscale. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. Avoid 480 and 960 for the final sprite; no upscaling and no 64x64-then-2x.
+- **Proportions:** 3 heads tall. Large expressive head, compact body, short limbs. The head is still the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. A 3-head head gets roughly 36-42 logical px of height, enough for the face to read while leaving about two-thirds of the figure for costume and effect progression; an 8-head realistic figure would leave the face about 16 px. 3 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
+- **Resolution:** delivered at the native 1024x1024 render. The prompt asks for pixel art with large crisp blocks rather than a specific N. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. Avoid non-integer downscales of the native render; no upscaling and no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
 - **Palette:** 32 colours maximum per sprite, including outline and skin.
@@ -302,11 +302,11 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 
 ### Canvas, pixel scale, and background
 
-**Native multiple of 128, delivered 128x128.** The pipeline generates on a square canvas that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback); the prompt asks for pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The render is downscaled to exactly 128x128 in post; the native size and block factor are pipeline settings, not prompt text.
+**Native 1024x1024, delivered at native size.** The pipeline generates on a square 1024x1024 canvas; the prompt asks for pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The app keeps the native render; the native size and block factor are pipeline settings, not prompt text.
 
-- Use one square native that is an exact multiple of 128 (1024 = 8x, or 512 = 4x) for every generation; the pipeline sets it, and the prompt asks for crisp blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is 128x128 after an area/box downscale of the native render. Avoid 480 and 960 (non-integer downscale), and never upscale a smaller render to 128.
-- Downscale in this order: area/box resize to 128x128, key the field to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise after the downscale, never before, and do not dither.
-- Generate on the path's flat `{field}` field (uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. `{field}` defaults to neutral mid-grey `#808080`; use a saturated green/blue/magenta key when a palette hex would otherwise sit inside the key's 24-unit exclusion zone (see Key field colour). Every path hex must sit outside the chosen key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
+- Use one square 1024x1024 native for every generation; the pipeline sets it, and the prompt asks for crisp blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is the native render. Never downscale by a non-integer factor, and never upscale a smaller render.
+- Process in this order: key the field to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise on the final pixels and do not dither.
+- Generate on the path's flat `{field}` field (uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. `{field}` defaults to magenta `#FF00FF`; fall back to green `#00FF00` when a palette hex would otherwise sit inside the magenta key's 24-unit exclusion zone (see Key field colour). Every path hex must sit outside the chosen key's 24-unit exclusion zone; validate the palette rather than assuming magenta is safe.
 - The character must not contain the key colour, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - The current app post-process scans each render's 10% corner blocks for its actual key, flood-fills the flat background field (or chroma-keys a saturated green screen), removes detached specks, and leaves interior transparent pixels as-is without downscaling; see [Background Removal Strategy](BACKGROUND_REMOVAL.md).
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
@@ -315,12 +315,12 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 
 ### Key field colour (per path)
 
-The field is chosen per path to maximise the distance between the key and the path palette; it is not `#808080` for every path.
+The field is chosen per path to maximise the distance between the key and the path palette; it is not `#FF00FF` for every path.
 
-- **Default `#808080`** for warm and neutral paths whose palette keeps every hex outside the mid-grey key's 24-unit exclusion zone.
-- **Saturated key** for steel and iron paths - Warpriest, Paladin, and any palette whose metal ramp sits near `#808080` - and for any path where a path, rolled-hair or shared hex falls inside the default key's exclusion zone. Use a saturated, non-palette field: green, blue or magenta, whichever hue is farthest from that path's cloth, accent and VFX ramps. Prefer green for the metal-heavy paths because the post-process has a green chroma key and despill; use blue or magenta when the path carries green or teal, and rely on the exact-key flood.
-- The character must not contain the chosen key, and no palette hex (path ramp, rolled hair ramp or shared ramp) may sit inside its 24-unit exclusion zone. Validate against `{field}`, not against `#808080`.
-- The field is uniform - no gradient, vignette, shadow or texture - whether it is mid-grey or a saturated colour.
+- **Default `#FF00FF`** for paths whose palette keeps every hex outside the magenta key's 24-unit exclusion zone.
+- **Fallback `#00FF00`** when any path, rolled-hair or shared hex falls inside the magenta key's exclusion zone - for example magenta, pink or purple cloth, accent, metal or VFX ramps. Green is far from those ramps and uses the post-process green chroma key and despill. If a palette sits inside both the magenta and green exclusion zones, pick another saturated non-palette key and rely on the exact-key flood.
+- The character must not contain the chosen key, and no palette hex (path ramp, rolled hair ramp or shared ramp) may sit inside its 24-unit exclusion zone. Validate against `{field}`, not against the default hex.
+- The field is uniform - no gradient, vignette, shadow or texture - whether it is magenta or green.
 - Keep `{field}` constant for a path across all four costumes and every animation frame, so the whole ladder keys the same way.
 - Record the chosen key as `field` in the manifest. The post-process still scans the render's corners for the actual key, so a field that drifts off `{field}` is keyed by its measured colour.
 
@@ -705,7 +705,7 @@ Band rules:
 - The pose names no prop and no effect. Describe hand shape, torso line, arm line, head direction and contact only; the kit line supplies the object and the VFX line supplies the effect, and a pose never invents an effect, projectile or second character. A generic "vertical grip" or "vertical shaft" is a hand shape, not a prop name.
 - A hand may cross the torso only where the costume's visible change is elsewhere (see the occlusion rule below).
 - T0 and T1 select from the guarded set; T2 and T3 select from the extended set. Never render an overhead or fully extended action at T0.
-- A pose may be a hover variant where the path concept supports levitation: keep the torso and arm lines, lift both feet clear of the ground line by a stated height, keep both feet visible and separated, and add no ground shadow. Keep the whole figure inside the 128x128 frame; a hover does not scale or crop the character. Record the hover height in the pose text and keep it constant across frames of a state.
+- A pose may be a hover variant where the path concept supports levitation: keep the torso and arm lines, lift both feet clear of the ground line by a stated height, keep both feet visible and separated, and add no ground shadow. Keep the whole figure inside the native frame; a hover does not scale or crop the character. Record the hover height in the pose text and keep it constant across frames of a state.
 - Record one entry per costume as `pose_variant` (e.g. `G2`) and its silhouette key as `pose_archetype` (e.g. `column`), not one per animation frame. Every animation state, including the calm `idle` loop, derives from the approved hero pose.
 - Pose text never states physique, mass, height or weapon weight; `{physique}` and `{bearing}` own those. A pose may be reused at a later costume only with the physique step applied, never by redrawing the body.
 - Two guarded and two extended entries are the minimum; the bands below carry five. Add more role-appropriate entries rather than repeating an archetype a path already uses.
@@ -748,7 +748,7 @@ The pose states hand shape and the kit states the object, but neither states whi
 Universal rules:
 
 - **One axis, two ends.** A hafted, bladed or rod-shaped prop runs grip to business end on one straight axis, with the business end away from the body. Name both ends so the generator cannot choose which end is the head. For a non-linear prop, the family row below defines the axis.
-- **Keep the long axis in the image plane.** A haft, blade, staff, bow limb or instrument neck lies in the picture plane, not along the camera axis. A prop aimed at the camera foreshortens to a stub; keep it in the picture plane so its full length reads. A thrust or lunge may foreshorten along the aim line only when the tip still reads at 128 px.
+- **Keep the long axis in the image plane.** A haft, blade, staff, bow limb or instrument neck lies in the picture plane, not along the camera axis. A prop aimed at the camera foreshortens to a stub; keep it in the picture plane so its full length reads. A thrust or lunge may foreshorten along the aim line only when the tip still reads at native size.
 - **Turn the readable face toward the camera.** The readable side of each prop faces the camera: shield front and boss, blade flat, axe cheek, hammer head in profile, lute soundboard, horn bell and banner emblem. Put the striking edge or face where its silhouette reads. Never show the identity face edge-on or turned to the character.
 - **Grip follows anatomy.** The fist closes around the grip with the haft axis through the palm, thumb and fingers wrapping opposite sides, and the wrist straight on the forearm. The hand never sits on the blade, over the boss, or pinched between shield and arm.
 - **Respect the 3/4 turn.** With the body turned about 45° toward camera-right, a near-arm prop sits slightly forward and turns its readable face toward the camera, roughly 10-20° off the image plane for a flat prop; a far-arm prop shows the same face with a narrower ellipse. Do not flatten a prop dead-on against a turned body, and do not swing it fully side-on.
@@ -905,7 +905,7 @@ the manifest and file paths.
 | `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
 | `{vfx_cue}` | VFX cue table | Costume row verbatim; an intensity cap on size and count, not a second effect. |
 | `{path_palette}` | Hex palettes | Only the slots the costume uses, hex verbatim; T0 omits Accent and VFX. |
-| `{field}` | Key field colour (Canvas section) | The path's flat field hex: `#808080` by default, or a saturated green/blue/magenta key for steel/iron or near-grey palettes; used verbatim as the flat background. |
+| `{field}` | Key field colour (Canvas section) | The path's flat field hex: `#FF00FF` by default, or the `#00FF00` fallback when the path palette sits inside the magenta key's 24-unit exclusion zone; used verbatim as the flat background. |
 | `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
 | `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
 
@@ -1177,7 +1177,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "prop": "wooden training sword",
   "prop_orientation": "held sword: hilt in the fist, blade tip away from the body along the hand line, flat 30-45 degrees to camera; buckler on the off forearm, face and boss toward camera",
   "palette": "str-dex",
-  "field": "#808080",
+  "field": "#FF00FF",
   "build_profile": "martial",
   "physique": "soft",
   "hair": { "form": "cropped", "hex": "#4A3328" },
@@ -1210,7 +1210,7 @@ Field rules:
 
 - `palette` is a key into the hex tables, never a copy; `prompt_hash` is the SHA-256 of the fully rendered prompt; and `seed` + `model` + `prompt_hash` is the reproduction triple (without all three a rerun is a re-roll).
 - `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
-- `field` is the flat background key rendered into the prompt (`#808080` by default, or a saturated green/blue/magenta key for steel/iron and near-grey palettes); it is copied unchanged across a path's costumes and states.
+- `field` is the flat background key rendered into the prompt (`#FF00FF` by default, or the `#00FF00` fallback when the path palette is too close to magenta); it is copied unchanged across a path's costumes and states.
 - `pose_variant` names the selected band entry (`G1`, `G2`, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
 - `expression` is one of the seven expressions or a path signature, `expression_pixels` is the rendered clause, `expression_source` is `costume`, `state` or `emote`, and `signature` names the preset or is `null` (review metadata, not a prompt field).
 - `face_visible` is `false` for a closed visor or full helm, but `expression` is still recorded and matches the paired face-visible frame.
@@ -1236,7 +1236,7 @@ The validator exempts manifests approved before 2.29, which predate `prop`, `pro
 - [ ] Gender presentation matches the T0 roll and the `{gender}` / `gender_cues` clause; the path's masculine and feminine T0 neutral renders read as different people from the head alone at 64 px; no costume, state or visor re-rolls it.
 - [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 at most `1.10x` T0; width is monotonic with no height or head scaling, and body mass is constant across frames of one state.
 - [ ] Reference line freezes head, face, gender presentation and face cues, eye colour, hair hue, palette, pixel scale, total height and standing height, asks for one physique step, and says the pose changes instead of copying the attached limbs.
-- [ ] Native render is set in the pipeline to an exact multiple of 128 (1024 = 8x, or 512 = 4x); the prompt asks for pixel art with large crisp blocks and a 2-logical-pixel outline, no anti-aliasing or sub-pixel detail; the delivered file is exactly 128x128 after an area/box downscale, and reads at 64 px.
+- [ ] Native render is set in the pipeline to square 1024x1024; the prompt asks for pixel art with large crisp blocks and a 2-logical-pixel outline, no anti-aliasing or sub-pixel detail; the delivered file is the native render, and reads at 64 px.
 - [ ] Head is 36-42 logical px (3-head proportion); face structure, eye shape and spacing, and hair form still read at 64 px.
 - [ ] A master sheet exists, follows the master-sheet template (3-head, three-quarter, recorded gender and palette) and is attached as identity on every costume; where supported, the blockout matches the approved pose and carries flat slot colours with no face, shading or interior detail.
 
@@ -1285,7 +1285,7 @@ The validator exempts manifests approved before 2.29, which predate `prop`, `pro
 Run this over the whole approved corpus (every hero and animation frame, every path and costume), at T0 approval, after each costume batch, and after animation compositing; re-run before a release. It catches what a prompt can only bias and fills the manifest's `qa` object.
 
 - **Limbs.** Exactly two arms and two legs, each traced from shoulder or hip to a hand or foot. Reject a third limb, a limb that merges into the torso, a leg that ends in a point, or a hand with no arm.
-- **Hands.** Two distinct hands. Reject fused hands, a hand growing from the chest or weapon, a third hand, or more than five readable digits at 128 px. At 64 px the held item still reads; at 128 px each hand has a readable wrist.
+- **Hands.** Two distinct hands. Reject fused hands, a hand growing from the chest or weapon, a third hand, or more than five readable digits at native size. At 64 px the held item still reads; at native size each hand has a readable wrist.
 - **Props.** One grip or mount and one business end or readable face per prop, the business end away from the body, the readable face toward the camera, the long axis in the image plane, and the hand wrapping the grip rather than fused to it. Reject an edge-on carried shield, a foreshortened staff, an axe or hammer head turned end-on, a bent or doubled blade, a prop fused to the body or cloak, and a prop mirrored against the approved side. A back-worn shield reads by its rim and straps; a reverse grip is valid where the kit calls for it.
 - **Feet and ground.** Both feet present and either on the shared ground line (flat, ball or toe) or clear by the pose's stated hover height. Reject a missing foot, an unintended float, an inconsistent hover, a foot growing from a cloak, or a stance height off the path baseline.
 - **Neck and head.** The head turns no more than 45° from the torso front, the chin stays behind the shoulder line, and the neck is one readable column. Reject a head past the shoulders, a spiral neck, or a head facing away from the fixed `VIEW`.
