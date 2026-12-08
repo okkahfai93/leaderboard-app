@@ -1,0 +1,55 @@
+Generate an image: a semi-chibi pixel-art fighter in the longpoint probe pose, centred on a
+flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of drawn scenery; the render shows the character alone, with the pose and
+silhouette read from the blockout rather than its flat colours or interior marks.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: toned build; shoulders and upper arms carry one step of muscle.
+Bearing: squared, feet apart, weight on the lead foot, back straight and pitched slightly forward, shoulders square, chin level, face toward camera; chain dull under the plate, one strap replaced.
+Expression: neutral - level 1 logical-pixel brows, eyes open at baseline about 3 logical pixels, mouth a 3 logical-pixel level line.
+Kit: Half-plate over chain; masterwork longsword; heater shield.
+Silhouette: Half-plate broadens the shoulder line; heater shield adds a tall mass at one side.
+Effects: A 2-3 px steel edge along the blade.
+Prop orientation: Longsword: one-handed, hilt in the lead fist extended forward at chest height, pommel outside the little finger and crossguard just past the fist, blade extended forward with the edge vertical, tip away from the body and clear of the shield, blade flat 30-45 degrees to camera so the width reads, one straight blade and one tip. Heater shield: tall flat-topped shield carried on the off arm by a hand strap behind the face and a guige around the neck, plain front face toward the camera, rim upright and unbroken, held forward at the off side, never edge-on or back-out, no central boss, no crest at T1.
+
+HERO POSE (G4, reach): Torso=pitched fwd,square | Lead(near)=extended forward at chest height,elbow slightly bent | Off(far)=forearm forward at the off side,fist at shoulder height | Head=level,forward | Feet=lead flat,knee bent; rear flat,feet apart
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot. Both feet rest on the shared ground line, both visible and separated.
+- Two separated hands: the lead hand grips the single longsword hilt with a readable wrist; the shield completely covers the off hand and wrist. No skin-coloured fingers or hand appear above, below or beside the heater shield; only the off sleeve and pauldron show behind it, and the hand strap is hidden behind the face. The longsword is the one held item; the shield is worn on the off arm and is not a second weapon.
+- Keep the longsword, the shield face and the face clear and unobstructed, with the half-plate shoulder line and the heater shield's tall mass visible.
+- Keep the head bare with the recorded dark-blonde hair in its tied-back form; no hat or helm at T1.
+- The heater shield stays close to the body at the off side, plain front face toward the camera, rim upright, never edge-on or back-out; the longsword stays in the image plane with one straight blade and one tip, tip away from the body.
+- The legs stay in chain or cloth below the half-plate; no greaves, tassets or full leg plate at T1.
+- The plate, chain and sword are dull metal, not polished; no gilt trim, no shield crest and no banner at T1.
+- The steel edge on the blade reads as a 2-3 px highlight along one edge, using the Metal ramp; no glow, spark or magic effect.
+
+COLORS (only the slots used at T1): Cloth #6B3A26 #A0522D #CE7A3E; Metal #5E646B #93999F #C8CED4. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Eye #F6D98A; Highlights #FFF3D6 #D9E4EA. The half-plate, chain, longsword and heater shield use the Metal ramp; the cloth underlayer uses the Cloth ramp; the steel edge uses the Metal ramp. These hexes override any colours sampled from the reference.
+
+VFX CAP: One small coloured accent on the gear (weapon, shield rim, lens, or harness) plus at most one readable class effect; keep it behind the silhouette.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.

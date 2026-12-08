@@ -1,0 +1,56 @@
+Generate an image: a semi-chibi pixel-art fighter in the command plant pose, centred on a
+flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of drawn scenery; the render shows the character alone, with the pose and
+silhouette read from the blockout rather than its flat colours or interior marks.
+
+CHARACTER: A front-line fighter, grounded and defensive, holding a sword and a shield at the ready.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: broad build; chest deepened, shoulders and back thickened.
+Bearing: commanding, chin up, blade lowered and ready, shoulders square, weight set, face toward camera; immaculate plate, gilt trim bright, mantle clean.
+Expression: confident - one outer brow raised 1 logical pixel, level relaxed lids, mouth a 3 logical-pixel line with one corner up 1 logical pixel.
+Kit: Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield.
+Silhouette: Layered pauldrons plus a short cloak and a banner pole behind the shoulder.
+Effects: Warm dust at the boots, aura edge on the pauldron.
+Prop orientation: Longsword: one-handed, hilt in the lead fist high at the shoulder, pommel outside the little finger and crossguard just past the fist, blade vertical with the tip down and away from the body, edge vertical, blade flat 30-45 degrees to camera so the width reads, one straight blade and one tip. Heraldic shield: tall front-facing shield carried on the off arm by a hand strap behind the face and a guige around the neck, painted heraldry toward the camera, rim upright and unbroken, held out and low at the off side, never edge-on or back-out, no central boss. Banner pole: straight shaft worn behind the near shoulder, banner furled and hanging behind the shoulder, not held and not crossing the sword arm or shield.
+
+HERO POSE (E2, open): Torso=square,tall | Lead=high,vertical at shoulder | Off=out and low | Head=chin up | Feet=wide,both flat
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot. Both feet are wide and flat on the shared ground line, both visible and separated.
+- Two separated hands: the lead hand grips the single longsword hilt high at the shoulder with a readable wrist; the shield completely covers the off hand and wrist. No skin-coloured fingers or hand appear above, below or beside the heraldic shield; only the off sleeve and pauldron show behind it, and the hand strap is hidden behind the face. The longsword is the one held item; the shield and banner pole are worn, not second weapons.
+- Keep the sword, shield face and face clear and unobstructed, with the layered pauldrons and the short cloak's hem visible.
+- Keep the head bare with the recorded dark-blonde hair in its tied-back form; no hat or helm at T2.
+- The longsword stays vertical in the image plane with one straight blade and one tip, tip down and away from the body; the heraldic shield face and painted heraldry stay toward the camera, rim upright, never edge-on or back-out.
+- The banner pole stays behind the near shoulder with the banner furled behind the shoulder; it never crosses the sword arm, shield or face.
+- The short cloak ends above the hips; no cape past the hips and no banner across the body.
+- Layered pauldrons and gilt trim read as plate mass; the plate is immaculate, with gilt bright on the pauldron edges, shield rim and sword hilt.
+- Warm dust sits at the boots only; a thin aura edge runs along the pauldron; both stay behind the silhouette and never cover the face or weapon.
+
+COLORS (only the slots used at T2): Cloth #6B3A26 #A0522D #CE7A3E; Accent #B8862B #E8B84B #F6D98A; Metal #5E646B #93999F #C8CED4; VFX #F0E2B6. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Eye #F6D98A; Highlights #FFF3D6 #D9E4EA. The full plate, longsword and heraldic shield use the Metal ramp; the short cloak and banner cloth use the Cloth ramp; the gilt trim and hilt use the Accent ramp; the warm dust and pauldron aura use the VFX ramp. These hexes override any colours sampled from the reference.
+
+VFX CAP: One dominant effect no larger than the head, plus at most one thin accent (censer, trail, or spark group). Must not cover face or weapon.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.

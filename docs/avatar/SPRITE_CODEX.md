@@ -1,12 +1,12 @@
 # Sprite Codex
 
-| Field         | Value                                                                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Product       | Community Quest                                                                                                                             |
-| Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.30                                                                                                                                        |
-| Status        | Design reference; single source for identity, physique, prop orientation, VFX, hero poses, reference assets and sprite QA |
-| Date          | 2026-12-08                                                                                                                                  |
+| Field         | Value                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Product       | Community Quest                                                                                                                     |
+| Document type | Sprite and animation prompt reference                                                                                               |
+| Version       | 2.32                                                                                                                                |
+| Status        | Design reference; single source for identity, physique, prop orientation, VFX, hero poses, reference assets and sprite QA           |
+| Date          | 2026-12-09                                                                                                                          |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
 ---
@@ -53,13 +53,13 @@ matter how good the gear is. Identity is the constant; rank is the variable.
 
 **Frozen across every costume, state and frame of a path:**
 
-| Always fixed | May change by costume |
-| --- | --- |
-| Head size and shape; total height and head-to-body ratio; shoulder and hip anchor heights; hand and foot size | Hair form inside the path's band |
-| Face structure, eye colour, eye shape family, eye spacing, brow and mouth baselines | Physique: width, chest depth and limb thickness, one ladder step |
-| Hair hue and 3-tone ramp; skin tone; gender presentation; path palette | Garments, weapons, accessories, headwear and visor state |
-| Stance height, ground line, pixel scale and outline weight | Ground contact or hover height, mood, bearing, readiness, expression and hero pose entry |
-|  | Scenery cues and VFX intensity |
+| Always fixed                                                                                                  | May change by costume                                                                    |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Head size and shape; total height and head-to-body ratio; shoulder and hip anchor heights; hand and foot size | Hair form inside the path's band                                                         |
+| Face structure, eye colour, eye shape family, eye spacing, brow and mouth baselines                           | Physique: width, chest depth and limb thickness, one ladder step                         |
+| Hair hue and 3-tone ramp; skin tone; gender presentation; path palette                                        | Garments, weapons, accessories, headwear and visor state                                 |
+| Stance height, ground line, pixel scale and outline weight                                                    | Ground contact or hover height, mood, bearing, readiness, expression and hero pose entry |
+|                                                                                                               | Scenery cues and VFX intensity                                                           |
 
 Anything in the left column is identity and may not move. Anything in the right column may move inside the rules below.
 
@@ -81,20 +81,20 @@ When in doubt: change the costume, never the person.
 
 Randomise within a band, not across the whole space. Each band follows the path's class, role, and traits, and keeps the twelve paths separable even with random hair and gender.
 
-| Path | Hair form band | Hair hue band | Age bearing |
-| --- | --- | --- | --- |
-| STR / DEX Fighter | Cropped, tied back, or short braid; practical, no loose length | Brown, black, dark blonde | 25-40, weathered, steady-eyed |
-| STR / INT Paladin | Neat shoulder length, swept back, or tied; orderly | White, ash blonde, pale gold | 25-45, serene, clean |
-| STR / CHA Magus | Long or layered, one loose strand | Black, dark auburn, blue-black | 22-35, sharp, intense |
-| DEX / STR Rogue | Shaggy, uneven, or mostly hidden under the hood | Black, dark brown, teal-black | 20-30, wary, close-lipped |
-| DEX / INT Alchemist | Messy bun, short and singed, or pinned back | Ginger, copper, ash brown | 20-35, curious, soot-flecked |
-| DEX / CHA Bard | Flowing, wavy, half-loose; deliberately styled | Gold, chestnut, rose red | 20-30, charming, bright-eyed |
-| INT / STR Warpriest | Short and severe, or shaved sides | Iron grey, black, steel | 30-50, stern, scarred |
-| INT / DEX Investigator | Slicked back or neat short, one strand escaping | Dark brown, black, salt-and-pepper | 28-45, tired, observant |
-| INT / CHA Mesmerist | Veiled; long hair visible at the edges only | Platinum, black, deep violet | 22-40, unsettling, heavy-lidded |
-| CHA / STR Skald | Wild, braided, or half-shaved; weather-beaten | Red, dark blonde, black | 25-45, boisterous, ruddy |
-| CHA / DEX Swashbuckler | Curled, feathered, or long and swept up | Black, chestnut, raven | 20-30, arch, confident |
-| CHA / INT Oracle | Very long, loose, drifting; sometimes veiled | Silver, pale blue-white, black | 20-40, distant, unfocused |
+| Path                   | Hair form band                                                 | Hair hue band                      | Age bearing                     |
+| ---------------------- | -------------------------------------------------------------- | ---------------------------------- | ------------------------------- |
+| STR / DEX Fighter      | Cropped, tied back, or short braid; practical, no loose length | Brown, black, dark blonde          | 25-40, weathered, steady-eyed   |
+| STR / INT Paladin      | Neat shoulder length, swept back, or tied; orderly             | White, ash blonde, pale gold       | 25-45, serene, clean            |
+| STR / CHA Magus        | Long or layered, one loose strand                              | Black, dark auburn, blue-black     | 22-35, sharp, intense           |
+| DEX / STR Rogue        | Shaggy, uneven, or mostly hidden under the hood                | Black, dark brown, teal-black      | 20-30, wary, close-lipped       |
+| DEX / INT Alchemist    | Messy bun, short and singed, or pinned back                    | Ginger, copper, ash brown          | 20-35, curious, soot-flecked    |
+| DEX / CHA Bard         | Flowing, wavy, half-loose; deliberately styled                 | Gold, chestnut, rose red           | 20-30, charming, bright-eyed    |
+| INT / STR Warpriest    | Short and severe, or shaved sides                              | Iron grey, black, steel            | 30-50, stern, scarred           |
+| INT / DEX Investigator | Slicked back or neat short, one strand escaping                | Dark brown, black, salt-and-pepper | 28-45, tired, observant         |
+| INT / CHA Mesmerist    | Veiled; long hair visible at the edges only                    | Platinum, black, deep violet       | 22-40, unsettling, heavy-lidded |
+| CHA / STR Skald        | Wild, braided, or half-shaved; weather-beaten                  | Red, dark blonde, black            | 25-45, boisterous, ruddy        |
+| CHA / DEX Swashbuckler | Curled, feathered, or long and swept up                        | Black, chestnut, raven             | 20-30, arch, confident          |
+| CHA / INT Oracle       | Very long, loose, drifting; sometimes veiled                   | Silver, pale blue-white, black     | 20-40, distant, unfocused       |
 
 Rules for the bands:
 
@@ -106,20 +106,20 @@ Rules for the bands:
 
 ### Gender presentation
 
-Gender is a persistent identity axis, not a costume or a mood. At 3 heads the **face and hair framing carry it first**; body proportion is a **subordinate T0 baseline** only. Apply the first *visible* cue: if armour, a hood or a visor hides one cue, the next visible cue carries gender and must not fall back to a default. An unspecified gender is drift.
+Gender is a persistent identity axis, not a costume or a mood. At 3 heads the **face and hair framing carry it first**; body proportion is a **subordinate T0 baseline** only. Apply the first _visible_ cue: if armour, a hood or a visor hides one cue, the next visible cue carries gender and must not fall back to a default. An unspecified gender is drift.
 
 Two presentations exist: `masculine` and `feminine`. There is no neutral or androgynous roll and no "a person"; a result that reads as neither is rejected.
 
-| Cue | Masculine | Feminine |
-| --- | --- | --- |
-| Jaw / chin | Squared jaw, flat chin; jaw corner 1px wider | Tapered jaw, rounded chin; jaw corner 1px narrower |
-| Brows | Thick 2px, level or low baseline | Thin 1-2px, 1px higher baseline, slight arch |
-| Eyes / lids | Level upper lid, no lash line | Upper lash line 1px in outline, lid 1px higher |
-| Mouth | 3px flat line, no lip tone | 3-4px, lower lip 1px in the skin-shadow tone |
-| Hair framing | Straight hairline, hair held clear of the face | Rounded hairline, side locks framing the cheek |
-| Neck / shoulder | Thicker neck; shoulder line 1px wider than hip | Narrower neck; shoulder line equal to or 1px inside hip |
-| Waist / hip | Straight waist, little taper | Waist taper 1px; hip line equal to or 1px wider than waist |
-| Chest baseline (T0) | Flat chest plane | Gentle chest curve 1-2px carried by the garment, never bare anatomy or an outline |
+| Cue                 | Masculine                                      | Feminine                                                                          |
+| ------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------- |
+| Jaw / chin          | Squared jaw, flat chin; jaw corner 1px wider   | Tapered jaw, rounded chin; jaw corner 1px narrower                                |
+| Brows               | Thick 2px, level or low baseline               | Thin 1-2px, 1px higher baseline, slight arch                                      |
+| Eyes / lids         | Level upper lid, no lash line                  | Upper lash line 1px in outline, lid 1px higher                                    |
+| Mouth               | 3px flat line, no lip tone                     | 3-4px, lower lip 1px in the skin-shadow tone                                      |
+| Hair framing        | Straight hairline, hair held clear of the face | Rounded hairline, side locks framing the cheek                                    |
+| Neck / shoulder     | Thicker neck; shoulder line 1px wider than hip | Narrower neck; shoulder line equal to or 1px inside hip                           |
+| Waist / hip         | Straight waist, little taper                   | Waist taper 1px; hip line equal to or 1px wider than waist                        |
+| Chest baseline (T0) | Flat chest plane                               | Gentle chest curve 1-2px carried by the garment, never bare anatomy or an outline |
 
 Rules:
 
@@ -166,14 +166,14 @@ The tables below are the enforceable source of truth. A colour outside these tab
 
 Identical on every path. Never overridden per path.
 
-| Role | Hex | Notes |
-| --- | --- | --- |
-| Outline | `#241C20` | Uniform 2px outline, every form |
-| Skin (shadow / mid / light) | `#8C5A3C` `#C98F63` `#EFC9A4` | 3-tone ramp, warm mid. Randomised per sprite and not path-bound; keep three tones and shift the hue together. |
-| Eye white | `#F3EDE4` | |
-| Pupil | `#2A2228` | |
-| Hair (shadow / mid / light) | `#3A2A24` `#6B4A36` `#9C7050` | Reference ramp shape. Randomise the hue inside the path's hue band and rebuild all three tones for that hue. The rebuilt ramp replaces this row in the allowed set; it is not drift. |
-| Highlight (warm rim / cool spec) | `#FFF3D6` `#D9E4EA` | Metal specular and cloth rim |
+| Role                             | Hex                           | Notes                                                                                                                                                                                |
+| -------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Outline                          | `#241C20`                     | Uniform 2px outline, every form                                                                                                                                                      |
+| Skin (shadow / mid / light)      | `#8C5A3C` `#C98F63` `#EFC9A4` | 3-tone ramp, warm mid. Randomised per sprite and not path-bound; keep three tones and shift the hue together.                                                                        |
+| Eye white                        | `#F3EDE4`                     |                                                                                                                                                                                      |
+| Pupil                            | `#2A2228`                     |                                                                                                                                                                                      |
+| Hair (shadow / mid / light)      | `#3A2A24` `#6B4A36` `#9C7050` | Reference ramp shape. Randomise the hue inside the path's hue band and rebuild all three tones for that hue. The rebuilt ramp replaces this row in the allowed set; it is not drift. |
+| Highlight (warm rim / cool spec) | `#FFF3D6` `#D9E4EA`           | Metal specular and cloth rim                                                                                                                                                         |
 
 #### Path-owned palettes (<=21 colours each)
 
@@ -181,111 +181,111 @@ Ramps run shadow -> light. Every path totals 21-22 colours with the shared 11, i
 
 **STR / DEX - Fighter** (10 owned, 21 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#6B3A26` `#A0522D` `#CE7A3E` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#6B3A26` `#A0522D` `#CE7A3E` |
 | Accent | `#B8862B` `#E8B84B` `#F6D98A` |
-| Metal | `#5E646B` `#93999F` `#C8CED4` |
-| VFX | `#F0E2B6` |
+| Metal  | `#5E646B` `#93999F` `#C8CED4` |
+| VFX    | `#F0E2B6`                     |
 
 **STR / INT - Paladin** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#4A5470` `#7A87A8` `#C8D2E6` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#4A5470` `#7A87A8` `#C8D2E6` |
 | Accent | `#C9A227` `#EEC85C` `#FBF0C0` |
-| Metal | `#6C7280` `#A6ADB8` `#E3E8EE` |
-| VFX | `#FFFBE8` `#F2D77A` |
+| Metal  | `#6C7280` `#A6ADB8` `#E3E8EE` |
+| VFX    | `#FFFBE8` `#F2D77A`           |
 
 **STR / CHA - Magus** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#223A63` `#3C6096` `#6E97CC` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#223A63` `#3C6096` `#6E97CC` |
 | Accent | `#B5622A` `#E08C47` `#F4BC84` |
-| Metal | `#7B8798` `#B2BDCB` `#E1E7EE` |
-| VFX | `#7FB3F0` `#C9E0FF` |
+| Metal  | `#7B8798` `#B2BDCB` `#E1E7EE` |
+| VFX    | `#7FB3F0` `#C9E0FF`           |
 
 **DEX / STR - Rogue** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#1B2A2E` `#2C444A` `#3E6168` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#1B2A2E` `#2C444A` `#3E6168` |
 | Accent | `#2E7D74` `#58A89C` `#8ACABF` |
-| Metal | `#575F66` `#8A939A` `#BAC2C8` |
-| VFX | `#4E6B78` `#93B4C0` |
+| Metal  | `#575F66` `#8A939A` `#BAC2C8` |
+| VFX    | `#4E6B78` `#93B4C0`           |
 
 **DEX / INT - Alchemist** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#2A3B3A` `#445F5A` `#6C8D84` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#2A3B3A` `#445F5A` `#6C8D84` |
 | Accent | `#A85C1B` `#DB8A33` `#F3B667` |
-| Metal | `#63696E` `#969CA1` `#C4CACE` |
-| VFX | `#F6D08A` `#C9E8D0` |
+| Metal  | `#63696E` `#969CA1` `#C4CACE` |
+| VFX    | `#F6D08A` `#C9E8D0`           |
 
 **DEX / CHA - Bard** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#254A55` `#3E7280` `#63A1AB` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#254A55` `#3E7280` `#63A1AB` |
 | Accent | `#B98A22` `#E8B947` `#F8E29B` |
-| Metal | `#6A7177` `#9DA4AA` `#CDD3D8` |
-| VFX | `#FCE79C` `#A8E0D8` |
+| Metal  | `#6A7177` `#9DA4AA` `#CDD3D8` |
+| VFX    | `#FCE79C` `#A8E0D8`           |
 
 **INT / STR - Warpriest** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#2A3350` `#454F73` `#6B77A0` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#2A3350` `#454F73` `#6B77A0` |
 | Accent | `#B8902C` `#E2BB55` `#F5E2A6` |
-| Metal | `#4F555C` `#7E879C` `#B4BAC1` |
-| VFX | `#9FB6F0` `#F7E7B8` |
+| Metal  | `#4F555C` `#7E879C` `#B4BAC1` |
+| VFX    | `#9FB6F0` `#F7E7B8`           |
 
 **INT / DEX - Investigator** (10 owned, 21 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#27364A` `#3F556F` `#5C7895` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#27364A` `#3F556F` `#5C7895` |
 | Accent | `#2F6E78` `#4F9CA6` `#86C6CC` |
-| Metal | `#666C72` `#9AA1A7` `#C9CFD4` |
-| VFX | `#CFEAF5` |
+| Metal  | `#666C72` `#9AA1A7` `#C9CFD4` |
+| VFX    | `#CFEAF5`                     |
 
 **INT / CHA - Mesmerist** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#31284A` `#4C3E70` `#6F5F97` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#31284A` `#4C3E70` `#6F5F97` |
 | Accent | `#A8862F` `#DDB85C` `#F3DFA4` |
-| Metal | `#6B6A78` `#9E9DA9` `#CCCBD4` |
-| VFX | `#B49BE8` `#8FB4F2` |
+| Metal  | `#6B6A78` `#9E9DA9` `#CCCBD4` |
+| VFX    | `#B49BE8` `#8FB4F2`           |
 
 **CHA / STR - Skald** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#5A3A22` `#8A5C34` `#B0824E` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#5A3A22` `#8A5C34` `#B0824E` |
 | Accent | `#C08A1E` `#EDB845` `#F7DC8E` |
-| Metal | `#5A6067` `#8E959B` `#BEC5CB` |
-| VFX | `#F8DFA0` `#D98C4A` |
+| Metal  | `#5A6067` `#8E959B` `#BEC5CB` |
+| VFX    | `#F8DFA0` `#D98C4A`           |
 
 **CHA / DEX - Swashbuckler** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#22394A` `#3A5C70` `#5D8494` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#22394A` `#3A5C70` `#5D8494` |
 | Accent | `#B89228` `#E8C458` `#F8E6A8` |
-| Metal | `#6E7479` `#A2A8AD` `#D0D5D9` |
-| VFX | `#FBE9A6` `#9FE0D8` |
+| Metal  | `#6E7479` `#A2A8AD` `#D0D5D9` |
+| VFX    | `#FBE9A6` `#9FE0D8`           |
 
 **CHA / INT - Oracle** (11 owned, 22 total)
 
-| Slot | Hex |
-| --- | --- |
-| Cloth | `#2A3560` `#45518A` `#6B78B4` |
+| Slot   | Hex                           |
+| ------ | ----------------------------- |
+| Cloth  | `#2A3560` `#45518A` `#6B78B4` |
 | Accent | `#BE962E` `#EDC861` `#FAE9B6` |
-| Metal | `#74797F` `#A7ACB2` `#D4D8DC` |
-| VFX | `#F7E9BE` `#9FC4F5` |
+| Metal  | `#74797F` `#A7ACB2` `#D4D8DC` |
+| VFX    | `#F7E9BE` `#9FC4F5`           |
 
 ### Randomised appearance (v1)
 
@@ -328,7 +328,7 @@ The field is chosen per path to maximise the distance between the key and the pa
 
 Generation runs from images, not prose. Build two fixed references per path and keep their roles separate; a single image cannot carry both identity and structure without one leaking into the other.
 
-**Master sheet (identity and style).** One frozen PNG per path, built at T0 from the rolled identity, before any costume. It shows the character full-body in three-quarter neutral view, a head-and-shoulders closeup, and a row of palette swatches, all on the flat `{field}` field at 1:1. It is the constant anchor for face structure, eye colour, hair hue and 3-tone ramp, skin, gender presentation and palette. Attach it on every costume, T0 included; it replaces the previous costume as the *identity* reference and stops drift accumulating down the ladder.
+**Master sheet (identity and style).** One frozen PNG per path, built at T0 from the rolled identity, before any costume. It shows the character full-body in three-quarter neutral view, a head-and-shoulders closeup, and a row of palette swatches, all on the flat `{field}` field at 1:1. It is the constant anchor for face structure, eye colour, hair hue and 3-tone ramp, skin, gender presentation and palette. Attach it on every costume, T0 included; it replaces the previous costume as the _identity_ reference and stops drift accumulating down the ladder.
 
 Generate it from this template, then approve it before any costume:
 
@@ -498,7 +498,7 @@ costs no pixels of gear and humans read posture before they read costume.
 
 **4. Materials and palette.** Worn, mud-stained, sun-bleached cloth becomes
 layered plating with clean edges, richer texture and higher-contrast accents.
-Note the trap: this axis is about *finish*, not hue. The palette hex values stay
+Note the trap: this axis is about _finish_, not hue. The palette hex values stay
 fixed for the path; what changes is how cleanly the material reads and how much
 trim contrast it carries.
 
@@ -507,24 +507,24 @@ fate threads - starts absent or as a single glint, and becomes a clear motif by
 the top costumes. Effects must never cover the face, weapon or silhouette.
 
 **How the axes map onto the existing rungs.** The six-rung list (garment weight,
-trim, shoulders, cape, accessories, VFX) is the *implementation vocabulary* for
+trim, shoulders, cape, accessories, VFX) is the _implementation vocabulary_ for
 axes 1, 2 and 4. The per-costume floor table below is what must have moved by the time you reach each costume. Rank is not richness: a clean, confident T0 outranks a dirty, slouched T3, and posture reads before gear.
 
-| Costume | Physique | Silhouette | Equipment | Posture / readiness | Condition / bearing | Materials | Effects |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| T0 | `soft` / `slight` | Baseline footprint, one worn element (sash, strap, hood) | Makeshift, worn | Guarded, hunched; short action, weight back | Patches and mud; shoulders in, chin slightly down, face to camera | Raw, dull, patched | None |
-| T1 | `toned` / `wiry` | Real mass: broader shoulders, gauntlets, first cloak | Specialised tool appears | Settled, squared; controlled, weight even | Dull but even, one strap; squared, feet apart | Clean, fitted | Weapon edge, local effect |
-| T2 | `broad` / `dense` | Pauldrons, cape or mantle, at least one secondary mass | Signature item | Commanding, chin up; committed, weight forward | Immaculate trim; chin up, one foot back | Immaculate, high trim contrast | Capstone glow, ground ring |
-| T3 | `powerful` / `taut` | Full footprint, mantle flaring past the hips, full accent | Relic-grade object | Authoritative, mid-action; peak action, full extension | Flawless; still, unhurried | Flawless regalia | Motif at peak, halo |
+| Costume | Physique            | Silhouette                                                | Equipment                | Posture / readiness                                    | Condition / bearing                                               | Materials                      | Effects                    |
+| ------- | ------------------- | --------------------------------------------------------- | ------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------ | -------------------------- |
+| T0      | `soft` / `slight`   | Baseline footprint, one worn element (sash, strap, hood)  | Makeshift, worn          | Guarded, hunched; short action, weight back            | Patches and mud; shoulders in, chin slightly down, face to camera | Raw, dull, patched             | None                       |
+| T1      | `toned` / `wiry`    | Real mass: broader shoulders, gauntlets, first cloak      | Specialised tool appears | Settled, squared; controlled, weight even              | Dull but even, one strap; squared, feet apart                     | Clean, fitted                  | Weapon edge, local effect  |
+| T2      | `broad` / `dense`   | Pauldrons, cape or mantle, at least one secondary mass    | Signature item           | Commanding, chin up; committed, weight forward         | Immaculate trim; chin up, one foot back                           | Immaculate, high trim contrast | Capstone glow, ground ring |
+| T3      | `powerful` / `taut` | Full footprint, mantle flaring past the hips, full accent | Relic-grade object       | Authoritative, mid-action; peak action, full extension | Flawless; still, unhurried                                        | Flawless regalia               | Motif at peak, halo        |
 
 **Physique is the Axis 1 sub-step.** Both ladders have four steps, one per costume. `Heavy` and `Medium` paths use the martial ladder; `Light` paths use the agile ladder. Each costume advances exactly one step.
 
-| Costume | Martial (`Heavy`/`Medium`) key and prompt clause | Agile (`Light`) key and prompt clause |
-| --- | --- | --- |
-| T0 | `soft` - soft, untrained build; baseline shoulder width with no added muscle | `slight` - slight, light build; narrow through chest and limbs |
-| T1 | `toned` - toned build; shoulders and upper arms carry one step of muscle | `wiry` - wiry build; limbs defined but still narrow |
-| T2 | `broad` - broad build; chest deepened, shoulders and back thickened | `dense` - dense, compact build; chest lifted, silhouette still narrow |
-| T3 | `powerful` - powerful build; full mass, thick upper arms and thighs, deep chest | `taut` - taut, lean build; fully developed, shoulder line still narrow |
+| Costume | Martial (`Heavy`/`Medium`) key and prompt clause                                | Agile (`Light`) key and prompt clause                                  |
+| ------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| T0      | `soft` - soft, untrained build; baseline shoulder width with no added muscle    | `slight` - slight, light build; narrow through chest and limbs         |
+| T1      | `toned` - toned build; shoulders and upper arms carry one step of muscle        | `wiry` - wiry build; limbs defined but still narrow                    |
+| T2      | `broad` - broad build; chest deepened, shoulders and back thickened             | `dense` - dense, compact build; chest lifted, silhouette still narrow  |
+| T3      | `powerful` - powerful build; full mass, thick upper arms and thighs, deep chest | `taut` - taut, lean build; fully developed, shoulder line still narrow |
 
 Review caps, measured at the widest shoulder line on the neutral render: martial T3 is at most `1.25x` T0 width; agile T3 is at most `1.10x` T0 width. Every step is monotonic; never repeat, skip or reverse one. The T0 chest form and waist/hip baseline are set by `{gender}`; the physique step adds width, chest depth and limb thickness on top and must not flatten the gendered baseline. Caps stay relative to each path's own T0.
 
@@ -541,15 +541,15 @@ signature preset per path; anything outside that set is drift.
 
 **Seven expressions.** Emotion words alone do not render. Specify each as pixels.
 
-| Expression | Brows | Eyes | Mouth | Optional |
-| --- | --- | --- | --- | --- |
-| `neutral` | Level, 1px | Open at baseline, about 3px | 3px level line | None |
-| `wary` | Inner tips raised 1px, outer down | Narrowed to 2px, gaze to one side | 3px flat, slightly down | Chin dip via bearing |
-| `focused` | Inner tips lowered 1px toward the nose | Upper lid down 1px, pupils centred | 4px flat/set | Jaw forward via bearing |
-| `confident` | One outer brow raised 1px | Level, lids relaxed | 3px line, one corner up 1px | None |
-| `joyful` | Both brows raised 1px | Lower lids raised, 2px tall | 4px curve up or small open | 2px blush from skin-light |
-| `strained` | Inner brows pinched, 1px | Squeezed to 1px or shut | 3px open or gritted | 1px sweat from highlight |
-| `weary` | Outer ends droop 1px | 1px slit or closed line | 2px slack or slightly open | None |
+| Expression  | Brows                                  | Eyes                               | Mouth                       | Optional                  |
+| ----------- | -------------------------------------- | ---------------------------------- | --------------------------- | ------------------------- |
+| `neutral`   | Level, 1px                             | Open at baseline, about 3px        | 3px level line              | None                      |
+| `wary`      | Inner tips raised 1px, outer down      | Narrowed to 2px, gaze to one side  | 3px flat, slightly down     | Chin dip via bearing      |
+| `focused`   | Inner tips lowered 1px toward the nose | Upper lid down 1px, pupils centred | 4px flat/set                | Jaw forward via bearing   |
+| `confident` | One outer brow raised 1px              | Level, lids relaxed                | 3px line, one corner up 1px | None                      |
+| `joyful`    | Both brows raised 1px                  | Lower lids raised, 2px tall        | 4px curve up or small open  | 2px blush from skin-light |
+| `strained`  | Inner brows pinched, 1px               | Squeezed to 1px or shut            | 3px open or gritted         | 1px sweat from highlight  |
+| `weary`     | Outer ends droop 1px                   | 1px slit or closed line            | 2px slack or slightly open  | None                      |
 
 Expression lines use the shared outline `#241C20`; blush uses the shared skin ramp;
 sweat or tear uses the shared highlight `#FFF3D6`. Never add a colour. The
@@ -558,28 +558,28 @@ spacing, eye colour, brow baseline, mouth baseline or face geometry.
 
 **Costume expression ladder.** The face grows with the bearing, not against it.
 
-| Costume | Default expression | Tie to bearing |
-| --- | --- | --- |
-| T0 | `wary` | Guarded, chin slightly down |
-| T1 | `neutral` | Settled, squared |
-| T2 | `confident` | Commanding, chin up |
-| T3 | Path signature, or `confident`/`joyful` for reveal | Authoritative, unhurried |
+| Costume | Default expression                                 | Tie to bearing              |
+| ------- | -------------------------------------------------- | --------------------------- |
+| T0      | `wary`                                             | Guarded, chin slightly down |
+| T1      | `neutral`                                          | Settled, squared            |
+| T2      | `confident`                                        | Commanding, chin up         |
+| T3      | Path signature, or `confident`/`joyful` for reveal | Authoritative, unhurried    |
 
 **State mapping.** Reactive states win over the costume default; action states use
 the costume default with a state cue.
 
-| State | Expression | Notes |
-| --- | --- | --- |
-| `hero` | Costume default | Signature allowed at T2/T3 |
-| `idle` | Costume default | Signature may tint T2/T3; blink is future |
-| `walk` | `neutral` | Keep subtle |
-| `run` | `focused` | |
-| `attack` | `focused` | Contact frame may switch to `strained` for exertion |
-| `cast` | `focused` | Release frame may use the signature |
-| `hurt` | `strained` | Overrides the costume default |
-| `defeat` | `weary` | Closed eyes allowed |
-| `emote` | `joyful`, `confident`, or signature | One expression held across the clip |
-| `reveal` | `confident`, resolving to signature/`joyful` | Final frame at peak |
+| State    | Expression                                   | Notes                                               |
+| -------- | -------------------------------------------- | --------------------------------------------------- |
+| `hero`   | Costume default                              | Signature allowed at T2/T3                          |
+| `idle`   | Costume default                              | Signature may tint T2/T3; blink is future           |
+| `walk`   | `neutral`                                    | Keep subtle                                         |
+| `run`    | `focused`                                    |                                                     |
+| `attack` | `focused`                                    | Contact frame may switch to `strained` for exertion |
+| `cast`   | `focused`                                    | Release frame may use the signature                 |
+| `hurt`   | `strained`                                   | Overrides the costume default                       |
+| `defeat` | `weary`                                      | Closed eyes allowed                                 |
+| `emote`  | `joyful`, `confident`, or signature          | One expression held across the clip                 |
+| `reveal` | `confident`, resolving to signature/`joyful` | Final frame at peak                                 |
 
 Hold one expression for the run of a state and change it only at a state
 transition or a named keyframe (attack wind-up `focused` -> contact `strained` ->
@@ -589,20 +589,20 @@ recovery `focused`).
 quirk, not an eighth expression. Use it for the T3 hero, the path's emote, and
 where the path's identity calls for it.
 
-| Path | Signature | Base | Pixel quirk | Used by |
-| --- | --- | --- | --- | --- |
-| STR / DEX Fighter | Resolute | `focused` | Inner brows down 1px, mouth set 4px, level stare | T3 hero, salute emote |
-| STR / INT Paladin | Serene | `neutral` | Brows soft or raised 1px, level lids, gentle 4px mouth | T3 hero, blessing emote |
-| STR / CHA Magus | Intense | `focused` | One inner brow down 1px, sharp narrow eyes | Cast, T3 hero, rune-flourish emote |
-| DEX / STR Rogue | Sly | `confident` | One lid half-lowered, one mouth corner up 1px | T3 hero, taunt emote |
-| DEX / INT Alchemist | Curious | `neutral` | One brow up 1px, eyes wide 1px, small open mouth | T3 hero, inspect emote |
-| DEX / CHA Bard | Bright | `joyful` | Brows up, eyes smile-narrowed, open 4px smile | T3 hero, bow emote |
-| INT / STR Warpriest | Grim | `focused` | Both brows low and pinched, eyes narrow, tight mouth | T3 hero, war-chant emote |
-| INT / DEX Investigator | Analytical | `focused` | One brow up 1px, narrowed eyes, flat mouth | T3 hero, note-tap emote |
-| INT / CHA Mesmerist | Unsettling | `confident` | Half-lowered lids, faint asymmetric smile, steady stare | T3 hero, beckon emote |
-| CHA / STR Skald | Boisterous | `joyful` | Brows up, crinkled eyes, open grin | T3 hero, toast emote |
-| CHA / DEX Swashbuckler | Arch | `confident` | One brow high, one lid low, one-corner smirk | T3 hero, flourish-bow emote |
-| CHA / INT Oracle | Distant | `neutral` | Unfocused gaze, level lids, serene mouth | T3 hero, prophecy emote |
+| Path                   | Signature  | Base        | Pixel quirk                                             | Used by                            |
+| ---------------------- | ---------- | ----------- | ------------------------------------------------------- | ---------------------------------- |
+| STR / DEX Fighter      | Resolute   | `focused`   | Inner brows down 1px, mouth set 4px, level stare        | T3 hero, salute emote              |
+| STR / INT Paladin      | Serene     | `neutral`   | Brows soft or raised 1px, level lids, gentle 4px mouth  | T3 hero, blessing emote            |
+| STR / CHA Magus        | Intense    | `focused`   | One inner brow down 1px, sharp narrow eyes              | Cast, T3 hero, rune-flourish emote |
+| DEX / STR Rogue        | Sly        | `confident` | One lid half-lowered, one mouth corner up 1px           | T3 hero, taunt emote               |
+| DEX / INT Alchemist    | Curious    | `neutral`   | One brow up 1px, eyes wide 1px, small open mouth        | T3 hero, inspect emote             |
+| DEX / CHA Bard         | Bright     | `joyful`    | Brows up, eyes smile-narrowed, open 4px smile           | T3 hero, bow emote                 |
+| INT / STR Warpriest    | Grim       | `focused`   | Both brows low and pinched, eyes narrow, tight mouth    | T3 hero, war-chant emote           |
+| INT / DEX Investigator | Analytical | `focused`   | One brow up 1px, narrowed eyes, flat mouth              | T3 hero, note-tap emote            |
+| INT / CHA Mesmerist    | Unsettling | `confident` | Half-lowered lids, faint asymmetric smile, steady stare | T3 hero, beckon emote              |
+| CHA / STR Skald        | Boisterous | `joyful`    | Brows up, crinkled eyes, open grin                      | T3 hero, toast emote               |
+| CHA / DEX Swashbuckler | Arch       | `confident` | One brow high, one lid low, one-corner smirk            | T3 hero, flourish-bow emote        |
+| CHA / INT Oracle       | Distant    | `neutral`   | Unfocused gaze, level lids, serene mouth                | T3 hero, prophecy emote            |
 
 **Visor and helmet rules.** Expression is recorded for every frame, even when the
 face is hidden.
@@ -683,7 +683,7 @@ Keep the roles separate: structure comes from the blockout, identity from the ma
 
 ### Hero pose bands per path
 
-The canonical sprite is not a passive idle. It is a **hero pose**: a frozen action beat that shows the path at its most characteristic - mid-swing, mid-cast, mid-charge or mid-battle - and still reads as a clean silhouette at 64 px. Each path has a **pose band** of five hero poses split into two sets: a **guarded set** (`G1`, `G2`) and an **extended set** (`E1`, `E2`, `E3`). Every entry carries one **silhouette archetype** from the list below. For each costume, select one entry from the set its tier allows, apply the costume's `{bearing}`, and record the choice. Pose therefore varies across paths, across costumes of the same path, and across the entries within one tier; the person does not.
+The canonical sprite is not a passive idle. It is a **hero pose**: a frozen action beat that shows the path at its most characteristic - mid-swing, mid-cast, mid-charge or mid-battle - and still reads as a clean silhouette at 64 px. Each path has a **pose band** of five or more hero poses split into two sets: a **guarded set** (`G1`, `G2`, plus any added guarded entries) and an **extended set** (`E1`-`E3`). Every entry carries one **silhouette archetype** from the list below. For each costume, select one entry from the set its tier allows, apply the costume's `{bearing}`, and record the choice. Pose therefore varies across paths, across costumes of the same path, and across the entries within one tier; the person does not.
 
 Hero poses may be dramatic, but they are always still frames: no motion blur, no smear, no speed lines baked into the sprite. The action is carried by torso line, limb arrangement, grip shape and head direction, not by painted motion. The pose fixes geometry; `{bearing}` supplies condition, posture, weight, weapon height and commitment. The pose never states weight or weapon height, and `{bearing}` never changes the limb arrangement.
 
@@ -698,7 +698,7 @@ Band rules:
   - `open` - mass spread wide; arms away from the torso at or above shoulder width, chest broad.
   - `reach` - mass on a long forward line; near arm extended away from the body, torso pitched, horizontal read.
   - `recoil` - mass withdrawn; torso leans away, elbows tucked or arms drawn behind the hips, chin tucked, narrow front read.
-- A band uses five distinct archetypes, one per entry. If a path grows past five entries, an extra entry may repeat an archetype only when it differs in all of torso pitch, head direction and leg contact. T0 and T1 must use different archetypes, and T2 and T3 must use different archetypes. Never assign the same archetype to consecutive costumes.
+- A band uses at least five distinct archetypes, one per entry. If a path grows past five entries, an extra entry may repeat an archetype only when it differs in all of torso pitch, head direction and leg contact. T0 and T1 must use different archetypes, and T2 and T3 must use different archetypes. Never assign the same archetype to consecutive costumes.
 - `coil`, `cross` and `column` all read as compact. Two compact entries may pair only if they differ in at least two of torso line, head direction and foot contact, and the pair passes the 64 px black-shape test below. The T0 to T1 change must alter the silhouette, not just which hand is forward.
 - Each entry states five things: torso pitch and twist, lead-arm line, off-arm line, head direction, and leg contact. Leg contact means both legs and both feet, not just one knee; an entry may specify flat, ball or toe contact, or a hover with both feet clear of the ground line. Hand lines mean two distinct hands, not "hands close" as one mass. The ground line and stance height — the standing figure's total height — are the compositing anchor and may not change from the path baseline; foot spacing, contact type and hover height may change with the pose. Weight and weapon height remain with `{bearing}`.
 - Every pose must be satisfiable by two hands; the kit decides what is held, the pose only decides the grip shape.
@@ -755,97 +755,100 @@ Universal rules:
 - **Worn stays worn.** A sheathed blade shows its hilt and a short scabbard line; a back-worn shield shows its rim and straps, not its decorated face; a horn on a chest strap shows its bell. Worn props hug the body and never become a second held item.
 - **One of each.** One head per haft, one blade per hilt, one face per shield, one neck per instrument. Reject a doubled blade, a second head, or a spare floating weapon.
 
-| Prop family | Grip or mount | Business end or readable face | 3/4 check |
-| --- | --- | --- | --- |
-| Shield, carried (strapped) | off forearm through the enarmes on the shield's back; fist on an enarme behind the shield face | front face and boss toward the camera and the threat, crest upright | a front-facing disc, slightly elliptical, rim unbroken; never edge-on or back-out |
-| Buckler, carried (centre-grip) | fist behind the boss on the centre grip; forearm outside the shield | front face and boss toward the camera and the threat, rim upright | a front-facing disc, slightly elliptical; never edge-on or back-out |
-| Sword / dagger / rapier, standard grip | fist on the hilt, pommel outside the little finger, crossguard just past the fist | blade along the hand line, tip away from the body; blade flat 30-45° to camera so the width reads | one straight blade, one tip, crossguard square to the blade; no bent or doubled blade |
-| Sword / dagger, reverse grip | fist on the hilt, pommel outside the thumb side, blade running down past the little-finger side | tip down, back or across the body within the image plane; blade flat toward the camera | one straight blade, one tip; the reverse grip is deliberate, not a reversed or floating blade |
-| Axe | haft in one or both fists | head at the far end; flat cheek of the head toward the camera, bit and poll on the silhouette | head in profile; never edge-on, never end-on, never hidden behind the fist |
-| Hammer / mace | haft in one or both fists | head at the far end; head in profile so the mass, flanges or faces read | head in profile with its mass, flanges or faces spread in the image plane; never end-on or hidden behind the fist |
-| Staff / polearm | one or both fists spaced on the shaft | head or ferrule at the top, planted butt at the bottom, or head along a thrust line | one straight shaft along the arm or stance; no bow, no telescoping, head not aimed at the camera |
-| Wand / focus rod | fist, butt just below the little finger | tip away from the hand along the forearm line, tip exposed | a short clear line with a visible tip; never aimed at the camera |
-| Crossbow | stock in the fist or slung at the belt | limbs and bolt channel across the body, bolt along the aim line | limbs spread in the image plane, not edge-on; no folded or reversed limb |
-| Bow | bow hand on the grip at the riser, string toward the archer | limbs vertical in the image plane, string and nock toward the body | limbs and string both read; never edge-on or turned sideways |
-| Lute / guitar-like instrument | hand on the neck | soundboard toward the camera; neck up and out | soundboard full and strings readable, not edge-on |
-| Harp | hand on the frame or neck | strings and frame toward the camera; soundbox to the side | strings, neck and column read; not edge-on |
-| Horn | hand on the mouthpiece end, or horn on its chest strap | bell toward the camera and away from the chest | bell and curve read; not edge-on or hidden under the arm |
-| Banner / planted pole | pole in the fist or planted at the side | cloth and emblem toward the camera, hanging on the far side of the pole | cloth reads as a rectangle, not a line; pole behind the shoulder, not through the torso |
-| Orb / floating focus | not held; floats at a stated point | full sphere or disc toward the camera | disc face-on with no crescent edge; any orbit ring lies in the image plane |
-| Book / tome / notebook | hand under the spine or cover, or worn at the hip or belt | cover or open spread toward the camera; spine and page block read as one mass | cover and spine read; not edge-on or fanned open |
-| Flask / bomb / vial | fist around the body | body toward the camera, stopper or fuse clear of the fist | one container; body and stopper or fuse read; not upside down or hidden in the palm |
-| Censer / bead strand | chain or cord in the fist, or hanging at the belt | censer bowl below the hand, beads in a short loop | chain and bowl read as one line; beads do not become a whip or lasso |
-| Lens / badge / seal / hanging token | cord, pin or chain in the fist or at the chest | lens, badge or seal face toward the camera, hanging clear of the chest | disc or plate face-on, not edge-on; cord or pin reads as one line |
-| Sling | sling cord in the fist, pouch at the far end | pouch visible at the far end, cords in the image plane | one cord line with a readable pouch; no rigid staff read |
+| Prop family                                 | Grip or mount                                                                                                                      | Business end or readable face                                                                        | 3/4 check                                                                                                           |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Shield, carried (strapped)                  | off forearm through the enarmes on the shield's back; fist on an enarme behind the shield face                                     | front face and boss toward the camera and the threat, crest upright                                  | a front-facing disc, slightly elliptical, rim unbroken; never edge-on or back-out                                   |
+| Heater shield, carried (hand strap + guige) | fist on the hand strap behind the face; guige around the neck carries the weight; forearm behind the shield, not through an enarme | flat painted front face and crest toward the camera and the threat; rim upright, tall heater outline | a front-facing flat shield, slightly elliptical, held close to the body; never edge-on or back-out; no central boss |
+| Buckler, carried (centre-grip)              | fist behind the boss on the centre grip; forearm outside the shield                                                                | front face and boss toward the camera and the threat, rim upright                                    | a front-facing disc, slightly elliptical; never edge-on or back-out                                                 |
+| Sword / dagger / rapier, standard grip      | fist on the hilt, pommel outside the little finger, crossguard just past the fist                                                  | blade along the hand line, tip away from the body; blade flat 30-45° to camera so the width reads    | one straight blade, one tip, crossguard square to the blade; no bent or doubled blade                               |
+| Sword / dagger, reverse grip                | fist on the hilt, pommel outside the thumb side, blade running down past the little-finger side                                    | tip down, back or across the body within the image plane; blade flat toward the camera               | one straight blade, one tip; the reverse grip is deliberate, not a reversed or floating blade                       |
+| Axe                                         | haft in one or both fists                                                                                                          | head at the far end; flat cheek of the head toward the camera, bit and poll on the silhouette        | head in profile; never edge-on, never end-on, never hidden behind the fist                                          |
+| Hammer / mace                               | haft in one or both fists                                                                                                          | head at the far end; head in profile so the mass, flanges or faces read                              | head in profile with its mass, flanges or faces spread in the image plane; never end-on or hidden behind the fist   |
+| Staff / polearm                             | one or both fists spaced on the shaft                                                                                              | head or ferrule at the top, planted butt at the bottom, or head along a thrust line                  | one straight shaft along the arm or stance; no bow, no telescoping, head not aimed at the camera                    |
+| Wand / focus rod                            | fist, butt just below the little finger                                                                                            | tip away from the hand along the forearm line, tip exposed                                           | a short clear line with a visible tip; never aimed at the camera                                                    |
+| Crossbow                                    | stock in the fist or slung at the belt                                                                                             | limbs and bolt channel across the body, bolt along the aim line                                      | limbs spread in the image plane, not edge-on; no folded or reversed limb                                            |
+| Bow                                         | bow hand on the grip at the riser, string toward the archer                                                                        | limbs vertical in the image plane, string and nock toward the body                                   | limbs and string both read; never edge-on or turned sideways                                                        |
+| Lute / guitar-like instrument               | hand on the neck                                                                                                                   | soundboard toward the camera; neck up and out                                                        | soundboard full and strings readable, not edge-on                                                                   |
+| Harp                                        | hand on the frame or neck                                                                                                          | strings and frame toward the camera; soundbox to the side                                            | strings, neck and column read; not edge-on                                                                          |
+| Horn                                        | hand on the mouthpiece end, or horn on its chest strap                                                                             | bell toward the camera and away from the chest                                                       | bell and curve read; not edge-on or hidden under the arm                                                            |
+| Banner / planted pole                       | pole in the fist or planted at the side                                                                                            | cloth and emblem toward the camera, hanging on the far side of the pole                              | cloth reads as a rectangle, not a line; pole behind the shoulder, not through the torso                             |
+| Orb / floating focus                        | not held; floats at a stated point                                                                                                 | full sphere or disc toward the camera                                                                | disc face-on with no crescent edge; any orbit ring lies in the image plane                                          |
+| Book / tome / notebook                      | hand under the spine or cover, or worn at the hip or belt                                                                          | cover or open spread toward the camera; spine and page block read as one mass                        | cover and spine read; not edge-on or fanned open                                                                    |
+| Flask / bomb / vial                         | fist around the body                                                                                                               | body toward the camera, stopper or fuse clear of the fist                                            | one container; body and stopper or fuse read; not upside down or hidden in the palm                                 |
+| Censer / bead strand                        | chain or cord in the fist, or hanging at the belt                                                                                  | censer bowl below the hand, beads in a short loop                                                    | chain and bowl read as one line; beads do not become a whip or lasso                                                |
+| Lens / badge / seal / hanging token         | cord, pin or chain in the fist or at the chest                                                                                     | lens, badge or seal face toward the camera, hanging clear of the chest                               | disc or plate face-on, not edge-on; cord or pin reads as one line                                                   |
+| Sling                                       | sling cord in the fist, pouch at the far end                                                                                       | pouch visible at the far end, cords in the image plane                                               | one cord line with a readable pouch; no rigid staff read                                                            |
 
 A prop on the arm is strapped or centre-gripped, not both: the forearm passes behind a strapped shield through its enarmes, while a buckler's fist sits behind the boss on the centre grip. A shield carried on the arm is a failure when turned toward the character's own shoulder, shown edge-on, or shown back-out; a shield worn on the back is the exception and reads by its rim and straps. If the chosen pose cannot satisfy these rules, change the pose entry or move the prop to worn or sheathed; never let the prop clip the body or leave the frame. An unlisted prop still states its grip or mount, its business end or readable face, and its camera-facing read.
 
 Geometry notation: each row states all five required fields — `Torso=` pitch/twist and shoulder line; `Lead=` lead-arm line; `Off=` off-arm line; `Head=` head direction; `Feet=` both legs and both feet with contact (flat, ball, toe, or a stated hover height).
 
-| Path | Entry | Commitment | Silhouette | Beat | Geometry |
-| --- | --- | --- | --- | --- | --- |
-| STR / DEX Fighter | G1 | Guarded | `coil` | Low bash | Torso=low,turned,fwd shoulders \| Lead=cocked back at hip \| Off=forward at chest \| Head=chin down \| Feet=front flat,knee bent; rear heel flat |
-| STR / DEX Fighter | G2 | Guarded | `recoil` | Forward brace | Torso=leans back,hunched \| Lead=forearm at belt \| Off=forearm over lead at belt \| Head=chin tucked \| Feet=even,both flat |
-| STR / DEX Fighter | E1 | Extended | `diagonal` | Overhead cut | Torso=bladed,pitched fwd,tilted shoulders \| Lead=high above far shoulder \| Off=low,forward \| Head=follows lead hand \| Feet=rear extended,rear flat; front flat |
-| STR / DEX Fighter | E2 | Extended | `open` | Command plant | Torso=square,tall \| Lead=high,vertical at shoulder \| Off=out and low \| Head=chin up \| Feet=wide,both flat |
-| STR / DEX Fighter | E3 | Extended | `cross` | Recover sweep | Torso=wrung to camera-left \| Lead=swept across waist \| Off=trailing behind shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat |
-| STR / INT Paladin | G1 | Guarded | `column` | Guard brace | Torso=upright,square \| Lead=low at hip \| Off=forearm stacked vertical at chest \| Head=chin slightly down \| Feet=even,both flat |
-| STR / INT Paladin | G2 | Guarded | `coil` | Low plant brace | Torso=bowed,rounded shoulders \| Lead=stacked low at belt \| Off=stacked over lead at belt \| Head=down \| Feet=even,soft knees,both flat |
-| STR / INT Paladin | E1 | Extended | `diagonal` | Overhead strike | Torso=pitched fwd,tilted shoulders \| Lead=high above head \| Off=out at shoulder \| Head=up \| Feet=rear extended,rear flat; front flat |
-| STR / INT Paladin | E2 | Extended | `open` | Oath lift | Torso=tall,chest open \| Lead=raised out/up at shoulder,open \| Off=raised out/up at shoulder,open \| Head=chin up \| Feet=wide,both flat |
-| STR / INT Paladin | E3 | Extended | `reach` | Aura stance | Torso=pitched fwd \| Lead=straight forward at waist \| Off=trailing back at hip \| Head=level \| Feet=rear extended,rear flat; front flat |
-| STR / CHA Magus | G1 | Guarded | `coil` | Low guard | Torso=turned,slightly hunched,rounded \| Lead=forward at waist \| Off=tight to chest \| Head=level \| Feet=soft knees,both contact |
-| STR / CHA Magus | G2 | Guarded | `open` | Wide guard | Torso=square,pitched slightly fwd \| Lead=out and low,camera-right \| Off=open forward at shoulder \| Head=toward off hand \| Feet=wide,rear knee bent,both flat |
-| STR / CHA Magus | E1 | Extended | `reach` | Mid thrust | Torso=bladed,pitched fwd \| Lead=straight forward at chest \| Off=open beside ribs \| Head=level \| Feet=rear extended,rear flat; front flat |
-| STR / CHA Magus | E2 | Extended | `diagonal` | Rune-lift cast | Torso=arched back,tilted \| Lead=drawn back low \| Off=high beside head,open palm \| Head=chin up \| Feet=front ball,heel lifted; rear flat |
-| STR / CHA Magus | E3 | Extended | `cross` | Spellstrike follow-through | Torso=wrung \| Lead=swept across chest and down \| Off=flung back behind shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat |
-| DEX / STR Rogue | G1 | Guarded | `coil` | Crouch-step | Torso=crouched fixed depth,rounded fwd \| Lead(near)=reversed across belly to far hip \| Off(far)=low behind hip \| Head=forward and low \| Feet=deep knees,both contact |
-| DEX / STR Rogue | G2 | Guarded | `cross` | Low read | Torso=crouched fixed depth,bladed \| Lead(near)=forearm crossed low,open at far hip \| Off(far)=drawn back at belt \| Head=level forward \| Feet=knees bent,both contact |
-| DEX / STR Rogue | E1 | Extended | `reach` | Mid lunge | Torso=low,long \| Lead(near)=straight forward at hip \| Off(far)=back at hip \| Head=level \| Feet=rear extended,rear flat; lead flat |
-| DEX / STR Rogue | E2 | Extended | `diagonal` | Vault-step | Torso=pitched fwd,tilted \| Lead(near)=high and forward \| Off(far)=swept low behind \| Head=forward \| Feet=lead flat,knee bent; rear toe |
-| DEX / STR Rogue | E3 | Extended | `open` | Shadow pivot | Torso=rotated open,chest to camera \| Lead(near)=wide and low \| Off(far)=wide and back \| Head=over far shoulder \| Feet=lead ball; rear flat |
-| DEX / INT Alchemist | G1 | Guarded | `coil` | Low guard | Torso=hunched,one shoulder fwd \| Lead(near)=at belt \| Off=low beside near hand \| Head=down over hands \| Feet=soft knees,both contact |
-| DEX / INT Alchemist | G2 | Guarded | `cross` | Crouched read | Torso=crouched fixed depth,wrung \| Lead(near)=cocked beside ear \| Off=at belt \| Head=tilted away from near hand \| Feet=rear knee bent,both contact |
-| DEX / INT Alchemist | E1 | Extended | `diagonal` | Overhand throw | Torso=twisted back,tilted \| Lead(throwing)=cocked high behind head \| Off=at belt \| Head=chin up \| Feet=rear heel flat; front flat |
-| DEX / INT Alchemist | E2 | Extended | `reach` | Reagent-cast | Torso=pitched fwd \| Lead(near)=forward at shoulder,open high \| Off=forward,low \| Head=level \| Feet=rear extended,rear flat; front flat |
-| DEX / INT Alchemist | E3 | Extended | `open` | Follow-through spin | Torso=rotated open,chest open \| Lead(throwing)=swept down and wide \| Off=flung out and back \| Head=over lead shoulder \| Feet=wide,both flat |
-| DEX / CHA Bard | G1 | Guarded | `coil` | Low guard | Torso=hips cocked,turned,shoulders in \| Lead(near)=low at side \| Off=at far shoulder \| Head=tilted \| Feet=soft knees,both contact |
-| DEX / CHA Bard | G2 | Guarded | `cross` | Close guard | Torso=wrung,elbows in \| Lead=drawn across to chest \| Off=at opposite shoulder \| Head=toward near shoulder \| Feet=rear knee bent,both contact |
-| DEX / CHA Bard | E1 | Extended | `reach` | Mid strum | Torso=pitched fwd \| Lead(near)=forward at waist,fingers open \| Off=swept back \| Head=level \| Feet=rear extended,rear flat; front flat |
-| DEX / CHA Bard | E2 | Extended | `open` | Chord-fling | Torso=chest lifted \| Lead=flung out/up at shoulder,open \| Off=flung out/up at shoulder,open \| Head=back \| Feet=wide,both flat |
-| DEX / CHA Bard | E3 | Extended | `diagonal` | Stage sweep | Torso=turned,tilted \| Lead(near)=swept high across at shoulder \| Off=trailing low behind \| Head=follows near hand \| Feet=lead flat,knee bent; rear flat |
-| INT / STR Warpriest | G1 | Guarded | `column` | Stacked low grip | Torso=upright,near shoulder dropped \| Lead=fist stacked at hip \| Off=fist over lead,vertical at hip \| Head=level \| Feet=even,both flat |
-| INT / STR Warpriest | G2 | Guarded | `recoil` | Heavy brace | Torso=leans back,hunched \| Lead=low,behind hip line \| Off=low,behind hip line \| Head=chin tucked \| Feet=soft knees,both contact |
-| INT / STR Warpriest | E1 | Extended | `diagonal` | Overhead slam | Torso=coiled back,tilted \| Lead=overhead to one side \| Off=stacked over lead overhead \| Head=chin up \| Feet=rear heel flat; front flat |
-| INT / STR Warpriest | E2 | Extended | `open` | Ground-shout | Torso=chest lifted \| Lead=driven down/out wide,open \| Off=driven down/out wide,open \| Head=back \| Feet=wide,both flat |
-| INT / STR Warpriest | E3 | Extended | `cross` | Blessing sweep | Torso=wrung \| Lead(near)=across chest at shoulder \| Off=pressed to opposite shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat |
-| INT / DEX Investigator | G1 | Guarded | `coil` | Low guard | Torso=bladed,near shoulder fwd \| Lead(near)=close at hip \| Off=at belt \| Head=level \| Feet=soft knees,both contact |
-| INT / DEX Investigator | G2 | Guarded | `column` | Read-stance | Torso=upright,elbows in \| Lead=at chest \| Off=over lead at chest \| Head=tilted \| Feet=even,both flat |
-| INT / DEX Investigator | E1 | Extended | `reach` | Mid thrust | Torso=low,linear \| Lead(near)=straight forward at shoulder \| Off=back at hip \| Head=level \| Feet=rear extended,rear flat; front flat |
-| INT / DEX Investigator | E2 | Extended | `cross` | Lunge-recover | Torso=low,wrung \| Lead(near)=swept down across body \| Off=flung back \| Head=over off shoulder \| Feet=rear straight,rear flat; lead flat |
-| INT / DEX Investigator | E3 | Extended | `open` | Signal-point | Torso=chest lifted \| Lead(near)=raised high and forward \| Off=open low behind \| Head=chin up \| Feet=wide,both flat |
-| INT / CHA Mesmerist | G1 | Guarded | `coil` | Low guard | Torso=still,shoulders in,elbows in \| Lead(near)=open palm at chest \| Off=closed,low beneath \| Head=lowered \| Feet=soft knees,both contact |
-| INT / CHA Mesmerist | G2 | Guarded | `cross` | Veil-close | Torso=wrung \| Lead(near)=up beside far shoulder \| Off=open beside near shoulder \| Head=turned away from near hand \| Feet=rear knee bent,both contact |
-| INT / CHA Mesmerist | E1 | Extended | `reach` | Mid ward | Torso=pitched fwd \| Lead(near)=thrust forward at chest \| Off=open beside head \| Head=level \| Feet=rear extended,rear flat; front flat |
-| INT / CHA Mesmerist | E2 | Extended | `open` | Gaze-fan | Torso=chest lifted \| Lead=raised out/up beside head,fingers spread \| Off=raised out/up beside head,fingers spread \| Head=chin up \| Feet=wide,both flat |
-| INT / CHA Mesmerist | E3 | Extended | `diagonal` | Mirror-turn | Torso=arched,wrung \| Lead(near)=swept high across and out \| Off=open low \| Head=over lead shoulder \| Feet=lead flat,knee bent; rear flat |
-| CHA / STR Skald | G1 | Guarded | `coil` | Low chant guard | Torso=shoulders in,elbows in,one hip cocked \| Lead(near)=at chest \| Off=at belt \| Head=chin down \| Feet=soft knees,both contact |
-| CHA / STR Skald | G2 | Guarded | `column` | Low two-hand brace | Torso=square,near shoulder dropped \| Lead=stacked at hip \| Off=over lead at hip \| Head=level \| Feet=even,both flat |
-| CHA / STR Skald | E1 | Extended | `diagonal` | Mid swing | Torso=twisted,tilted \| Lead(near)=swept high across at shoulder \| Off=at chest \| Head=follows near hand \| Feet=lead flat,knee bent; rear flat |
-| CHA / STR Skald | E2 | Extended | `open` | War-chant | Torso=chest thrown forward \| Lead=flung out/up,open \| Off=flung out/up,open \| Head=back \| Feet=wide,both flat |
-| CHA / STR Skald | E3 | Extended | `reach` | Follow-through | Torso=pitched fwd,rotated \| Lead(near)=swept down and forward \| Off=trailing back \| Head=level \| Feet=rear extended,rear flat; front flat |
-| CHA / DEX Swashbuckler | G1 | Guarded | `coil` | Low guard | Torso=hips turned,near shoulder fwd \| Lead(near)=low across belly \| Off=close at waist \| Head=level \| Feet=lead flat; rear toe |
-| CHA / DEX Swashbuckler | G2 | Guarded | `column` | Poised guard | Torso=upright,square \| Lead=at hip \| Off=over lead at hip \| Head=chin up \| Feet=even,both flat |
-| CHA / DEX Swashbuckler | E1 | Extended | `reach` | Mid lunge | Torso=pitched fwd \| Lead(near)=straight forward at shoulder \| Off=thrown up and back \| Head=level \| Feet=rear straight,rear flat; lead flat |
-| CHA / DEX Swashbuckler | E2 | Extended | `diagonal` | Flourish | Torso=arched,tilted \| Lead(near)=swept high across \| Off=out and low \| Head=back \| Feet=lead forward,flat; rear flat |
-| CHA / DEX Swashbuckler | E3 | Extended | `open` | Riposte spin | Torso=wrung open \| Lead(near)=flung wide and down \| Off=swept wide behind \| Head=over lead shoulder \| Feet=lead ball; rear flat |
-| CHA / INT Oracle | G1 | Guarded | `column` | Stacked vertical grip | Torso=upright \| Lead=in front of chest \| Off=over lead,vertical at chest \| Head=chin down \| Feet=even,both flat |
-| CHA / INT Oracle | G2 | Guarded | `coil` | Veil-close | Torso=bowed \| Lead=low in front,palm up \| Off=low in front,palm up \| Head=down \| Feet=soft knees,both contact |
-| CHA / INT Oracle | E1 | Extended | `reach` | Mid sweep | Torso=arched \| Lead(near)=swept forward at chest \| Off=open and low \| Head=level \| Feet=rear extended,rear flat; front flat |
-| CHA / INT Oracle | E2 | Extended | `open` | Prophecy lift | Torso=chest lifted \| Lead=raised open above shoulder \| Off=raised open above shoulder \| Head=back \| Feet=wide,both flat |
-| CHA / INT Oracle | E3 | Extended | `diagonal` | Star-cast | Torso=arched,wrung \| Lead(near)=swept high across \| Off=open and low \| Head=over lead shoulder \| Feet=lead flat,knee bent; rear flat |
+| Path                   | Entry | Commitment | Silhouette | Beat                       | Geometry                                                                                                                                                                                                                                                                                |
+| ---------------------- | ----- | ---------- | ---------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| STR / DEX Fighter      | G1    | Guarded    | `coil`     | Low bash                   | Torso=low,turned,fwd shoulders \| Lead=cocked back at hip \| Off=forward at chest \| Head=chin down \| Feet=front flat,knee bent; rear heel flat                                                                                                                                        |
+| STR / DEX Fighter      | G2    | Guarded    | `recoil`   | Forward brace              | Torso=leans back,hunched \| Lead=forearm at belt \| Off=forearm over lead at belt \| Head=chin tucked \| Feet=even,both flat                                                                                                                                                            |
+| STR / DEX Fighter      | G3    | Guarded    | `column`   | Middle guard               | Torso=upright,square,leaning slightly fwd \| Lead(near)=fist forward at chest height,elbow bent \| Off(far)=forearm vertical in front of the off shoulder,fist at chest height \| Head=level,chin slightly up \| Feet=off-side foot lead,flat; rear foot flat,feet shoulder-width apart |
+| STR / DEX Fighter      | G4    | Guarded    | `reach`    | Longpoint probe            | Torso=pitched fwd,square \| Lead(near)=extended forward at chest height,elbow slightly bent \| Off(far)=forearm forward at the off side,fist at shoulder height \| Head=level,forward \| Feet=lead flat,knee bent; rear flat,feet apart                                                 |
+| STR / DEX Fighter      | E1    | Extended   | `diagonal` | Overhead cut               | Torso=bladed,pitched fwd,tilted shoulders \| Lead=high above far shoulder \| Off=low,forward \| Head=follows lead hand \| Feet=rear extended,rear flat; front flat                                                                                                                      |
+| STR / DEX Fighter      | E2    | Extended   | `open`     | Command plant              | Torso=square,tall \| Lead=high,vertical at shoulder \| Off=out and low \| Head=chin up \| Feet=wide,both flat                                                                                                                                                                           |
+| STR / DEX Fighter      | E3    | Extended   | `cross`    | Recover sweep              | Torso=wrung to camera-left \| Lead=swept across waist \| Off=trailing behind shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat                                                                                                                                  |
+| STR / INT Paladin      | G1    | Guarded    | `column`   | Guard brace                | Torso=upright,square \| Lead=low at hip \| Off=forearm stacked vertical at chest \| Head=chin slightly down \| Feet=even,both flat                                                                                                                                                      |
+| STR / INT Paladin      | G2    | Guarded    | `coil`     | Low plant brace            | Torso=bowed,rounded shoulders \| Lead=stacked low at belt \| Off=stacked over lead at belt \| Head=down \| Feet=even,soft knees,both flat                                                                                                                                               |
+| STR / INT Paladin      | E1    | Extended   | `diagonal` | Overhead strike            | Torso=pitched fwd,tilted shoulders \| Lead=high above head \| Off=out at shoulder \| Head=up \| Feet=rear extended,rear flat; front flat                                                                                                                                                |
+| STR / INT Paladin      | E2    | Extended   | `open`     | Oath lift                  | Torso=tall,chest open \| Lead=raised out/up at shoulder,open \| Off=raised out/up at shoulder,open \| Head=chin up \| Feet=wide,both flat                                                                                                                                               |
+| STR / INT Paladin      | E3    | Extended   | `reach`    | Aura stance                | Torso=pitched fwd \| Lead=straight forward at waist \| Off=trailing back at hip \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                               |
+| STR / CHA Magus        | G1    | Guarded    | `coil`     | Low guard                  | Torso=turned,slightly hunched,rounded \| Lead=forward at waist \| Off=tight to chest \| Head=level \| Feet=soft knees,both contact                                                                                                                                                      |
+| STR / CHA Magus        | G2    | Guarded    | `open`     | Wide guard                 | Torso=square,pitched slightly fwd \| Lead=out and low,camera-right \| Off=open forward at shoulder \| Head=toward off hand \| Feet=wide,rear knee bent,both flat                                                                                                                        |
+| STR / CHA Magus        | E1    | Extended   | `reach`    | Mid thrust                 | Torso=bladed,pitched fwd \| Lead=straight forward at chest \| Off=open beside ribs \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                            |
+| STR / CHA Magus        | E2    | Extended   | `diagonal` | Rune-lift cast             | Torso=arched back,tilted \| Lead=drawn back low \| Off=high beside head,open palm \| Head=chin up \| Feet=front ball,heel lifted; rear flat                                                                                                                                             |
+| STR / CHA Magus        | E3    | Extended   | `cross`    | Spellstrike follow-through | Torso=wrung \| Lead=swept across chest and down \| Off=flung back behind shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat                                                                                                                                      |
+| DEX / STR Rogue        | G1    | Guarded    | `coil`     | Crouch-step                | Torso=crouched fixed depth,rounded fwd \| Lead(near)=reversed across belly to far hip \| Off(far)=low behind hip \| Head=forward and low \| Feet=deep knees,both contact                                                                                                                |
+| DEX / STR Rogue        | G2    | Guarded    | `cross`    | Low read                   | Torso=crouched fixed depth,bladed \| Lead(near)=forearm crossed low,open at far hip \| Off(far)=drawn back at belt \| Head=level forward \| Feet=knees bent,both contact                                                                                                                |
+| DEX / STR Rogue        | E1    | Extended   | `reach`    | Mid lunge                  | Torso=low,long \| Lead(near)=straight forward at hip \| Off(far)=back at hip \| Head=level \| Feet=rear extended,rear flat; lead flat                                                                                                                                                   |
+| DEX / STR Rogue        | E2    | Extended   | `diagonal` | Vault-step                 | Torso=pitched fwd,tilted \| Lead(near)=high and forward \| Off(far)=swept low behind \| Head=forward \| Feet=lead flat,knee bent; rear toe                                                                                                                                              |
+| DEX / STR Rogue        | E3    | Extended   | `open`     | Shadow pivot               | Torso=rotated open,chest to camera \| Lead(near)=wide and low \| Off(far)=wide and back \| Head=over far shoulder \| Feet=lead ball; rear flat                                                                                                                                          |
+| DEX / INT Alchemist    | G1    | Guarded    | `coil`     | Low guard                  | Torso=hunched,one shoulder fwd \| Lead(near)=at belt \| Off=low beside near hand \| Head=down over hands \| Feet=soft knees,both contact                                                                                                                                                |
+| DEX / INT Alchemist    | G2    | Guarded    | `cross`    | Crouched read              | Torso=crouched fixed depth,wrung \| Lead(near)=cocked beside ear \| Off=at belt \| Head=tilted away from near hand \| Feet=rear knee bent,both contact                                                                                                                                  |
+| DEX / INT Alchemist    | E1    | Extended   | `diagonal` | Overhand throw             | Torso=twisted back,tilted \| Lead(throwing)=cocked high behind head \| Off=at belt \| Head=chin up \| Feet=rear heel flat; front flat                                                                                                                                                   |
+| DEX / INT Alchemist    | E2    | Extended   | `reach`    | Reagent-cast               | Torso=pitched fwd \| Lead(near)=forward at shoulder,open high \| Off=forward,low \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                              |
+| DEX / INT Alchemist    | E3    | Extended   | `open`     | Follow-through spin        | Torso=rotated open,chest open \| Lead(throwing)=swept down and wide \| Off=flung out and back \| Head=over lead shoulder \| Feet=wide,both flat                                                                                                                                         |
+| DEX / CHA Bard         | G1    | Guarded    | `coil`     | Low guard                  | Torso=hips cocked,turned,shoulders in \| Lead(near)=low at side \| Off=at far shoulder \| Head=tilted \| Feet=soft knees,both contact                                                                                                                                                   |
+| DEX / CHA Bard         | G2    | Guarded    | `cross`    | Close guard                | Torso=wrung,elbows in \| Lead=drawn across to chest \| Off=at opposite shoulder \| Head=toward near shoulder \| Feet=rear knee bent,both contact                                                                                                                                        |
+| DEX / CHA Bard         | E1    | Extended   | `reach`    | Mid strum                  | Torso=pitched fwd \| Lead(near)=forward at waist,fingers open \| Off=swept back \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                               |
+| DEX / CHA Bard         | E2    | Extended   | `open`     | Chord-fling                | Torso=chest lifted \| Lead=flung out/up at shoulder,open \| Off=flung out/up at shoulder,open \| Head=back \| Feet=wide,both flat                                                                                                                                                       |
+| DEX / CHA Bard         | E3    | Extended   | `diagonal` | Stage sweep                | Torso=turned,tilted \| Lead(near)=swept high across at shoulder \| Off=trailing low behind \| Head=follows near hand \| Feet=lead flat,knee bent; rear flat                                                                                                                             |
+| INT / STR Warpriest    | G1    | Guarded    | `column`   | Stacked low grip           | Torso=upright,near shoulder dropped \| Lead=fist stacked at hip \| Off=fist over lead,vertical at hip \| Head=level \| Feet=even,both flat                                                                                                                                              |
+| INT / STR Warpriest    | G2    | Guarded    | `recoil`   | Heavy brace                | Torso=leans back,hunched \| Lead=low,behind hip line \| Off=low,behind hip line \| Head=chin tucked \| Feet=soft knees,both contact                                                                                                                                                     |
+| INT / STR Warpriest    | E1    | Extended   | `diagonal` | Overhead slam              | Torso=coiled back,tilted \| Lead=overhead to one side \| Off=stacked over lead overhead \| Head=chin up \| Feet=rear heel flat; front flat                                                                                                                                              |
+| INT / STR Warpriest    | E2    | Extended   | `open`     | Ground-shout               | Torso=chest lifted \| Lead=driven down/out wide,open \| Off=driven down/out wide,open \| Head=back \| Feet=wide,both flat                                                                                                                                                               |
+| INT / STR Warpriest    | E3    | Extended   | `cross`    | Blessing sweep             | Torso=wrung \| Lead(near)=across chest at shoulder \| Off=pressed to opposite shoulder \| Head=over off shoulder \| Feet=lead flat,knee bent; rear flat                                                                                                                                 |
+| INT / DEX Investigator | G1    | Guarded    | `coil`     | Low guard                  | Torso=bladed,near shoulder fwd \| Lead(near)=close at hip \| Off=at belt \| Head=level \| Feet=soft knees,both contact                                                                                                                                                                  |
+| INT / DEX Investigator | G2    | Guarded    | `column`   | Read-stance                | Torso=upright,elbows in \| Lead=at chest \| Off=over lead at chest \| Head=tilted \| Feet=even,both flat                                                                                                                                                                                |
+| INT / DEX Investigator | E1    | Extended   | `reach`    | Mid thrust                 | Torso=low,linear \| Lead(near)=straight forward at shoulder \| Off=back at hip \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                                |
+| INT / DEX Investigator | E2    | Extended   | `cross`    | Lunge-recover              | Torso=low,wrung \| Lead(near)=swept down across body \| Off=flung back \| Head=over off shoulder \| Feet=rear straight,rear flat; lead flat                                                                                                                                             |
+| INT / DEX Investigator | E3    | Extended   | `open`     | Signal-point               | Torso=chest lifted \| Lead(near)=raised high and forward \| Off=open low behind \| Head=chin up \| Feet=wide,both flat                                                                                                                                                                  |
+| INT / CHA Mesmerist    | G1    | Guarded    | `coil`     | Low guard                  | Torso=still,shoulders in,elbows in \| Lead(near)=open palm at chest \| Off=closed,low beneath \| Head=lowered \| Feet=soft knees,both contact                                                                                                                                           |
+| INT / CHA Mesmerist    | G2    | Guarded    | `cross`    | Veil-close                 | Torso=wrung \| Lead(near)=up beside far shoulder \| Off=open beside near shoulder \| Head=turned away from near hand \| Feet=rear knee bent,both contact                                                                                                                                |
+| INT / CHA Mesmerist    | E1    | Extended   | `reach`    | Mid ward                   | Torso=pitched fwd \| Lead(near)=thrust forward at chest \| Off=open beside head \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                               |
+| INT / CHA Mesmerist    | E2    | Extended   | `open`     | Gaze-fan                   | Torso=chest lifted \| Lead=raised out/up beside head,fingers spread \| Off=raised out/up beside head,fingers spread \| Head=chin up \| Feet=wide,both flat                                                                                                                              |
+| INT / CHA Mesmerist    | E3    | Extended   | `diagonal` | Mirror-turn                | Torso=arched,wrung \| Lead(near)=swept high across and out \| Off=open low \| Head=over lead shoulder \| Feet=lead flat,knee bent; rear flat                                                                                                                                            |
+| CHA / STR Skald        | G1    | Guarded    | `coil`     | Low chant guard            | Torso=shoulders in,elbows in,one hip cocked \| Lead(near)=at chest \| Off=at belt \| Head=chin down \| Feet=soft knees,both contact                                                                                                                                                     |
+| CHA / STR Skald        | G2    | Guarded    | `column`   | Low two-hand brace         | Torso=square,near shoulder dropped \| Lead=stacked at hip \| Off=over lead at hip \| Head=level \| Feet=even,both flat                                                                                                                                                                  |
+| CHA / STR Skald        | E1    | Extended   | `diagonal` | Mid swing                  | Torso=twisted,tilted \| Lead(near)=swept high across at shoulder \| Off=at chest \| Head=follows near hand \| Feet=lead flat,knee bent; rear flat                                                                                                                                       |
+| CHA / STR Skald        | E2    | Extended   | `open`     | War-chant                  | Torso=chest thrown forward \| Lead=flung out/up,open \| Off=flung out/up,open \| Head=back \| Feet=wide,both flat                                                                                                                                                                       |
+| CHA / STR Skald        | E3    | Extended   | `reach`    | Follow-through             | Torso=pitched fwd,rotated \| Lead(near)=swept down and forward \| Off=trailing back \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                           |
+| CHA / DEX Swashbuckler | G1    | Guarded    | `coil`     | Low guard                  | Torso=hips turned,near shoulder fwd \| Lead(near)=low across belly \| Off=close at waist \| Head=level \| Feet=lead flat; rear toe                                                                                                                                                      |
+| CHA / DEX Swashbuckler | G2    | Guarded    | `column`   | Poised guard               | Torso=upright,square \| Lead=at hip \| Off=over lead at hip \| Head=chin up \| Feet=even,both flat                                                                                                                                                                                      |
+| CHA / DEX Swashbuckler | E1    | Extended   | `reach`    | Mid lunge                  | Torso=pitched fwd \| Lead(near)=straight forward at shoulder \| Off=thrown up and back \| Head=level \| Feet=rear straight,rear flat; lead flat                                                                                                                                         |
+| CHA / DEX Swashbuckler | E2    | Extended   | `diagonal` | Flourish                   | Torso=arched,tilted \| Lead(near)=swept high across \| Off=out and low \| Head=back \| Feet=lead forward,flat; rear flat                                                                                                                                                                |
+| CHA / DEX Swashbuckler | E3    | Extended   | `open`     | Riposte spin               | Torso=wrung open \| Lead(near)=flung wide and down \| Off=swept wide behind \| Head=over lead shoulder \| Feet=lead ball; rear flat                                                                                                                                                     |
+| CHA / INT Oracle       | G1    | Guarded    | `column`   | Stacked vertical grip      | Torso=upright \| Lead=in front of chest \| Off=over lead,vertical at chest \| Head=chin down \| Feet=even,both flat                                                                                                                                                                     |
+| CHA / INT Oracle       | G2    | Guarded    | `coil`     | Veil-close                 | Torso=bowed \| Lead=low in front,palm up \| Off=low in front,palm up \| Head=down \| Feet=soft knees,both contact                                                                                                                                                                       |
+| CHA / INT Oracle       | E1    | Extended   | `reach`    | Mid sweep                  | Torso=arched \| Lead(near)=swept forward at chest \| Off=open and low \| Head=level \| Feet=rear extended,rear flat; front flat                                                                                                                                                         |
+| CHA / INT Oracle       | E2    | Extended   | `open`     | Prophecy lift              | Torso=chest lifted \| Lead=raised open above shoulder \| Off=raised open above shoulder \| Head=back \| Feet=wide,both flat                                                                                                                                                             |
+| CHA / INT Oracle       | E3    | Extended   | `diagonal` | Star-cast                  | Torso=arched,wrung \| Lead(near)=swept high across \| Off=open and low \| Head=over lead shoulder \| Feet=lead flat,knee bent; rear flat                                                                                                                                                |
 
-**Pose contrast test.** Flat-fill the five entries of a path in black at 64 px, remove face and colour, and lay them in a row. Compare the entries at one costume tier, so physique growth does not mask a repeated archetype. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
+**Pose contrast test.** Flat-fill the entries of a path in black at 64 px, remove face and colour, and lay them in a row. Compare the entries at one costume tier, so physique growth does not mask a repeated archetype. Any two that cannot be told apart at a glance fail, even when the prose differs. Then do the same for the four costumes actually selected: each adjacent pair must change archetype, or at minimum change torso line and head direction together. If T0 and T1 resolve to one shape, the guarded set is too narrow; add an entry instead of rewording the old one.
 
 ### Animation prompt assembly
 
@@ -857,12 +860,12 @@ Every prompt carries a concrete `{vfx_cue}`. The generator does not infer intens
 the costume number, so the cue must cap the render, not restate the concept. The
 costume's Effects cell names the shape; this table only limits its size and count.
 
-| Costume | Intensity | `{vfx_cue}` |
-| --- | --- | --- |
-| T0 | None | Flat lighting with palette speculars on the metal only |
-| T1 | Local | One small coloured accent on the gear (weapon, shield rim, lens, or harness) plus at most one readable class effect; keep it behind the silhouette |
-| T2 | Strong | One dominant effect no larger than the head, plus at most one thin accent (censer, trail, or spark group). Must not cover face or weapon |
-| T3 | Full | One dominant effect up to one body-width overall, extending no more than one head-width beyond the silhouette, plus at most three secondary accents (ground ring, spark group, plume, or trail). Never cover face or weapon |
+| Costume | Intensity | `{vfx_cue}`                                                                                                                                                                                                                 |
+| ------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T0      | None      | Flat lighting with palette speculars on the metal only                                                                                                                                                                      |
+| T1      | Local     | One small coloured accent on the gear (weapon, shield rim, lens, or harness) plus at most one readable class effect; keep it behind the silhouette                                                                          |
+| T2      | Strong    | One dominant effect no larger than the head, plus at most one thin accent (censer, trail, or spark group). Must not cover face or weapon                                                                                    |
+| T3      | Full      | One dominant effect up to one body-width overall, extending no more than one head-width beyond the silhouette, plus at most three secondary accents (ground ring, spark group, plume, or trail). Never cover face or weapon |
 
 Count accents as groups, not individual particles: an orbiting ring of six runes is
 one accent, and four sparks are one spark group. The `{effects}` cell names the
@@ -878,36 +881,36 @@ model, and a stat pair is not a visual concept. Translate every path into a clas
 word and a visual sentence before it reaches the prompt; keep the raw key only in
 the manifest and file paths.
 
-| Placeholder | Source of truth | Rule |
-| --- | --- | --- |
-| `{class_lower}` | Path section heading | Class inspiration in lowercase, no article (e.g. `fighter`, `oracle`). |
-| `{costume}` | Costume row | `T0`-`T3`; manifest, filenames and review only, never prompt text. |
-| `{rank_title}` | Costume row | Display label; manifest only, folded into `{category_sentence}` only when the word is a visual role. |
-| `{category_sentence}` | Path section | Path identity, build and posture as one visual sentence, taken verbatim; never name a T0 weapon the kit lacks, never state armour weight. |
-| `{appearance}` | Identity persistence | Face, eye colour, hair hue and 3-tone ramp, skin and the costume's hair form in plain English. Set at T0 and copy unchanged; gender lives in `{gender}`; the hair form may vary inside the band. |
-| `{gender}` | Gender presentation | One of two presentations plus its pixel cue clause, verbatim from the gender cue table. Set at T0 and copied unchanged. |
-| `{physique}` | Physique ladder | The costume's clause verbatim; owns width, chest depth and limb thickness only, never height, head, stance or contact. |
-| `{bearing}` | Costume Posture / Condition cells | Condition, posture and readiness in one clause; owns weight, weapon height and commitment, not expression. |
-| `{expression}` | Expression vocabulary / signature table | One of seven expressions or a path signature; the manifest/review key. |
-| `{expression_pixels}` | Expression vocabulary table | The matching brow/eye/mouth clause plus any signature quirk. |
-| `{silhouette}` | Costume Silhouette cell | Verbatim; the gear and armour shape or, for magic paths, the spell. |
-| `{effects}` | Costume Effects cell | Verbatim; names the VFX shape, capped by `{vfx_cue}` and coloured from the path VFX ramp. |
-| `{gear}` | Costume Kit cell | Verbatim; the only place the weapon is stated. |
-| `{prop_orientation}` | Prop orientation table | Derived per held or worn prop as a short positive clause naming the grip or mount, the business end or readable face, and the camera-facing read; omit when nothing is held or worn. |
-| `{path_key}` | — | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only. |
-| `{motion_cue}` | [Animation](ANIMATION.md) section 3 | Path motion cue, animation states only. |
-| `{master_sheet_line}` | Master sheet asset | Identity reference line; attached on every costume including T0. Style and pixel scale come from the prompt, not the reference. |
-| `{blockout_line}` | Costume blockout asset | Compositional (structural) guidance line; attached only where the model supports it. |
-| `{reference_line}` | Previous costume PNG | Optional T1-T3 gear-continuity line; absent at T0. |
-| `{path_midtones}` | Hex palettes (mid tones) | The mid tone of each slot - cloth, accent, metal, skin, hair, VFX - used as flat blockout colours. |
-| `{view}` | Hero pose direction | Always three-quarter, direction `s`; other directions are derived later. |
-| `{hero_pose}` | Path pose band | Selected entry verbatim (a hover replaces the contact clause); guarded set T0/T1, extended set T2/T3; record `pose_variant` and `pose_archetype`. |
-| `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
-| `{vfx_cue}` | VFX cue table | Costume row verbatim; an intensity cap on size and count, not a second effect. |
-| `{path_palette}` | Hex palettes | Only the slots the costume uses, hex verbatim; T0 omits Accent and VFX. |
-| `{field}` | Key field colour (Canvas section) | The path's flat field hex: `#FF00FF` by default, or the `#00FF00` fallback when the path palette sits inside the magenta key's 24-unit exclusion zone; used verbatim as the flat background. |
-| `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
-| `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
+| Placeholder            | Source of truth                         | Rule                                                                                                                                                                                             |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{class_lower}`        | Path section heading                    | Class inspiration in lowercase, no article (e.g. `fighter`, `oracle`).                                                                                                                           |
+| `{costume}`            | Costume row                             | `T0`-`T3`; manifest, filenames and review only, never prompt text.                                                                                                                               |
+| `{rank_title}`         | Costume row                             | Display label; manifest only, folded into `{category_sentence}` only when the word is a visual role.                                                                                             |
+| `{category_sentence}`  | Path section                            | Path identity, build and posture as one visual sentence, taken verbatim; never name a T0 weapon the kit lacks, never state armour weight.                                                        |
+| `{appearance}`         | Identity persistence                    | Face, eye colour, hair hue and 3-tone ramp, skin and the costume's hair form in plain English. Set at T0 and copy unchanged; gender lives in `{gender}`; the hair form may vary inside the band. |
+| `{gender}`             | Gender presentation                     | One of two presentations plus its pixel cue clause, verbatim from the gender cue table. Set at T0 and copied unchanged.                                                                          |
+| `{physique}`           | Physique ladder                         | The costume's clause verbatim; owns width, chest depth and limb thickness only, never height, head, stance or contact.                                                                           |
+| `{bearing}`            | Costume Posture / Condition cells       | Condition, posture and readiness in one clause; owns weight, weapon height and commitment, not expression.                                                                                       |
+| `{expression}`         | Expression vocabulary / signature table | One of seven expressions or a path signature; the manifest/review key.                                                                                                                           |
+| `{expression_pixels}`  | Expression vocabulary table             | The matching brow/eye/mouth clause plus any signature quirk.                                                                                                                                     |
+| `{silhouette}`         | Costume Silhouette cell                 | Verbatim; the gear and armour shape or, for magic paths, the spell.                                                                                                                              |
+| `{effects}`            | Costume Effects cell                    | Verbatim; names the VFX shape, capped by `{vfx_cue}` and coloured from the path VFX ramp.                                                                                                        |
+| `{gear}`               | Costume Kit cell                        | Verbatim; the only place the weapon is stated.                                                                                                                                                   |
+| `{prop_orientation}`   | Prop orientation table                  | Derived per held or worn prop as a short positive clause naming the grip or mount, the business end or readable face, and the camera-facing read; omit when nothing is held or worn.             |
+| `{path_key}`           | —                                       | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only.                                                                                                                   |
+| `{motion_cue}`         | [Animation](ANIMATION.md) section 3     | Path motion cue, animation states only.                                                                                                                                                          |
+| `{master_sheet_line}`  | Master sheet asset                      | Identity reference line; attached on every costume including T0. Style and pixel scale come from the prompt, not the reference.                                                                  |
+| `{blockout_line}`      | Costume blockout asset                  | Compositional (structural) guidance line; attached only where the model supports it.                                                                                                             |
+| `{reference_line}`     | Previous costume PNG                    | Optional T1-T3 gear-continuity line; absent at T0.                                                                                                                                               |
+| `{path_midtones}`      | Hex palettes (mid tones)                | The mid tone of each slot - cloth, accent, metal, skin, hair, VFX - used as flat blockout colours.                                                                                               |
+| `{view}`               | Hero pose direction                     | Always three-quarter, direction `s`; other directions are derived later.                                                                                                                         |
+| `{hero_pose}`          | Path pose band                          | Selected entry verbatim (a hover replaces the contact clause); guarded set T0/T1, extended set T2/T3; record `pose_variant` and `pose_archetype`.                                                |
+| `{frame_pose}`         | Animation build                         | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`.                                                 |
+| `{vfx_cue}`            | VFX cue table                           | Costume row verbatim; an intensity cap on size and count, not a second effect.                                                                                                                   |
+| `{path_palette}`       | Hex palettes                            | Only the slots the costume uses, hex verbatim; T0 omits Accent and VFX.                                                                                                                          |
+| `{field}`              | Key field colour (Canvas section)       | The path's flat field hex: `#FF00FF` by default, or the `#00FF00` fallback when the path palette sits inside the magenta key's 24-unit exclusion zone; used verbatim as the flat background.     |
+| `{state}`              | —                                       | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`.                                                                                                            |
+| `{i}`, `{frame_count}` | —                                       | Frame index and total for state animations.                                                                                                                                                      |
 
 `{master_sheet_line}`, `{blockout_line}` and `{reference_line}` describe the images actually attached, never the workflow. Use a short positive instruction for each:
 
@@ -923,11 +926,11 @@ Wrong: `Match the approved costume T2 sprite` ("approved" and "costume T2" mean 
 
 ### Stat meanings
 
-| Stat             | Code | Meaning                                                                                                |
-| ---------------- | ---- | ------------------------------------------------------------------------------------------------------ |
-| **Strength**     | STR  | Physical power, melee force, carrying capacity, health, stamina, and endurance.                        |
-| **Dexterity**    | DEX  | Agility, reflexes, coordination, and precision.                                                        |
-| **Intelligence** | INT  | Reasoning, memory, learned and religious knowledge, magic potency, willpower, perception, and insight. |
+| Stat             | Code | Meaning                                                                                                 |
+| ---------------- | ---- | ------------------------------------------------------------------------------------------------------- |
+| **Strength**     | STR  | Physical power, melee force, carrying capacity, health, stamina, and endurance.                         |
+| **Dexterity**    | DEX  | Agility, reflexes, coordination, and precision.                                                         |
+| **Intelligence** | INT  | Reasoning, memory, learned and religious knowledge, magic potency, willpower, perception, and insight.  |
 | **Charisma**     | CHA  | Force of personality, persuasiveness, leadership, presence, personal style, and innate magic potential. |
 
 The meanings follow the Pathfinder archetypes with two merges: Constitution's health, stamina, and endurance fold into Strength, and Wisdom's willpower, perception, insight, and religious devotion fold into Intelligence. Strength covers physical force; Dexterity covers agility and precision; Intelligence covers reasoning, learned and religious knowledge, magic potency, and insight; Charisma covers presence, persuasion, personal style, and innate magic potential. These meanings guide path identity and avatar appearance; they do not add magic, combat, or scoring mechanics to the app. Visual accents and crests are defined in [Avatar System](../AVATAR_SYSTEM.md).
@@ -959,12 +962,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a raw recruit still learning the sword
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Squire | Padded gambeson; wooden training sword; buckler. | Loose tabard over gambeson, no shoulder mass | Hunched, hands close | Patches at both elbows, mud at the boots | None |
-| T1 | Swordarm | Half-plate over chain; masterwork longsword; heater shield. | Half-plate broadens the shoulder line; heater shield adds a tall mass at one side | Squared, feet apart | Chain dull under the plate, one strap replaced | A 2-3 px steel edge along the blade |
-| T2 | Battle Captain | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Layered pauldrons plus a short cloak and a banner pole behind the shoulder | Commanding, chin up, blade lowered and ready | Immaculate plate, gilt trim bright, mantle clean | Warm dust at the boots, aura edge on the pauldron |
-| T3 | Grand Marshal | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest. | Layered pauldrons, full cape flaring past the hips, banner pole planted at the side | Authoritative, mid-action, blade raised across the body | Flawless plate, filigree bright, no dust anywhere | Dust plume, steel sparks, crest glow, banner flutter |
+| Costume | Rank title     | Kit                                                                                    | Silhouette                                                                          | Posture                                                 | Condition                                         | Effects                                              |
+| ------- | -------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
+| T0      | Squire         | Padded gambeson; wooden training sword; buckler.                                       | Loose tabard over gambeson, no shoulder mass                                        | Hunched, hands close                                    | Patches at both elbows, mud at the boots          | None                                                 |
+| T1      | Swordarm       | Half-plate over chain; masterwork longsword; heater shield.                            | Half-plate broadens the shoulder line; heater shield adds a tall mass at one side   | Squared, feet apart                                     | Chain dull under the plate, one strap replaced    | A 2-3 px steel edge along the blade                  |
+| T2      | Battle Captain | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Layered pauldrons plus a short cloak and a banner pole behind the shoulder          | Commanding, chin up, blade lowered and ready            | Immaculate plate, gilt trim bright, mantle clean  | Warm dust at the boots, aura edge on the pauldron    |
+| T3      | Grand Marshal  | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest.     | Layered pauldrons, full cape flaring past the hips, banner pole planted at the side | Authoritative, mid-action, blade raised across the body | Flawless plate, filigree bright, no dust anywhere | Dust plume, steel sparks, crest glow, banner flutter |
 
 ---
 
@@ -974,12 +977,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** an oath-sworn novice guarding a shrine
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Oathsworn | Tabard; longsword; wooden shield. | Loose tabard, tall shield slung across the back | Head bowed, hands low | Tabard worn at the hem, shield rim chipped | None |
-| T1 | Smitebearer | Half-plate; smite blade; sacred shield with silver rim. | Half-plate widens the shoulders; silver-rimmed shield catches light | Upright and square | Plate clean, silver rim unblemished | Gold-white edge on the shield rim |
-| T2 | Paladin Commander | Gilded plate with mantle; relic blade; heraldic shield. | Gilded pauldrons plus a dark mantle falling square | Commanding, feet set, blade point-down | Immaculate, gilt catching light | Partial halo arc, radiant ring at the feet |
-| T3 | Radiant Saint | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Full mantle flaring past the hips, halo wider than the head | Authoritative, mid-oath, blade lifted | Flawless white-gold regalia | Full halo, radiant ring, gold-white glow on the armour |
+| Costume | Rank title        | Kit                                                                   | Silhouette                                                          | Posture                                | Condition                                  | Effects                                                |
+| ------- | ----------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------ | ------------------------------------------------------ |
+| T0      | Oathsworn         | Tabard; longsword; wooden shield.                                     | Loose tabard, tall shield slung across the back                     | Head bowed, hands low                  | Tabard worn at the hem, shield rim chipped | None                                                   |
+| T1      | Smitebearer       | Half-plate; smite blade; sacred shield with silver rim.               | Half-plate widens the shoulders; silver-rimmed shield catches light | Upright and square                     | Plate clean, silver rim unblemished        | Gold-white edge on the shield rim                      |
+| T2      | Paladin Commander | Gilded plate with mantle; relic blade; heraldic shield.               | Gilded pauldrons plus a dark mantle falling square                  | Commanding, feet set, blade point-down | Immaculate, gilt catching light            | Partial halo arc, radiant ring at the feet             |
+| T3      | Radiant Saint     | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Full mantle flaring past the hips, halo wider than the head         | Authoritative, mid-oath, blade lifted  | Flawless white-gold regalia                | Full halo, radiant ring, gold-white glow on the armour |
 
 ---
 
@@ -989,12 +992,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** an apprentice spellblade with a training blade and a worn spellbook
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Spellblade Initiate | Scholar robes; training blade; spellbook. | Robe, no shoulder shape, spellbook at the hip | Guarded, blade low | Robe patched at one cuff, ink on the sleeve | None |
-| T1 | Spellstrike Magus | Mithral shirt over coat; spellstrike blade; bonded focus. | Mithral shirt and small pauldrons, focus orbiting at the shoulder | Poised, both feet even, off-hand close to the chest | Mithral clean, seams bright and evenly set | A short rune trail on the blade |
-| T2 | Archmagus | Mithral half-plate with rune-etched pauldrons; bonded sword; greater focus. | Rune-etched pauldrons, arcane mantle, wider focus orb | Commanding, blade forward | Immaculate, runes glowing steadily | Rune ring around the blade, arc to the ground |
-| T3 | Sword Sage | Archmage regalia over half-plate; relic spellblade; orbiting runes. | Full regalia, halo of sigils, cluster of orbiting runes | Authoritative, mid-cast | Flawless regalia | Full sigil halo, 6-8 runes, arcane trail |
+| Costume | Rank title          | Kit                                                                         | Silhouette                                                        | Posture                                             | Condition                                   | Effects                                       |
+| ------- | ------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| T0      | Spellblade Initiate | Scholar robes; training blade; spellbook.                                   | Robe, no shoulder shape, spellbook at the hip                     | Guarded, blade low                                  | Robe patched at one cuff, ink on the sleeve | None                                          |
+| T1      | Spellstrike Magus   | Mithral shirt over coat; spellstrike blade; bonded focus.                   | Mithral shirt and small pauldrons, focus orbiting at the shoulder | Poised, both feet even, off-hand close to the chest | Mithral clean, seams bright and evenly set  | A short rune trail on the blade               |
+| T2      | Archmagus           | Mithral half-plate with rune-etched pauldrons; bonded sword; greater focus. | Rune-etched pauldrons, arcane mantle, wider focus orb             | Commanding, blade forward                           | Immaculate, runes glowing steadily          | Rune ring around the blade, arc to the ground |
+| T3      | Sword Sage          | Archmage regalia over half-plate; relic spellblade; orbiting runes.         | Full regalia, halo of sigils, cluster of orbiting runes           | Authoritative, mid-cast                             | Flawless regalia                            | Full sigil halo, 6-8 runes, arcane trail      |
 
 ---
 
@@ -1004,12 +1007,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a street cutpurse working crowded markets
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Cutpurse | Rags; dagger; hidden pouch. | Rags, hood down, narrow outline | Cowering, hands close | Rags torn at the knee and elbow | None |
-| T1 | Guild Knife | Studded leather; masterwork dagger; parrying blade. | Studded leather with guild trim, short cloak breaking the outline | Crouched but coiled, head level | Leather supple and cared for, studs even | Teal edge on one dagger, smoke wisp at the feet |
-| T2 | Guildmaster | Layered shadowed leather with mithral accents; assassin blade; poison kit. | Layered cloak over mithral accents, hood crest | Poised to move, low stance | Immaculate shadow leather, mithral glinting | Smoke ring at the boots |
-| T3 | Nightveil | Mithral-weave shadow leather with cloak; relic daggers; shadow bombs. | Full shadow cloak flaring wide, veil, crown silhouette | Blurred into motion, mid-step | Flawless | Shadow streak, smoke plume, teal glint |
+| Costume | Rank title  | Kit                                                                        | Silhouette                                                        | Posture                         | Condition                                   | Effects                                         |
+| ------- | ----------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------- | ------------------------------------------- | ----------------------------------------------- |
+| T0      | Cutpurse    | Rags; dagger; hidden pouch.                                                | Rags, hood down, narrow outline                                   | Cowering, hands close           | Rags torn at the knee and elbow             | None                                            |
+| T1      | Guild Knife | Studded leather; masterwork dagger; parrying blade.                        | Studded leather with guild trim, short cloak breaking the outline | Crouched but coiled, head level | Leather supple and cared for, studs even    | Teal edge on one dagger, smoke wisp at the feet |
+| T2      | Guildmaster | Layered shadowed leather with mithral accents; assassin blade; poison kit. | Layered cloak over mithral accents, hood crest                    | Poised to move, low stance      | Immaculate shadow leather, mithral glinting | Smoke ring at the boots                         |
+| T3      | Nightveil   | Mithral-weave shadow leather with cloak; relic daggers; shadow bombs.      | Full shadow cloak flaring wide, veil, crown silhouette            | Blurred into motion, mid-step   | Flawless                                    | Shadow streak, smoke plume, teal glint          |
 
 ---
 
@@ -1019,12 +1022,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a tinkering alchemist with a belt pouch of unstable flasks
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Tinkerer | Alchemist's kit with bombs; sling; light crossbow. | Plain coat, no straps, reagent pouch at the belt | Hunched over the kit | Coat singed at one cuff, apron stained | None |
-| T1 | Mutagenist | Reinforced coat with harness straps; mutagen rig; repeating crossbow. | Harness straps and apron widen the outline, goggles pushed up on the forehead, crossbow held across the body | Upright, one hand cocked | Harness clean, vials full | Amber edge on the harness |
-| T2 | Alchemist Prime | Master rig with brass fittings and elixir harness; elemental bombs; arcane crossbow. | Full rig with brass fittings, elixir harness across the chest | Commanding, vial raised | Immaculate, brass polished | Amber plume, spark at the vial |
-| T3 | Philosopher's Hand | Gilded alchemist rig; philosopher's stone; panacea kit. | Gilded long coat flaring past the hips, gauntlet, crown, flask cluster at the hip | Authoritative, mid-throw | Flawless gilt | Amber burst, sparks, vial arc trail |
+| Costume | Rank title         | Kit                                                                                  | Silhouette                                                                                                   | Posture                  | Condition                              | Effects                             |
+| ------- | ------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------ | -------------------------------------- | ----------------------------------- |
+| T0      | Tinkerer           | Alchemist's kit with bombs; sling; light crossbow.                                   | Plain coat, no straps, reagent pouch at the belt                                                             | Hunched over the kit     | Coat singed at one cuff, apron stained | None                                |
+| T1      | Mutagenist         | Reinforced coat with harness straps; mutagen rig; repeating crossbow.                | Harness straps and apron widen the outline, goggles pushed up on the forehead, crossbow held across the body | Upright, one hand cocked | Harness clean, vials full              | Amber edge on the harness           |
+| T2      | Alchemist Prime    | Master rig with brass fittings and elixir harness; elemental bombs; arcane crossbow. | Full rig with brass fittings, elixir harness across the chest                                                | Commanding, vial raised  | Immaculate, brass polished             | Amber plume, spark at the vial      |
+| T3      | Philosopher's Hand | Gilded alchemist rig; philosopher's stone; panacea kit.                              | Gilded long coat flaring past the hips, gauntlet, crown, flask cluster at the hip                            | Authoritative, mid-throw | Flawless gilt                          | Amber burst, sparks, vial arc trail |
 
 ---
 
@@ -1034,12 +1037,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a street minstrel, not yet a performer
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Minstrel | Leather jerkin; lute; dagger. | Loose jerkin, empty outline, lute on a shoulder strap | Shy, weight back, instrument low | Jerkin patched at both elbows | None |
-| T1 | Blade Bard | Studded leather; lute; rapier. | Studded leather and a stage cloak, note sigil at the shoulder | Settled, open stance | Clean, stage cloth even | Two notes drifting from the instrument |
-| T2 | Maestro | Mithral shirt with gold trim; grand lute; enchanted rapier. | Gold-trimmed mithral, star cloak, baton at the belt | Commanding, mid-phrase | Immaculate, gold trim catching light | Star sparkle, note trail |
-| T3 | Star Orator | Regalia with star mantle; legendary lute; relic rapier. | Full star mantle flaring past the hips, crown, radiant arc | Authoritative, mid-performance | Flawless | Note cluster, starburst, glow on the shoulder |
+| Costume | Rank title  | Kit                                                         | Silhouette                                                    | Posture                          | Condition                            | Effects                                       |
+| ------- | ----------- | ----------------------------------------------------------- | ------------------------------------------------------------- | -------------------------------- | ------------------------------------ | --------------------------------------------- |
+| T0      | Minstrel    | Leather jerkin; lute; dagger.                               | Loose jerkin, empty outline, lute on a shoulder strap         | Shy, weight back, instrument low | Jerkin patched at both elbows        | None                                          |
+| T1      | Blade Bard  | Studded leather; lute; rapier.                              | Studded leather and a stage cloak, note sigil at the shoulder | Settled, open stance             | Clean, stage cloth even              | Two notes drifting from the instrument        |
+| T2      | Maestro     | Mithral shirt with gold trim; grand lute; enchanted rapier. | Gold-trimmed mithral, star cloak, baton at the belt           | Commanding, mid-phrase           | Immaculate, gold trim catching light | Star sparkle, note trail                      |
+| T3      | Star Orator | Regalia with star mantle; legendary lute; relic rapier.     | Full star mantle flaring past the hips, crown, radiant arc    | Authoritative, mid-performance   | Flawless                             | Note cluster, starburst, glow on the shoulder |
 
 ---
 
@@ -1049,12 +1052,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a scarred acolyte with a light warhammer and a prayer book
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Acolyte | Robe; light warhammer; prayer book; prayer beads. | Loose robe, no shoulder mass, one wide war sash across the chest | Hunched, heavy, hands close | Mend at the sleeve, mud at the boots, dull cloth | None |
-| T1 | Blessed Hammer | Chainmail; warhammer; blessed gauntlets; prayer beads. | Chain and blessed gauntlets, censer hanging at the belt | Squared, feet apart, weight settled | Chain dull but even, gauntlets cared for | Blue-gold edge on the hammer head |
-| T2 | High Warpriest | Gilded plate with tabard; relic warhammer; prayer beads. | Gilded plate, knee-length tabard, short banner staff planted at the side, cloth to shoulder height | Commanding, chin up, hammer grounded | Immaculate, gilt bright | One ground ring at the feet, censer wisp, no halo |
-| T3 | Divine Crusader | God-forged plate with crusader regalia; divine warhammer; prayer beads. | Heavy mantle flaring wider than the hips, floor-length tabard, halo wider than the head | Authoritative, hammer raised overhead, chin up | Flawless regalia | One ground ring, one halo, 4 sparks, censer plume |
+| Costume | Rank title      | Kit                                                                     | Silhouette                                                                                         | Posture                                        | Condition                                        | Effects                                           |
+| ------- | --------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- |
+| T0      | Acolyte         | Robe; light warhammer; prayer book; prayer beads.                       | Loose robe, no shoulder mass, one wide war sash across the chest                                   | Hunched, heavy, hands close                    | Mend at the sleeve, mud at the boots, dull cloth | None                                              |
+| T1      | Blessed Hammer  | Chainmail; warhammer; blessed gauntlets; prayer beads.                  | Chain and blessed gauntlets, censer hanging at the belt                                            | Squared, feet apart, weight settled            | Chain dull but even, gauntlets cared for         | Blue-gold edge on the hammer head                 |
+| T2      | High Warpriest  | Gilded plate with tabard; relic warhammer; prayer beads.                | Gilded plate, knee-length tabard, short banner staff planted at the side, cloth to shoulder height | Commanding, chin up, hammer grounded           | Immaculate, gilt bright                          | One ground ring at the feet, censer wisp, no halo |
+| T3      | Divine Crusader | God-forged plate with crusader regalia; divine warhammer; prayer beads. | Heavy mantle flaring wider than the hips, floor-length tabard, halo wider than the head            | Authoritative, hammer raised overhead, chin up | Flawless regalia                                 | One ground ring, one halo, 4 sparks, censer plume |
 
 ---
 
@@ -1064,12 +1067,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a clerk with a notebook and a chipped dagger
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Apprentice Clerk | Notebook; dagger; light armour. | Plain coat, notebook only, lens on a cord | Guarded, one shoulder forward | Coat threadbare at the cuff | None |
-| T1 | Studied Striker | Reinforced coat; precision rapier; repeating crossbow. | Reinforced coat with a satchel at the hip | Settled, notebook closed | Clean, coat well cut | Clue pulse at the lens |
-| T2 | Chief Inspector | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow. | Gold-trimmed coat, badge, command ledger | Commanding, poised, rapier low | Immaculate | Clue pulse and badge spark |
-| T3 | Casebreaker | Long coat over mithral; relic rapier; truth lens. | Long coat flaring past the knee, seal, truth lens | Authoritative, mid-thrust | Flawless | Truth-lens flare, clue spark, gold glint |
+| Costume | Rank title       | Kit                                                                    | Silhouette                                        | Posture                        | Condition                   | Effects                                  |
+| ------- | ---------------- | ---------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------ | --------------------------- | ---------------------------------------- |
+| T0      | Apprentice Clerk | Notebook; dagger; light armour.                                        | Plain coat, notebook only, lens on a cord         | Guarded, one shoulder forward  | Coat threadbare at the cuff | None                                     |
+| T1      | Studied Striker  | Reinforced coat; precision rapier; repeating crossbow.                 | Reinforced coat with a satchel at the hip         | Settled, notebook closed       | Clean, coat well cut        | Clue pulse at the lens                   |
+| T2      | Chief Inspector  | Mithral shirt with gold-trimmed coat; dueling rapier; arcane crossbow. | Gold-trimmed coat, badge, command ledger          | Commanding, poised, rapier low | Immaculate                  | Clue pulse and badge spark               |
+| T3      | Casebreaker      | Long coat over mithral; relic rapier; truth lens.                      | Long coat flaring past the knee, seal, truth lens | Authoritative, mid-thrust      | Flawless                    | Truth-lens flare, clue spark, gold glint |
 
 ---
 
@@ -1079,12 +1082,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a charming street seer with a wand and a wide hat
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Charmspeaker | Colourful clothes; wooden wand; dagger. | Colourful clothes, veiled hat, narrow outline | Tentative, hand held close | Clothes faded, hat worn | None |
-| T1 | Mindweaver | Reinforced robe; iron wand; light blade. | Reinforced robe, mirror mask, veils layered at the shoulders | Still, one palm open | Robe clean, mask unmarked | One hypnotic ring |
-| T2 | Dreambinder | Veiled regalia over mithral; crystal wand; dream staff; enchanted gaze. | Veiled regalia, psychic crown, dream staff at the belt | Commanding, palm out | Immaculate | Mirror shards, ring cluster |
-| T3 | Mesmer Archon | Archon's regalia; relic wand; illusion focus. | Archon regalia flaring past the hips, crown of whispers | Authoritative, mid-gaze | Flawless | Full mirror ripple, 6 rings, psychic glow |
+| Costume | Rank title    | Kit                                                                     | Silhouette                                                   | Posture                    | Condition                 | Effects                                   |
+| ------- | ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------- | ------------------------- | ----------------------------------------- |
+| T0      | Charmspeaker  | Colourful clothes; wooden wand; dagger.                                 | Colourful clothes, veiled hat, narrow outline                | Tentative, hand held close | Clothes faded, hat worn   | None                                      |
+| T1      | Mindweaver    | Reinforced robe; iron wand; light blade.                                | Reinforced robe, mirror mask, veils layered at the shoulders | Still, one palm open       | Robe clean, mask unmarked | One hypnotic ring                         |
+| T2      | Dreambinder   | Veiled regalia over mithral; crystal wand; dream staff; enchanted gaze. | Veiled regalia, psychic crown, dream staff at the belt       | Commanding, palm out       | Immaculate                | Mirror shards, ring cluster               |
+| T3      | Mesmer Archon | Archon's regalia; relic wand; illusion focus.                           | Archon regalia flaring past the hips, crown of whispers      | Authoritative, mid-gaze    | Flawless                  | Full mirror ripple, 6 rings, psychic glow |
 
 ---
 
@@ -1094,12 +1097,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a rowdy war poet with a fur sash and a war horn
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | War Poet | Leather jerkin; axe; war horn. | Fur sash only, plain jerkin, horn across the chest | Guarded, chest half hidden | Jerkin patched, fur matted | None |
-| T1 | Skald | Chain shirt; skald's blade; round shield; war horn. | Chain, skald's cloak, round shield on the back, horn across the chest | Grounded, chest open | Chain even, cloak clean | Rune warm-up on the haft |
-| T2 | Rune Chanter | Mithral shirt with rune-etched plates; rune axe; war horn. | Rune-etched plates, rune mantle across the shoulders | Commanding, axe at shoulder | Immaculate, runes glowing | Sonic ripple from the horn |
-| T3 | Heroic Skald | Runed plate with saga cloak; relic axe; saga shield; war horn. | Saga cloak and wolf-pelt mantle flaring wide, crown, shield crest | Authoritative, mid-chant | Flawless | Sound wave, rune glow, fur embers |
+| Costume | Rank title   | Kit                                                            | Silhouette                                                            | Posture                     | Condition                  | Effects                           |
+| ------- | ------------ | -------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------- | -------------------------- | --------------------------------- |
+| T0      | War Poet     | Leather jerkin; axe; war horn.                                 | Fur sash only, plain jerkin, horn across the chest                    | Guarded, chest half hidden  | Jerkin patched, fur matted | None                              |
+| T1      | Skald        | Chain shirt; skald's blade; round shield; war horn.            | Chain, skald's cloak, round shield on the back, horn across the chest | Grounded, chest open        | Chain even, cloak clean    | Rune warm-up on the haft          |
+| T2      | Rune Chanter | Mithral shirt with rune-etched plates; rune axe; war horn.     | Rune-etched plates, rune mantle across the shoulders                  | Commanding, axe at shoulder | Immaculate, runes glowing  | Sonic ripple from the horn        |
+| T3      | Heroic Skald | Runed plate with saga cloak; relic axe; saga shield; war horn. | Saga cloak and wolf-pelt mantle flaring wide, crown, shield crest     | Authoritative, mid-chant    | Flawless                   | Sound wave, rune glow, fur embers |
 
 ---
 
@@ -1109,12 +1112,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a brash bravo in borrowed finery
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Bravo | Flashy clothes; rapier; buckler. | Flashy coat, plume hat, buckler on the off arm | Brash but guarded, shoulders in | Coat frayed at the hem | None |
-| T1 | Panache Duelist | Studded leather; rapier; parrying dagger. | Studded leather, plume, mirrored buckler | Poised, hip cocked | Clean, leather supple | Motion arc behind the rapier |
-| T2 | Riposte Legend | Mithral coat with gold trim; relic rapier; dueling cape. | Gold-trimmed coat, dueling cape at the shoulder | Commanding, flourish held | Immaculate | Cape swirl arc, sparkle |
-| T3 | Legendary Corsair | Long coat over mithral; relic rapier; sea-glass buckler. | Long storm coat flaring wide, tricorn, sea-glass buckler | Authoritative, mid-lunge | Flawless | Storm arc, gold sparkle, wind lines |
+| Costume | Rank title        | Kit                                                      | Silhouette                                               | Posture                         | Condition              | Effects                             |
+| ------- | ----------------- | -------------------------------------------------------- | -------------------------------------------------------- | ------------------------------- | ---------------------- | ----------------------------------- |
+| T0      | Bravo             | Flashy clothes; rapier; buckler.                         | Flashy coat, plume hat, buckler on the off arm           | Brash but guarded, shoulders in | Coat frayed at the hem | None                                |
+| T1      | Panache Duelist   | Studded leather; rapier; parrying dagger.                | Studded leather, plume, mirrored buckler                 | Poised, hip cocked              | Clean, leather supple  | Motion arc behind the rapier        |
+| T2      | Riposte Legend    | Mithral coat with gold trim; relic rapier; dueling cape. | Gold-trimmed coat, dueling cape at the shoulder          | Commanding, flourish held       | Immaculate             | Cape swirl arc, sparkle             |
+| T3      | Legendary Corsair | Long coat over mithral; relic rapier; sea-glass buckler. | Long storm coat flaring wide, tricorn, sea-glass buckler | Authoritative, mid-lunge        | Flawless               | Storm arc, gold sparkle, wind lines |
 
 ---
 
@@ -1124,12 +1127,12 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 **T0 appositive:** a wandering seer with a wooden staff and a worn robe
 
-| Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
-| ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Seer | Robes; wooden staff; dagger. | Plain robes, veil, staff close at hand | Head bowed, hands low | Robes worn at the hem | None |
-| T1 | Oracle | Enchanted robes with silver thread; fate staff; light shield. | Silver-thread robes, light shield, orb forming at the palm | Calm, orb hovering | Clean, silver thread catching light | One fate thread |
-| T2 | Fatespinner | Regalia with fate-thread trim; great staff; orb. | Fate-thread trim, fate cloak across the shoulders, spinning runes | Commanding, staff raised | Immaculate | Spinning rune ring, star glint |
-| T3 | Fate Incarnate | Legendary regalia with star mantle; legendary staff; relic orb. | Star mantle flaring past the hips, crown of stars, relic orb | Authoritative, mid-prophecy | Flawless | Starfall, fate threads, full rune halo |
+| Costume | Rank title     | Kit                                                             | Silhouette                                                        | Posture                     | Condition                           | Effects                                |
+| ------- | -------------- | --------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------- | ----------------------------------- | -------------------------------------- |
+| T0      | Seer           | Robes; wooden staff; dagger.                                    | Plain robes, veil, staff close at hand                            | Head bowed, hands low       | Robes worn at the hem               | None                                   |
+| T1      | Oracle         | Enchanted robes with silver thread; fate staff; light shield.   | Silver-thread robes, light shield, orb forming at the palm        | Calm, orb hovering          | Clean, silver thread catching light | One fate thread                        |
+| T2      | Fatespinner    | Regalia with fate-thread trim; great staff; orb.                | Fate-thread trim, fate cloak across the shoulders, spinning runes | Commanding, staff raised    | Immaculate                          | Spinning rune ring, star glint         |
+| T3      | Fate Incarnate | Legendary regalia with star mantle; legendary staff; relic orb. | Star mantle flaring past the hips, crown of stars, relic orb      | Authoritative, mid-prophecy | Flawless                            | Starfall, fate threads, full rune halo |
 
 ---
 
@@ -1211,7 +1214,7 @@ Field rules:
 - `palette` is a key into the hex tables, never a copy; `prompt_hash` is the SHA-256 of the fully rendered prompt; and `seed` + `model` + `prompt_hash` is the reproduction triple (without all three a rerun is a re-roll).
 - `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
 - `field` is the flat background key rendered into the prompt (`#FF00FF` by default, or the `#00FF00` fallback when the path palette is too close to magenta); it is copied unchanged across a path's costumes and states.
-- `pose_variant` names the selected band entry (`G1`, `G2`, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
+- `pose_variant` names the selected band entry (`G1`, `G2` and any added guarded entry, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
 - `expression` is one of the seven expressions or a path signature, `expression_pixels` is the rendered clause, `expression_source` is `costume`, `state` or `emote`, and `signature` names the preset or is `null` (review metadata, not a prompt field).
 - `face_visible` is `false` for a closed visor or full helm, but `expression` is still recorded and matches the paired face-visible frame.
 - `hair`, `eye`, `gender`, `gender_cues`, `skin` record the T0 roll and are copied unchanged; `hair.form` is costume-specific inside the band; `eye.hex` must come from the path palette; `gender` is `masculine` or `feminine` and `gender_cues` is the frozen cue clause from the gender table.
@@ -1260,7 +1263,7 @@ The validator exempts manifests approved before 2.29, which predate `prop`, `pro
 - [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction and leg contact or hover; it names no prop, weight, weapon height or effect.
 - [ ] Pose names two distinct hands and both legs with both feet (flat, ball, toe or stated hover); no hand, leg or foot is left for the model to invent.
 - [ ] The rendered prompt keeps the anatomy, held-item, prop-orientation, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate past three-quarter.
-- [ ] The path's five entries cover five distinct archetypes; T0/T1 and T2/T3 differ, no adjacent costume repeats an archetype, and the five entries read as five black shapes at 64 px (compact pairs differ in at least two of torso line, head direction and foot contact).
+- [ ] The path's entries cover at least five distinct archetypes; T0/T1 and T2/T3 differ, no adjacent costume repeats an archetype, and the entries read as distinct black shapes at 64 px (compact pairs differ in at least two of torso line, head direction and foot contact).
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts; pixel scale and block size identical across frames of one state; no extra limbs, weapons or modern items.
 - [ ] Each held or worn prop has one grip or mount and one business end or readable face, the business end away from the body, the readable face toward the camera at the three-quarter angle, and the long axis in the image plane; no edge-on carried shield, foreshortened staff, axe or hammer head turned end-on, bent or doubled blade, or long prop aimed along the camera axis. A back-worn shield reads by its rim and straps; a reverse grip is valid where the kit calls for it.
 - [ ] The hand wraps the grip with thumb and fingers on opposite sides and the wrist aligned to the forearm; a strapped shield sits on the forearm behind the enarmes, and a buckler sits on a centre grip behind the boss, not pinched between shield and arm.
