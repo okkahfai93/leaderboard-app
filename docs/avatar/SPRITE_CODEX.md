@@ -4,7 +4,7 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.26                                                                                                                                        |
+| Version       | 2.28                                                                                                                                        |
 | Status        | Design reference; single source for identity, physique, VFX, hero poses, reference assets and sprite QA |
 | Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
@@ -17,10 +17,10 @@ This document is the prompt context for generating path sprites and animations. 
 
 Use it to keep generated assets consistent: a prompt should combine one path section, one costume row, and one animation state. This document does not add game mechanics, spells, or scoring rules. The production order - roll, master sheet, blockout, assemble, generate, QA, approve, ladder, animate, validate the corpus - is in the [Usage guide](USAGE_GUIDE.md).
 
-Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square 1024x1024 (1:1) size. Tune every prompt to the generator's known weaknesses:
+Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square native size that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback). Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; generate a square 1024x1024 native frame and ask for chunky pixel art on an 8x block grid (one logical pixel = one 8x8 block), then downscale (area/box) to exactly 128x128, key the grey, and quantise to the exact palette. Nearest-neighbour upscaling is for inspection only.
+- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; the pipeline generates a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback), and the prompt asks for chunky pixel art with large crisp blocks, then downscales (area/box) to exactly 128x128, keys the grey, and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
 - A supplied image is followed far better than prose. Send the frozen master sheet as the identity reference on every costume, and the costume blockout as compositional (structural) guidance where the model supports it; at T1-T3 the previous costume's approved PNG may ride along for gear continuity. Keep the roles separate or the blockout's flat fills leak into the final.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
 - VFX glow is unreliable. Inspect glow frames by hand; no automated check catches a soft halo.
@@ -36,7 +36,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
 2. Copy the path identity, category line, prompt cues, hero pose, and costume row. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
-4. Generate a 1024x1024 (1:1) native frame on a flat neutral mid-grey field `#808080` with the 8x block-grid instruction and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the grey to transparency, and quantise to the palette in post (see below).
+4. Generate on a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback) on a flat neutral mid-grey field `#808080`, asking for chunky pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the grey to transparency, and quantise to the palette in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
 7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
@@ -141,7 +141,7 @@ Example `{gender}` clauses:
 Modern 3-head pixel-art chibi, not retro sprite art.
 
 - **Proportions:** 3 heads tall. Large expressive head, compact body, short limbs. The head is still the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. At 128x128 a 3-head head gets roughly 36-42 px of height, enough for the face to read while leaving about two-thirds of the figure for costume and effect progression; an 8-head realistic figure would leave the face about 16 px. 3 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
-- **Resolution:** native 1024x1024 (1:1), delivered 128x128. The prompt asks for chunky pixel art on an 8x block grid, so one logical pixel is one 8x8 block of the 1024 render and the image reads as a 128-pixel sprite at 8x scale; the delivered file is exactly 128x128 after an area/box downscale. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. No upscaling and no 64x64-then-2x.
+- **Resolution:** delivered 128x128. The pipeline sets the native render to an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback); the prompt asks for chunky pixel art with large crisp blocks rather than a specific N. The delivered file is exactly 128x128 after an area/box downscale. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. Avoid 480 and 960 for the final sprite; no upscaling and no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
 - **Palette:** 32 colours maximum per sprite, including outline and skin.
@@ -151,7 +151,7 @@ Do not drift toward realistic or semi-realistic proportions, and do not drift to
 
 ### Palette budget
 
-32 colours maximum, fixed split: 11 shared (outline, 3-tone skin, eye white and pupil, 3-tone hair, two highlights) and up to 21 path-owned (cloth, accent, metal and VFX ramps). The hex tables below are the source of truth. If a path needs more, drop the VFX ramp to two tones before dropping cloth; silhouette and gear carry identity, and VFX is the cheapest to compress.
+32 colours maximum, fixed split: 11 shared (outline, 3-tone skin, eye white and pupil, 3-tone hair, two highlights) and up to 21 path-owned (cloth, accent, metal and VFX ramps). The hex tables below are the source of truth. If a path needs more, drop the VFX ramp to two tones before dropping cloth; silhouette and gear carry identity, and VFX is the cheapest to compress. The prompt's COLORS line lists only the slots the costume uses: T0 carries no accent trim and no VFX, so it omits the Accent and VFX ramps even though the path table defines them; they enter from T1 where the costume uses them.
 
 ### What the prompt can and cannot enforce
 
@@ -301,9 +301,9 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 
 ### Canvas, pixel scale, and background
 
-**Native 1024x1024, delivered 128x128.** The prompt asks for chunky pixel art on an 8x block grid: one logical pixel is one crisp 8x8 block of the 1024 render, the outline is 2 logical pixels (16 canvas pixels), and there is no anti-aliasing or sub-pixel detail. Generate on a square 1024x1024 (1:1) canvas and downscale to exactly 128x128 in post; the render is an 8x view of the 128 sprite, not a 128 output.
+**Native multiple of 128, delivered 128x128.** The pipeline generates on a square canvas that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback); the prompt asks for chunky pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The render is downscaled to exactly 128x128 in post; the native size and block factor are pipeline settings, not prompt text.
 
-- Use `1024x1024` (1:1) for every generation and ask for the 8x block grid in the prompt. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is 128x128 after an area/box downscale of the native render. Never upscale a smaller render to 128.
+- Use one square native that is an exact multiple of 128 (1024 = 8x, or 512 = 4x) for every generation; the pipeline sets it, and the prompt asks for chunky blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is 128x128 after an area/box downscale of the native render. Avoid 480 and 960 (non-integer downscale), and never upscale a smaller render to 128.
 - Downscale in this order: area/box resize to 128x128, key the grey to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise after the downscale, never before, and do not dither.
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
@@ -609,10 +609,10 @@ emote peaks, and never let a brow or mouth pixel cross into comedy.
 ```text
 Generate an image: a semi-chibi pixel-art {class_lower} in the hero pose described below, centred on
 a flat uniform mid-grey field (#808080). Lossless PNG output.
-Render at 1024x1024 (1:1) as chunky pixel art on an 8x block grid: each logical pixel is one
-crisp 8x8 block of the canvas, so the image reads as a 128-pixel sprite at 8x scale. Keep every
-edge, outline and shading step on that block grid: hard square edges, flat cel-shaded steps,
-uniform dark outline 2 logical pixels (16 canvas pixels) thick, detail stopping at one block.
+Render as chunky pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
 Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
 about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
 The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
@@ -646,7 +646,7 @@ HERO POSE: {hero_pose}
   state (down, open, absent).
 - Hold the weapon scaled to the chibi body and clear of the body.
 
-COLORS: {path_palette}. These hexes override any colours sampled from the reference.
+COLORS: {path_palette}. List only the slots this costume uses: T0 has no accent trim and no effect, so it omits the Accent and VFX ramps. These hexes override any colours sampled from the reference.
 
 VFX CAP: {vfx_cue}
 
@@ -836,7 +836,6 @@ the manifest and file paths.
 | `{gear}` | Costume Kit cell | Verbatim; the only place the weapon is stated. |
 | `{path_key}` | — | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only. |
 | `{motion_cue}` | [Animation](ANIMATION.md) section 3 | Path motion cue, animation states only. |
-| `{frame_size}` | — | Native `1024x1024` (1:1), delivered `128x128`: a 128-logical-pixel grid of crisp blocks; delivered file exactly `128x128` after area/box downscale; no upscale variant. |
 | `{master_sheet_line}` | Master sheet asset | Identity reference line; attached on every costume including T0. Style and pixel scale come from the prompt, not the reference. |
 | `{blockout_line}` | Costume blockout asset | Compositional (structural) guidance line; attached only where the model supports it. |
 | `{reference_line}` | Previous costume PNG | Optional T1-T3 gear-continuity line; absent at T0. |
@@ -845,7 +844,7 @@ the manifest and file paths.
 | `{hero_pose}` | Path pose band | Selected entry verbatim (a hover replaces the contact clause); guarded set T0/T1, extended set T2/T3; record `pose_variant` and `pose_archetype`. |
 | `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
 | `{vfx_cue}` | VFX cue table | Costume row verbatim; an intensity cap on size and count, not a second effect. |
-| `{path_palette}` | Hex palettes | The path's cloth / accent / metal / VFX rows, hex verbatim. |
+| `{path_palette}` | Hex palettes | Only the slots the costume uses, hex verbatim; T0 omits Accent and VFX. |
 | `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
 | `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
 
@@ -1168,7 +1167,7 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Gender presentation matches the T0 roll and the `{gender}` / `gender_cues` clause; the path's masculine and feminine T0 neutral renders read as different people from the head alone at 64 px; no costume, state or visor re-rolls it.
 - [ ] Martial T3 shoulder width is at most `1.25x` T0; agile T3 at most `1.10x` T0; width is monotonic with no height or head scaling, and body mass is constant across frames of one state.
 - [ ] Reference line freezes head, face, gender presentation and face cues, eye colour, hair hue, palette, pixel scale, total height and standing height, asks for one physique step, and says the pose changes instead of copying the attached limbs.
-- [ ] Generation is 1024x1024 (1:1) native; the prompt asks for the 8x block grid (one logical pixel = one 8x8 block, 2-logical-pixel outline, no anti-aliasing or sub-pixel detail); the delivered file is exactly 128x128 after an area/box downscale, and reads at 64 px.
+- [ ] Native render is set in the pipeline to an exact multiple of 128 (1024 = 8x, or 512 = 4x); the prompt asks for chunky pixel art with large crisp blocks and a 2-logical-pixel outline, no anti-aliasing or sub-pixel detail; the delivered file is exactly 128x128 after an area/box downscale, and reads at 64 px.
 - [ ] Head is 36-42 logical px (3-head proportion); face structure, eye shape and spacing, and hair form still read at 64 px.
 - [ ] A master sheet exists, follows the master-sheet template (3-head, three-quarter, recorded gender and palette) and is attached as identity on every costume; where supported, the blockout matches the approved pose and carries flat slot colours with no face, shading or interior detail.
 

@@ -5,7 +5,7 @@
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
 | Version       | 1.8                                                                                                                                           |
-| Status        | Design draft; aligned to Sprite Codex 2.26; motion, animation template and motion QA only |
+| Status        | Design draft; aligned to Sprite Codex 2.28; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 

@@ -5,7 +5,7 @@
   "state": "hero",
   "direction": "s",
   "frame": 0,
-  "model": null,
+  "model": "microsoft-mai-image-2.7-flash",
   "seed": null,
   "pose_variant": "G1",
   "pose_archetype": "coil",
@@ -18,7 +18,7 @@
   "palette": "str-dex",
   "build_profile": "martial",
   "physique": "soft",
-  "physique_clause": "soft, untrained build; baseline shoulder width with no added muscle",
+  "physique_clause": "soft, untrained build; baseline shoulder width, muscle left untrained",
   "hair": {
     "form": "tied back",
     "hue": "dark blonde",
@@ -43,11 +43,38 @@
   "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t0/blockout.png",
   "reference_mode": "master+structure",
   "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
-  "prompt_hash": "sha256:2fd273ab22ad098aa3911631b6ae743286da94fae79df229e5e50e04c0c3a0bd",
+  "source_sha256": "sha256:54e009dca1d1c4f41f5ff5b31b19ae630e7ec5e10cc340552046317446143a14",
+  "source_dimensions": "1024x1024",
+  "prompt_hash": "sha256:48fe5067e72ec165cf8de5ecb505346a909908c508f2420e6b2eb161276a334f",
   "prompt_file": "docs/avatar/assets/generated/prompts/str-dex-costume-t0.prompt.txt",
-  "generated_at": null,
-  "status": "prompt_assembled",
-  "qa": null,
+  "generated_at": "2026-12-08T10:14:51Z",
+  "status": "approved",
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "physique": "pass",
+    "gender": "pass",
+    "reviewed_at": "2026-12-08T10:14:51Z"
+  },
+  "approval": {
+    "approved_at": "2026-12-08T10:14:51Z",
+    "approved_by": "user",
+    "master": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
+    "model_source": "model name inferred from the source filename; seed not recorded, so the reproduction triple is incomplete.",
+    "waivers": [
+      "Replaces the previously approved T0 render; the prior squire is preserved at _deprecated/avatar/assets/generated/paths/str-dex/costume-t0/squire.pre-mai.png.",
+      "Pose is mirrored relative to the approved blockout (buckler camera-left, sword camera-right); accepted by the user, and this hero defines the path's s hero.",
+      "Expression reads stern/focused rather than the T0 default wary; accepted.",
+      "Bearing reads as a wide guarded-ready stance rather than hunched and weight-back; accepted.",
+      "Background is #919295 and within 24 units of metal #93999F; the 128 key must be tight and protect the shield rim and boss.",
+      "Stored master is the 1024x1024 render; the 128x128 downscale, grey key, palette quantise and outline normalise are pending."
+    ]
+  },
+  "post_process": {
+    "status": "pending",
+    "note": "Downscale to 128x128 (area/box), key the grey with metal protection, quantise to the str-dex palette, and normalise the 2px outline."
+  },
   "appearance_roll": {
     "method": "seeded re-roll inside the path bands, gender fixed masculine",
     "seed": 20261209,
@@ -59,5 +86,5 @@
     "file": "_deprecated/avatar/assets/generated/prompts/str-dex-costume-t0.pre-overhaul.json",
     "reason": "Pre-overhaul manifest described the deprecated 2.5-head squire.png and had no master sheet or blockout references. Refreshed to the 2.18 pipeline; identity roll preserved."
   },
-  "notes": "Pose string aligned to the approved G1 blockout (lead at hip, rear heel flat). Status is prompt_assembled; fill model/seed and set source_image at generation, then QA and approve the new T0 render."
+  "notes": "T0 hero approved from the microsoft-mai-image-2.7-flash render (model inferred from filename). Pose is mirrored versus the blockout; this hero is now the source of truth for the path's s direction. The 128 delivery (key/quantise) is still pending."
 }
