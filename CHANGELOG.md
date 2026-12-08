@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Novice characters on the six completed T0 paths now use full-resolution transparent, hole-filled pixel-art avatars; other paths and later stages keep the procedural avatar.
+- Novice characters on the six completed T0 paths now use full-resolution transparent pixel-art avatars; other paths and later stages keep the procedural avatar.
+- The `dex-str` Cutpurse T0 avatar now uses a cleaner transparent render with the teal hair and mint streaks preserved.
+- T0 avatar sprites now derive the background key from each render's 10% corner blocks and remove the flat field with a 12-unit exclusion zone, keeping character colours, the cast shadow, and interior transparent pixels intact.
 - Character stats now render as a four-corner diamond chart with stat icons, and stat values appear when hovering the chart instead of always showing bars and numbers.
 - Charisma now uses a purple accent everywhere stats are shown, matching its character icon.
 - Avatar progression now uses four costumes carrying six path rank titles, and the evolution stages are Novice, Adept, Champion, and Awakened, with updated stage gates.

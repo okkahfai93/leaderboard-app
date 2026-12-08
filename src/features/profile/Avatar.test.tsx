@@ -10,13 +10,15 @@ describe("Avatar T0 sprites", () => {
     render(<Avatar seed="seed-1" stage="novice" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
-    expect(image).toHaveAttribute("src", "/sprites/avatars/t0/str-dex.png");
+    expect(image.getAttribute("src")).toMatch(/^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/);
   });
 
   it("treats the legacy apprentice stage as Novice", () => {
     render(<Avatar seed="seed-1" stage="apprentice" stats={coveredStats} />);
 
-    expect(screen.getByRole("img")).toHaveAttribute("src", "/sprites/avatars/t0/str-dex.png");
+    expect(screen.getByRole("img").getAttribute("src")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
+    );
   });
 
   it("keeps the procedural avatar for later stages", () => {

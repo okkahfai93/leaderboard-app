@@ -4,7 +4,7 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.9                                                                                                                                           |
+| Version       | 1.10                                                                                                                                           |
 | Status        | Design draft; aligned to Sprite Codex 2.29; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
@@ -90,7 +90,7 @@ The single VFX cue table lives in [Sprite Codex](SPRITE_CODEX.md#vfx-cue-per-cos
 ## 5. Technical contract
 
 - **Canvas:** native 1024x1024 (1:1), delivered 128×128 for every frame. The prompt asks for pixel art on an 8x block grid (one logical pixel = one 8×8 block of the 1024 render); the frame is area/box downscaled to exactly 128×128. The 3-head style in `SPRITE_CODEX.md` is judged at this size, with no upscaling.
-- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on a flat neutral grey field (`#808080`) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
+- **Format:** lossless PNG; sprite sheets exported horizontally by state. Masters are generated on the path's flat `{field}` key (neutral grey `#808080` by default, or a saturated green/blue/magenta key for steel/iron and near-grey palettes) and keyed to alpha in post, not requested as alpha from the generator. See `SPRITE_CODEX.md` section 2.
 - **References:** derive every frame from the approved costume hero; attach the frozen master sheet for identity and, where the model supports compositional guidance, a per-frame blockout for structure. See the reference-assets subsection in `SPRITE_CODEX.md`.
 - **Directions:** choose four (`s`, `w`, `n`, `e`) or eight; do not mix within a set. The canonical hero pose is `s`, rendered in three-quarter perspective.
 - **Anchors:** the ground line is the compositing anchor; feet may rest on it or hover above it as the pose states, and a hover state holds one hover height across its frames; weapon pivot documented separately.
@@ -121,8 +121,8 @@ Physique: {physique}; keep the reference's gender presentation, body mass, head
 shape, face structure, hair, palette, proportions and 8x block grid
 (crisp square blocks that downscale to 128x128, no anti-aliasing or sub-pixel detail) unchanged.
 {idle_or_attack_or_cast_cue}.
-Use {frame_count} frames at {fps} FPS, {loop_or_once}, PNG output, flat neutral
-grey field (#808080) keyed to alpha in post, {directions} directions. Preserve
+Use {frame_count} frames at {fps} FPS, {loop_or_once}, PNG output, flat
+{field} field keyed to alpha in post, {directions} directions. Preserve
 the silhouette, weapon family, palette, costume VFX and physique.
 {reduced_motion_or_full_motion}.
 ```
@@ -139,6 +139,6 @@ the silhouette, weapon family, palette, costume VFX and physique.
 - [ ] Costume VFX follows the Sprite Codex cue table and never hides the face, weapon or silhouette.
 - [ ] Feet keep the state's ground contact or hover height; weapon pivot stays stable.
 - [ ] Held props keep their grip or mount, business end or readable face, and camera-facing read across every frame of a state; a shield face, blade flat or hafted head does not flip or mirror mid-clip, and a back-worn shield stays rim-and-straps.
-- [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, text, extra limbs or extra weapons.
+- [ ] Generated on a flat `{field}` field and keyed to alpha; no baked background, text, extra limbs or extra weapons.
 - [ ] Reduced-motion variant exists and remains readable.
 - [ ] The animation set re-exports without changing the asset contract.

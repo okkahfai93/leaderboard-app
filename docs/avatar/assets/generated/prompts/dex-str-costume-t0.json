@@ -45,8 +45,9 @@
   "prompt_file": "docs/avatar/assets/generated/prompts/dex-str-costume-t0.prompt.txt",
   "prompt_hash": "sha256:202884b93023be42a835356bfa1908a07dbd4a932a28b7205c44125bcff71d31",
   "source_image": "docs/avatar/assets/generated/paths/dex-str/costume-t0/cutpurse.png",
-  "source_sha256": "sha256:dcb6541d9aea6e1e6c415a034b874e4fb5c7c32a8deba64ccd9781023b46e7fa",
+  "source_sha256": "sha256:1dacb0ef796360b82b9d9ab428f5f2ae28d35fc4489030eb0112c5d502a641bf",
   "source_dimensions": "1024x1024",
+  "background_strategy": "background-key",
   "status": "approved",
   "appearance_roll": {
     "method": "derived from the supplied T0 reference, then normalised to the path palette; feminine",
@@ -55,12 +56,13 @@
     "notes": "Hair form and hue from the Rogue band (black/dark brown/teal-black; shaggy, uneven or hooded); long shaggy dark teal-green with a mint highlight ramp. Eye colour normalised from the supplied reference to the path accent light #8ACABF so the iris stays inside the palette. Skin keeps the recorded tan 3-tone ramp. Feminine presentation frozen for every costume; only hair.form may change."
   },
   "approval": {
-    "approved_at": "2026-12-08T11:56:00Z",
+    "approved_at": "2026-12-08T14:30:00Z",
     "approved_by": "user",
     "master": "docs/avatar/assets/generated/paths/dex-str/costume-t0/cutpurse.png",
     "model_source": "microsoft-mai-image-2.7-flash",
     "waivers": [
-      "Background samples about #939292 rather than #808080; the key must target the sampled colour and validate that no character pixels sit within 24 units of it.",
+      "Replaces the previously approved T0 render (source_sha256 dcb6541d…); the prior cutpurse was approved 2026-12-08T11:56:00Z.",
+      "Background is a saturated green screen rather than the sampled grey field; because the path's teal hair is itself green-dominant, the exact-colour background key is forced instead of the chroma key so the hair, mint streaks, and teal eyes are preserved.",
       "Expression reads calm/guarded rather than the full T0 wary clause; accepted as the guarded T0 read.",
       "Body reads near-frontal rather than the 45-degree three-quarter; accepted with the head toward camera and the G1 coil silhouette intact.",
       "The hidden pouch renders as a warm brown leather flap outside the path palette; the quantiser must fold it into the allowed cloth, metal or outline tones or remove it so no off-palette colour survives.",
@@ -81,7 +83,7 @@
     "pose": "pass",
     "framing": "pass",
     "palette": "waived",
-    "reviewed_at": "2026-12-08T11:56:00Z",
+    "reviewed_at": "2026-12-08T14:30:00Z",
     "notes": [
       "Figure measures about 947 px tall with a ~300 px head, about 3.0-3.1 heads, and fills about 92.5% of canvas height; proportion and framing pass.",
       "One figure with two arms, two legs, two readable hands and both feet on the shared baseline; the lead hand grips the dagger reversed across the belly and the off hand is empty and low behind the hip.",
@@ -89,13 +91,13 @@
       "Hood sits down on the shoulders; long shaggy dark teal-green hair with mint streaks, bright teal eyes, tan skin and feminine cues match the master sheet.",
       "Expression reads calm/guarded rather than the full wary clause; accepted as the guarded T0 read.",
       "Rags are torn at the knee and elbow with visible skin-toned patches; the T0 silhouette stays narrow with no shoulder mass.",
-      "Background samples about #939292; key the sampled grey and confirm no character pixels fall within 24 units of it.",
+      "Background is a saturated green screen; the exact-colour background key must remove the screen without keying the green-dominant teal hair, mint streaks, or teal eyes.",
       "The image is anti-aliased with many colours before quantising; the brown pouch and blade highlights must be folded into the allowed palette during post-process."
     ]
   },
   "post_process": {
     "status": "pending",
-    "note": "Crop to the figure bounds, scale to ~90% canvas height, area/box downscale to 128x128, key the sampled background (~#939292), quantise to the dex-str palette while folding or removing the brown pouch and folding blade highlights into metal/shared highlights, and normalise the 2px outline."
+    "note": "Crop to the figure bounds, scale to ~90% canvas height, area/box downscale to 128x128, remove the green screen with the exact-colour background key (not chroma, to preserve the teal hair), quantise to the dex-str palette while folding or removing the brown pouch and folding blade highlights into metal/shared highlights, and normalise the 2px outline."
   },
   "next": "Approved T0 hero; post-process to 128x128, then use this hero as the parent for the T0 animation states and the gear-continuity reference for T1."
 }

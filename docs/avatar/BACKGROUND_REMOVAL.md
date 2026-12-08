@@ -1,0 +1,101 @@
+# Background Removal Strategy
+
+This is the current post-process pipeline for approved T0 hero renders. It keeps the native 1024x1024 pixel-art image and removes the flat field (grey by default, or a saturated per-path key) or a saturated green screen. It does not downscale or quantise the app delivery, it keeps the character's cast/ground shadow, and it leaves interior transparent pixels as-is (no hole filling).
+
+Script: `scripts/process-avatar-sprites.mjs`
+
+## Inputs and outputs
+
+| Item               | Path                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| Approved manifests | `docs/avatar/assets/generated/prompts/*-costume-t0.json`          |
+| Source renders     | `docs/avatar/assets/generated/paths/<path>/costume-t0/<hero>.png` |
+| App assets         | `public/sprites/avatars/t0/<path>.png`                            |
+| Processing summary | `docs/avatar/assets/generated/processed/t0.json`                  |
+| Generated app map  | `src/features/profile/t0-avatars.json`                            |
+
+The script scans the prompt directory, reads every manifest with `status: "approved"`, and processes all of them. A future completed path is picked up automatically once its approved manifest and source image exist. A manifest may set `background_strategy` to `background-key` or `chroma-key` to override the automatic key selection.
+
+## Why not remove the most common colour globally
+
+The background is flat, but a global colour key is risky:
+
+- The most common colour can be a large coat or armour area, not the field.
+- Character greys can sit close to the key and would be punched out.
+- Enclosed metal, eyes, and highlights can match the field and still be part of the character.
+
+Instead, grey renders use a **border-connected flood fill**. A pixel is removed only when it is within the key tolerance and connected to the canvas edge. Enclosed character colours are never reached from the outside. Green-screen renders are covered below: a global chroma key is used when the character has no saturated green, and a border-connected green flood is used when it does.
+
+## Per-image key selection
+
+The generation field is chosen per path (see [Sprite Codex](SPRITE_CODEX.md#key-field-colour-per-path)): `#808080` by default, or a saturated green/blue/magenta key when a path palette sits near grey. Whatever the field, the saved render rarely lands on the target exactly, so the key is scanned per image instead of hardcoded:
+
+1. Read the four corner blocks, each 10% of the image width and height (`102x102` at `1024`).
+2. Count exact RGB values across those corner blocks.
+3. Use the most frequent exact RGB as the image's key colour.
+4. Record it as `key_color` in `docs/avatar/assets/generated/processed/t0.json`.
+
+The scan handles any flat field. A green field then takes the chroma path below; a blue or magenta field stays on the exact-colour flood with no despill, so the path palette must keep clear of it.
+
+The corners are used rather than a thin border band because they are the most reliable pure-field region: the feet, props, and the ground shadow can reach the mid-edges but not the corners.
+
+## Green-screen renders
+
+When more than half of the corner samples are strongly green, the script switches from the exact-colour flood to a chroma key. Some renders arrive with a noisy green screen instead of the requested flat field, so an exact RGB key would leave most of the field behind.
+
+1. Mark a pixel as screen when `G > 60` and `G - max(R, B) > 12`.
+2. Group marked pixels into 8-connected components and remove a component when it touches the border or contains a strongly green pixel (`G - max(R, B) >= 100`). The second condition clears enclosed screen gaps, such as the gap beside the coat, while the character's teal eyes and pendant stay below the strong threshold.
+3. Despill opaque pixels within 2 px of removed screen by clamping `G` to `max(R, B)`, which clears green edge fringe.
+4. Record `strategy: "chroma-key"` and `despilled_pixels` in the summary. The scanned corner colour is still recorded as `key_color`.
+
+### Green renders with green character colours
+
+A global chroma mark is unsafe when the character itself is green-dominant, as with the `dex-str` teal hair and mint streaks. Those pixels satisfy the chroma predicate and would be keyed out of the silhouette. Such a manifest sets `"background_strategy": "background-key"` to force the border-connected flood instead of auto-selecting the chroma key.
+
+For a green field in this mode the flood accepts a pixel when it is within the 12-unit key exclusion zone **or** is strongly green (`G > 60` and `G - max(R, B) >= 80`). The green pass removes the noisy corner field that exact RGB misses, while remaining border-connected so enclosed character greens are never reached. After the flood, enclosed screen components are removed when they contain a pixel inside the key exclusion zone, which clears green gaps trapped between the body, belt, and props without touching the character's green highlights. Opaque pixels within 2 px of removed screen are despilled by clamping `G` to `max(R, B)`.
+
+## Removal and cleanup
+
+1. **Flood fill.** Start from every border pixel and walk 8-connected. Remove pixels that fall inside the key's **12-unit exclusion zone**: all three channels within `12` of the scanned key (a per-channel box, not a Euclidean radius). This is half the 24-unit palette rule, applied around the scanned key rather than `#808080`.
+2. **Residual key cleanup.** After the flood, remove any remaining opaque pixel whose Euclidean RGB distance from the key is within `10` (`BACKGROUND_CLEANUP_TOLERANCE`), regardless of connectivity to the border. This clears near-key fringe left inside the silhouette; with hole filling disabled, these removals show up as the remaining interior transparent pixels.
+3. **Transparent RGB.** Set removed pixels to `rgba(0,0,0,0)` so the high-res PNG has no grey or black fringe when composited.
+4. **Detached specks.** Remove tiny opaque components, and remove small components in the bottom 15% of the canvas that are detached shadow fragments. Keep the main character component, the ground shadow, and mid-body accessories.
+5. **Interior pixels.** Leave interior transparent pixels as they are; hole filling is disabled. The script counts remaining interior holes for the summary but does not treat them as a failure.
+
+The cast/ground shadow is deliberately left in place: it is part of the character render, not the flat background field, and can sit outside the 12-unit exclusion zone.
+
+Current T0 keys (`Key tol` is the per-channel flood zone for grey renders, the green-dominance threshold for the forced green flood, and the chroma threshold for the auto chroma render; `Cleanup tol` is the global Euclidean pass):
+
+| Path      | Key                | Key tol           | Cleanup tol | Interior holes remaining |
+| --------- | ------------------ | ----------------- | ----------- | ------------------------ |
+| `str-dex` | `#9D9C9C`          | 12                | 10          | 108                      |
+| `dex-str` | `#05FC05` (green)  | 12 + 80 dominance | 10          | 1                        |
+| `str-int` | `#7F7F84`          | 12                | 10          | 360                      |
+| `int-str` | `#88898D`          | 12                | 10          | 186                      |
+| `int-dex` | `#02FB05` (chroma) | 12 dominance      | n/a         | 1                        |
+| `int-cha` | `#949494`          | 12                | 10          | 12                       |
+
+## Validation
+
+The script rejects an output if:
+
+- It is not exactly 1024x1024 RGBA.
+- Any corner is opaque.
+- A full-width opaque row remains (ground-line check).
+- The source silhouette, props, feet, or mid-body accessories are damaged.
+
+The summary also records the source/output SHA-256, dimensions, key strategy, key colour, key tolerance, transparent pixel count, despilled pixel count, removed speck count, remaining hole count, and opaque bounding box.
+
+## Reuse for future paths
+
+1. Add the approved `*-costume-t0.json` manifest and its source render.
+2. Set the manifest `status` to `approved`.
+3. Run `node scripts/process-avatar-sprites.mjs`.
+
+The script regenerates:
+
+- the 1024x1024 transparent app asset in `public/sprites/avatars/t0/`,
+- the processing summary,
+- and the app path map.
+
+App URLs include an 8-character hash from the output SHA-256 so a reprocessed sprite gets a fresh browser URL and does not stay stuck on a cached old image.

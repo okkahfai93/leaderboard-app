@@ -3,6 +3,10 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { T0_AVATAR_SRC, avatarPath, t0AvatarSrc } from "@/features/profile/avatarPath";
 
+function publicPath(src: string) {
+  return resolve(process.cwd(), "public", src.replace(/^\//, "").split("?")[0]);
+}
+
 describe("avatarPath", () => {
   it("uses the strongest stat as primary and the second strongest as secondary", () => {
     expect(avatarPath({ str: 5, dex: 3, int: 2, cha: 2 }, "seed-1")).toBe("str-dex");
@@ -27,23 +31,23 @@ describe("avatarPath", () => {
 
 describe("t0AvatarSrc", () => {
   it("returns a sprite URL for the six covered paths", () => {
-    expect(t0AvatarSrc({ str: 5, dex: 3, int: 2, cha: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/str-dex.png",
+    expect(t0AvatarSrc({ str: 5, dex: 3, int: 2, cha: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
     );
-    expect(t0AvatarSrc({ dex: 5, str: 3, int: 2, cha: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/dex-str.png",
+    expect(t0AvatarSrc({ dex: 5, str: 3, int: 2, cha: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/dex-str\.png\?v=[a-f0-9]{8}$/,
     );
-    expect(t0AvatarSrc({ str: 5, int: 3, dex: 2, cha: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/str-int.png",
+    expect(t0AvatarSrc({ str: 5, int: 3, dex: 2, cha: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-int\.png\?v=[a-f0-9]{8}$/,
     );
-    expect(t0AvatarSrc({ int: 5, str: 3, dex: 2, cha: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/int-str.png",
+    expect(t0AvatarSrc({ int: 5, str: 3, dex: 2, cha: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/int-str\.png\?v=[a-f0-9]{8}$/,
     );
-    expect(t0AvatarSrc({ int: 5, dex: 3, str: 2, cha: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/int-dex.png",
+    expect(t0AvatarSrc({ int: 5, dex: 3, str: 2, cha: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/int-dex\.png\?v=[a-f0-9]{8}$/,
     );
-    expect(t0AvatarSrc({ int: 5, cha: 3, str: 2, dex: 2 }, "seed-1")).toBe(
-      "/sprites/avatars/t0/int-cha.png",
+    expect(t0AvatarSrc({ int: 5, cha: 3, str: 2, dex: 2 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/int-cha\.png\?v=[a-f0-9]{8}$/,
     );
   });
 
@@ -55,13 +59,13 @@ describe("t0AvatarSrc", () => {
 
   it("has a delivered file for every mapped sprite", () => {
     for (const src of Object.values(T0_AVATAR_SRC)) {
-      expect(existsSync(resolve(process.cwd(), "public", src.replace(/^\//, "")))).toBe(true);
+      expect(existsSync(publicPath(src))).toBe(true);
     }
   });
 
   it("delivers every sprite at 1024x1024", () => {
     for (const src of Object.values(T0_AVATAR_SRC)) {
-      const file = readFileSync(resolve(process.cwd(), "public", src.replace(/^\//, "")));
+      const file = readFileSync(publicPath(src));
       expect(file.readUInt32BE(16)).toBe(1024);
       expect(file.readUInt32BE(20)).toBe(1024);
     }

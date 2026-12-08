@@ -4,7 +4,7 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.29                                                                                                                                        |
+| Version       | 2.30                                                                                                                                        |
 | Status        | Design reference; single source for identity, physique, prop orientation, VFX, hero poses, reference assets and sprite QA |
 | Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
@@ -20,7 +20,7 @@ Use it to keep generated assets consistent: a prompt should combine one path sec
 Target generator: a lightweight `text+image` model with reference-image input, optional structural (composition) conditioning, and native lossless PNG output at a square native size that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback). Tune every prompt to the generator's known weaknesses:
 
 - Attention is front-loaded. Put the hard constraints first and keep the prompt short. Do not rely on the seventh bullet of a nine-item list.
-- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; the pipeline generates a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback), and the prompt asks for pixel art with large crisp blocks, then downscales (area/box) to exactly 128x128, keys the grey, and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
+- The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; the pipeline generates a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback), and the prompt asks for pixel art with large crisp blocks, then downscales (area/box) to exactly 128x128, keys the field, and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
 - A supplied image is followed far better than prose. Send the frozen master sheet as the identity reference on every costume, and the costume blockout as compositional (structural) guidance where the model supports it; at T1-T3 the previous costume's approved PNG may ride along for gear continuity. Keep the roles separate or the blockout's flat fills leak into the final.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
 - Prop orientation is unreliable. A pose states hands, not which way a shield, blade or hafted head points, so give each prop a grip or mount, a business end or readable face, and a camera-facing read in short positive words, and inspect orientation by hand.
@@ -37,7 +37,7 @@ Generate one character, one pose, one frame per image. Do not ask a single gener
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
 2. Copy the path identity, category line, prompt cues, hero pose and costume row; write the prop-orientation clause for the row's held and worn items from the Prop orientation table. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
-4. Generate on a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback) on a flat neutral mid-grey field `#808080`, asking for pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the grey to transparency, and quantise to the palette in post (see below).
+4. Generate on a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback) on a flat neutral field `{field}` (default `#808080`), asking for pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the field to transparency, and quantise to the palette in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
 6. Keep the silhouette, palette, weapon family, prop orientation and VFX intensity consistent with the costume.
 7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, mirrors or reorients a prop against its stated grip or mount and camera-facing read, or drifts the palette or pixel scale.
@@ -68,7 +68,7 @@ Anything in the left column is identity and may not move. Anything in the right 
 **Identity test.** Put T0 and T3 side by side at a neutral expression, cover the body, and ask whether you would recognise the same person from the head alone. Run it with visors open or helmets off; if a top costume wears a closed visor, use its paired visor-up render and reuse that face.
 
 **Scenery is allowed but must not break the asset contract.** The sprite is
-still one figure on a flat `#808080` field so it keys cleanly. Scenery therefore
+still one figure on a flat `{field}` field so it keys cleanly. Scenery therefore
 means grounding cues and framing cues the figure can carry - a scuff of dust at
 the boots, a soft glow under a hovering figure, a banner pole behind the
 shoulder, a spark, a soft bounce of VFX light - not a painted background. A
@@ -305,35 +305,47 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 **Native multiple of 128, delivered 128x128.** The pipeline generates on a square canvas that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback); the prompt asks for pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The render is downscaled to exactly 128x128 in post; the native size and block factor are pipeline settings, not prompt text.
 
 - Use one square native that is an exact multiple of 128 (1024 = 8x, or 512 = 4x) for every generation; the pipeline sets it, and the prompt asks for crisp blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is 128x128 after an area/box downscale of the native render. Avoid 480 and 960 (non-integer downscale), and never upscale a smaller render to 128.
-- Downscale in this order: area/box resize to 128x128, key the grey to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise after the downscale, never before, and do not dither.
-- Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
-- The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
+- Downscale in this order: area/box resize to 128x128, key the field to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise after the downscale, never before, and do not dither.
+- Generate on the path's flat `{field}` field (uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. `{field}` defaults to neutral mid-grey `#808080`; use a saturated green/blue/magenta key when a palette hex would otherwise sit inside the key's 24-unit exclusion zone (see Key field colour). Every path hex must sit outside the chosen key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
+- The character must not contain the key colour, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
+- The current app post-process scans each render's 10% corner blocks for its actual key, flood-fills the flat background field (or chroma-keys a saturated green screen), removes detached specks, and leaves interior transparent pixels as-is without downscaling; see [Background Removal Strategy](BACKGROUND_REMOVAL.md).
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 - Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 3-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error. Orientation follows the prop-orientation rule below.
 - Request `PNG` output, lossless. Never accept JPEG, lossy WebP or AVIF: chroma subsampling smears the 2px outline and shifts the 32-colour palette before the key and quantise steps. PNG is also the format the reference-image chain feeds back in, so a lossy parent poisons every later costume.
+
+### Key field colour (per path)
+
+The field is chosen per path to maximise the distance between the key and the path palette; it is not `#808080` for every path.
+
+- **Default `#808080`** for warm and neutral paths whose palette keeps every hex outside the mid-grey key's 24-unit exclusion zone.
+- **Saturated key** for steel and iron paths - Warpriest, Paladin, and any palette whose metal ramp sits near `#808080` - and for any path where a path, rolled-hair or shared hex falls inside the default key's exclusion zone. Use a saturated, non-palette field: green, blue or magenta, whichever hue is farthest from that path's cloth, accent and VFX ramps. Prefer green for the metal-heavy paths because the post-process has a green chroma key and despill; use blue or magenta when the path carries green or teal, and rely on the exact-key flood.
+- The character must not contain the chosen key, and no palette hex (path ramp, rolled hair ramp or shared ramp) may sit inside its 24-unit exclusion zone. Validate against `{field}`, not against `#808080`.
+- The field is uniform - no gradient, vignette, shadow or texture - whether it is mid-grey or a saturated colour.
+- Keep `{field}` constant for a path across all four costumes and every animation frame, so the whole ladder keys the same way.
+- Record the chosen key as `field` in the manifest. The post-process still scans the render's corners for the actual key, so a field that drifts off `{field}` is keyed by its measured colour.
 
 ### Reference assets: master sheet and blockout
 
 Generation runs from images, not prose. Build two fixed references per path and keep their roles separate; a single image cannot carry both identity and structure without one leaking into the other.
 
-**Master sheet (identity and style).** One frozen PNG per path, built at T0 from the rolled identity, before any costume. It shows the character full-body in three-quarter neutral view, a head-and-shoulders closeup, and a row of palette swatches, all on the flat `#808080` field at 1:1. It is the constant anchor for face structure, eye colour, hair hue and 3-tone ramp, skin, gender presentation and palette. Attach it on every costume, T0 included; it replaces the previous costume as the *identity* reference and stops drift accumulating down the ladder.
+**Master sheet (identity and style).** One frozen PNG per path, built at T0 from the rolled identity, before any costume. It shows the character full-body in three-quarter neutral view, a head-and-shoulders closeup, and a row of palette swatches, all on the flat `{field}` field at 1:1. It is the constant anchor for face structure, eye colour, hair hue and 3-tone ramp, skin, gender presentation and palette. Attach it on every costume, T0 included; it replaces the previous costume as the *identity* reference and stops drift accumulating down the ladder.
 
 Generate it from this template, then approve it before any costume:
 
 ```text
 Generate an image: a 3-head semi-chibi pixel-art character master sheet for {class_lower},
-centred on a flat uniform mid-grey field (#808080). Lossless PNG output.
+centred on a flat uniform {field} field. Lossless PNG output.
 Native 1024x1024 (1:1), clean pixel art with crisp square blocks and hard square edges:
 uniform dark outline (#241C20) on every form, flat cel-shaded 3-4 tone ramps, 32 colours maximum.
 Resolution stays high enough for the face closeup to read; this is a clean identity reference at
 full detail.
 Semi-chibi proportions: exactly 3 heads tall. The head is one third of total standing height;
 the body is two head-heights with short compact limbs.
-Three panels on the grey field: (1) full-body three-quarter view, body turned about 45 degrees
+Three panels on the flat field: (1) full-body three-quarter view, body turned about 45 degrees
 toward camera-right, far shoulder behind the near shoulder, face turned to camera; (2) head-and-
 shoulders closeup, front-on; (3) a row of flat palette swatches. One character; the head size,
 face, eye colour and hair are identical in the body and the closeup. The skin, hair and eye
-colours come from the palette, the clothing is a plain grey-tan placeholder, and the grey field
+colours come from the palette, the clothing is a plain grey-tan placeholder, and the field
 stays clear behind the character.
 
 CHARACTER: a {class_lower}, neutral identity stance; a plain, unarmoured grey-tan tunic and
@@ -369,13 +381,13 @@ The template uses `{class_lower}`, `{gender}`, `{appearance}`, the T0 `{physique
 - No face, eyes, mouth, hair strands, seams or trim; the head is a single hair- or skin-coloured block matching the costume's headwear state.
 - Same camera, ground line, total height and pose geometry as the approved band entry; it is a control image, not a thumbnail.
 - Each hafted or bladed prop keeps its grip-to-business-end axis in the picture plane and its readable face toward the camera; a disc-shaped prop is a slightly elliptical disc, a haft or blade a single straight mass, and no prop is aimed along the camera axis. The family row in Prop orientation and facing defines the axis for a non-linear prop.
-- Use the palette's mid tone, not black or grey, so the key and the quantiser still accept it if it is ever composited.
+- Use the palette's mid tone, not black or the field key, so the key and the quantiser still accept it if it is ever composited.
 
 Generate it from this blockout template, then use it as the structure reference:
 
 ```text
 Generate an image: a flat colour-block character blockout for {class_lower}, on a flat uniform
-mid-grey field (#808080). Lossless PNG output.
+{field} field. Lossless PNG output.
 Native 1024x1024 (1:1) with coarse flat blocks and hard edges, framed to
 match the final sprite: figure filling about 90% of the canvas height with a thin border,
 standing on a shared ground line.
@@ -611,7 +623,7 @@ emote peaks, and never let a brow or mouth pixel cross into comedy.
 
 ```text
 Generate an image: a semi-chibi pixel-art {class_lower} in the hero pose described below, centred on
-a flat uniform mid-grey field (#808080). Lossless PNG output.
+a flat uniform {field} field. Lossless PNG output.
 Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
 sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
 shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
@@ -621,7 +633,7 @@ about 36-42 logical pixels tall; the figure fills about 90% of the canvas height
 The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
 maximum.
 A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
-flat background is the only mid-grey in the image, and every character form is edged in the
+flat background is the only field colour in the image, and every character form is edged in the
 dark outline so it separates cleanly from the field.
 Match the master sheet's head size, total height, gender presentation and face cues; take every
 garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
@@ -893,6 +905,7 @@ the manifest and file paths.
 | `{frame_pose}` | Animation build | One explicit animation-frame pose, e.g. `contact pose, left leg extended forward, right leg behind on the toe, arms swinging opposite the legs`. |
 | `{vfx_cue}` | VFX cue table | Costume row verbatim; an intensity cap on size and count, not a second effect. |
 | `{path_palette}` | Hex palettes | Only the slots the costume uses, hex verbatim; T0 omits Accent and VFX. |
+| `{field}` | Key field colour (Canvas section) | The path's flat field hex: `#808080` by default, or a saturated green/blue/magenta key for steel/iron or near-grey palettes; used verbatim as the flat background. |
 | `{state}` | — | `hero`, `idle`, `walk`, `run`, `attack`, `cast`, `hurt`, `defeat`, `emote`, `reveal`. |
 | `{i}`, `{frame_count}` | — | Frame index and total for state animations. |
 
@@ -1164,6 +1177,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "prop": "wooden training sword",
   "prop_orientation": "held sword: hilt in the fist, blade tip away from the body along the hand line, flat 30-45 degrees to camera; buckler on the off forearm, face and boss toward camera",
   "palette": "str-dex",
+  "field": "#808080",
   "build_profile": "martial",
   "physique": "soft",
   "hair": { "form": "cropped", "hex": "#4A3328" },
@@ -1196,6 +1210,7 @@ Field rules:
 
 - `palette` is a key into the hex tables, never a copy; `prompt_hash` is the SHA-256 of the fully rendered prompt; and `seed` + `model` + `prompt_hash` is the reproduction triple (without all three a rerun is a re-roll).
 - `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
+- `field` is the flat background key rendered into the prompt (`#808080` by default, or a saturated green/blue/magenta key for steel/iron and near-grey palettes); it is copied unchanged across a path's costumes and states.
 - `pose_variant` names the selected band entry (`G1`, `G2`, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
 - `expression` is one of the seven expressions or a path signature, `expression_pixels` is the rendered clause, `expression_source` is `costume`, `state` or `emote`, and `signature` names the preset or is `null` (review metadata, not a prompt field).
 - `face_visible` is `false` for a closed visor or full helm, but `expression` is still recorded and matches the paired face-visible frame.
@@ -1235,9 +1250,9 @@ The validator exempts manifests approved before 2.29, which predate `prop`, `pro
 **Palette and keying**
 
 - [ ] Palette stays inside the path hexes; no new colours for muscle or VFX, and the 3-tone skin and cloth ramps carry shading.
-- [ ] Every palette hex is at least 25 units from `#808080`; the rolled hair ramp replaces the shared hair ramp in the allowed set; effect prose uses warm or cool tints, never grey.
-- [ ] Generated on a flat `#808080` field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
-- [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the grey key.
+- [ ] Every palette hex is at least 25 units from the chosen `{field}` key; the rolled hair ramp replaces the shared hair ramp in the allowed set; effect prose uses warm or cool tints, never grey.
+- [ ] Generated on a flat `{field}` field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
+- [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the field key.
 
 **Hero pose, anatomy and props**
 

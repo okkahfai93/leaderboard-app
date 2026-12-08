@@ -8,7 +8,14 @@ const OUT_DIR = resolve(ROOT, "public/sprites/avatars/t0");
 const SUMMARY = resolve(ROOT, "docs/avatar/assets/generated/processed/t0.json");
 const APP_MAP = resolve(ROOT, "src/features/profile/t0-avatars.json");
 const PROMPTS_DIR = resolve(ROOT, "docs/avatar/assets/generated/prompts");
-const BACKGROUND_TOLERANCE = 72;
+const BACKGROUND_TOLERANCE = 12;
+const BACKGROUND_CLEANUP_TOLERANCE = 10;
+const KEY_SCAN_RATIO = 0.1;
+const CHROMA_KEY_MIN_GREEN = 60;
+const CHROMA_KEY_DOMINANCE = 12;
+const CHROMA_KEY_STRONG_DOMINANCE = 100;
+const CHROMA_KEY_DESPILL_RADIUS = 2;
+const GREEN_SCREEN_DOMINANCE = 80;
 
 async function discoverApprovedPaths() {
   const files = await readdir(PROMPTS_DIR);
@@ -35,37 +42,302 @@ function colorDistance(a, b) {
   return Math.sqrt(dr * dr + dg * dg + db * db);
 }
 
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)];
+function withinExclusion(color, key, zone) {
+  return (
+    Math.abs(color[0] - key[0]) <= zone &&
+    Math.abs(color[1] - key[1]) <= zone &&
+    Math.abs(color[2] - key[2]) <= zone
+  );
 }
 
-function sampleBackground(data, width, height) {
-  const samples = [[], [], []];
-  const blocks = [
+function scanKeyColor(data, width, height) {
+  const counts = new Map();
+  const cornerWidth = Math.max(1, Math.round(width * KEY_SCAN_RATIO));
+  const cornerHeight = Math.max(1, Math.round(height * KEY_SCAN_RATIO));
+
+  const add = (x, y) => {
+    const offset = (y * width + x) * 4;
+    const key = `${data[offset]},${data[offset + 1]},${data[offset + 2]}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  };
+
+  const corners = [
     [0, 0],
-    [width - 16, 0],
-    [0, height - 16],
-    [width - 16, height - 16],
-    [Math.floor(width / 2) - 8, 0],
-    [Math.floor(width / 2) - 8, height - 16],
+    [width - cornerWidth, 0],
+    [0, height - cornerHeight],
+    [width - cornerWidth, height - cornerHeight],
+  ];
+  for (const [startX, startY] of corners) {
+    for (let y = startY; y < startY + cornerHeight; y += 1) {
+      for (let x = startX; x < startX + cornerWidth; x += 1) add(x, y);
+    }
+  }
+
+  let keyColor = null;
+  let keyCount = 0;
+  for (const [color, count] of counts) {
+    if (count > keyCount) {
+      keyCount = count;
+      keyColor = color;
+    }
+  }
+
+  if (!keyColor) throw new Error("Could not determine a background key color");
+  return keyColor.split(",").map(Number);
+}
+
+function greenDominance(data, index) {
+  const offset = index * 4;
+  return data[offset + 1] - Math.max(data[offset], data[offset + 2]);
+}
+
+function isChromaGreen(data, index) {
+  const offset = index * 4;
+  return (
+    data[offset + 1] > CHROMA_KEY_MIN_GREEN && greenDominance(data, index) > CHROMA_KEY_DOMINANCE
+  );
+}
+
+function isGreenScreenField(background) {
+  const [r, g, b] = background;
+  return g > 150 && g - Math.max(r, b) >= 100;
+}
+
+function isChromaBackground(data, width, height) {
+  const cornerWidth = Math.max(1, Math.round(width * KEY_SCAN_RATIO));
+  const cornerHeight = Math.max(1, Math.round(height * KEY_SCAN_RATIO));
+  const corners = [
+    [0, 0],
+    [width - cornerWidth, 0],
+    [0, height - cornerHeight],
+    [width - cornerWidth, height - cornerHeight],
   ];
 
-  for (const [startX, startY] of blocks) {
-    for (let y = startY; y < startY + 16; y += 1) {
-      for (let x = startX; x < startX + 16; x += 1) {
-        const offset = (y * width + x) * 4;
-        samples[0].push(data[offset]);
-        samples[1].push(data[offset + 1]);
-        samples[2].push(data[offset + 2]);
+  let samples = 0;
+  let greenSamples = 0;
+  for (const [startX, startY] of corners) {
+    for (let y = startY; y < startY + cornerHeight; y += 1) {
+      for (let x = startX; x < startX + cornerWidth; x += 1) {
+        samples += 1;
+        if (isChromaGreen(data, y * width + x)) greenSamples += 1;
       }
     }
   }
 
-  return [median(samples[0]), median(samples[1]), median(samples[2])];
+  return samples > 0 && greenSamples / samples > 0.5;
 }
 
-function keyBackground(data, width, height, background) {
+function keyChromaBackground(data, width, height) {
+  const total = width * height;
+  const labels = new Int32Array(total);
+  const queue = new Int32Array(total);
+  const components = [];
+  let label = 0;
+
+  for (let start = 0; start < total; start += 1) {
+    if (labels[start] !== 0 || !isChromaGreen(data, start)) continue;
+    label += 1;
+    let head = 0;
+    let tail = 0;
+    let maxDominance = 0;
+    let touchesBorder = false;
+    labels[start] = label;
+    queue[tail++] = start;
+
+    while (head < tail) {
+      const index = queue[head++];
+      const x = index % width;
+      const y = Math.floor(index / width);
+      const dominance = greenDominance(data, index);
+      if (dominance > maxDominance) maxDominance = dominance;
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) touchesBorder = true;
+
+      for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+        for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+          if (offsetX === 0 && offsetY === 0) continue;
+          const nextX = x + offsetX;
+          const nextY = y + offsetY;
+          if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
+          const next = nextY * width + nextX;
+          if (labels[next] !== 0 || !isChromaGreen(data, next)) continue;
+          labels[next] = label;
+          queue[tail++] = next;
+        }
+      }
+    }
+
+    components.push({ label, maxDominance, touchesBorder });
+  }
+
+  const remove = new Uint8Array(label + 1);
+  for (const component of components) {
+    // Enclosed gaps that show the green screen must also go; the character has no
+    // strongly green pixels, so only screen-toned components are dropped.
+    if (component.touchesBorder || component.maxDominance >= CHROMA_KEY_STRONG_DOMINANCE) {
+      remove[component.label] = 1;
+    }
+  }
+
+  let transparentPixels = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!remove[labels[index]]) continue;
+    const offset = index * 4;
+    data[offset] = 0;
+    data[offset + 1] = 0;
+    data[offset + 2] = 0;
+    data[offset + 3] = 0;
+    transparentPixels += 1;
+  }
+
+  const nearRemoved = new Uint8Array(total);
+  for (let index = 0; index < total; index += 1) {
+    if (!remove[labels[index]]) continue;
+    const x = index % width;
+    const y = Math.floor(index / width);
+    for (
+      let offsetY = -CHROMA_KEY_DESPILL_RADIUS;
+      offsetY <= CHROMA_KEY_DESPILL_RADIUS;
+      offsetY += 1
+    ) {
+      for (
+        let offsetX = -CHROMA_KEY_DESPILL_RADIUS;
+        offsetX <= CHROMA_KEY_DESPILL_RADIUS;
+        offsetX += 1
+      ) {
+        const nextX = x + offsetX;
+        const nextY = y + offsetY;
+        if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
+        nearRemoved[nextY * width + nextX] = 1;
+      }
+    }
+  }
+
+  let despilledPixels = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!nearRemoved[index]) continue;
+    const offset = index * 4;
+    if (data[offset + 3] === 0) continue;
+    const cap = Math.max(data[offset], data[offset + 2]);
+    if (data[offset + 1] > cap) {
+      data[offset + 1] = cap;
+      despilledPixels += 1;
+    }
+  }
+
+  return { transparentPixels, despilledPixels };
+}
+
+function removeEnclosedScreen(data, width, height, background) {
+  const total = width * height;
+  const labels = new Int32Array(total);
+  const queue = new Int32Array(total);
+  let label = 0;
+
+  const isScreen = (index) => {
+    const offset = index * 4;
+    return (
+      data[offset + 3] !== 0 &&
+      data[offset + 1] > CHROMA_KEY_MIN_GREEN &&
+      greenDominance(data, index) >= GREEN_SCREEN_DOMINANCE
+    );
+  };
+
+  const components = [];
+  for (let start = 0; start < total; start += 1) {
+    if (labels[start] !== 0 || !isScreen(start)) continue;
+    label += 1;
+    let head = 0;
+    let tail = 0;
+    let touchesBorder = false;
+    let containsKey = false;
+    labels[start] = label;
+    queue[tail++] = start;
+
+    while (head < tail) {
+      const index = queue[head++];
+      const x = index % width;
+      const y = Math.floor(index / width);
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) touchesBorder = true;
+      const offset = index * 4;
+      if (
+        withinExclusion(
+          [data[offset], data[offset + 1], data[offset + 2]],
+          background,
+          BACKGROUND_TOLERANCE,
+        )
+      ) {
+        containsKey = true;
+      }
+
+      for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+        for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+          if (offsetX === 0 && offsetY === 0) continue;
+          const nextX = x + offsetX;
+          const nextY = y + offsetY;
+          if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
+          const next = nextY * width + nextX;
+          if (labels[next] !== 0 || !isScreen(next)) continue;
+          labels[next] = label;
+          queue[tail++] = next;
+        }
+      }
+    }
+
+    components.push({ label, touchesBorder, containsKey });
+  }
+
+  const remove = new Uint8Array(label + 1);
+  for (const component of components) {
+    if (!component.touchesBorder && component.containsKey) remove[component.label] = 1;
+  }
+
+  const nearRemoved = new Uint8Array(total);
+  let removed = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!remove[labels[index]]) continue;
+    const x = index % width;
+    const y = Math.floor(index / width);
+    const offset = index * 4;
+    data[offset] = 0;
+    data[offset + 1] = 0;
+    data[offset + 2] = 0;
+    data[offset + 3] = 0;
+    removed += 1;
+
+    for (
+      let offsetY = -CHROMA_KEY_DESPILL_RADIUS;
+      offsetY <= CHROMA_KEY_DESPILL_RADIUS;
+      offsetY += 1
+    ) {
+      for (
+        let offsetX = -CHROMA_KEY_DESPILL_RADIUS;
+        offsetX <= CHROMA_KEY_DESPILL_RADIUS;
+        offsetX += 1
+      ) {
+        const nextX = x + offsetX;
+        const nextY = y + offsetY;
+        if (nextX < 0 || nextX >= width || nextY < 0 || nextY >= height) continue;
+        nearRemoved[nextY * width + nextX] = 1;
+      }
+    }
+  }
+
+  let despilled = 0;
+  for (let index = 0; index < total; index += 1) {
+    if (!nearRemoved[index]) continue;
+    const offset = index * 4;
+    if (data[offset + 3] === 0) continue;
+    const cap = Math.max(data[offset], data[offset + 2]);
+    if (data[offset + 1] > cap) {
+      data[offset + 1] = cap;
+      despilled += 1;
+    }
+  }
+
+  return { removed, despilled };
+}
+
+function keyBackground(data, width, height, background, greenScreen = false) {
   const visited = new Uint8Array(width * height);
   const queue = new Int32Array(width * height);
   let head = 0;
@@ -75,7 +347,14 @@ function keyBackground(data, width, height, background) {
   const enqueue = (index) => {
     if (visited[index]) return;
     const offset = index * 4;
-    if (colorDistance([data[offset], data[offset + 1], data[offset + 2]], background) > BACKGROUND_TOLERANCE) {
+    const isKey =
+      withinExclusion(
+        [data[offset], data[offset + 1], data[offset + 2]],
+        background,
+        BACKGROUND_TOLERANCE,
+      ) ||
+      (greenScreen && greenDominance(data, index) >= GREEN_SCREEN_DOMINANCE);
+    if (!isKey) {
       return;
     }
     visited[index] = 1;
@@ -112,11 +391,18 @@ function keyBackground(data, width, height, background) {
     if (x < width - 1 && y < height - 1) enqueue(index + width + 1);
   }
 
+  let despilledPixels = 0;
+  if (greenScreen) {
+    const enclosed = removeEnclosedScreen(data, width, height, background);
+    transparentPixels += enclosed.removed;
+    despilledPixels += enclosed.despilled;
+  }
+
   for (let index = 0; index < width * height; index += 1) {
     const offset = index * 4;
     if (data[offset + 3] === 0) continue;
     const distance = colorDistance([data[offset], data[offset + 1], data[offset + 2]], background);
-    if (distance <= 8) {
+    if (distance <= BACKGROUND_CLEANUP_TOLERANCE) {
       data[offset] = 0;
       data[offset + 1] = 0;
       data[offset + 2] = 0;
@@ -125,7 +411,7 @@ function keyBackground(data, width, height, background) {
     }
   }
 
-  return transparentPixels;
+  return { transparentPixels, despilledPixels };
 }
 
 function removeSpecks(data, width, height) {
@@ -328,7 +614,12 @@ function opaqueBounds(data, width, height) {
 function validateCanvas(data, width, height) {
   const issues = [];
 
-  for (const [x, y] of [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]]) {
+  for (const [x, y] of [
+    [0, 0],
+    [width - 1, 0],
+    [0, height - 1],
+    [width - 1, height - 1],
+  ]) {
     if (data[(y * width + x) * 4 + 3] !== 0) issues.push(`corner (${x},${y}) is not transparent`);
   }
 
@@ -351,17 +642,32 @@ async function processPath(path) {
   const sourceMeta = await sharp(sourceBuffer).metadata();
 
   if (sourceMeta.width !== 1024 || sourceMeta.height !== 1024) {
-    throw new Error(`${path}: expected 1024x1024 source, got ${sourceMeta.width}x${sourceMeta.height}`);
+    throw new Error(
+      `${path}: expected 1024x1024 source, got ${sourceMeta.width}x${sourceMeta.height}`,
+    );
   }
 
-  const { data, info } = await sharp(sourceBuffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  const background = sampleBackground(data, info.width, info.height);
-  const transparentPixels = keyBackground(data, info.width, info.height, background);
+  const { data, info } = await sharp(sourceBuffer)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const background = scanKeyColor(data, info.width, info.height);
+  const greenScreen = isGreenScreenField(background);
+  const requestedStrategy = manifest.background_strategy ?? "auto";
+  const chroma =
+    requestedStrategy === "chroma-key" ||
+    (requestedStrategy === "auto" && isChromaBackground(data, info.width, info.height));
+  const keyed = chroma
+    ? keyChromaBackground(data, info.width, info.height)
+    : keyBackground(data, info.width, info.height, background, greenScreen);
   const removedSpecks = removeSpecks(data, info.width, info.height);
-  const holeFill = fillInteriorHoles(data, info.width, info.height, background);
+  // Hole fill disabled for now: leave interior transparent holes as-is.
+  // const holeFill = fillInteriorHoles(data, info.width, info.height, background);
+  const holeFill = { filledHoles: 0, filledPixels: 0 };
   const remainingHoles = findInteriorHoles(data, info.width, info.height).holes.length;
   const issues = validateCanvas(data, info.width, info.height);
-  if (remainingHoles > 0) issues.push(`${remainingHoles} interior hole(s) remain after fill`);
+  // Hole fill is disabled, so remaining interior holes are expected and not a failure.
+  // if (remainingHoles > 0) issues.push(`${remainingHoles} interior hole(s) remain after fill`);
 
   const outputBuffer = await sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },
@@ -379,9 +685,14 @@ async function processPath(path) {
     output: `public/sprites/avatars/t0/${path}.png`,
     output_sha256: sha256(outputBuffer),
     dimensions: `${info.width}x${info.height}`,
-    strategy: "background-key",
-    background_sample: `#${background.map((value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()}`,
-    transparent_pixels: transparentPixels,
+    strategy: chroma ? "chroma-key" : "background-key",
+    key_color: `#${background
+      .map((value) => value.toString(16).padStart(2, "0"))
+      .join("")
+      .toUpperCase()}`,
+    key_tolerance: chroma ? CHROMA_KEY_DOMINANCE : BACKGROUND_TOLERANCE,
+    transparent_pixels: keyed.transparentPixels,
+    despilled_pixels: keyed.despilledPixels,
     removed_specks: removedSpecks,
     filled_holes: holeFill.filledHoles,
     filled_pixels: holeFill.filledPixels,
@@ -400,17 +711,23 @@ for (const path of PATHS) {
   results.push(result);
   const suffix = result.issues.length ? ` issues: ${result.issues.join("; ")}` : " ok";
   console.log(
-    `${path}: ${result.dimensions}, bg ${result.background_sample}, ${Math.round(result.transparent_pixels / (1024 * 1024) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
+    `${path}: ${result.dimensions}, key ${result.key_color}, ${Math.round((result.transparent_pixels / (1024 * 1024)) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
   );
 }
 
 await mkdir(resolve(ROOT, "docs/avatar/assets/generated/processed"), { recursive: true });
-await writeFile(SUMMARY, `${JSON.stringify({ generated_at: new Date().toISOString(), items: results }, null, 2)}\n`);
+await writeFile(
+  SUMMARY,
+  `${JSON.stringify({ generated_at: new Date().toISOString(), items: results }, null, 2)}\n`,
+);
 await writeFile(
   APP_MAP,
   `${JSON.stringify(
     Object.fromEntries(
-      results.map((result) => [result.path, `/${result.output.replace(/^public\//, "")}`]),
+      results.map((result) => [
+        result.path,
+        `/${result.output.replace(/^public\//, "")}?v=${result.output_sha256.slice(0, 8)}`,
+      ]),
     ),
     null,
     2,

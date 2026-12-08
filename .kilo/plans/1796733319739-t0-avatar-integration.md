@@ -34,21 +34,21 @@ For every approved `*-costume-t0.json` manifest discovered in `docs/avatar/asset
 
 1. Read the manifest, resolve `source_image`, and assert the source is a 1024x1024 lossless PNG.
 2. Load the source as RGBA through sharp.
-3. Sample the background from the image border/corner median. Expected approximate values:
-   - `str-dex` `#9D9E9A`
+3. Scan the 16px border band and use the most frequent exact RGB as that image's key colour. This adapts to the `#808080` field and its small render variations instead of hardcoding one key for every image:
+   - `str-dex` `#9D9C9C`
    - `dex-str` `#939292`
    - `str-int` `#7F7F84`
-   - `int-str` `#88888C`
-   - `int-dex` `#8B8D90`
-   - `int-cha` `#A9A8A7`
-4. Remove the background with an 8-connected flood fill from every border pixel using RGB distance tolerance around 72. Do not do a global colour key; only remove background connected to the border so enclosed grey metal stays intact.
+   - `int-str` `#88898D`
+   - `int-dex` `#91918F`
+   - `int-cha` `#949494`
+4. Remove the background with an 8-connected flood fill from every border pixel using RGB distance tolerance around 72. Do not do a global colour key; only remove background connected to the border so enclosed grey metal stays intact. The `#808080` 24-unit rule is a palette-generation constraint; the actual key is scanned because the rendered field has slight variation.
 5. Zero the RGB channels of transparent pixels so the high-res PNG has no grey/black fringe when composited.
 6. Remove detached opaque specks left by the key: drop tiny components, and drop small components in the bottom 15% of the canvas that are shadow fragments. Keep the main character component and mid-body accessories.
 7. Fill every interior transparent hole that is not connected to the canvas border. Seed the fill from valid opaque boundary colours (excluding dark outline and background-like pixels), propagate the nearest colour inward, and use a coat-toned fallback only if a hole has no valid seed. Apply this to every path, not just `int-dex`.
 8. Re-scan the output and fail validation if any interior holes remain.
 9. Save lossless RGBA PNG at the native 1024x1024 resolution to the delivered app asset path above. Do not crop, resize, grid-sample, or palette-quantise.
 
-Also write `docs/avatar/assets/generated/processed/t0.json` with one entry per path: source path, source SHA-256, output path, output SHA-256, dimensions, sampled background, transparent pixel count, removed speck count, filled hole/pixel count, remaining hole count, and opaque bounding box.
+Also write `docs/avatar/assets/generated/processed/t0.json` with one entry per path: source path, source SHA-256, output path, output SHA-256, dimensions, scanned key colour, key tolerance, transparent pixel count, removed speck count, filled hole/pixel count, remaining hole count, and opaque bounding box.
 
 ### Processing validation
 
@@ -126,6 +126,8 @@ Add one bullet under `## [Unreleased]` in `### Changed`:
 - New: `scripts/process-avatar-sprites.mjs`
 - New: `public/sprites/avatars/t0/*.png` (six files)
 - New: `docs/avatar/assets/generated/processed/t0.json`
+- New: `docs/avatar/assets/generated/processed/t0/*.png` (high-res delivery copies)
+- New: `docs/avatar/BACKGROUND_REMOVAL.md` (background removal strategy)
 - New: `src/features/profile/avatarPath.ts`
 - New: `src/features/profile/t0-avatars.json` (generated app path map)
 - New: `src/features/profile/avatarPath.test.ts`

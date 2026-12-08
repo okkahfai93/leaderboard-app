@@ -45,15 +45,17 @@
   "prompt_file": "docs/avatar/assets/generated/prompts/int-dex-costume-t0.prompt.txt",
   "prompt_hash": "sha256:e97d5d2d9aa703ebbc5af1ce3ce1ccda06ef7415fd09aed31915e93697af0c3b",
   "source_image": "docs/avatar/assets/generated/paths/int-dex/costume-t0/apprentice-clerk.png",
-  "source_sha256": "sha256:be6aa9bee1eca955a07bb735a6b6c0c203ee2d5c70ee4e9e258208008c9ccef0",
+  "source_sha256": "sha256:5ef6ba1c2eb9f9bf224806e2a3fd13ab64a929ac3422453899f4a60924bdce48",
   "source_dimensions": "1024x1024",
   "status": "approved",
   "approval": {
-    "approved_at": "2026-12-08T10:28:27Z",
+    "approved_at": "2026-12-08T14:11:00Z",
     "approved_by": "user",
     "master": "docs/avatar/assets/generated/paths/int-dex/costume-t0/apprentice-clerk.png",
-    "model_source": "model id not recorded for this render",
+    "model_source": "microsoft-mai-image-2.7-flash",
     "waivers": [
+      "Replaces the previously approved T0 render (source_sha256 be6aa9be…); the prior apprentice clerk was approved 2026-12-08T10:28:27Z.",
+      "Background is a saturated green screen rather than the sampled grey field; the chroma key removes the screen, enclosed screen gaps, and green edge spill while keeping the character colours intact.",
       "Expression reads stern/focused rather than the T0 wary default; accepted as a guarded T0 read.",
       "The lens on a cord renders as a gold-rimmed blue pendant and the coat shows faint scuffs; the quantiser folds these into the allowed T0 cloth, metal, hair, eye and shared tones without admitting the accent or VFX ramp.",
       "Figure fills about 73% of canvas height; crop and scale to ~90% before the 128 downscale so the head lands in the 36-42 px band."
@@ -70,19 +72,19 @@
     "gear": "waived",
     "framing": "waived",
     "palette": "waived",
-    "reviewed_at": "2026-12-08T10:28:00Z",
+    "reviewed_at": "2026-12-08T14:11:00Z",
     "notes": [
       "Figure is 752 px tall with a ~250 px head, very close to 3 heads, and reads as the recorded masculine investigator.",
       "One figure with two arms, two legs, two readable hands and both feet flat; the lead hand holds the notebook and the off hand rests on the sheathed dagger.",
       "Expression reads stern/focused rather than the T0 wary default; accepted as a guarded T0 read.",
       "The lens on a cord renders as a gold-rimmed blue pendant and the coat shows faint scuffs; the quantiser must fold these into the allowed T0 cloth, metal, hair, eye and shared tones without admitting the accent or VFX ramp.",
       "Figure fills about 73% of canvas height; crop the content bounds toward ~90% before the 128 downscale so the head lands in the 36-42 px band.",
-      "Background samples about #8B8D90, within the key tolerance; the delivered key and quantise are still pending."
+      "Background is a saturated green screen; the chroma key must remove the screen, the enclosed screen gap beside the arm, and green edge spill without touching the character colours."
     ]
   },
   "post_process": {
     "status": "pending",
-    "note": "Crop to the figure bounds, scale to ~90% canvas height, area/box downscale to 128x128, key the grey, quantise to the int-dex palette, and normalise the 2px outline."
+    "note": "Crop to the figure bounds, scale to ~90% canvas height, area/box downscale to 128x128, chroma-key the green screen, quantise to the int-dex palette, and normalise the 2px outline."
   },
   "next": "Approve the T0 hero, then use it as the parent for the T0 animation states and the gear-continuity reference for T1."
 }
