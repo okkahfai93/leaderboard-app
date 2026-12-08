@@ -126,7 +126,7 @@
     overflow:hidden;
   }
   .hero-stage::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 120%, rgba(255,212,121,.14), transparent 55%);pointer-events:none}
-  .hero-stage svg{width:88%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.5));animation:float 6s ease-in-out infinite}
+  .hero-stage svg,.hero-stage img{width:88%;height:auto;filter:drop-shadow(0 22px 34px rgba(0,0,0,.5));animation:float 6s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
   .stage-label{position:absolute;top:18px;left:18px;display:flex;gap:8px;align-items:center}
   .stage-pill{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);border:1px solid rgba(95,240,208,.3);background:rgba(95,240,208,.08);padding:5px 10px;border-radius:999px}
@@ -215,6 +215,7 @@
   .evo{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 8px 14px;text-align:center;position:relative;transition:.25s}
   .evo:hover{border-color:var(--line2);transform:translateY(-3px)}
   .evo svg{width:100%;height:auto;max-height:150px}
+  .evo img{width:auto;height:auto;max-width:100%;max-height:150px;object-fit:contain}
   .evo .stage{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:6px}
   .evo .lvlreq{font-size:.64rem;color:var(--muted);font-family:ui-monospace,monospace}
   .evo.awake{border-color:rgba(255,212,121,.4);box-shadow:0 0 30px rgba(255,212,121,.12)}
@@ -248,11 +249,12 @@
   /* procedural */
   .proc{display:grid;grid-template-columns:.95fr 1.05fr;gap:26px;align-items:center}
   .proc .actions{margin-top:20px}
-  .gen-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .gen{position:relative;border-radius:12px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,rgba(167,139,250,.14),transparent 65%),rgba(8,13,30,.6);padding:8px;display:grid;place-items:center;min-height:150px;transition:.25s}
+  .gen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .gen{position:relative;border-radius:12px;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,rgba(167,139,250,.14),transparent 65%),rgba(8,13,30,.6);padding:8px 8px 32px;display:grid;place-items:center;min-height:150px;transition:.25s}
   .gen:hover{border-color:rgba(255,212,121,.45);transform:translateY(-3px)}
-  .gen svg{width:100%;height:auto;max-height:140px}
-  .gen .seed{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:.56rem;color:#7582a8;font-family:ui-monospace,monospace;opacity:.8}
+  .gen img{width:auto;height:auto;max-width:100%;max-height:160px;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}
+  .gen .label{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:.56rem;color:#8d9ac0;font-family:ui-monospace,monospace;letter-spacing:.04em;line-height:1.25}
+  .gen .label b{display:block;color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;font-size:.6rem;font-weight:600;letter-spacing:0;line-height:1.2}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
   .chip{font-size:.7rem;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);padding:5px 10px;border-radius:999px}
   .chip b{color:var(--text);font-weight:600}
@@ -430,7 +432,7 @@
     <div>
       <span class="eyebrow">Pilot build · as-built overview</span>
       <h1 style="margin-top:18px">Grow a character,<br/>not just a rank.</h1>
-      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves through four stages — Novice, Adept, Champion, and Awakened — with the six completed T0 paths rendered as pixel art and other forms generated procedurally. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
+      <p class="lead">Every event gives points. Different activities build different stats. Your avatar visibly evolves through four stages — Novice, Adept, Champion, and Awakened — with every T0 path rendered as pixel art and later stages generated procedurally. Organizers can run one-off events or recurring series, and members get a full-screen celebration when they join or level up. The interface is available in English and Simplified Chinese, with a persisted language switch and localized dates, numbers, and recurrence summaries. The community scoreboard stays — and <strong>Standard Mode is the default</strong>, with Adventure Mode opt-in.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener">Open the live app ↗</a>
         <a class="btn btn-ghost" href="#progression">Explore what's built</a>
@@ -445,11 +447,11 @@
     </div>
     <div class="hero-art">
       <div class="hero-stage">
-        <div class="stage-label"><span class="stage-pill">Adept · Lv 4</span></div>
+        <div class="stage-label"><span class="stage-pill">Novice · Lv 1</span></div>
         <div id="heroAvatar"></div>
       </div>
       <div class="float-chip fc1"><span class="dot" style="color:var(--red)"></span> Joined · +10 pts</div>
-      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 5 reached</div>
+      <div class="float-chip fc2"><span class="dot" style="color:var(--teal)"></span> Level 2 reached</div>
       <div class="float-chip fc3"><span class="dot" style="color:var(--gold)"></span> Title: Host · +2 CHA</div>
     </div>
   </section>
@@ -593,7 +595,7 @@
     <div class="sec-head reveal" style="margin-bottom:26px">
       <span class="eyebrow">Visual growth · pixel art + procedural</span>
       <h2>Four stages, one ladder.</h2>
-      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Adept</strong> (Lv 4, 14 stats), <strong>Champion</strong> (Lv 7, 24 stats), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). The six completed T0 paths use full-resolution transparent pixel-art avatars, while other paths and later stages keep the procedural render. Appearance is seeded from the member's profile and strongest stat, so a Charisma build looks different from a Strength build.</p>
+      <p>Every member starts as a <strong>Novice</strong> and advances through <strong>Adept</strong> (Lv 4, 14 stats), <strong>Champion</strong> (Lv 7, 24 stats), and <strong>Awakened</strong> (Lv 10, 34 stats, 12 joins). All twelve T0 paths use full-resolution transparent pixel-art avatars, while later stages keep the procedural render. The two strongest stats choose the path, so a Charisma build looks different from a Strength build.</p>
     </div>
     <div class="evo-grid" id="evoGrid"></div>
     <div class="grid g3" style="margin-top:18px">
@@ -604,20 +606,20 @@
 
     <div class="proc" style="margin-top:22px">
       <div class="card reveal">
-        <div class="kicker">Procedural generation · design exploration</div>
-        <h3>Infinite variations inside a style guide.</h3>
-        <p style="margin-top:8px">A deterministic seed from the member's profile and stats picks the look. Strength changes build and stance; Dexterity changes posture; Intelligence changes gear; Charisma changes presence and expression. The same member always gets the same result, and final artist-designed art can replace these procedural forms without changing progression.</p>
+        <div class="kicker">T0 pixel art · shipped</div>
+        <h3>Every path has a face.</h3>
+        <p style="margin-top:8px">All twelve T0 path combinations ship as full-resolution transparent pixel art. The two strongest stats set the path, so a Charisma–Dexterity build and a Strength–Charisma build look different from day one. Adept and above keep the procedural render until final art lands.</p>
         <div class="chips">
-          <span class="chip"><b>Seed</b> stable</span>
-          <span class="chip"><b>SVG</b> lightweight</span>
+          <span class="chip"><b>12</b> T0 paths</span>
+          <span class="chip"><b>1024²</b> transparent PNG</span>
+          <span class="chip"><b>Top two</b> stats</span>
           <span class="chip"><b>4</b> stages</span>
-          <span class="chip"><b>Designer</b> overrides</span>
-          <span class="chip"><b>Final art</b> drops in</span>
+          <span class="chip"><b>Later stages</b> procedural</span>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" id="genBtn" type="button">Generate new characters</button>
+          <button class="btn btn-primary" id="genBtn" type="button">Shuffle paths</button>
         </div>
-        <p class="muted" style="font-size:.76rem;margin-top:14px">Preview only: generation stays inside the style guide and parts library, and milestone stages can be replaced by hand-crafted art. The <a href="AVATAR_SYSTEM.md" style="color:var(--teal)">avatar design</a> owns the full ladder.</p>
+        <p class="muted" style="font-size:.76rem;margin-top:14px">The <a href="AVATAR_SYSTEM.md" style="color:var(--teal)">avatar design</a> owns the full ladder; later-stage art is still pending.</p>
       </div>
       <div class="gen-grid reveal" id="genGrid"></div>
     </div>
@@ -824,7 +826,7 @@
 
 <footer class="wrap">
   <div class="sq"><span class="brand-mark" style="width:24px;height:24px;border-radius:7px"></span> Community Quest · Pilot build overview</div>
-  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.8.0; the six completed T0 paths use full-resolution pixel-art avatars, other forms keep the procedural render, and final avatar art is pending.</div>
+  <div>Companion to the <a href="PRD.md" style="color:var(--teal)">PRD</a> and <a href="ADVENTURE_PROGRESSION.md" style="color:var(--teal)">progression design</a>. <a href="https://stick-together.faifaiyoo93.workers.dev/login" target="_blank" rel="noopener" style="color:var(--teal)">Live pilot app ↗</a>. Reflects pilot build v0.8.0; every T0 path uses full-resolution pixel-art avatars, later stages keep the procedural render, and final avatar art is pending.</div>
 </footer>
 
 <script>
@@ -837,6 +839,21 @@
     int:{name:"Intelligence", short:"INT", color:"#6cb8ff", role:"Knowledge", desc:"Problem-solving, learning, and strategic thinking.", examples:"Trivia · workshops · chess · strategy games · study groups"},
     cha:{name:"Charisma", short:"CHA", color:"#ffd479", role:"Social presence", desc:"Communication, community-building, and care for others.", examples:"Social events · volunteering · hosting · welcoming · community service"}
   };
+
+  var T0_PATHS = [
+    {key:"str-dex", rank:"Squire", code:"STR · DEX"},
+    {key:"str-int", rank:"Oathsworn", code:"STR · INT"},
+    {key:"str-cha", rank:"Spellblade Initiate", code:"STR · CHA"},
+    {key:"dex-str", rank:"Cutpurse", code:"DEX · STR"},
+    {key:"dex-int", rank:"Tinkerer", code:"DEX · INT"},
+    {key:"dex-cha", rank:"Minstrel", code:"DEX · CHA"},
+    {key:"int-str", rank:"Acolyte", code:"INT · STR"},
+    {key:"int-dex", rank:"Apprentice Clerk", code:"INT · DEX"},
+    {key:"int-cha", rank:"Charmspeaker", code:"INT · CHA"},
+    {key:"cha-str", rank:"War Poet", code:"CHA · STR"},
+    {key:"cha-dex", rank:"Bravo", code:"CHA · DEX"},
+    {key:"cha-int", rank:"Seer", code:"CHA · INT"}
+  ];
 
   function hash(str){
     var h = 2166136261;
@@ -975,7 +992,7 @@
 
   function mountHero(){
     var hero = document.getElementById("heroAvatar");
-    if(hero){ hero.innerHTML = buildAvatar("maya-adept", 1, "cha"); }
+    if(hero){ hero.innerHTML = '<img src="assets/avatars/t0/cha-dex.png" width="320" height="320" alt="Novice Bravo pixel-art avatar" loading="eager" decoding="async">'; }
     var sheet = document.getElementById("sheetAvatar");
     if(sheet){ sheet.innerHTML = buildAvatar("maya-sheet", 1, "cha"); }
     var bm = document.getElementById("brandMark");
@@ -1020,7 +1037,10 @@
     ];
     grid.innerHTML = stages.map(function(st, i){
       var req = esc(st.req) + ' · live';
-      return '<div class="evo'+(i===3?' awake':'')+'">'+buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus, true)+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+req+'</div></div>';
+      var art = i === 0
+        ? '<img src="assets/avatars/t0/cha-dex.png" width="320" height="320" alt="Novice Bravo pixel-art avatar" loading="lazy" decoding="async">'
+        : buildAvatar("evo-"+st.name.toLowerCase(), i, st.focus, true);
+      return '<div class="evo'+(i===3?' awake':'')+'">'+art+'<div class="stage">'+st.name+'</div><div class="lvlreq">'+req+'</div></div>';
     }).join("");
   }
 
@@ -1056,20 +1076,19 @@
     }).join("");
   }
 
-  var genSeeds = [];
   function mountGen(regenerate){
     var grid = document.getElementById("genGrid");
     if(!grid) return;
-    if(regenerate || genSeeds.length === 0){
-      genSeeds = [];
-      for(var i=0;i<8;i++){
-        var seed = "q" + Math.floor(Math.random()*1e9).toString(36);
-        var focusKeys = ["str","dex","int","cha"];
-        genSeeds.push({seed:seed, focus:focusKeys[Math.floor(Math.random()*4)], stage:Math.floor(Math.random()*4)});
+    var paths = T0_PATHS.slice();
+    if(regenerate){
+      for(var i=paths.length-1;i>0;i--){
+        var j = Math.floor(Math.random()*(i+1));
+        var tmp = paths[i]; paths[i] = paths[j]; paths[j] = tmp;
       }
     }
-    grid.innerHTML = genSeeds.map(function(g){
-      return '<div class="gen">'+buildAvatar(g.seed, g.stage, g.focus, true)+'<div class="seed">'+g.seed.slice(0,8)+'</div></div>';
+    grid.innerHTML = paths.map(function(p){
+      var alt = esc(p.rank) + ' — ' + p.code + ' T0 pixel-art avatar';
+      return '<div class="gen"><img src="assets/avatars/t0/'+p.key+'.png" width="320" height="320" alt="'+alt+'" loading="lazy" decoding="async"><div class="label"><b>'+esc(p.rank)+'</b>'+p.code+'</div></div>';
     }).join("");
   }
 

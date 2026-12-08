@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Novice characters on all twelve T0 paths now use full-resolution transparent pixel-art avatars; later stages keep the procedural render.
 - The Bard Minstrel T0 avatar now uses a transparent pixel-art render, and magenta-field sprites are keyed without the pink halo or enclosed background gaps.
 
 ## [0.8.0] - 2026-12-08

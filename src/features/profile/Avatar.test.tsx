@@ -3,14 +3,16 @@ import { describe, expect, it } from "vitest";
 import { Avatar } from "@/features/profile/Avatar";
 
 const coveredStats = { str: 5, dex: 3, int: 2, cha: 2 };
-const uncoveredStats = { str: 5, cha: 4, dex: 1, int: 0 };
+const newlyCoveredStats = { str: 5, cha: 4, dex: 1, int: 0 };
 
 describe("Avatar T0 sprites", () => {
   it("renders the T0 sprite for a novice on a covered path", () => {
     render(<Avatar seed="seed-1" stage="novice" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
-    expect(image.getAttribute("src")).toMatch(/^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/);
+    expect(image.getAttribute("src")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
+    );
   });
 
   it("treats the legacy apprentice stage as Novice", () => {
@@ -28,8 +30,17 @@ describe("Avatar T0 sprites", () => {
     expect(image).not.toHaveAttribute("src");
   });
 
-  it("keeps the procedural avatar for an uncovered path", () => {
-    render(<Avatar seed="seed-1" stage="novice" stats={uncoveredStats} />);
+  it("renders the T0 sprite for a newly covered path", () => {
+    render(<Avatar seed="seed-1" stage="novice" stats={newlyCoveredStats} />);
+
+    const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
+    expect(image.getAttribute("src")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-cha\.png\?v=[a-f0-9]{8}$/,
+    );
+  });
+
+  it("keeps the procedural avatar when stats are missing", () => {
+    render(<Avatar seed="seed-1" stage="novice" />);
 
     const image = screen.getByRole("img", { name: "Procedural character at Novice stage" });
     expect(image).not.toHaveAttribute("src");

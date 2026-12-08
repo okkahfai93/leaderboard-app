@@ -30,7 +30,7 @@ describe("avatarPath", () => {
 });
 
 describe("t0AvatarSrc", () => {
-  it("returns a sprite URL for the six covered paths", () => {
+  it("returns a sprite URL for every covered path", () => {
     expect(t0AvatarSrc({ str: 5, dex: 3, int: 2, cha: 2 }, "seed-1")).toMatch(
       /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
     );
@@ -49,10 +49,27 @@ describe("t0AvatarSrc", () => {
     expect(t0AvatarSrc({ int: 5, cha: 3, str: 2, dex: 2 }, "seed-1")).toMatch(
       /^\/sprites\/avatars\/t0\/int-cha\.png\?v=[a-f0-9]{8}$/,
     );
+    expect(t0AvatarSrc({ str: 5, cha: 3, dex: 2, int: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/str-cha\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(t0AvatarSrc({ dex: 5, cha: 3, str: 2, int: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/dex-cha\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(t0AvatarSrc({ dex: 5, int: 3, str: 2, cha: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/dex-int\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(t0AvatarSrc({ cha: 5, dex: 3, str: 2, int: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/cha-dex\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(t0AvatarSrc({ cha: 5, int: 3, dex: 2, str: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/cha-int\.png\?v=[a-f0-9]{8}$/,
+    );
+    expect(t0AvatarSrc({ cha: 5, str: 3, dex: 2, int: 1 }, "seed-1")).toMatch(
+      /^\/sprites\/avatars\/t0\/cha-str\.png\?v=[a-f0-9]{8}$/,
+    );
   });
 
-  it("returns undefined for an uncovered path or missing stats", () => {
-    expect(t0AvatarSrc({ str: 5, cha: 4, dex: 1, int: 0 }, "seed-1")).toBeUndefined();
+  it("returns undefined when stats are missing", () => {
     expect(t0AvatarSrc(null, "seed-1")).toBeUndefined();
     expect(t0AvatarSrc(undefined, "seed-1")).toBeUndefined();
   });
