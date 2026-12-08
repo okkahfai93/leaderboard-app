@@ -1,0 +1,99 @@
+{
+  "path": "int-str",
+  "costume": "T0",
+  "rank_title": "Acolyte",
+  "state": "hero",
+  "direction": "s",
+  "frame": 0,
+  "model": null,
+  "seed": null,
+  "pose_variant": "G2",
+  "pose_archetype": "recoil",
+  "pose": "Torso=leans back,hunched | Lead=low,behind hip line | Off=low,behind hip line | Head=chin tucked | Feet=soft knees,both contact",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down",
+  "expression_source": "costume",
+  "signature": null,
+  "vfx": "Flat lighting with palette speculars on the metal only",
+  "palette": "int-str",
+  "build_profile": "martial",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width with no added muscle",
+  "hair": {
+    "form": "shaved sides with a short severe top",
+    "hue": "iron grey",
+    "hex": "#5A626E",
+    "ramp": ["#2F333C", "#5A626E", "#98A3B2"]
+  },
+  "eye": {
+    "hex": "#9FB6F0",
+    "name": "pale blue",
+    "highlight": "#D9E4EA"
+  },
+  "headwear": "none",
+  "headwear_state": "none",
+  "visor": "n/a",
+  "face_visible": true,
+  "gender": "feminine",
+  "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+  "skin": "mid",
+  "skin_ramp": ["#8C5A3C", "#C98F63", "#EFC9A4"],
+  "appearance_prompt": "pale blue eyes, iron-grey hair with shaved sides and a short severe top, mid warm skin",
+  "master_sheet": "docs/avatar/assets/generated/paths/int-str/master-sheet.png",
+  "blockout": "docs/avatar/assets/generated/paths/int-str/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
+  "prompt_file": "docs/avatar/assets/generated/prompts/int-str-costume-t0.prompt.txt",
+  "prompt_hash": "sha256:5e42c321daa0d13a7d5dc5db5e0a76ef43cba6484b31620732cf1223ea546a81",
+  "source_image": "docs/avatar/assets/generated/paths/int-str/costume-t0/acolyte.png",
+  "source_sha256": "sha256:1020b476a5ff172337f812243a622a13d46f7805ff23502216076ead8c02bb2c",
+  "source_dimensions": "1024x1024",
+  "status": "approved",
+  "prompt_notes": [
+    "The T0 appositive's 'scarred' is not prompted so the approved master sheet's unscarred face stays authoritative.",
+    "Prayer beads are omitted at T0 so the acolyte carries the prayer book rather than both; the blockout and hero use the book only.",
+    "The first T0 render drifted from the blockout (mirrored body turn, wide stance, book on the hammer side, rune sash, gold trim, plate boots); the STRUCTURE block now locks the camera, stance, hand sides and plain masses, and the render was not approved."
+  ],
+  "approval": {
+    "approved_at": "2026-12-08T11:10:00Z",
+    "approved_by": "user",
+    "master": "docs/avatar/assets/generated/paths/int-str/costume-t0/acolyte.png",
+    "model_source": "microsoft-mai-image-2.7-flash",
+    "waivers": [
+      "Expression reads neutral/stern rather than the T0 wary default; accepted as a guarded T0 read.",
+      "The figure stays upright rather than the G2 lean-back and hands-behind-hip-line text; accepted because it matches the approved blockout's guarded upright read.",
+      "The robe reads desaturated grey-blue and the mud and book pages add warm tones; the quantiser must map cloth to the int-str ramp and fold or remove the warm tones so T0 admits no accent or VFX.",
+      "Background samples about #8E8D8D rather than #808080; the key must target the sampled colour and validate that no character pixels sit within 24 units of it.",
+      "Figure fills about 96% of canvas height rather than 90%; crop to the figure bounds at ~90% before the 128 downscale."
+    ]
+  },
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "physique": "pass",
+    "gender": "pass",
+    "proportion": "pass",
+    "expression": "waived",
+    "gear": "pass",
+    "headwear": "pass",
+    "pose": "waived",
+    "framing": "pass",
+    "palette": "waived",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T11:10:00Z",
+    "notes": [
+      "Figure measures about 981 px tall with a ~310 px head, about 3.1 heads, and fills about 96% of canvas height; cropping to ~90% before the 128 downscale leaves the head near 40 px, inside the 36-42 band.",
+      "One figure with two arms, two legs and exactly two hands: the lead hand grips the warhammer and the off hand rests empty at the hip. The prayer book hangs on the off-hand side and is not held; no prayer beads and no third hand.",
+      "Camera, body turn, hand sides, book side, stance and plain masses match the approved blockout; the figure stays upright rather than the G2 lean-back, consistent with the blockout waiver.",
+      "Feminine cues hold (tapered jaw, lash line, lower lip tone, side locks, narrow neck), though the low brows make the read stern.",
+      "Expression reads neutral/stern rather than wary; accepted as the guarded T0 read.",
+      "Cloth, hair, eye and skin match the recorded roll and master sheet. The mud and pale book pages need folding into the shared highlight or cloth shadow, not the accent ramp.",
+      "Background samples about #8E8D8D; key the sampled grey and confirm no character pixels fall within 24 units of it."
+    ]
+  },
+  "post_process": {
+    "status": "pending",
+    "note": "Crop to the figure bounds, scale to ~90% canvas height, area/box downscale to 128x128, key the sampled background (~#8E8D8D), quantise to the int-str palette while folding the mud and book-page warm tones into the shared highlight or cloth shadow so T0 admits no accent, and normalise the 2px outline."
+  },
+  "next": "Use the approved T0 hero as the parent for the T0 animation states and the gear-continuity reference for T1 (G1 column)."
+}

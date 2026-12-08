@@ -1,0 +1,74 @@
+{
+  "path": "int-str",
+  "document": "master-sheet",
+  "class": "warpriest",
+  "state": "reference",
+  "direction": "n/a",
+  "model": null,
+  "seed": null,
+  "reference": null,
+  "appearance": {
+    "gender": "feminine",
+    "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+    "hair": {
+      "form": "shaved sides with a short severe top",
+      "hue": "iron grey",
+      "hex": "#5A626E",
+      "ramp": ["#2F333C", "#5A626E", "#98A3B2"]
+    },
+    "eye": {
+      "hex": "#9FB6F0",
+      "name": "pale blue",
+      "highlight": "#D9E4EA"
+    },
+    "skin": "mid",
+    "skin_ramp": ["#8C5A3C", "#C98F63", "#EFC9A4"],
+    "appearance_roll_seed": 20261211
+  },
+  "palette": "int-str",
+  "proportions": "3-head semi-chibi",
+  "source_image": "docs/avatar/assets/generated/prompts/image-1 (16).png",
+  "master": "docs/avatar/assets/generated/paths/int-str/master-sheet.png",
+  "master_sha256": "sha256:211d270c6edf3835e697561d67ba7cd27349391195418f37b4c3ddf6f496b60b",
+  "dimensions": "1024x1024",
+  "prompt_file": "docs/avatar/assets/generated/prompts/int-str-master-sheet.prompt.txt",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine",
+    "seed": 20261211,
+    "recorded_at": "2026-12-08T10:53:00Z",
+    "notes": "Hair form and hue from the Warpriest band (iron grey/black/steel; short and severe, or shaved sides). Eye colour taken from the path VFX ramp. Skin keeps the shared 3-tone mid ramp. Frozen for every costume; only hair.form may change."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T10:57:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "waivers": [
+      "Figure is about 3.5 heads (about 815 px tall with a ~230 px head) and fills about 80% of canvas height rather than exactly 3 heads at 90%; accepted as an identity reference, with the hero prompt still enforcing the 3-head block grid.",
+      "Full-body view is near-frontal rather than the 45-degree three-quarter; the blockout carries the 's' camera and pose.",
+      "Background is a uniform dark blue-grey around #70747A rather than flat #808080; accepted because this file is the identity anchor, not a keyed sprite.",
+      "Hair reads as a swept undercut with side locks rather than a close-cropped severe top; the shaved sides keep it inside the path band, and the hue and 3-tone ramp match the roll.",
+      "Clothing is a plain grey-tan/olive wrap rather than strictly grey-tan; accepted as a reference placeholder because it is unornamented and the hex tables are authoritative."
+    ]
+  },
+  "qa": {
+    "proportion": "waived",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "plain_clothing": "pass",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "waived",
+    "framing": "waived",
+    "reviewed_at": "2026-12-08T10:57:00Z",
+    "notes": [
+      "Figure measures about 815 px tall with a ~230 px head, about 3.5 heads rather than exactly 3; the master is an identity reference and the hero prompt still enforces the 3-head block grid.",
+      "Figure fills about 80% of canvas height rather than 90%; accepted because this file is the identity anchor, not the delivered 128x128 sprite.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the blockout will carry the 's' camera.",
+      "Background is a uniform dark blue-grey (#70747A-#717579) rather than a flat #808080 field; accepted as an identity reference, not a keyed sprite.",
+      "Hair, eye, skin and feminine cues match the recorded roll; the head, face and pale-blue eye colour are consistent between the body and the closeup. The shaved sides keep the swept top inside the Warpriest hair band.",
+      "Palette swatches match the prompt and read as the expected cloth, accent, metal, VFX, skin, hair and shared groups, with the rolled hair ramp labelled #2F333C #5A626E #98A3B2."
+    ]
+  },
+  "next": "T0 hero approved; build the T0 animation states from it, then use it as the gear-continuity reference for the T1 hero (G1 column)."
+}

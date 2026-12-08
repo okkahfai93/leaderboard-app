@@ -1,0 +1,61 @@
+{
+  "path": "int-str",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G2",
+  "pose_archetype": "recoil",
+  "pose": "Torso=leans back,hunched | Lead=low,behind hip line | Off=low,behind hip line | Head=chin tucked | Feet=soft knees,both contact",
+  "bearing": "heavy and guarded, chin tucked, face toward camera, weight settled back, robe dull and mended at the sleeve, mud at the boots",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width with no added muscle",
+  "silhouette_masses": "loose robe with no shoulder mass and a flared hem; one wide war sash across the chest; light warhammer held low behind the hip in the lead hand; off hand low behind the hip, free and empty; small prayer book hanging at the belt, not held",
+  "palette": "int-str",
+  "blockout_colours": {
+    "cloth": "#454F73",
+    "accent": null,
+    "metal": "#7E879C",
+    "skin": "#C98F63",
+    "hair": "#5A626E",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "prompt_file": "docs/avatar/assets/generated/prompts/int-str-costume-t0-blockout.prompt.txt",
+  "source_image": "docs/avatar/assets/generated/prompts/image-1 (2).png",
+  "blockout": "docs/avatar/assets/generated/paths/int-str/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:fd9050ce1ff0b151b68a6febc97602ec0589f132527404f6445bd0f796470b61",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T11:04:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "waivers": [
+      "Figure is about 3.3 heads (about 910 px tall with a ~275 px head) and fills about 89% of canvas height rather than exactly 3 heads at 90%; accepted as structural guidance with the hero prompt restating the 3-head grid.",
+      "Pose reads upright and low-ready with a slight lean rather than the full G2 heavy recoil (leans back, hunched, hands behind the hip line); accepted as guarded structural guidance, with the final hero watched against the G2 text.",
+      "Background is about #9C9C9C with a thin border and a ground line rather than flat #808080; it is a control image and is never keyed.",
+      "Cloth and hair blocks read as palette-adjacent variants (cloth ~#63708A, hair ~#5F696A) rather than the exact mid-tones; accepted because the blockout carries structure only and is never quantised."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "waived",
+    "front_view": "pass",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "pass",
+    "flatness": "pass",
+    "figure_count": "pass",
+    "hands": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T11:04:00Z",
+    "notes": [
+      "Figure measures about 910 px tall with a ~275 px head, about 3.3 heads, and fills about 89% of canvas height; proportion is waived for structural guidance and the hero prompt restates the 3-head grid.",
+      "Pose reads upright and low-ready with a slight lean rather than the full G2 heavy recoil; accepted as guarded structural guidance, but the final hero must be watched against the G2 recoil text.",
+      "One figure with two arms, two legs and exactly two hands: the lead hand grips the warhammer haft and the off hand is empty at the hip. The prayer book hangs from the sash and is not held; no third hand is present.",
+      "Masses are flat with one tone per slot: robe, trousers, sash, book, hair, skin and metal hammer. The grey wedge beside the lead arm is background showing through, not a garment mass.",
+      "Background is about #9C9C9C with a thin border and a drawn ground line; it is a control image and is never keyed.",
+      "Cloth and hair blocks are palette-adjacent rather than exact mid-tones; accepted as structural guidance."
+    ]
+  },
+  "next": "Generate the T0 hero with the approved master sheet as identity and this blockout as structure: keep G2 recoil, the lead hand on the warhammer and the off hand empty, wear the robe, war sash and prayer book, and render exactly two hands."
+}
