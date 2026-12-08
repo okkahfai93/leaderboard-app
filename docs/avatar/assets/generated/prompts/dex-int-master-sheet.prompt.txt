@@ -1,0 +1,32 @@
+Generate an image: a 3-head semi-chibi pixel-art character master sheet for alchemist,
+centred on a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Native 1024x1024 (1:1), clean pixel art with crisp square blocks and hard square edges:
+uniform dark outline (#241C20) on every form, flat cel-shaded 3-4 tone ramps, 32 colours maximum.
+Resolution stays high enough for the face closeup to read; this is a clean identity reference at
+full detail.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of total standing height;
+the body is two head-heights with short compact limbs.
+Three panels on the magenta field: (1) full-body three-quarter view, body turned about 45 degrees
+toward camera-right, far shoulder behind the near shoulder, face turned to camera; (2) head-and-
+shoulders closeup, front-on; (3) a row of flat palette swatches. One character; the head size,
+face, eye colour and hair are identical in the body and the closeup. The skin, hair and eye
+colours come from the palette, the clothing is a plain grey-tan placeholder, and the magenta field
+stays clear behind the character.
+
+CHARACTER: an alchemist, neutral identity stance; a plain, unarmoured grey-tan tunic and
+trousers with a clean unornamented surface.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a
+lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker
+neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: amber eyes, short singed copper hair, warm tan skin.
+Physique: slight, light build; narrow through chest and limbs.
+
+COLORS: Cloth #2A3B3A #445F5A #6C8D84; Accent #A85C1B #DB8A33 #F3B667; Metal #63696E #969CA1 #C4CACE; VFX #F6D08A #C9E8D0. Shared: Outline #241C20; Skin #8C5A3C #C98F63 #EFC9A4; Hair #4A2318 #8A4526 #C9783F; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA.
+
+IDENTITY GUARDS:
+- Gender cues exactly as the "a man" clause, held steadily across all three panels.
+- Hair hue and 3-tone ramp as recorded; only the style reads as the path's hair-form band.
+- Skin ramp as recorded, three tones shifted together.
+- Plain, unarmoured, unornamented base clothing in a grey-tan tone; the outfit is a reference
+  placeholder. The palette swatches show the exact cloth, accent, metal, VFX and shared ramps as
+  distinct slot groups.

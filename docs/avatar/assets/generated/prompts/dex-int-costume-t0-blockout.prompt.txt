@@ -1,0 +1,34 @@
+Generate an image: a flat colour-block character blockout for alchemist, on a flat uniform
+magenta field (#FF00FF). Lossless PNG output.
+Native 1024x1024 (1:1) with coarse flat blocks and hard edges, framed to
+match the final sprite: figure filling about 90% of the canvas height with a thin border,
+standing on a shared ground line.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+the body is two head-heights, so the head stays large and the limbs short.
+Front three-quarter view: the character faces the camera, so the front of the torso and both eyes
+read; body turned about 45 degrees toward camera-right, far shoulder behind the near shoulder,
+head level enough that the face plane looks at the viewer, logical direction s. Exactly one figure
+with two separate arms and two separate legs, each traced to a visible hand or foot. Exactly two
+hands total: the near hand holds one round bomb low at the belt, and the off hand is empty and low
+beside it; the reagent pouch stays worn at the belt, and a light crossbow is worn across the back
+with both limbs and the stock visible.
+This is a flat blockout: every region is one solid flat colour with hard edges and a single tone
+per material slot, on hard square steps. Every garment reads as one plain mass with a flat
+surface: the coat and trousers are single cloth masses with the belt merged into the cloth, and
+each held or worn prop is one flat mass placed in the picture plane: the round bomb is a slightly
+elliptical disc with its fuse toward the top and its face toward the camera, the reagent pouch is
+a flat slab at the belt with its flap toward the camera, and the light crossbow reads as a clear
+T-shape at the far shoulder: one straight stock runs diagonally from above the far shoulder down
+toward the near hip, a wide horizontal bow crosses it at right angles just above the far shoulder,
+both limbs extend out in the picture plane, and the taut string reads as a horizontal line. The
+head reads as one solid mass in the hair tone with a plain skin-tone face plane; the torso, limbs
+and gear are simple solid blocks.
+
+POSE: Torso=hunched,one shoulder fwd | Lead(near)=at belt | Off=low beside near hand | Head=down over hands | Feet=soft knees,both contact
+Bearing: guarded and hunched over the kit, shoulders in, chin slightly down, weight settled back, hands low
+Physique: slight, light build; narrow through chest and limbs
+Silhouette masses: a plain coat with soft shoulders and no straps; a reagent pouch at the belt; one round bomb low in the near hand at the belt; the off hand empty and low beside it; a light crossbow slung across the back with both limbs and the stock visible above the shoulder line; no shoulder mass
+
+BLOCKOUT COLOURS (one flat mid-tone per slot; the path accent appears only where the costume carries accent trim): Cloth #445F5A; Metal #969CA1; Skin #CE7F4A; Hair #8F3D1D.
+
+It is a structural guide: camera, pose, silhouette, mass blocks and prop axes only.

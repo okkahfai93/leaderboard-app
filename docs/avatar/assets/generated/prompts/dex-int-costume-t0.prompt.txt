@@ -1,0 +1,54 @@
+Generate an image: a semi-chibi pixel-art alchemist in the low guarded coil pose, centred on
+a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of its border and interior marks; render the character alone. Take the pose and
+silhouette from the blockout, not its flat colours, and do not copy its eyes, mouth, hair strands,
+coat seam, belt or pouch lines, crossbow string, shading, soft outline or other interior detail.
+
+CHARACTER: A bomb-thrower with a reagent pouch at the belt and a crossbow slung low, a tinkering alchemist with a belt pouch of unstable flasks.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: amber brown eyes, short tousled copper hair, warm tan skin.
+Physique: slight, light build; narrow through chest and limbs.
+Bearing: guarded and hunched over the kit, shoulders in, chin slightly down, face toward camera, weight settled back, hands low, coat singed at one cuff and apron stained.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Alchemist's kit with bombs; sling; light crossbow.
+Silhouette: Plain coat, no straps, reagent pouch at the belt.
+Effects: None.
+Prop orientation: Round bomb: grip in the near fist at the belt, fuse and stopper up away from the palm, round face toward the camera. Reagent pouch: worn flat at the belt with its flap toward the camera, not held. Sling: worn at the belt as a flat strap, not held. Light crossbow: slung diagonally across the back at the far shoulder, stock running down toward the near hip, both limbs and the bolt channel spread in the picture plane with the taut string readable, not held.
+
+HERO POSE (G1, coil): Torso=hunched,one shoulder fwd | Lead(near)=at belt | Off=low beside near hand | Head=down over hands | Feet=soft knees,both contact
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists: the near hand holds the single round bomb low at the belt, the off hand is empty and low beside it (one held item).
+- Both feet sit flat on the shared ground line with soft knees; the head stays down over the hands.
+- Keep the held bomb and face clear and unobstructed, with the coat front and reagent pouch clearly visible.
+- The light crossbow stays slung across the back with both limbs and the stock visible; the reagent pouch and sling stay worn at the belt and are not held.
+- The head is bare with the recorded short tousled copper hair and warm tan skin reading clearly.
+
+COLORS (only the slots used at T0): Cloth #2A3B3A #445F5A #6C8D84; Metal #63696E #969CA1 #C4CACE. Shared: Outline #241C20; Skin #753423 #CE7F4A #FDBE83; Hair #49190E #8F3D1D #D67235; Eye #AE4D27; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
