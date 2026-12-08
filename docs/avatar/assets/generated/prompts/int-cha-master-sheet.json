@@ -1,0 +1,73 @@
+{
+  "path": "int-cha",
+  "document": "master-sheet",
+  "class": "mesmerist",
+  "state": "reference",
+  "direction": "n/a",
+  "model": null,
+  "seed": null,
+  "reference": null,
+  "appearance": {
+    "gender": "feminine",
+    "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+    "hair": {
+      "form": "long, center-parted, falling past the shoulders",
+      "hue": "black",
+      "hex": "#38303C",
+      "ramp": ["#1F1A22", "#38303C", "#57505F"]
+    },
+    "eye": {
+      "hex": "#B49BE8",
+      "name": "violet",
+      "highlight": "#D9E4EA"
+    },
+    "skin": "mid",
+    "skin_ramp": ["#8C5A3C", "#C98F63", "#EFC9A4"],
+    "appearance_roll_seed": 20261210
+  },
+  "palette": "int-cha",
+  "proportions": "3-head semi-chibi",
+  "source_image": "assets/image-1 (12).png",
+  "master": "docs/avatar/assets/generated/paths/int-cha/master-sheet.png",
+  "master_sha256": "sha256:03262a1b323be02784c39faf3ca25a94a2650f4883a245e726be73b9dfc234ae",
+  "dimensions": "1024x1024",
+  "prompt_file": "docs/avatar/assets/generated/prompts/int-cha-master-sheet.prompt.txt",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine",
+    "seed": 20261210,
+    "recorded_at": "2026-12-08T10:30:12Z",
+    "notes": "Hair form and hue from the Mesmerist band (platinum/black/deep violet; veiled, long hair visible at the edges only). Eye colour taken from the path VFX ramp. Skin keeps the shared 3-tone mid ramp. Frozen for every costume; only hair.form may change."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T10:32:48Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "waivers": [
+      "Figure is about 3.8 heads (about 820 px tall with a ~214 px head) and fills about 80% of canvas height rather than exactly 3 heads at 90%; accepted as an identity reference, with the hero prompt still enforcing the 3-head block grid.",
+      "Full-body view is near-frontal rather than the 45-degree three-quarter; the blockout carries the 's' camera and pose.",
+      "Background is mottled mid-grey around #888A8F-#8B8C8F rather than flat #808080; accepted because this file is the identity anchor, not a keyed sprite.",
+      "Clothing is a plain olive/grey-tan two-tone placeholder rather than strictly grey-tan; unornamented, so it should not bleed trim into costumes."
+    ]
+  },
+  "qa": {
+    "proportion": "waived",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "plain_clothing": "pass",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "waived",
+    "framing": "waived",
+    "reviewed_at": "2026-12-08T10:32:48Z",
+    "notes": [
+      "Figure measures about 820 px tall with a ~214 px head, about 3.8 heads rather than exactly 3; the master is an identity reference and the hero prompt still enforces the 3-head block grid.",
+      "Figure fills about 80% of canvas height rather than 90%.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the blockout will carry the 's' camera.",
+      "Background is mottled mid-grey (#888A8F-#8B8C8F) rather than a flat #808080 field; accepted as an identity reference, not a keyed sprite.",
+      "Hair, eye, skin and feminine cues match the recorded roll; head, face and eye colour are consistent between the body and closeup. Palette swatches match the prompt and read as the expected cloth, accent, metal, VFX, skin, hair and shared groups.",
+      "Path metal mid-tone #6B6A78 sits inside the 24-unit #808080 key exclusion zone; the key and quantiser must use the palette values rather than a global mid-grey removal."
+    ]
+  },
+  "next": "Build the T0 blockout (G1, coil, slight physique) from the approved master sheet, then generate the T0 hero with the master sheet as identity and the blockout as structure."
+}
