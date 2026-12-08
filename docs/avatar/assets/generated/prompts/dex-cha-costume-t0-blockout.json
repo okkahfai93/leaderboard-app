@@ -1,0 +1,68 @@
+{
+  "path": "dex-cha",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=hips cocked,turned,shoulders in | Lead(near)=low at side | Off=at far shoulder | Head=tilted | Feet=soft knees,both contact",
+  "bearing": "shy and guarded, weight settled back, chin slightly down, face toward camera, instrument low",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "silhouette_masses": "loose leather jerkin with a soft hem and no shoulder mass, the belt merged into the cloth; a lute hung low on a single shoulder strap with its rounded body at the hip and its neck angled up and away; a sheathed dagger as one short straight mass at the hip opposite the lute, well clear of the instrument; lead hand empty and low at the side; off hand empty at the far shoulder",
+  "palette": "dex-cha",
+  "field": "#FF00FF",
+  "blockout_colours": {
+    "cloth": "#3E7280",
+    "accent": null,
+    "metal": "#9DA4AA",
+    "skin": "#D2874E",
+    "hair": "#92442F",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "master": "docs/avatar/assets/generated/paths/dex-cha/master-sheet.png",
+  "prompt_file": "docs/avatar/assets/generated/prompts/dex-cha-costume-t0-blockout.prompt.txt",
+  "prompt_hash": "sha256:7cd2d2f036cb81720e386528ec37861544d52035156caac86d302ec794fa65a9",
+  "source_image": "docs/avatar/assets/generated/prompts/microsoft-mai-image-2.7-flash-generated (19).png",
+  "blockout": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:5fe9a8bb2dcc64c18e4e6d27bdc4ad0112b974f2ad167651065474e4ef7fab59",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T15:53:17Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved prompt', after moving the dagger to the hip opposite the lute in the preceding render.",
+    "waivers": [
+      "Background is a near-flat magenta around #F50FF2 rather than the exact #FF00FF field; it is a control image and is never keyed. The hero prompt keeps #FF00FF.",
+      "Figure is about 3.4 heads (about 960 px tall with a ~280 px head) and fills about 94% of canvas height; the hero prompt restates the 3-head grid at 90%.",
+      "Light interior detail: two block eyes, pointed hair strands, and collar, belt and boot-top seam lines. Masses otherwise read as one tone per material slot; the hero prompt drops the face and seam detail.",
+      "The lead hand sits behind the lute body, with the fingers reading below its lower edge; the hero prompt must keep the lead hand clear so both hands read.",
+      "Blockout colours run brighter and more saturated than the recorded mid-tones (cloth about #006C84, skin about #FCA830, hair about #A84800); blockout colour is structural only and the hero prompt uses the authoritative hexes.",
+      "The lute neck is slightly stubby and its soundboard large; accepted as a single readable instrument mass with the neck up and away from the body."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "pass",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "waived",
+    "flatness": "waived",
+    "figure_count": "pass",
+    "hands": "waived",
+    "headwear": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T15:53:17Z",
+    "notes": [
+      "Pose matches G1: hips cocked and turned with shoulders in; lead arm low at the side; off hand at the far shoulder; head tilted; soft knees with both feet on the baseline.",
+      "One figure with two arms, two legs and exactly two hands; both hands are empty, with no held item.",
+      "The dagger is sheathed at the hip opposite the lute, clear of the instrument, with the hilt up; the lute hangs low on a single shoulder strap with its soundboard toward the camera and its neck up and away.",
+      "The lead hand reads only by its fingers below the lute body; the hero prompt must keep that hand clear.",
+      "The jerkin has no shoulder mass and a soft hem; the head reads as one hair mass with a plain skin face plane and two block eyes.",
+      "Background is a near-flat magenta (#F50FF2 dominant) with a thin dark baseline; it is a control image and is never keyed."
+    ]
+  },
+  "next": "Assemble the T0 Minstrel hero prompt with the approved master sheet as identity and this blockout as structure."
+}

@@ -1,0 +1,55 @@
+Generate an image: a semi-chibi pixel-art bard in the low guarded coil pose, centred on
+a flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; take every
+garment from the Kit line, not from the master sheet; the figure reads as the stated gender at
+small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks only. Keep the
+flat field clear of its border and interior marks; render the character alone. Take the pose and
+silhouette from the blockout, not its flat colours, and do not copy its block eyes, hair points,
+collar, belt or boot seams, shading, soft outline or other interior detail. The flat band across
+the torso is the lute's shoulder strap; render it as a real leather strap hugging the body.
+
+CHARACTER: A nimble arcane support caster carrying a hand instrument, a street minstrel, not yet a performer.
+Gender: a woman - tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line.
+Appearance: bright gold eyes, long wavy half-loose chestnut hair swept back from one side, warm tan skin.
+Physique: slight, light build; narrow through chest and limbs.
+Bearing: shy and guarded, weight settled back, chin slightly down, face toward camera, instrument low, jerkin patched at both elbows.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Leather jerkin; lute; dagger.
+Silhouette: Loose jerkin, empty outline, lute on a shoulder strap.
+Effects: None.
+Prop orientation: Lute: worn low on a single shoulder strap with its soundboard toward the camera, rounded body at the hip and neck up and away from the body, not held. Dagger: sheathed at the hip opposite the lute with the hilt up and the short scabbard hugging the body, not held.
+
+HERO POSE (G1, coil): Torso=hips cocked,turned,shoulders in | Lead(near)=low at side | Off=at far shoulder | Head=tilted | Feet=soft knees,both contact
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists, both empty: the lead hand low at the side and clear of the lute body, the off hand at the far shoulder (no held item).
+- Both feet sit flat on the shared ground line with soft knees.
+- Keep the face and the lute soundboard clear and unobstructed, with the jerkin front and its patched elbows visible.
+- The lute stays on its shoulder strap at the hip, not held; the dagger stays sheathed at the opposite hip, not held; both props hug the body and stay clear of each other.
+- The head is bare with no headwear; the recorded long wavy chestnut hair sweeps to one side and shows clearly.
+
+COLORS (only the slots used at T0): Cloth #254A55 #3E7280 #63A1AB; Metal #6A7177 #9DA4AA #CDD3D8. Shared: Outline #241C20; Skin #B86838 #D2874E #F6B773; Hair #5B2524 #92442F #CC6C3C; Eye #E8B947; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The lute's wooden body and neck use the chestnut Hair ramp; its strings, frets and pegs use the Metal ramp. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.

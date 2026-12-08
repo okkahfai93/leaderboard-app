@@ -1,0 +1,119 @@
+{
+  "path": "dex-cha",
+  "costume": "T0",
+  "rank_title": "Minstrel",
+  "state": "hero",
+  "direction": "s",
+  "frame": 0,
+  "model": "microsoft-mai-image-2.7-flash",
+  "seed": null,
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=hips cocked,turned,shoulders in | Lead(near)=low at side | Off=at far shoulder | Head=tilted | Feet=soft knees,both contact",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down",
+  "expression_source": "costume",
+  "signature": null,
+  "vfx": "None; flat T0 lighting with palette speculars on the metal only",
+  "prop": null,
+  "prop_orientation": "Lute: worn low on a single shoulder strap with the soundboard toward the camera, rounded body at the hip and neck up and away from the body, not held. Dagger: sheathed at the hip opposite the lute with the hilt up and the short scabbard hugging the body, not held",
+  "palette": "dex-cha",
+  "field": "#FF00FF",
+  "build_profile": "agile",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "hair": {
+    "form": "long and wavy, half-loose, swept back from one side",
+    "hue": "chestnut",
+    "hex": "#92442F",
+    "ramp": [
+      "#5B2524",
+      "#92442F",
+      "#CC6C3C"
+    ]
+  },
+  "eye": {
+    "hex": "#E8B947",
+    "name": "bright gold",
+    "highlight": "#FFF3D6"
+  },
+  "headwear": "none",
+  "headwear_state": "none",
+  "visor": "n/a",
+  "face_visible": true,
+  "gender": "feminine",
+  "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+  "skin": "warm tan",
+  "skin_ramp": [
+    "#B86838",
+    "#D2874E",
+    "#F6B773"
+  ],
+  "appearance_prompt": "bright gold eyes, long wavy half-loose chestnut hair swept back from one side, warm tan skin",
+  "master_sheet": "docs/avatar/assets/generated/paths/dex-cha/master-sheet.png",
+  "blockout": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
+  "prompt_file": "docs/avatar/assets/generated/prompts/dex-cha-costume-t0.prompt.txt",
+  "prompt_hash": "sha256:cc9d5a27300b1b838b7985d44c0d4f8a09345ef9e55844fd58dac2a20ead8d63",
+  "source_image": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/minstrel.png",
+  "source_sha256": "sha256:f776e1e3b3a4dee300bbcfe03c8feedc15696d46163b290c75d0df25e995e923",
+  "source_dimensions": "1024x1024",
+  "background_strategy": "background-key",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine",
+    "seed": 20261215,
+    "recorded_at": "2026-12-08T15:39:21Z",
+    "notes": "Copied unchanged from the approved master sheet manifest: long wavy half-loose chestnut hair swept back from one side, ramp #5B2524/#92442F/#CC6C3C; bright gold eyes #E8B947; warm tan skin ramp #B86838/#D2874E/#F6B773; feminine cues. Only hair.form may change later."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T16:03:57Z",
+    "approved_by": "user",
+    "master": "docs/avatar/assets/generated/paths/dex-cha/costume-t0/minstrel.png",
+    "model_source": "microsoft-mai-image-2.7-flash",
+    "generated_at": "2026-12-08T16:02:31Z",
+    "notes": "QA-approved after review of the supplied hero render; the user delegated the 'if approved' pipeline gate in the preceding stages.",
+    "waivers": [
+      "Cloth renders as a strong blue (about #1060A0 dominant) rather than the teal Cloth ramp #254A55/#3E7280/#63A1AB; it reads as one cloth mass with no accent trim and no VFX. The native render is kept and the palette is waived for the pilot.",
+      "Field is a near-flat magenta around #FD0FF5, within the 24-unit key zone of #FF00FF; the post-process scans the corners and keys the measured colour.",
+      "Figure is about 3.2-3.3 heads (about 970 px tall with a ~300 px head) and fills about 95% of canvas height; accepted for the pilot.",
+      "Expression reads guarded and flat rather than the full wary clause; accepted as the T0 guarded read.",
+      "Hair renders lighter and more orange than the master sheet; it stays inside the chestnut band and the quantiser folds it to the recorded #5B2524/#92442F/#CC6C3C ramp.",
+      "The dagger reads long for a dagger, closer to a short sword; accepted as one sheathed blade at the hip opposite the lute, with no doubled weapon.",
+      "Light piping on the collar, cuffs and hem plus a belt use cloth-light and metal tones; accepted as plain jerkin detail with no accent ramp.",
+      "The lute hangs on its strap in front of the torso and covers part of the jacket; its soundboard faces the camera, its strings read, and the lead hand stays clear."
+    ]
+  },
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "props": "pass",
+    "physique": "pass",
+    "gender": "pass",
+    "proportion": "waived",
+    "expression": "waived",
+    "gear": "pass",
+    "headwear": "pass",
+    "pose": "pass",
+    "framing": "pass",
+    "palette": "waived",
+    "reviewed_at": "2026-12-08T16:03:57Z",
+    "notes": [
+      "One figure with two arms, two legs, two distinct hands and both feet planted on the shared ground line.",
+      "The lead hand is open and low at the side, clear of the lute body; the off hand is a fist at the far shoulder. No held item.",
+      "The lute is worn on its shoulder strap with the soundboard toward the camera, rounded body at the hip and neck up and away; the dagger is sheathed at the opposite hip, hilt up, clear of the lute. No doubled or extra prop.",
+      "Head turns toward camera within the three-quarter view and the neck reads as one column; the hair frames the face and leaves both eyes clear.",
+      "Slight build with no added shoulder mass; feminine cues, bright gold eyes, chestnut hair and warm tan skin match the master sheet family.",
+      "Expression reads guarded and level, close to the wary cue, with no smile.",
+      "Leather jerkin with a patch at each elbow, lute and sheathed dagger all read; the jerkin front is partly covered by the lute but the costume is still readable.",
+      "Cloth is a strong blue outside the teal ramp; piping, belt and boots use cloth-light and metal tones, with no accent or VFX.",
+      "Background is a uniform magenta (#FD0FF5 dominant); the key is measured from the corners in post."
+    ]
+  },
+  "post_process": {
+    "status": "pending",
+    "note": "Key the measured magenta field (#FD0FF5 dominant), remove detached specks, and keep the native 1024 render. The blue cloth (#1060A0 dominant), light piping and boots remain outside the path hex table because scripts/process-avatar-sprites.mjs keys the field but does not quantise; fold them to the cloth/metal ramps if a quantise pass is added."
+  },
+  "next": "Post-process the T0 sprite into public/sprites/avatars/t0/dex-cha.png and add its app map entry, then build the T0 animation states from this hero and use it as the T1 gear-continuity reference."
+}
