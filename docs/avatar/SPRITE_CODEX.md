@@ -4,8 +4,8 @@
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                             |
 | Document type | Sprite and animation prompt reference                                                                                                       |
-| Version       | 2.28                                                                                                                                        |
-| Status        | Design reference; single source for identity, physique, VFX, hero poses, reference assets and sprite QA |
+| Version       | 2.29                                                                                                                                        |
+| Status        | Design reference; single source for identity, physique, prop orientation, VFX, hero poses, reference assets and sprite QA |
 | Date          | 2026-12-08                                                                                                                                  |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Animation](ANIMATION.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
@@ -23,6 +23,7 @@ Target generator: a lightweight `text+image` model with reference-image input, o
 - The model imitates pixel art rather than producing it and cannot render a true 128x128 raster; the pipeline generates a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback), and the prompt asks for pixel art with large crisp blocks, then downscales (area/box) to exactly 128x128, keys the grey, and quantises to the exact palette. Nearest-neighbour upscaling is for inspection only.
 - A supplied image is followed far better than prose. Send the frozen master sheet as the identity reference on every costume, and the costume blockout as compositional (structural) guidance where the model supports it; at T1-T3 the previous costume's approved PNG may ride along for gear continuity. Keep the roles separate or the blockout's flat fills leak into the final.
 - Fine negative constraints are unreliable and there is no negative-prompt stage: state each constraint as a short positive instruction, and enforce counts and geometry in post-process and the corpus QA pass.
+- Prop orientation is unreliable. A pose states hands, not which way a shield, blade or hafted head points, so give each prop a grip or mount, a business end or readable face, and a camera-facing read in short positive words, and inspect orientation by hand.
 - VFX glow is unreliable. Inspect glow frames by hand; no automated check catches a soft halo.
 
 ---
@@ -34,12 +35,12 @@ Target generator: a lightweight `text+image` model with reference-image input, o
 Generate one character, one pose, one frame per image. Do not ask a single generation for a multi-frame sprite sheet or grid: image models collapse the layout, misalign cells, or return a single hero pose. Build animation frames from separate generations and composite the sheet yourself.
 
 1. Pick a path key such as `str-dex` and a costume from `T0` to `T3`.
-2. Copy the path identity, category line, prompt cues, hero pose, and costume row. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
+2. Copy the path identity, category line, prompt cues, hero pose and costume row; write the prop-orientation clause for the row's held and worn items from the Prop orientation table. Drop any path-level cue whose gear or VFX is not in the chosen costume row; at T0, use only what the T0 kit and T0 effects allow.
 3. State the view and the pose explicitly. For the canonical hero pose, the view is three-quarter perspective: camera slightly above, body turned about 45° toward camera-right, logical direction `s` (see below).
 4. Generate on a square native frame that is an exact multiple of 128 (1024 = 8x preferred, 512 = 4x fallback) on a flat neutral mid-grey field `#808080`, asking for pixel art with large crisp blocks (the native size and block factor are pipeline settings, not prompt text) and a head about 36-42 logical px tall (figure ~90% of the canvas height); attach the master sheet and, where supported, the costume blockout. Then downscale (area/box) to `128x128`, key the grey to transparency, and quantise to the palette in post (see below).
 5. Add the animation state and timing from [Animation](ANIMATION.md).
-6. Keep the silhouette, palette, weapon family and VFX intensity consistent with the costume.
-7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, or drifts the palette or pixel scale.
+6. Keep the silhouette, palette, weapon family, prop orientation and VFX intensity consistent with the costume.
+7. Reject any result that adds a second path's signature, uses gear from a different costume, adds extra characters or limbs, mirrors or reorients a prop against its stated grip or mount and camera-facing read, or drifts the palette or pixel scale.
 
 ### Costume vs rank
 
@@ -155,7 +156,7 @@ Do not drift toward realistic or semi-realistic proportions, and do not drift to
 
 ### What the prompt can and cannot enforce
 
-The prompt biases; the post-process and the QA pass enforce. Keep "32 colours maximum" in the prompt as a prior toward flat fills, but do not assume the model counts colours or measures outlines. Geometries that the prompt cannot guarantee - limb count, outline weight, exact palette - are checked in post and in the corpus pass.
+The prompt biases; the post-process and the QA pass enforce. Keep "32 colours maximum" in the prompt as a prior toward flat fills, but do not assume the model counts colours or measures outlines. Geometries that the prompt cannot guarantee - limb count, outline weight, exact palette - are checked in post and in the corpus pass. Prop facing is the same kind of prior: state the grip or mount, the business end or readable face and the camera-facing read, then check shield faces, blade edges and hafted heads in the corpus pass.
 
 ### Hex palettes
 
@@ -308,7 +309,7 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 - Generate on a flat neutral mid-grey field (`#808080`, uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. Every path hex must sit outside the key's 24-unit exclusion zone; validate the palette rather than assuming mid-grey is safe.
 - The character must not contain `#808080`, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
-- Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 3-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error.
+- Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 3-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error. Orientation follows the prop-orientation rule below.
 - Request `PNG` output, lossless. Never accept JPEG, lossy WebP or AVIF: chroma subsampling smears the 2px outline and shifts the 32-colour palette before the key and quantise steps. PNG is also the format the reference-image chain feeds back in, so a lossy parent poisons every later costume.
 
 ### Reference assets: master sheet and blockout
@@ -367,6 +368,7 @@ The template uses `{class_lower}`, `{gender}`, `{appearance}`, the T0 `{physique
 - Flat fills only: one colour per material slot, no gradients, no dithering, no anti-aliasing.
 - No face, eyes, mouth, hair strands, seams or trim; the head is a single hair- or skin-coloured block matching the costume's headwear state.
 - Same camera, ground line, total height and pose geometry as the approved band entry; it is a control image, not a thumbnail.
+- Each hafted or bladed prop keeps its grip-to-business-end axis in the picture plane and its readable face toward the camera; a disc-shaped prop is a slightly elliptical disc, a haft or blade a single straight mass, and no prop is aimed along the camera axis. The family row in Prop orientation and facing defines the axis for a non-linear prop.
 - Use the palette's mid tone, not black or grey, so the key and the quantiser still accept it if it is ever composited.
 
 Generate it from this blockout template, then use it as the structure reference:
@@ -385,10 +387,11 @@ head level enough that the face plane looks at the viewer, logical direction s. 
 with two separate arms and two separate legs, each traced to a visible hand or foot.
 This is a flat blockout: every region is one solid flat colour with hard edges and a single tone
 per material slot, on hard square steps. Every garment reads as one plain mass with a flat
-surface: the tunic and trousers are single cloth masses with the belt merged into the cloth, the
-buckler is a single neutral disc in a cloth or metal tone, the sword is a single mass. The head
-reads as one solid mass in the hair tone with a plain skin-tone face plane; the torso, limbs and
-gear are simple solid blocks.
+surface: the tunic and trousers are single cloth masses with the belt merged into the cloth, and
+each held or worn prop is one flat mass placed in the picture plane: a
+disc-shaped prop is a slightly elliptical disc, a haft or blade one straight mass, and no prop is
+aimed along the camera axis. The head reads as one solid mass in the hair tone with a plain
+skin-tone face plane; the torso, limbs and gear are simple solid blocks.
 
 POSE: {hero_pose}
 Bearing: {bearing}
@@ -397,7 +400,7 @@ Silhouette masses: {silhouette}
 
 BLOCKOUT COLOURS (one flat mid-tone per slot; the path accent appears only where the costume carries accent trim): {path_midtones}
 
-It is a structural guide: camera, pose, silhouette and mass blocks only.
+It is a structural guide: camera, pose, silhouette, mass blocks and prop axes only.
 ```
 
 The template uses `{class_lower}`, `{hero_pose}`, `{bearing}`, the T0-or-costume `{physique}` step, `{silhouette}` and `{path_midtones}`. It has no face, expression or VFX detail: those come from the master sheet and the final prompt.
@@ -633,18 +636,23 @@ Expression: {expression} - {expression_pixels}.
 Kit: {gear}.
 Silhouette: {silhouette}.
 Effects: {effects}.
+Prop orientation: {prop_orientation}.
 
 HERO POSE: {hero_pose}
 - Exactly one figure with two separate arms and two separate legs, each traced to a visible
   hand or foot. The shared ground line is the compositing anchor: both feet rest on it, or both
   feet clear it by the pose's stated hover height, with both feet visible and separated.
-- Two separated hands with readable wrists: one holds the single held item, the other rests
-  free or supports that same item (one held item total).
+- Two separated hands with readable wrists: one hand may hold the single held item while the other
+  rests free or supports it; both hands may be free (at most one held item).
 - Keep the held item and face clear and unobstructed, with the silhouette's visible change
   left where the arm cannot hide it.
 - Keep the head as CHARACTER and Silhouette name it, with any named headwear worn in its named
   state (down, open, absent).
-- Hold the weapon scaled to the chibi body and clear of the body.
+- Keep every worn prop close to the body at its named place; a back-worn shield shows its rim and
+  straps, not its decorated face.
+- Hold the weapon scaled to the chibi body and clear of the body: grip in the fist, business end
+  away from the body, readable face toward the camera, and long axis in the image plane, not along
+  the camera axis; a thrust may foreshorten only while the tip reads.
 
 COLORS: {path_palette}. List only the slots this costume uses: T0 has no accent trim and no effect, so it omits the Accent and VFX ramps. These hexes override any colours sampled from the reference.
 
@@ -653,7 +661,7 @@ VFX CAP: {vfx_cue}
 VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
 ```
 
-The block above is the prompt shell. Add reference lines directly above `CHARACTER:`:
+The block above is the prompt shell. Omit the `Prop orientation:` line when the costume has no held or worn prop. Add reference lines directly above `CHARACTER:`:
 
 - `MASTER SHEET: {master_sheet_line}` on every costume, T0 included, and attach the frozen master sheet as the identity anchor.
 - `STRUCTURE: {blockout_line}` on a separate line only where the model accepts compositional (structural) guidance, and attach the costume blockout.
@@ -720,6 +728,45 @@ shaft" works for a light mace at T0 and a relic warhammer at T3; "warhammer held
 head-down" only works for one of them.
 
 Occlusion rule: a weapon or hand may cross the torso only when that costume's visible change is carried somewhere it cannot hide - shoulders, trim, belt, or silhouette. At 3 heads the torso is still the largest surface, so a raised palm over the chest erases the armour progression the costume exists to show. Where a pose risks this, keep the hands at waist height or below and let the accessory hang clear of the body.
+
+### Prop orientation and facing
+
+The pose states hand shape and the kit states the object, but neither states which way the object points, so the generator guesses and props come back edge-on, reversed, mirrored or aimed at the camera. Every held or worn prop states three things in short positive words: its **grip or mount**, its **business end or readable face** (tip, head, face, bell, soundboard or emblem), and the **face that turns toward the camera** in the fixed three-quarter view. Record the clause in `{prop_orientation}`; keep it out of `{hero_pose}`, which names hand shape only.
+
+Universal rules:
+
+- **One axis, two ends.** A hafted, bladed or rod-shaped prop runs grip to business end on one straight axis, with the business end away from the body. Name both ends so the generator cannot choose which end is the head. For a non-linear prop, the family row below defines the axis.
+- **Keep the long axis in the image plane.** A haft, blade, staff, bow limb or instrument neck lies in the picture plane, not along the camera axis. A prop aimed at the camera foreshortens to a stub; keep it in the picture plane so its full length reads. A thrust or lunge may foreshorten along the aim line only when the tip still reads at 128 px.
+- **Turn the readable face toward the camera.** The readable side of each prop faces the camera: shield front and boss, blade flat, axe cheek, hammer head in profile, lute soundboard, horn bell and banner emblem. Put the striking edge or face where its silhouette reads. Never show the identity face edge-on or turned to the character.
+- **Grip follows anatomy.** The fist closes around the grip with the haft axis through the palm, thumb and fingers wrapping opposite sides, and the wrist straight on the forearm. The hand never sits on the blade, over the boss, or pinched between shield and arm.
+- **Respect the 3/4 turn.** With the body turned about 45° toward camera-right, a near-arm prop sits slightly forward and turns its readable face toward the camera, roughly 10-20° off the image plane for a flat prop; a far-arm prop shows the same face with a narrower ellipse. Do not flatten a prop dead-on against a turned body, and do not swing it fully side-on.
+- **Worn stays worn.** A sheathed blade shows its hilt and a short scabbard line; a back-worn shield shows its rim and straps, not its decorated face; a horn on a chest strap shows its bell. Worn props hug the body and never become a second held item.
+- **One of each.** One head per haft, one blade per hilt, one face per shield, one neck per instrument. Reject a doubled blade, a second head, or a spare floating weapon.
+
+| Prop family | Grip or mount | Business end or readable face | 3/4 check |
+| --- | --- | --- | --- |
+| Shield, carried (strapped) | off forearm through the enarmes on the shield's back; fist on an enarme behind the shield face | front face and boss toward the camera and the threat, crest upright | a front-facing disc, slightly elliptical, rim unbroken; never edge-on or back-out |
+| Buckler, carried (centre-grip) | fist behind the boss on the centre grip; forearm outside the shield | front face and boss toward the camera and the threat, rim upright | a front-facing disc, slightly elliptical; never edge-on or back-out |
+| Sword / dagger / rapier, standard grip | fist on the hilt, pommel outside the little finger, crossguard just past the fist | blade along the hand line, tip away from the body; blade flat 30-45° to camera so the width reads | one straight blade, one tip, crossguard square to the blade; no bent or doubled blade |
+| Sword / dagger, reverse grip | fist on the hilt, pommel outside the thumb side, blade running down past the little-finger side | tip down, back or across the body within the image plane; blade flat toward the camera | one straight blade, one tip; the reverse grip is deliberate, not a reversed or floating blade |
+| Axe | haft in one or both fists | head at the far end; flat cheek of the head toward the camera, bit and poll on the silhouette | head in profile; never edge-on, never end-on, never hidden behind the fist |
+| Hammer / mace | haft in one or both fists | head at the far end; head in profile so the mass, flanges or faces read | head in profile with its mass, flanges or faces spread in the image plane; never end-on or hidden behind the fist |
+| Staff / polearm | one or both fists spaced on the shaft | head or ferrule at the top, planted butt at the bottom, or head along a thrust line | one straight shaft along the arm or stance; no bow, no telescoping, head not aimed at the camera |
+| Wand / focus rod | fist, butt just below the little finger | tip away from the hand along the forearm line, tip exposed | a short clear line with a visible tip; never aimed at the camera |
+| Crossbow | stock in the fist or slung at the belt | limbs and bolt channel across the body, bolt along the aim line | limbs spread in the image plane, not edge-on; no folded or reversed limb |
+| Bow | bow hand on the grip at the riser, string toward the archer | limbs vertical in the image plane, string and nock toward the body | limbs and string both read; never edge-on or turned sideways |
+| Lute / guitar-like instrument | hand on the neck | soundboard toward the camera; neck up and out | soundboard full and strings readable, not edge-on |
+| Harp | hand on the frame or neck | strings and frame toward the camera; soundbox to the side | strings, neck and column read; not edge-on |
+| Horn | hand on the mouthpiece end, or horn on its chest strap | bell toward the camera and away from the chest | bell and curve read; not edge-on or hidden under the arm |
+| Banner / planted pole | pole in the fist or planted at the side | cloth and emblem toward the camera, hanging on the far side of the pole | cloth reads as a rectangle, not a line; pole behind the shoulder, not through the torso |
+| Orb / floating focus | not held; floats at a stated point | full sphere or disc toward the camera | disc face-on with no crescent edge; any orbit ring lies in the image plane |
+| Book / tome / notebook | hand under the spine or cover, or worn at the hip or belt | cover or open spread toward the camera; spine and page block read as one mass | cover and spine read; not edge-on or fanned open |
+| Flask / bomb / vial | fist around the body | body toward the camera, stopper or fuse clear of the fist | one container; body and stopper or fuse read; not upside down or hidden in the palm |
+| Censer / bead strand | chain or cord in the fist, or hanging at the belt | censer bowl below the hand, beads in a short loop | chain and bowl read as one line; beads do not become a whip or lasso |
+| Lens / badge / seal / hanging token | cord, pin or chain in the fist or at the chest | lens, badge or seal face toward the camera, hanging clear of the chest | disc or plate face-on, not edge-on; cord or pin reads as one line |
+| Sling | sling cord in the fist, pouch at the far end | pouch visible at the far end, cords in the image plane | one cord line with a readable pouch; no rigid staff read |
+
+A prop on the arm is strapped or centre-gripped, not both: the forearm passes behind a strapped shield through its enarmes, while a buckler's fist sits behind the boss on the centre grip. A shield carried on the arm is a failure when turned toward the character's own shoulder, shown edge-on, or shown back-out; a shield worn on the back is the exception and reads by its rim and straps. If the chosen pose cannot satisfy these rules, change the pose entry or move the prop to worn or sheathed; never let the prop clip the body or leave the frame. An unlisted prop still states its grip or mount, its business end or readable face, and its camera-facing read.
 
 Geometry notation: each row states all five required fields — `Torso=` pitch/twist and shoulder line; `Lead=` lead-arm line; `Off=` off-arm line; `Head=` head direction; `Feet=` both legs and both feet with contact (flat, ball, toe, or a stated hover height).
 
@@ -834,6 +881,7 @@ the manifest and file paths.
 | `{silhouette}` | Costume Silhouette cell | Verbatim; the gear and armour shape or, for magic paths, the spell. |
 | `{effects}` | Costume Effects cell | Verbatim; names the VFX shape, capped by `{vfx_cue}` and coloured from the path VFX ramp. |
 | `{gear}` | Costume Kit cell | Verbatim; the only place the weapon is stated. |
+| `{prop_orientation}` | Prop orientation table | Derived per held or worn prop as a short positive clause naming the grip or mount, the business end or readable face, and the camera-facing read; omit when nothing is held or worn. |
 | `{path_key}` | — | Lowercase hyphenated stat pair (e.g. `str-dex`); manifest and repo paths only. |
 | `{motion_cue}` | [Animation](ANIMATION.md) section 3 | Path motion cue, animation states only. |
 | `{master_sheet_line}` | Master sheet asset | Identity reference line; attached on every costume including T0. Style and pixel scale come from the prompt, not the reference. |
@@ -915,7 +963,7 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 | Costume | Rank title | Kit | Silhouette | Posture | Condition | Effects |
 | ------- | ----------- | --- | ---------- | ------- | --------- | ------- |
-| T0 | Oathsworn | Tabard; longsword; wooden shield. | Loose tabard, tall shield planted | Head bowed, hands low | Tabard worn at the hem, shield rim chipped | None |
+| T0 | Oathsworn | Tabard; longsword; wooden shield. | Loose tabard, tall shield slung across the back | Head bowed, hands low | Tabard worn at the hem, shield rim chipped | None |
 | T1 | Smitebearer | Half-plate; smite blade; sacred shield with silver rim. | Half-plate widens the shoulders; silver-rimmed shield catches light | Upright and square | Plate clean, silver rim unblemished | Gold-white edge on the shield rim |
 | T2 | Paladin Commander | Gilded plate with mantle; relic blade; heraldic shield. | Gilded pauldrons plus a dark mantle falling square | Commanding, feet set, blade point-down | Immaculate, gilt catching light | Partial halo arc, radiant ring at the feet |
 | T3 | Radiant Saint | Radiant plate with white-and-gold regalia; saint's blade; sun shield. | Full mantle flaring past the hips, halo wider than the head | Authoritative, mid-oath, blade lifted | Flawless white-gold regalia | Full halo, radiant ring, gold-white glow on the armour |
@@ -1113,6 +1161,8 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
   "expression_source": "costume",
   "signature": null,
   "vfx": "<the vfx_cue row text used, verbatim>",
+  "prop": "wooden training sword",
+  "prop_orientation": "held sword: hilt in the fist, blade tip away from the body along the hand line, flat 30-45 degrees to camera; buckler on the off forearm, face and boss toward camera",
   "palette": "str-dex",
   "build_profile": "martial",
   "physique": "soft",
@@ -1128,6 +1178,7 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
     "limbs": "pass",
     "hands": "pass",
     "neck": "pass",
+    "props": "pass",
     "physique": "pass",
     "gender": "pass",
     "reviewed_at": "2026-12-06T13:05:00+08:00"
@@ -1152,9 +1203,12 @@ Field rules:
 - `build_profile` is `martial` for `Heavy`/`Medium` and `agile` for `Light`; `physique` is the costume key for that profile (`soft`/`toned`/`broad`/`powerful` or `slight`/`wiry`/`dense`/`taut`), one step per costume, never skipped, repeated or reversed.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif` or `helm`; `visor` is `open`, `closed` or `n/a`. `hair.hex` and the face values stay the rolled values even when the visor is closed.
 - `source_image` is relative so a later migration into `public/` needs no metadata rewrite; non-hero states and directions carry their own manifest per frame, with the costume hero manifest as the parent reference.
-- `qa` records the corpus pass for the frame: `limbs`, `hands`, `neck`, `physique` and `gender` are `pass` or `fail`, `reviewed_at` is the review time, and a `fail` blocks approval and parent use.
+- `prop` names the single held item taken from the costume kit, or `null` when both hands are free; `prop_orientation` is the rendered grip-or-mount, business-end and camera-face clause and is omitted when there is no held or worn prop. A held item that is not in the kit, or an orientation that does not name the grip or mount and the camera-facing read, is invalid.
+- `qa` records the corpus pass for the frame: `limbs`, `hands`, `neck`, `props`, `physique` and `gender` are `pass` or `fail`, `reviewed_at` is the review time, and a `fail` blocks approval and parent use.
 
-Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, a `build_profile` that matches the path's Armor mapping, a `physique` that matches the costume step for that profile, no skipped or reversed step across the four costumes, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `gender` in `{masculine, feminine}`, a `gender_cues` clause consistent with that presentation, valid `master_sheet`/`blockout` paths and a `reference_mode` in its allowed set, a `qa` object whose `limbs`, `hands`, `neck`, `physique` and `gender` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
+Validate them with a script, not by eye: assert every manifest names a path key that exists in the palette table, a costume in `T0`-`T3`, a rank title that belongs to that path and costume, a `pose_variant` that exists in the set its costume tier allows, a `pose_archetype` that matches the selected entry, adjacent costumes that do not share an archetype, a `build_profile` that matches the path's Armor mapping, a `physique` that matches the costume step for that profile, no skipped or reversed step across the four costumes, an `expression` in the path's allowed set, a state/expression combination that matches the mapping table, a `prop` that is present in the costume kit or `null`, a `prop_orientation` that names the grip or mount, the business end or readable face, and the camera-facing read when a prop is held or worn and is absent otherwise, a `gender` in `{masculine, feminine}`, a `gender_cues` clause consistent with that presentation, valid `master_sheet`/`blockout` paths and a `reference_mode` in its allowed set, a `qa` object whose `limbs`, `hands`, `neck`, `props`, `physique` and `gender` are all `pass`, and a `prompt_hash` that matches the file it claims to describe.
+
+The validator exempts manifests approved before 2.29, which predate `prop`, `prop_orientation` and `qa.props`, until their next re-review; adopt the 2.29 template on the next re-render.
 
 ---
 
@@ -1185,14 +1239,17 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 - [ ] Generated on a flat `#808080` field with no gradient or shadow, then keyed to transparency; crisp edges, no text.
 - [ ] Output is a lossless PNG; no JPEG or lossy re-encode between generation and the grey key.
 
-**Hero pose and anatomy**
+**Hero pose, anatomy and props**
 
 - [ ] View is three-quarter, direction `s`; the pose is the selected band entry, recorded as `pose_variant` and `pose_archetype`; T0/T1 guarded, T2/T3 extended.
 - [ ] Pose states torso pitch/twist, lead-arm line, off-arm line, head direction and leg contact or hover; it names no prop, weight, weapon height or effect.
 - [ ] Pose names two distinct hands and both legs with both feet (flat, ball, toe or stated hover); no hand, leg or foot is left for the model to invent.
-- [ ] The rendered prompt keeps the anatomy, held-item, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate past three-quarter.
+- [ ] The rendered prompt keeps the anatomy, held-item, prop-orientation, occlusion, headwear and fixed-`VIEW` guards; the pose does not re-rotate past three-quarter.
 - [ ] The path's five entries cover five distinct archetypes; T0/T1 and T2/T3 differ, no adjacent costume repeats an archetype, and the five entries read as five black shapes at 64 px (compact pairs differ in at least two of torso line, head direction and foot contact).
 - [ ] Single character and single pose per source image; animation frames composited separately with no grid artifacts; pixel scale and block size identical across frames of one state; no extra limbs, weapons or modern items.
+- [ ] Each held or worn prop has one grip or mount and one business end or readable face, the business end away from the body, the readable face toward the camera at the three-quarter angle, and the long axis in the image plane; no edge-on carried shield, foreshortened staff, axe or hammer head turned end-on, bent or doubled blade, or long prop aimed along the camera axis. A back-worn shield reads by its rim and straps; a reverse grip is valid where the kit calls for it.
+- [ ] The hand wraps the grip with thumb and fingers on opposite sides and the wrist aligned to the forearm; a strapped shield sits on the forearm behind the enarmes, and a buckler sits on a centre grip behind the boss, not pinched between shield and arm.
+- [ ] Props keep the approved pose's sides and orientation: the lead (near) and off (far) hands do not swap, and a mirrored blockout does not excuse a mirror. Compare to the approved parent, not only the blockout.
 
 **Expression**
 
@@ -1202,21 +1259,22 @@ Validate them with a script, not by eye: assert every manifest names a path key 
 
 **Manifest and visor**
 
-- [ ] Manifest `expression`, `expression_pixels`, `expression_source`, `signature` and `face_visible` match the frame; `build_profile`, `physique`, `qa.physique`, `gender`, `gender_cues` and `qa.gender` match the render.
+- [ ] Manifest `expression`, `expression_pixels`, `expression_source`, `signature` and `face_visible` match the frame; `build_profile`, `physique`, `qa.physique`, `prop`, `prop_orientation`, `qa.props`, `gender`, `gender_cues` and `qa.gender` match the render.
 - [ ] A closed-visor frame was derived from an approved face-visible frame, reuses that face, and records an expression but paints no face on the helm.
 - [ ] Opening the visor or removing the helmet reveals the same face and hair hue; any eye-slit, fringe, sideburn, braid or nape uses the frozen eye and hair colours. A closed visor carries gender through helm shape, hair edge, neck and body proportion, and its paired face-visible frame matches.
 
 - [ ] The frame passes the corpus QA pass below: two arms and two hands, two legs and two feet, a neck inside the head-turn limit, and no VFX hiding face, weapon or silhouette.
 
-### Corpus QA pass: limbs, hands and neck
+### Corpus QA pass: limbs, hands, props and neck
 
 Run this over the whole approved corpus (every hero and animation frame, every path and costume), at T0 approval, after each costume batch, and after animation compositing; re-run before a release. It catches what a prompt can only bias and fills the manifest's `qa` object.
 
 - **Limbs.** Exactly two arms and two legs, each traced from shoulder or hip to a hand or foot. Reject a third limb, a limb that merges into the torso, a leg that ends in a point, or a hand with no arm.
 - **Hands.** Two distinct hands. Reject fused hands, a hand growing from the chest or weapon, a third hand, or more than five readable digits at 128 px. At 64 px the held item still reads; at 128 px each hand has a readable wrist.
+- **Props.** One grip or mount and one business end or readable face per prop, the business end away from the body, the readable face toward the camera, the long axis in the image plane, and the hand wrapping the grip rather than fused to it. Reject an edge-on carried shield, a foreshortened staff, an axe or hammer head turned end-on, a bent or doubled blade, a prop fused to the body or cloak, and a prop mirrored against the approved side. A back-worn shield reads by its rim and straps; a reverse grip is valid where the kit calls for it.
 - **Feet and ground.** Both feet present and either on the shared ground line (flat, ball or toe) or clear by the pose's stated hover height. Reject a missing foot, an unintended float, an inconsistent hover, a foot growing from a cloak, or a stance height off the path baseline.
 - **Neck and head.** The head turns no more than 45° from the torso front, the chin stays behind the shoulder line, and the neck is one readable column. Reject a head past the shoulders, a spiral neck, or a head facing away from the fixed `VIEW`.
 - **Headwear.** The named state only: a down hood stays on the shoulders, a closed visor paints no face, and a removed helmet reveals the recorded hair and face. A closed visor or heavy helm carries gender through shape, hair edge, neck and proportion; the paired face-visible frame matches.
 - **Physique and identity.** Align the four costumes by the ground-line anchor (correcting hover offset) at a neutral expression. Head bounding box, chin-to-crown and total standing height must match; only width, chest depth, limb thickness and vertical placement change. Width is monotonic and inside the profile cap; reject a step jump, reversal, taller figure, larger head, longer legs, bigger hands or feet, muscle striation, or new colours. Hair hue, ramp, face and gender presentation match even when the style changes; reject a jaw, brow, lash, lip or proportion drift.
 
-View each frame at 64 px for silhouette, then 2x/4x nearest-neighbour for anatomy; lay the four costumes side by side for neck and identity, and one state in a strip for limb count. Regenerate a failing frame from its approved parent - never patch a third limb in post. Record `qa.limbs`, `qa.hands`, `qa.neck`, `qa.physique` and `qa.reviewed_at`; a `fail` blocks approval and parent use, and the corpus is not releasable while any manifest carries a `fail`. This is a human pass: no semantic model or palette check can see a third hand.
+View each frame at 64 px for silhouette, then 2x/4x nearest-neighbour for anatomy; lay the four costumes side by side for neck and identity, and one state in a strip for limb count. Regenerate a failing frame from its approved parent - never patch a third limb or reorient a prop in post. Record `qa.limbs`, `qa.hands`, `qa.neck`, `qa.props`, `qa.physique` and `qa.reviewed_at`; a `fail` blocks approval and parent use, and the corpus is not releasable while any manifest carries a `fail`. This is a human pass: no semantic model or palette check can see a third hand or an edge-on carried shield.

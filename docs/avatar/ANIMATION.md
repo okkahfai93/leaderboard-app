@@ -4,8 +4,8 @@
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Product       | Community Quest                                                                                                                               |
 | Document type | Animation contract and prompt reference                                                                                                       |
-| Version       | 1.8                                                                                                                                           |
-| Status        | Design draft; aligned to Sprite Codex 2.28; motion, animation template and motion QA only |
+| Version       | 1.9                                                                                                                                           |
+| Status        | Design draft; aligned to Sprite Codex 2.29; motion, animation template and motion QA only |
 | Date          | 2026-12-08                                                                                                                                    |
 | Related       | [Avatar System](../AVATAR_SYSTEM.md), [Sprite Codex](SPRITE_CODEX.md), [Usage guide](USAGE_GUIDE.md), [Documentation index](../README.md) |
 
@@ -138,6 +138,7 @@ the silhouette, weapon family, palette, costume VFX and physique.
 - [ ] Attack and cast keyframes are readable at the smallest size.
 - [ ] Costume VFX follows the Sprite Codex cue table and never hides the face, weapon or silhouette.
 - [ ] Feet keep the state's ground contact or hover height; weapon pivot stays stable.
+- [ ] Held props keep their grip or mount, business end or readable face, and camera-facing read across every frame of a state; a shield face, blade flat or hafted head does not flip or mirror mid-clip, and a back-worn shield stays rim-and-straps.
 - [ ] Generated on a flat `#808080` field and keyed to alpha; no baked background, text, extra limbs or extra weapons.
 - [ ] Reduced-motion variant exists and remains readable.
 - [ ] The animation set re-exports without changing the asset contract.

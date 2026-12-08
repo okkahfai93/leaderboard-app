@@ -1,0 +1,59 @@
+Generate an image: a semi-chibi pixel-art paladin in the guard brace pose locked to the attached blockout, centred on
+a flat uniform mid-grey field (#808080). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the
+sprite reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin border.
+The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32 colours
+maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat background is the only mid-grey in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; the figure
+reads as the stated gender at small size.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the blockout.
+
+STRUCTURE: Lock the camera, pose, stance and silhouette to the attached blockout. Keep its front
+three-quarter camera and body turn, the lead hand on the camera-left holding the longsword low at
+the hip with the blade vertical to the ground, the off hand empty with the forearm stacked
+vertically at the chest on the camera-right, the tall shield slung across the back, and both boots
+even and flat on the shared ground line; do not mirror or redesign the stance. Level the head and
+turn the face toward the camera; the blockout head is angled down. Keep the blockout's plain
+masses: one tabard layer with a notched hem, plain cloth trousers and boots, one longsword and one
+tall shield. Do not copy its flat colours, simple face marks, single-tone hair block or interior
+marks; render the character alone on a clear field.
+
+CHARACTER: An upright, unwavering holy warrior, calm and resolute, carrying a long blade and a tall shield; an oath-sworn novice guarding a shrine.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: warm gold eyes, ash-blonde hair neat at shoulder length and swept back, light warm skin.
+Physique: soft, untrained build; baseline shoulder width with no added muscle.
+Bearing: guarded and resolute, chin slightly down, face toward camera, weight settled, longsword blade vertical to the ground, tabard worn at the hem, shield rim chipped, dust at the boots.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down.
+Kit: Worn tabard with a notched hem; plain cloth trousers and boots; longsword; tall wooden shield slung across the back.
+Silhouette: Loose tabard with no shoulder mass and a notched hem; tall wooden shield slung across the back.
+Effects: None.
+Prop orientation: held longsword: hilt in the lead fist at the hip, blade tip straight down to the ground on one straight vertical axis in the picture plane, blade flat 30-45 degrees to camera so its width reads; back-worn shield: rim and straps toward the camera, upper rim above one shoulder and lower rim past the opposite hip, never edge-on, back-out or aimed at the camera.
+
+HERO POSE (G1, column): Torso=upright,square | Lead=low at hip | Off=forearm stacked vertical at chest | Head=chin slightly down | Feet=even,both flat
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists: the lead hand on the camera-left holds the longsword hilt; the off hand on the camera-right rests free with the forearm stacked vertically at the chest (at most one held item).
+- Both feet sit evenly under the hips, flat on the shared ground line.
+- Keep the longsword and face clear and unobstructed, with the tabard front and the chipped shield rim clearly visible.
+- The head is bare with the recorded ash-blonde hair neat at shoulder length and swept back.
+- Keep the back-worn shield close to the body: it shows its rim and straps toward the camera, not a decorated face, with the upper rim above one shoulder and the lower rim past the opposite hip.
+- Hold the longsword scaled to the chibi body and clear of the body: grip in the fist, tip away from the body, blade flat readable toward the camera, and long axis vertical in the image plane, not along the camera axis.
+
+COLORS (only the slots used at T0): Cloth #4A5470 #7A87A8 #C8D2E6; Metal #6C7280 #A6ADB8 #E3E8EE. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #5E584C #9C9483 #CFC7B6; Eye #EEC85C; Eye white #F3EDE4; Pupil #2A2228; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: None; T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.

@@ -37,9 +37,9 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1. Roll identity | Once per path, at T0 | Manifest with the frozen identity roll | Roll is inside the path bands and recorded |
 | 1b. Build references | Master sheet once per path; blockout once per costume and pose | Frozen `master-sheet.png` and `blockout.png` | Master sheet copies the T0 roll; blockout matches the selected camera, pose and palette slots |
-| 2. Assemble prompt | Once per costume | Rendered prompt and its hash | Every placeholder resolves to one costume row |
+| 2. Assemble prompt | Once per costume | Rendered prompt and its hash | Every placeholder resolves to a costume row or the prop-orientation table |
 | 3. Generate | Once per frame | Lossless PNG on the grey field | One character, correct pixel scale, stated settings |
-| 4. QA and record | Once per frame, plus a corpus pass | Keyed sprite and filled `qa` object | All five QA fields pass |
+| 4. QA and record | Once per frame, plus a corpus pass | Keyed sprite and filled `qa` object | All six QA fields pass |
 | 5. Approve | Once per costume hero | Immutable approved parent PNG | Human sign-off and matching hash |
 | 6. Ladder one rung | T0 to T3 | The next costume prompt | Exactly one physique step and a new shape |
 | 7. States and animation | Once per path, after its heroes | State and direction frames plus manifests | Every state and direction passes its QA |
@@ -77,7 +77,7 @@ Exit gate: the master sheet matches the T0 roll; the blockout matches the select
 
 ## 3. Stage 2 - Assemble the prompt
 
-1. Copy the **Static hero pose prompt template** (Codex section 2) and fill the placeholders from the **Placeholders** table. Take kit, silhouette and effects verbatim from the costume row; take physique from the ladder table, and derive bearing and expression from the costume ladder.
+1. Copy the **Static hero pose prompt template** (Codex section 2) and fill the placeholders from the **Placeholders** table. Take kit, silhouette and effects verbatim from the costume row; take physique from the ladder table; derive bearing and expression from the costume ladder; and derive `{prop_orientation}` from the Prop orientation table for the row's held and worn items.
 2. Fill identity lines from the stage 1 manifest, unchanged. `{gender}` and `{appearance}` are copies, never rewrites.
 3. Choose the costume defaults:
    - Physique is the next ladder step: `soft`/`toned`/`broad`/`powerful` for Heavy and Medium paths, `slight`/`wiry`/`dense`/`taut` for Light paths.
@@ -88,7 +88,7 @@ Exit gate: the master sheet matches the T0 roll; the blockout matches the select
 5. Keep the prompt short and front-load the hard constraints: square `1024x1024` (1:1) native canvas with a delivered 128x128 sprite, 3-head proportion, pixel art, outline, palette, one character, one pose, and the fixed three-quarter `s` view. Do not append extra prose after `VIEW:`.
 6. Record `prompt_hash` (SHA-256 of the fully rendered prompt) and set `status` to `prompt_assembled`.
 
-Exit gate: every placeholder traces to the chosen costume row, the prompt names one held item at most, and the prompt names no prop inside `HERO POSE`.
+Exit gate: every placeholder traces to the chosen costume row or the Prop orientation table, the prompt names at most one held item, the prompt names no prop inside `HERO POSE`, and `prop_orientation` states the grip or mount, the business end or readable face, and the camera-facing read for every held or worn prop (or is omitted when there is none).
 
 ---
 
@@ -106,13 +106,13 @@ Exit gate: every placeholder traces to the chosen costume row, the prompt names 
 ## 5. Stage 4 - QA and record
 
 1. Downscale the 1024x1024 native render to exactly `128x128` with an area/box filter, key the grey field to transparency, quantise to the path palette, then normalise the 2px outline. The rolled hair ramp replaces the shared hair ramp before quantising; anything else outside the tables is drift.
-2. Run the **Prompt QA checklist** (Codex section 17) on the frame, then run the **Corpus QA pass: limbs, hands and neck** at T0, after each costume batch, after animation compositing, and before a release.
+2. Run the **Prompt QA checklist** (Codex section 17) on the frame, then run the **Corpus QA pass: limbs, hands, props and neck** at T0, after each costume batch, after animation compositing, and before a release.
 3. Check the identity chain: place T0 and the current costume side by side at neutral expression and align them by the ground line. Head, face, hair hue and ramp, skin and gender must match; only width, depth, limb thickness and hover offset may move.
-4. Inspect VFX by hand at 64 px and 2x/4x nearest-neighbour. No automated check catches a soft halo, a third hand or a hidden foot.
-5. Fill `qa.limbs`, `qa.hands`, `qa.neck`, `qa.physique` and `qa.gender` with `pass` or `fail`, set `qa.reviewed_at`, and set `status` to `qa_passed` only when all five pass.
+4. Inspect VFX by hand at 64 px and 2x/4x nearest-neighbour. No automated check catches a soft halo, a third hand, a hidden foot or an edge-on carried shield.
+5. Fill `qa.limbs`, `qa.hands`, `qa.neck`, `qa.props`, `qa.physique` and `qa.gender` with `pass` or `fail`, set `qa.reviewed_at`, and set `status` to `qa_passed` only when all six pass.
 6. On any `fail`, regenerate from the approved parent, never patch the pixels in post. Leave `status` at `generated` and record which check failed.
 
-Exit gate: all five QA fields pass, the sprite reads at 64 px, and the palette and transparent key are clean.
+Exit gate: all six QA fields pass, the sprite reads at 64 px, and the palette and transparent key are clean.
 
 ---
 
@@ -139,7 +139,7 @@ Moving from `Tn` to `Tn+1` is one costume step, not a re-roll.
    - Posture and `{bearing}` move forward one rung; expression follows the costume ladder.
    - VFX moves to the next cap; palette hexes stay fixed, only finish and trim contrast improve.
    - Pose switches set at T2 and never repeats the adjacent costume's archetype.
-2. Update kit, silhouette and effects from the next costume row. Keep the same weapon family and identity, attach the master sheet, build the new costume blockout, and optionally attach the approved `Tn` PNG for gear continuity.
+2. Update kit, silhouette, effects and `{prop_orientation}` from the next costume row and the Prop orientation table. Keep the same weapon family and identity, attach the master sheet, build the new costume blockout, and optionally attach the approved `Tn` PNG for gear continuity.
 3. Set the new manifest's `status` to `prompt_assembled` and return to stage 2.
 
 A path's costume ladder is complete when T0-T3 heroes are approved and every hero is immutable. Stage 7 then derives its states, directions and sheets from those approved heroes.
