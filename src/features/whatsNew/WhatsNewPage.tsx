@@ -98,7 +98,7 @@ function ReleaseGroup({
           </div>
           {group.date && <p className="text-xs text-muted-foreground">{formatDate(group.date)}</p>}
         </CardHeader>
-        <CardContent className="space-y-4 pt-4">
+        <CardContent className="space-y-4 p-5 pt-4 sm:p-6 sm:pt-4">
           {categories.map(({ category, entries }) => (
             <section key={category} aria-labelledby={`${headingId}-${category}`}>
               <h3
