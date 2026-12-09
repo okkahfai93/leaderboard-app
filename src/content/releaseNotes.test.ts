@@ -4,9 +4,9 @@ import { LATEST_RELEASE_ID, RELEASE_NOTES } from "@/content/releaseNotes";
 const BANNED_TERMS = [/admin/i, /\bRLS\b/, /migration/i, /service role/i, /security\b/i];
 
 describe("release notes content", () => {
-  it("starts with the unreleased group", () => {
-    expect(RELEASE_NOTES[0]?.id).toBe("unreleased");
-    expect(LATEST_RELEASE_ID).toBe("unreleased");
+  it("starts with the latest group", () => {
+    expect(RELEASE_NOTES[0]?.id).toBe(LATEST_RELEASE_ID);
+    expect(RELEASE_NOTES[0]?.version).toBe("0.9.0");
   });
 
   it("uses unique group ids and versions", () => {
@@ -40,6 +40,8 @@ describe("release notes content", () => {
   it("backfills the planned releases", () => {
     const versions = RELEASE_NOTES.flatMap((group) => (group.version ? [group.version] : []));
     for (const version of [
+      "0.9.0",
+      "0.8.1",
       "0.8.0",
       "0.7.1",
       "0.7.0",

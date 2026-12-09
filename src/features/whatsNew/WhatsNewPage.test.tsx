@@ -21,7 +21,10 @@ describe("WhatsNewPage", () => {
     render(<WhatsNewPage />);
 
     expect(screen.getByRole("heading", { name: "What's new" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Latest updates" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "v0.9.0" })).toBeInTheDocument();
+    expect(
+      screen.getByText(/notification center behind the bell/),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/Your character now gets a new look at every stage/),
     ).toBeInTheDocument();

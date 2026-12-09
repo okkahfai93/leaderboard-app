@@ -5,14 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.8.1] - 2026-12-08
+## [0.9.0] - 2026-12-09
 
 ### Added
 
 - Members now have an in-app notification center with a header bell, unread badge, recent dropdown, and `/notifications` page for new versions, tier-ups, titles, level-ups, event reminders, new events, and season start/end notices.
+- Members can read plain-language update notes at `/whats-new`, opened from the footer version or the account menu, with an unread marker for new updates.
+
+### Changed
+
+- Tier-up celebrations now play the dedicated tier-up sound effect instead of the synthesized progress cue.
+
+## [0.8.1] - 2026-12-08
+
+### Added
+
 - Tier-up celebrations now play when a member actually reaches a new stage, including stage increases from organizer awards delivered later to offline members.
 - Leaderboard avatars now show a gently floating enlarged preview on hover.
-- Members can read plain-language update notes at `/whats-new`, opened from the footer version or the account menu, with an unread marker for new updates.
 
 ### Changed
 
@@ -20,7 +29,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Bard Minstrel T0 avatar now uses a transparent pixel-art render, and magenta-field sprites are keyed without the pink halo or enclosed background gaps.
 - Avatar sprite processing now handles every approved costume tier and writes a per-tier asset folder, processing summary, and app path map.
 - The adventure leaderboard podium now shows each top-three avatar on a separate stepped plinth, with gold, silver, and bronze tiers and rank crests, without the level and points block.
-- Tier-up celebrations now play the dedicated tier-up sound effect instead of the synthesized progress cue.
 
 ## [0.8.0] - 2026-12-08
 
@@ -315,4 +323,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.7.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.0...v0.7.1
 [0.8.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.7.1...v0.8.0
 [0.8.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.0...v0.8.1
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.1...HEAD
+[0.9.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.1...v0.9.0
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.9.0...HEAD

@@ -15,15 +15,32 @@ export type ReleaseNotesGroup = {
 
 export const RELEASE_NOTES: ReleaseNotesGroup[] = [
   {
-    id: "unreleased",
-    version: null,
-    date: null,
+    id: "0.9.0",
+    version: "0.9.0",
+    date: "2026-12-09",
     entries: [
       {
         category: "added",
         en: "There is a new notification center behind the bell in the header. It collects new versions, achievements, event reminders, and season updates, with unread badges and a notifications page.",
         zhCN: "页眉新增了通知铃铛。新版本、成就、活动提醒和赛季更新都会集中在这里，并显示未读提示和通知页面。",
       },
+      {
+        category: "added",
+        en: "You can now read plain-language update notes on the What's new page, opened from the footer version or the account menu.",
+        zhCN: "现在可以从页脚版本号或账户菜单打开「新功能」页面，阅读通俗易懂的更新说明。",
+      },
+      {
+        category: "changed",
+        en: "Reaching a new stage now plays the dedicated tier-up sound.",
+        zhCN: "达到新阶段时现在会播放专门的阶段提升音效。",
+      },
+    ],
+  },
+  {
+    id: "0.8.1",
+    version: "0.8.1",
+    date: "2026-12-08",
+    entries: [
       {
         category: "added",
         en: "Your character now gets a new look at every stage, with more hand-drawn avatars across the paths.",
