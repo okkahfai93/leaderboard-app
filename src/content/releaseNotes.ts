@@ -15,6 +15,18 @@ export type ReleaseNotesGroup = {
 
 export const RELEASE_NOTES: ReleaseNotesGroup[] = [
   {
+    id: "0.9.3",
+    version: "0.9.3",
+    date: "2026-12-09",
+    entries: [
+      {
+        category: "fixed",
+        en: "Push reminder settings now stay visible after subscribing and clearly show when notifications are blocked by the browser.",
+        zhCN: "推送提醒设置现在会在订阅后保持可见，并在浏览器屏蔽通知时明确提示。",
+      },
+    ],
+  },
+  {
     id: "0.9.2",
     version: "0.9.2",
     date: "2026-12-09",
