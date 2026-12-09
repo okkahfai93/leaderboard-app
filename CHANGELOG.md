@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-09
+
 ### Added
 
 - Members can now opt in to browser push reminders for events they are going to and for season start/end, delivered even when the app is closed.
@@ -348,4 +350,5 @@ First tagged release: the Community Quest pilot MVP.
 [0.8.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.0...v0.8.1
 [0.9.0]: https://github.com/okkahfai93/leaderboard-app/compare/v0.8.1...v0.9.0
 [0.9.1]: https://github.com/okkahfai93/leaderboard-app/compare/v0.9.0...v0.9.1
-[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.9.1...HEAD
+[0.9.2]: https://github.com/okkahfai93/leaderboard-app/compare/v0.9.1...v0.9.2
+[Unreleased]: https://github.com/okkahfai93/leaderboard-app/compare/v0.9.2...HEAD
