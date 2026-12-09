@@ -26,6 +26,10 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+function isNotFoundError(error: { status?: number; message?: string }): boolean {
+  return error.status === 404 || /not found|does not exist/i.test(error.message ?? "");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -106,7 +110,17 @@ Deno.serve(async (req) => {
 
   const { data: targetUserData, error: targetUserError } =
     await service.auth.admin.getUserById(profileId);
-  if (targetUserError || !targetUserData.user) {
+  if (targetUserError) {
+    if (isNotFoundError(targetUserError)) {
+      return errorResponse("Member not found", 404, "member_not_found");
+    }
+    return errorResponse(
+      "Could not load the member's account",
+      502,
+      "member_lookup_failed",
+    );
+  }
+  if (!targetUserData?.user) {
     return errorResponse("Member not found", 404, "member_not_found");
   }
 
@@ -115,7 +129,14 @@ Deno.serve(async (req) => {
     .select("*")
     .eq("id", profileId)
     .maybeSingle();
-  if (targetProfileError || !targetProfile) {
+  if (targetProfileError) {
+    return errorResponse(
+      "Could not load the member's profile",
+      502,
+      "profile_lookup_failed",
+    );
+  }
+  if (!targetProfile) {
     return errorResponse("Member not found", 404, "member_not_found");
   }
 

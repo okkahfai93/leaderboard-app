@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The What's new page now keeps proper spacing between the release header divider and the category labels on wider screens.
+- Admins can update a member's email and permanently delete members again; both actions were failing with a misleading "Member not found" error.
 
 ## [0.9.1] - 2026-12-09
 
