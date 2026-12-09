@@ -108,6 +108,18 @@ supabase functions deploy admin-member-email
 
 For local development, run `supabase functions serve admin-member-email` alongside `supabase start`. Supabase injects `SUPABASE_URL`, `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`), and `SUPABASE_SERVICE_ROLE_KEY` into Edge Functions; never copy the service-role key into the SPA or `VITE_*` variables.
 
+#### Admin member deletion
+
+Admins can permanently delete a member or organizer from the admin user detail page. The `admin-delete-member` Edge Function verifies the caller's JWT and admin role, blocks admin targets and self-deletion, removes every object under the member's `feedback-images/<uid>/` folder, then calls `admin_delete_member`. That `service_role`-only finalizer removes a stale `admin_emails` entry, writes an audit entry with no personal data, and deletes `auth.users`, which cascades the profile, characters, points, titles, RSVPs, feedback, and notifications. Community content the member created (events, event series, titles, seasons) is kept with `created_by` set to `NULL`; those events become admin-only to manage. Existing audit history is preserved. Deleting an auth user removes sessions and refresh tokens, but an already-issued access token remains valid until it expires.
+
+Apply the migrations first, then deploy the function once per Supabase project and after changes:
+
+```bash
+supabase functions deploy admin-delete-member
+```
+
+For local development, run `supabase functions serve admin-delete-member` alongside `supabase start`.
+
 Community name, join slug, and the Adventure Mode default are database-managed until community management ships. The organizer console hides their editor and the community join QR unless the build sets `VITE_SHOW_COMMUNITY_IDENTITY=true`:
 
 ```sql
@@ -303,7 +315,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
   - `character_progression`, `character_attended_events`
   - `set_adventure_mode`
 - `public_event_preview` is a security-definer read granted to anonymous visitors. It exposes event details and counts only, never attendee names, emails, or award ids.
-- App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`. Admin resolve/reopen RPCs and `admin_update_member_profile` also check `private.is_admin()`. Email identity changes go through the `admin-member-email` Edge Function and a `service_role`-only finalizer.
+- App feedback is written through `submit_app_feedback` and read through the admin-checked `admin_app_feedback`; `app_feedback` has no Data API grants and is not readable or writable directly by `anon` or `authenticated`. Admin resolve/reopen RPCs and `admin_update_member_profile` also check `private.is_admin()`. Email identity changes go through the `admin-member-email` Edge Function and a `service_role`-only finalizer. Account deletion goes through the `admin-delete-member` Edge Function, which removes feedback images before calling the `service_role`-only `admin_delete_member` finalizer.
 - Feedback images live in the private `feedback-images` bucket. Authenticated uploads/deletes are scoped to the caller's uid folder; reads are limited to the owner or admins through signed URLs.
 - `community_settings.admin_emails` is never selectable or updatable by `anon` or `authenticated`; only SQL changes it. Season updates use column grants on `name`, `starts_at`, and `ends_at` plus an admin-only RLS policy.
 - Clients have no write grants on `point_awards`, `characters`, `profile_titles`, or `audit_logs`.
@@ -382,7 +394,7 @@ src/
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
 supabase/
-  functions/      Edge Functions (admin-member-email)
+  functions/      Edge Functions (admin-member-email, admin-delete-member)
   migrations/     schema, helpers, RPCs, RLS, storage bucket/policies
   seed.sql        community, auto-running season, titles, events
   tests/          pgTAP and integration SQL

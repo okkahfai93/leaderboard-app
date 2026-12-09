@@ -775,6 +775,24 @@ const en = {
       "The email will be marked confirmed immediately. Verify that the member owns this address before continuing.",
     confirmEmailAction: "Confirm and save",
     savingEmail: "Saving email",
+    deleteTitle: "Danger zone",
+    deleteDescription:
+      "Permanently delete this account and all app data tied to it. This cannot be undone.",
+    deleteKeptNote:
+      "Events, event series, titles, and seasons they created are kept, but their authorship is removed. Those events become admin-only to manage.",
+    deleteButton: "Delete user",
+    deleteDialogTitle: "Delete {{name}} permanently?",
+    deleteDialogBody:
+      "This deletes {{name}} ({{email}}), their characters, points, titles, RSVPs, feedback, uploaded images, and notifications.",
+    deleteConfirmLabel: "Type DELETE to confirm",
+    deleteConfirmPlaceholder: "DELETE",
+    deleteConfirmAction: "Delete permanently",
+    deleting: "Deleting…",
+    deleteSuccess: "{{name}} deleted",
+    deleteFailed: "Could not delete user",
+    deleteAdminProtectedTitle: "Admin accounts are protected",
+    deleteAdminProtectedBody:
+      "Admin accounts cannot be deleted here. Remove admin access manually before deleting the account.",
     providers: "Sign-in providers",
     providersNone: "No linked providers",
     accountCreated: "Account created",

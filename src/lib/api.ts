@@ -847,6 +847,33 @@ export async function attachMemberEmail(profileId: string, email: string): Promi
   return data.profile;
 }
 
+export async function deleteMember(profileId: string): Promise<{ profileId: string }> {
+  const { data, error } = await supabase.functions.invoke<{
+    deleted?: boolean;
+    profileId?: string;
+    error?: string;
+  }>("admin-delete-member", { body: { profileId } });
+
+  if (error) {
+    let message = error.message;
+    const context = (error as { context?: Response }).context;
+    if (context) {
+      try {
+        const payload = (await context.json()) as { error?: string };
+        if (payload.error) message = payload.error;
+      } catch {
+        // Keep the SDK message when the function body is not JSON.
+      }
+    }
+    throw new Error(message);
+  }
+
+  if (!data?.deleted) {
+    throw new Error(data?.error ?? i18n.t("common.noData"));
+  }
+  return { profileId: data.profileId ?? profileId };
+}
+
 export async function fetchFeedbackImageUrls(
   paths: string[],
 ): Promise<Record<string, string>> {

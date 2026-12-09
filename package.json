@@ -16,6 +16,9 @@
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
+    "db:remote": "supabase migration list --remote",
+    "db:dry": "supabase db push --dry-run --remote",
+    "db:push": "supabase db push --remote",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

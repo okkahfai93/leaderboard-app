@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, FullPageSpinner } from "@/components/States";
 import { Avatar } from "@/features/profile/Avatar";
 import { MemberEditCard } from "@/features/admin/MemberEditCard";
+import { MemberDeleteCard } from "@/features/admin/MemberDeleteCard";
 import { FeedbackImages } from "@/features/feedback/FeedbackImages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -591,6 +592,8 @@ export function UserDetailPage() {
           )}
         </SectionCard>
       </div>
+
+      <MemberDeleteCard profile={profile} identity={identity} />
     </div>
   );
 }
