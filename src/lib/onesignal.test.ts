@@ -91,6 +91,7 @@ describe("onesignal", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("does nothing when the app id is missing", async () => {
@@ -155,21 +156,18 @@ describe("onesignal", () => {
     expect(sdk.User.PushSubscription.optIn).toHaveBeenCalledTimes(1);
   });
 
-  it("suppresses foreground notifications only while the page is visible", async () => {
+  it("does not suppress foreground notifications", async () => {
     const { sdk } = await initModule();
     const handler = sdk.listeners["notif:foregroundWillDisplay"]?.[0];
-
     const preventDefault = vi.fn();
-    handler?.({ preventDefault });
-    expect(preventDefault).toHaveBeenCalledTimes(1);
-    expect(invalidateNotifications).toHaveBeenCalled();
 
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      value: "hidden",
-    });
     handler?.({ preventDefault });
-    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(invalidateNotifications).toHaveBeenCalledTimes(1);
+
+    handler?.({ preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(invalidateNotifications).toHaveBeenCalledTimes(2);
   });
 
   it("logs out only after initialization", async () => {

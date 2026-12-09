@@ -128,11 +128,8 @@ function registerListeners(sdk: OneSignalSdk): void {
   sdk.Notifications.addEventListener("permissionChange", notifyStateListeners);
   sdk.User.PushSubscription.addEventListener("change", notifyStateListeners);
 
-  sdk.Notifications.addEventListener("foregroundWillDisplay", (event) => {
-    if (typeof document !== "undefined" && document.visibilityState === "visible") {
-      (event as { preventDefault?: () => void }).preventDefault?.();
-      invalidateNotifications();
-    }
+  sdk.Notifications.addEventListener("foregroundWillDisplay", () => {
+    invalidateNotifications();
   });
 
   sdk.Notifications.addEventListener("click", () => {

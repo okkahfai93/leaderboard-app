@@ -126,7 +126,7 @@ select status_code, content, created_at
 - **`push_last_error` is `misconfigured`**: one of `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY`, `APP_ORIGIN`, or the Supabase service key is missing from the function environment.
 - **Nothing claims**: rows older than 30 minutes, expired rows, non-allowlisted kinds, and rows with `push_attempts >= 3` are intentionally skipped.
 - **iOS has no prompt**: install the site to the Home Screen first (iOS 16.4+); the opt-in card shows this hint.
-- **Duplicate OS banners while on-site**: the SDK suppresses `foregroundWillDisplay` while the page is visible; if banners still appear, check that only one tab/worker is registered.
+- **OS banners while on-site**: foreground pushes are always displayed, so the OS banner and the in-app bell can both appear while the app is open. Restore the `foregroundWillDisplay` `preventDefault()` handler if you prefer to suppress banners while the page is focused.
 
 ## Disabling
 

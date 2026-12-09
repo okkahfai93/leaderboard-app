@@ -212,7 +212,7 @@ const zhCN = {
     enable: "开启提醒",
     enabling: "正在开启…",
     enabledToast: "推送提醒已开启",
-    enabled: "推送提醒已开启。活动提醒和赛季更新会在应用关闭时送达。",
+    enabled: "推送提醒已开启。活动提醒和赛季更新将以浏览器通知送达。",
     on: "已开启",
     welcomeTitle: "订阅成功",
     welcomeMessage: "活动提醒和赛季更新会在这里送达。",

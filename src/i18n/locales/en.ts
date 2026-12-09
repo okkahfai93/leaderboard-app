@@ -212,7 +212,7 @@ const en = {
     enable: "Turn on reminders",
     enabling: "Turning on…",
     enabledToast: "Push reminders are on",
-    enabled: "Push reminders are on. Event reminders and season updates will arrive even when the app is closed.",
+    enabled: "Push reminders are on. Event reminders and season updates will arrive as browser notifications.",
     on: "On",
     welcomeTitle: "You're subscribed",
     welcomeMessage: "Event reminders and season updates will arrive here.",
