@@ -476,6 +476,18 @@
     // },
   },
 
+  // Declare every Edge Function so the GitHub integration's deploy step ships
+  // it on push/merge. A function directory without an entry here is skipped.
+  "functions": {
+    "admin-delete-member": {
+      // Admin-only: the function also verifies the caller's JWT and role itself.
+      "verify_jwt": true
+    },
+    "admin-member-email": {
+      "verify_jwt": true
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

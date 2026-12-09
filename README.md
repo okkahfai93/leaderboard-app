@@ -100,7 +100,7 @@ The admin-only user directory and 360 detail pages read through `admin_user_dire
 
 Attaching an email uses the Supabase Admin API, which requires the service-role key and therefore cannot run in the SPA. The `admin-member-email` Edge Function verifies the caller's JWT and admin role, blocks OAuth-managed and other admin accounts, calls `auth.admin.updateUserById({ email, email_confirm: true })`, then runs `admin_finalize_member_email` to reconcile the role and write an audit entry. `admin_finalize_member_email` is executable only by `service_role` and refuses to remove the last admin.
 
-Apply the migrations first, then deploy the function once per Supabase project and after changes:
+Apply the migrations first, then deploy the function. It is declared under `functions` in `supabase/config.jsonc`, so the GitHub integration deploys it automatically on push to the production branch (and a function directory without a declaration is skipped). To deploy manually:
 
 ```bash
 supabase functions deploy admin-member-email
@@ -112,7 +112,7 @@ For local development, run `supabase functions serve admin-member-email` alongsi
 
 Admins can permanently delete a member or organizer from the admin user detail page. The `admin-delete-member` Edge Function verifies the caller's JWT and admin role, blocks admin targets and self-deletion, removes every object under the member's `feedback-images/<uid>/` folder, then calls `admin_delete_member`. That `service_role`-only finalizer removes a stale `admin_emails` entry, writes an audit entry with no personal data, and deletes `auth.users`, which cascades the profile, characters, points, titles, RSVPs, feedback, and notifications. Community content the member created (events, event series, titles, seasons) is kept with `created_by` set to `NULL`; those events become admin-only to manage. Existing audit history is preserved. Deleting an auth user removes sessions and refresh tokens, but an already-issued access token remains valid until it expires.
 
-Apply the migrations first, then deploy the function once per Supabase project and after changes:
+Apply the migrations first, then deploy the function. Like `admin-member-email`, it is declared under `functions` in `supabase/config.jsonc` for automatic deployment by the GitHub integration. To deploy manually:
 
 ```bash
 supabase functions deploy admin-delete-member
