@@ -158,6 +158,14 @@ async function main() {
     throw new Error(`Frame count mismatch in ${rel(MANIFEST_PATH)}`);
   }
 
+  const playbackOrder = manifest.playback?.order ?? manifest.frames.map((frame) => frame.frame);
+  const playbackFps = manifest.playback?.fps ?? manifest.playback_fps ?? manifest.fps;
+  for (const frameIndex of playbackOrder) {
+    if (!manifest.frames.some((frame) => frame.frame === frameIndex)) {
+      throw new Error(`Playback references missing frame ${frameIndex}`);
+    }
+  }
+
   const outputDir = resolve(
     ANIMATIONS_DIR,
     manifest.path,
@@ -166,7 +174,7 @@ async function main() {
   );
   await mkdir(outputDir, { recursive: true });
 
-  const frameBuffers = [];
+  const frameBuffers = new Map();
   const frameResults = [];
   let failures = 0;
 
@@ -205,7 +213,7 @@ async function main() {
       `${manifest.state}-${manifest.direction}-${String(frame.frame).padStart(2, "0")}.png`,
     );
     await writeFile(outputPath, outputBuffer);
-    frameBuffers.push(outputBuffer);
+    frameBuffers.set(frame.frame, outputBuffer);
 
     if (issues.length || edgeBlendsAfter > 0) failures += 1;
     frameResults.push({
@@ -236,12 +244,17 @@ async function main() {
   const htmlPath = resolve(outputDir, `${manifest.state}-${manifest.direction}-preview.html`);
   const summaryPath = resolve(outputDir, `${manifest.state}-${manifest.direction}.json`);
 
-  const sheetWidth = await renderSheet(frameBuffers, sheetPath);
-  const previewWidth = await renderPreview(frameBuffers, previewPath);
-  const playbackFps = manifest.playback_fps ?? manifest.fps;
+  const sheetWidth = await renderSheet(
+    playbackOrder.map((frameIndex) => frameBuffers.get(frameIndex)),
+    sheetPath,
+  );
+  const previewWidth = await renderPreview(
+    playbackOrder.map((frameIndex) => frameBuffers.get(frameIndex)),
+    previewPath,
+  );
   await renderHtmlPreview({
     sheet: `${manifest.state}-${manifest.direction}-sheet.png`,
-    frameCount: manifest.frame_count,
+    frameCount: playbackOrder.length,
     fps: playbackFps,
     outputPath: htmlPath,
   });
@@ -254,7 +267,10 @@ async function main() {
     costume: manifest.costume,
     state: manifest.state,
     direction: manifest.direction,
-    frame_count: manifest.frame_count,
+    frame_count: playbackOrder.length,
+    source_frame_count: manifest.frame_count,
+    playback_order: playbackOrder,
+    playback_note: manifest.playback?.note ?? null,
     fps: playbackFps,
     authored_fps: manifest.fps,
     fps_note: manifest.fps_note ?? null,
@@ -285,6 +301,9 @@ async function main() {
 
   console.log(`sheet: ${rel(sheetPath)} (${sheetWidth}x${FRAME_SIZE})`);
   console.log(`preview: ${rel(previewPath)} (${previewWidth}x${PREVIEW_SIZE})`);
+  console.log(
+    `playback: ${playbackOrder.join("->")} @ ${playbackFps} FPS (${playbackOrder.length} steps)`,
+  );
   console.log(`summary: ${rel(summaryPath)}`);
 
   if (failures > 0) {

@@ -1,0 +1,73 @@
+Generate an image: a semi-chibi pixel-art fighter in the low guarded coil pose, centred on a
+flat uniform magenta field (#FF00FF). Lossless PNG output.
+Render as pixel art on a consistent square block grid: large crisp pixel blocks, so the sprite
+reads as clean low-resolution pixel art at any display size. Keep every edge, outline and
+shading step on that block grid: hard square edges, flat cel-shaded steps, uniform dark outline
+2 logical pixels thick, detail stopping at one block.
+Semi-chibi proportions: exactly 3 heads tall. The head is one third of the standing height and
+about 36-42 logical pixels tall; the figure fills about 90% of the canvas height with a thin
+border. The body is two head-heights with short compact limbs. Cel-shaded, 3-4 tone ramps, 32
+colours maximum.
+A still frame with a crisp frozen pose. The character uses only the palette hexes below; the
+flat magenta field is the only magenta in the image, and every character form is edged in the
+dark outline so it separates cleanly from the field.
+Match the master sheet's head size, total height, gender presentation and face cues; the figure
+reads as the stated gender at small size.
+
+CLEAN EDGE AND SILHOUETTE:
+- The character is fully opaque inside its silhouette. Fill the body, clothing, hair, shield,
+  sword and boots completely; do not leave transparent pinholes, gaps, missing pixels or
+  see-through holes inside the outline.
+- Every outer form ends in a continuous 2-logical-pixel dark outline (#241C20). The outermost
+  visible pixel of the sprite is the dark outline, never the field colour, white, grey, cream or
+  any light rim.
+- Do not draw a white outline, light fringe, halo, glow, rim light, bevel or background bleed
+  around the character.
+- The flat magenta field stays clean and outside the dark outline; do not put magenta inside the
+  sprite.
+- No anti-aliasing and no semi-transparent edge pixels. The only transparency in the final asset
+  is the background outside the continuous outline.
+- Avoid a drop shadow on the field. The boots define the ground line.
+
+MASTER SHEET: Use the attached master sheet as the identity anchor only. Keep its face
+structure, gender presentation and cues, eye colour and spacing, skin, hair hue and 3-tone
+ramp, and head-to-body proportions. Take style and pixel scale from this prompt's block grid;
+use the reference for identity only, and treat the COLORS hexes below as authoritative over any
+colours sampled from it. Take every garment, trim and ornament from the Kit and Silhouette
+lines; the master sheet supplies identity only. The master sheet is a frontal reference, so take
+the camera and body pose from the approved hero and blockout.
+
+STRUCTURE: Use the attached blockout for camera, pose, silhouette and mass blocks. Keep the
+flat field clear of drawn scenery; the render shows the character alone, with the pose and
+silhouette read from the blockout rather than its flat colours or interior marks.
+
+APPROVED HERO: Use the attached approved T0 hero as the design and pose parent. Preserve its
+exact costume, gear, silhouette, palette, face, three-quarter s view and the steel shield rim.
+Correct only the field, the outline and any interior holes; do not redesign the character.
+
+CHARACTER: A front-line fighter, grounded and defensive, carrying a training sword, a raw recruit still learning the sword.
+Gender: a man - squared jaw, flat chin, thick 2px level brows, plain level upper lids with a lash-free lid line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane.
+Appearance: pale gold eyes, dark blonde hair tied back, light warm skin.
+Physique: soft, untrained build; baseline shoulder width, muscle left untrained.
+Bearing: guarded and hunched, weight on the back foot, shoulders in, chin slightly down, face toward camera, short tentative action, patches and mud at the boots.
+Expression: wary - inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3-logical-pixel flat line angled slightly down. Keep the approved hero's accepted level, guarded stare.
+Kit: Worn, patch-sewn cloth gambeson with elbow patches; plain cloth forearm wraps; wooden training sword; plain leather buckler with a steel rim, wooden face and bare wooden boss.
+Silhouette: Loose, patched cloth tabard over a worn gambeson, soft shoulders, cloth wrap at the waist.
+Effects: None.
+
+HERO POSE (G1, coil): Torso=low,turned,fwd shoulders | Lead=cocked back at hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel flat
+- Exactly one figure with two separate arms and two separate legs, each traced to a visible hand or foot.
+- Two separated hands with readable wrists: the lead hand grips the wooden training sword, the off hand rests free with the buckler strapped to the off arm as worn gear (one held item).
+- Both feet sit on the shared ground line, the front foot flat with the knee bent and the rear foot flat.
+- Keep the sword and face clear and unobstructed, with the chest clearly visible and the hands at hip and chest height.
+- The head is bare with the recorded hair in its tied-back form.
+- The training sword stays scaled to the chibi body and clear of the body.
+
+COLORS (only the slots used at T0): Cloth #6B3A26 #A0522D #CE7A3E; Metal #5E646B #93999F #C8CED4. Shared: Outline #241C20; Skin #A87050 #D9A277 #F3D2B0; Hair #6B5334 #9C7C4A #C6A468; Eye #F6D98A; Highlights #FFF3D6 #D9E4EA. The T0 costume uses no accent trim and no VFX. These hexes override any colours sampled from the reference.
+
+VFX: T0 lighting is flat, with palette speculars on the metal only.
+
+VIEW: three-quarter perspective from slightly above, body turned about 45° toward camera-right, logical direction s. Keep the head turned toward camera and the torso within this three-quarter view.
+
+Avoid: white or light outline, halo, glow, rim light, background gradient, vignette, transparent
+interior holes, anti-aliasing, text, watermark, sprite sheet, extra limbs, extra weapons.

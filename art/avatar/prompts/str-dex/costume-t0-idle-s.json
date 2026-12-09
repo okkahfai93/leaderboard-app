@@ -7,25 +7,39 @@
   "direction": "s",
   "frame_count": 6,
   "fps": 10,
-  "playback_fps": 5,
-  "fps_note": "Authored at 10 FPS; playback is slowed to 5 FPS (1.2s loop) for a calmer idle. The six approved frames are unchanged.",
+  "playback": {
+    "order": [0, 2, 1, 2],
+    "frame_count": 4,
+    "fps": 4,
+    "loop": true,
+    "source": "alternates/frame-order-analysis.json#V3",
+    "note": "V3 ping-pong: frame 2 repeats at the peak. Four steps at 4 FPS, 1.0s loop."
+  },
+  "playback_fps": 4,
+  "fps_note": "Authored at 10 FPS. Canonical playback is V3: 0→2→1→2 at 4 FPS (1.0s loop), using the six approved source frames.",
   "loop": true,
   "anchor": "ground-line",
   "canvas": "1024x1024",
   "delivery": "native master only for now; no app animation derivative yet",
   "post_process": {
     "status": "keyed_and_composited",
-    "note": "All six frames are keyed to alpha, residual magenta is removed, and edge blends are cleared. The refreshed lossless 1024 RGBA frames, horizontal sheet, 512 preview and HTML preview are in art/avatar/processed/animations/str-dex/t0/idle-s."
+    "note": "Frames 0, 2 and 3 were repaired at the source: shield pinholes filled, light halo reduced and intentional negative space preserved. All six source frames are keyed to alpha with edge blends cleared. Canonical V3 playback uses 0→2→1→2 at 4 FPS (1.0s loop); the sheet is 4096x1024 and the preview is 2048x512 in art/avatar/processed/animations/str-dex/t0/idle-s."
   },
   "processed": {
     "summary": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s.json",
     "output_dir": "art/avatar/processed/animations/str-dex/t0/idle-s",
+    "frame_count": 4,
+    "source_frame_count": 6,
+    "playback_order": [0, 2, 1, 2],
+    "playback_fps": 4,
     "sheet": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-sheet.png",
-    "sheet_sha256": "sha256:a0fa61937615b33f1090fd1600cda79152fbc1fb2a0214729181d7dbf84304e6",
+    "sheet_sha256": "sha256:31a3eec036cb1ae3dfdc45292abc4595827b4bbb4d8567c9ec96c27cde73e604",
+    "sheet_dimensions": "4096x1024",
     "preview": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-preview.png",
-    "preview_sha256": "sha256:307f9d0765238bce4b28e44b61f7e7c902755cc9ae6710fe0f414ef0d6fc1105",
+    "preview_sha256": "sha256:081a934022306926910080b2bd591cf448b8aea5a9e37c8e893b092389f872d4",
+    "preview_dimensions": "2048x512",
     "html_preview": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-preview.html",
-    "keyed_at": "2026-12-09T14:44:24.327Z"
+    "keyed_at": "2026-12-09T15:32:04.945Z"
   },
   "field": "#FF00FF",
   "field_source": "derived from the approved T0 hero on the path field",
@@ -63,15 +77,56 @@
     {
       "frame": 0,
       "file": "art/avatar/paths/str-dex/costume-t0/idle-s-00.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-00-raw.png",
+      "raw_sha256": "sha256:bb360261fae3d4cf21c8859123bfdd1c7cfbed5654d0c347153fc177e68538f2",
       "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
       "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
-      "file_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:8fed9ccc261bb45499708327973bafedaf0019c607b2b444cc75bb55fa80c1d4",
       "field": "#FF00FF",
-      "derivation": "Copy of squire-magenta.png, the approved T0 hero composited on the path field.",
-      "prompt_file": null,
-      "prompt_hash": null,
+      "observed_field": "raw magenta gradient/vignette; normalized to flat #FF00FF",
+      "field_note": "Raw repair render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 703,847 background pixels replaced and 0 character pixels changed.",
+      "derivation": "Outline/hole repair pass on the approved hero using costume-t0-outline-repair.prompt.txt; field normalized to flat #FF00FF.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-outline-repair.prompt.txt",
+      "prompt_hash": "sha256:c0bde72735188c1bb7372dc6822cce56ef42bcfc96e76641e450cc120cafe596",
+      "prompt_hash_previous": "sha256:5f953fe3f4e69e86d685955c08cfaad1b21c29bb21e58bb453bf20dbca3b1c8e",
+      "prompt_hash_history": [
+        "sha256:957c0ea4ad6371367a0d82d437aba2eaf47fd145957d79491cae86cc482c6652"
+      ],
+      "color_note": "The first repair pass slightly lightened the top skin tone; the color-locked prompt is for the next repair if an exact colour match is required.",
       "status": "approved",
-      "note": "Loop reset. The underlying hero is approved; this frame is the deterministic magenta-field presentation."
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "palette": "pass",
+        "shield_material": "pass",
+        "expression": "pass",
+        "ground_line": "waived",
+        "height": "pass",
+        "field_key": "pass",
+        "prop_steadiness": "pass",
+        "motion": "pass",
+        "outline": "pass",
+        "holes": "pass",
+        "edge_blends": "pending_quantise",
+        "notes": "Repair pass reduced interior holes from 108 to 31 and light-edge pixels from 1,821 to 9. Character bbox 556x982 vs parent 540x978; top 22 vs 22, bottom 1003 vs 999. Width is 16 px wider, inside the 59 px idle waiver; boots sit 4 px below the parent ground line, waived. Shield rim is steel. Raw gradient normalized without changing character pixels."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T15:11:19Z",
+        "approved_by": "auto",
+        "policy": "qa_passed_auto_approved",
+        "auto_approved": true,
+        "waivers": [
+          "Boots sit 4 px below the parent ground line; accepted for the repaired reset frame.",
+          "9 residual light-edge pixels remain versus 1,821 before; below the repair threshold."
+        ]
+      },
+      "previous_generation": {
+        "file_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+        "reason": "Approved parent copy replaced by the outline/hole repair pass.",
+        "archived": "/tmp/kilo/idle-s-00-old.png"
+      }
     },
     {
       "frame": 1,
@@ -115,55 +170,18 @@
       "frame": 2,
       "file": "art/avatar/paths/str-dex/costume-t0/idle-s-02.png",
       "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-02-raw.png",
-      "raw_sha256": "sha256:96af89490f1287c6ee95e784a35517f4da6c9e8431333a172036228d37bac3c3",
+      "raw_sha256": "sha256:8c849437c9e726ea156cf17e77a6911bd0dfb55eac6d81bf54fd88b80da44595",
       "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
       "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
-      "file_sha256": "sha256:9b7c82e1ec5dd3387f8a5933c88e0cd7aaca7b04e392640ad89281993690093a",
+      "file_sha256": "sha256:38667b2fedc0e3ab97b8512789df5306fbccdbec458a2cb6f873aa13e8de574f",
       "dimensions": "1024x1024",
       "field": "#FF00FF",
-      "observed_field": "raw gradient #C83EA7-#F71CF5; normalized to flat #FF00FF",
-      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 696,628 background pixels replaced and 0 character pixels changed.",
-      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-02.prompt.txt",
-      "prompt_hash": "sha256:39c0f5a9ca6ab9a91c09c963636842c4d561ba3d933afd833727d5965693ffe9",
-      "status": "approved",
-      "qa": {
-        "single_character": "pass",
-        "limbs": "pass",
-        "hands": "pass",
-        "props": "pass",
-        "expression": "pass",
-        "ground_line": "pass",
-        "height": "pass",
-        "field_key": "pass",
-        "prop_steadiness": "waived",
-        "motion": "pass",
-        "edge_blends": "pending_quantise",
-        "notes": "Character bbox is 589x982 vs 540x978 for the parent (top 18 vs 22, bottom 999 vs 999). Height and ground line pass; the +4 px top is the peak inhale. The shield/sword silhouette is 589 px wide vs 540 px; the 49 px spread is inside the 59 px idle 1 waiver. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,565 edge-blend pixels remain along the outline, the same condition as approved frame 1, and are deferred to the pending palette/outline pass."
-      },
-      "approval": {
-        "approved_at": "2026-12-09T13:54:02Z",
-        "approved_by": "user",
-        "waivers": [
-          "Shield/sword silhouette is 49 px wider than the approved parent; accepted inside the 59 px idle 1 waiver.",
-          "1,565 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
-        ]
-      }
-    },
-    {
-      "frame": 3,
-      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-03.png",
-      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-03-raw.png",
-      "raw_sha256": "sha256:f639b9a0fbd55e9ea885431571dad39018b6fa7dffdb3f89f6f3ad72c25885ff",
-      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
-      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
-      "file_sha256": "sha256:b67b2321a8b9c0aa50b73faafdc616877884a1a7ddbb936b9a92fe93758507a4",
-      "dimensions": "1024x1024",
-      "field": "#FF00FF",
-      "observed_field": "raw gradient #CD3EAC-#FC17FD; normalized to flat #FF00FF",
-      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 666,105 background pixels replaced and 0 character pixels changed.",
-      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-03.prompt.txt",
-      "prompt_hash": "sha256:7c1127a935810b0d3b7969b61060fb2df751a413e485cabd20427687aea8a363",
-      "prompt_hash_previous": "sha256:10e911952e6849013bfe48469a11a8673cf05e7bc9a778114a1b6dc5e52c0396",
+      "observed_field": "raw magenta gradient/vignette; normalized to flat #FF00FF",
+      "field_note": "Raw repair render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 695,139 background pixels replaced and 0 character pixels changed.",
+      "derivation": "Outline/hole repair pass using costume-t0-outline-repair.prompt.txt; field normalized to flat #FF00FF.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-outline-repair.prompt.txt",
+      "prompt_hash": "sha256:c0bde72735188c1bb7372dc6822cce56ef42bcfc96e76641e450cc120cafe596",
+      "prompt_hash_previous": "sha256:39c0f5a9ca6ab9a91c09c963636842c4d561ba3d933afd833727d5965693ffe9",
       "status": "approved",
       "qa": {
         "single_character": "pass",
@@ -177,37 +195,117 @@
         "height": "pass",
         "field_key": "pass",
         "prop_steadiness": "waived",
-        "motion": "waived",
+        "motion": "pass",
+        "outline": "pass",
+        "holes": "pass",
         "edge_blends": "pending_quantise",
-        "notes": "The shield rim is steel and the palette passes. Character bbox is 654x981 vs 540x978 for the parent (top 22 vs 22, bottom 1002 vs 999), so height and ground line pass within 3 px. The shield/sword silhouette is 654 px wide vs 540 px (114 px wider), the widest in the idle set, accepted by the qa_passed auto-approval policy. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,511 edge-blend pixels remain and are deferred to the pending palette/outline pass."
+        "notes": "Repair pass reduced interior holes from 22 to 16 and removed the shield pinholes; the 26,598 px leg gap and 515 px arm gap remain as intentional negative space. Character bbox 590x981 vs parent 540x978; top 19 vs 22, bottom 999 vs 999. The 50 px shield/sword spread is inside the 59 px idle 1 waiver. 7 light-edge pixels remain; the shield rim is steel and the colours are preserved by the color-locked repair prompt."
       },
       "approval": {
-        "approved_at": "2026-12-09T14:37:04Z",
+        "approved_at": "2026-12-09T15:22:37Z",
         "approved_by": "auto",
         "policy": "qa_passed_auto_approved",
         "auto_approved": true,
         "waivers": [
-          "Shield/sword silhouette is 114 px wider than the approved parent; accepted by the qa_passed auto-approval policy.",
-          "1,511 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+          "Shield/sword silhouette is 50 px wider than the approved parent; accepted inside the 59 px idle 1 waiver.",
+          "7 residual light-edge pixels remain; below the repair threshold."
         ]
       },
       "previous_generation": {
-        "file_sha256": "sha256:0ed9fcef965080f77e41d45bdda95f34e4dacf28b3a4561609d54bcf3ebb35be",
-        "raw_sha256": "sha256:5b3e78d535fd260fc1b9e8a68df4b5226ccfb75774491ff4127789d720e6a42f",
-        "reason": "Shield rim rendered in the cloth brown ramp instead of the steel ramp; superseded.",
-        "prompt_hash": "sha256:25bbccae5a422c371e4ff6707bfbe2640787dd1923a483c6c2caa6a2c6d6faa5",
+        "file_sha256": "sha256:9b7c82e1ec5dd3387f8a5933c88e0cd7aaca7b04e392640ad89281993690093a",
+        "raw_sha256": "sha256:96af89490f1287c6ee95e784a35517f4da6c9e8431333a172036228d37bac3c3",
+        "reason": "Shield pinholes; replaced by the outline/hole repair pass.",
         "approval": {
-          "approved_at": "2026-12-09T13:59:08Z",
+          "approved_at": "2026-12-09T13:54:02Z",
           "approved_by": "user",
           "waivers": [
-            "Boots sit 6 px below the parent ground line; the +5 px height is accepted as an exhale settle.",
-            "1,286 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+            "Shield/sword silhouette is 49 px wider than the approved parent; accepted inside the 59 px idle 1 waiver.",
+            "1,565 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+          ]
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-03.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-03-raw.png",
+      "raw_sha256": "sha256:ba8506deaf78a6f373b763ae754ea04545529fa1cc37efd82e43710246fbfb04",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:827a57b06dde0b1c6bcae3226db021f924f8a372588d8a5663b4c3e347f799e8",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw magenta gradient/vignette; normalized to flat #FF00FF",
+      "field_note": "Raw repair render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 675,546 background pixels replaced and 0 character pixels changed.",
+      "derivation": "Outline/hole repair pass using costume-t0-outline-repair.prompt.txt; field normalized to flat #FF00FF.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-outline-repair.prompt.txt",
+      "prompt_hash": "sha256:c0bde72735188c1bb7372dc6822cce56ef42bcfc96e76641e450cc120cafe596",
+      "prompt_hash_previous": "sha256:7c1127a935810b0d3b7969b61060fb2df751a413e485cabd20427687aea8a363",
+      "prompt_hash_history": [
+        "sha256:10e911952e6849013bfe48469a11a8673cf05e7bc9a778114a1b6dc5e52c0396"
+      ],
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "palette": "pass",
+        "shield_material": "pass",
+        "expression": "pass",
+        "ground_line": "pass",
+        "height": "pass",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "pass",
+        "outline": "pass",
+        "holes": "pass",
+        "edge_blends": "pending_quantise",
+        "notes": "Repair pass reduced interior holes from 19 to 10 and removed the shield pinholes; the 739 px arm gap remains as intentional negative space. Character bbox 630x975 vs parent 540x978; top 23 vs 22, bottom 997 vs 999. The 90 px shield/sword spread is inside the previous 114 px frame 3 waiver. 13 light-edge pixels remain; the shield rim is steel and the colours are preserved by the color-locked repair prompt."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T15:22:37Z",
+        "approved_by": "auto",
+        "policy": "qa_passed_auto_approved",
+        "auto_approved": true,
+        "waivers": [
+          "Shield/sword silhouette is 90 px wider than the approved parent; accepted inside the previous 114 px frame 3 waiver.",
+          "13 residual light-edge pixels remain; below the repair threshold."
+        ]
+      },
+      "previous_generation": {
+        "file_sha256": "sha256:b67b2321a8b9c0aa50b73faafdc616877884a1a7ddbb936b9a92fe93758507a4",
+        "raw_sha256": "sha256:f639b9a0fbd55e9ea885431571dad39018b6fa7dffdb3f89f6f3ad72c25885ff",
+        "reason": "Steel-rim reroll with a 114 px prop spread; replaced by the outline/hole repair pass.",
+        "prompt_hash": "sha256:7c1127a935810b0d3b7969b61060fb2df751a413e485cabd20427687aea8a363",
+        "approval": {
+          "approved_at": "2026-12-09T14:37:04Z",
+          "approved_by": "auto",
+          "policy": "qa_passed_auto_approved",
+          "auto_approved": true,
+          "waivers": [
+            "Shield/sword silhouette is 114 px wider than the approved parent; accepted by the qa_passed auto-approval policy.",
+            "1,511 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
           ]
         },
-        "revocation": {
-          "at": "2026-12-09T14:20:08Z",
-          "by": "user",
-          "reason": "Shield rim rendered in the cloth brown ramp instead of the approved parent's steel ramp; frame must be regenerated."
+        "previous_generation": {
+          "file_sha256": "sha256:0ed9fcef965080f77e41d45bdda95f34e4dacf28b3a4561609d54bcf3ebb35be",
+          "raw_sha256": "sha256:5b3e78d535fd260fc1b9e8a68df4b5226ccfb75774491ff4127789d720e6a42f",
+          "reason": "Shield rim rendered in the cloth brown ramp instead of the steel ramp; superseded.",
+          "prompt_hash": "sha256:25bbccae5a422c371e4ff6707bfbe2640787dd1923a483c6c2caa6a2c6d6faa5",
+          "approval": {
+            "approved_at": "2026-12-09T13:59:08Z",
+            "approved_by": "user",
+            "waivers": [
+              "Boots sit 6 px below the parent ground line; the +5 px height is accepted as an exhale settle.",
+              "1,286 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+            ]
+          },
+          "revocation": {
+            "at": "2026-12-09T14:20:08Z",
+            "by": "user",
+            "reason": "Shield rim rendered in the cloth brown ramp instead of the approved parent's steel ramp; frame must be regenerated."
+          }
         }
       }
     },

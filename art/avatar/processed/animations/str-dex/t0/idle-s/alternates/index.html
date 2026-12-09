@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idle frame order review</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #15131b;
+      --panel: #1e1b26;
+      --line: #383244;
+      --text: #f1edf7;
+      --muted: #a89fb8;
+      --good: #7dd3a8;
+      --warn: #e7b96b;
+      --bad: #e78f8f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #262033 0, var(--bg) 55%);
+      color: var(--text);
+      font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    header { max-width: 1400px; margin: 0 auto; padding: 32px 24px 8px; }
+    h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: -0.02em; }
+    p { margin: 0; color: var(--muted); max-width: 900px; }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: linear-gradient(180deg, #211d2a, var(--panel));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgb(0 0 0 / 0.24);
+    }
+    .card h2 { margin: 0 0 2px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+    .card .stats { margin: 0 0 2px; color: var(--muted); font-size: 12px; }
+    .card .order { margin: 0 0 12px; color: #d9cff0; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .stage {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background:
+        linear-gradient(45deg, #211d2a 25%, transparent 25%),
+        linear-gradient(-45deg, #211d2a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #211d2a 75%),
+        linear-gradient(-45deg, transparent 75%, #211d2a 75%);
+      background-color: #191621;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-size: 16px 16px;
+      overflow: hidden;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      display: block;
+    }
+    .note { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.good { background: var(--good); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+    .badge { margin-left: auto; border: 1px solid #7dd3a8; border-radius: 999px; padding: 1px 8px; color: #7dd3a8; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+    code { color: #d9cff0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Idle frame order review</h1>
+    <p>
+      Nine playback variants from the 6 current keyed frames. The score is consecutive
+      silhouette IoU: higher means less shape change between frames. Reordering can reduce the
+      worst pops, but it cannot remove the underlying pose drift.
+    </p>
+    <div class="legend">
+      <span class="pill"><span class="dot good"></span> min IoU ≥ 0.89</span>
+      <span class="pill"><span class="dot warn"></span> min IoU ≥ 0.84</span>
+      <span class="pill"><span class="dot bad"></span> min IoU &lt; 0.84</span>
+    </div>
+    <p style="margin-top: 8px;">Generated 2026-12-09T15:33:38.421Z from art/avatar/prompts/str-dex/costume-t0-idle-s.json.</p>
+  </header>
+  <main id="grid"></main>
+  <script>
+    const variants = [
+  {
+    "id": "V1",
+    "name": "Current order",
+    "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "order_label": "0→1→2→3→4→5",
+    "fps": 4,
+    "min": 0.782,
+    "avg": 0.848,
+    "tone": "bad",
+    "note": "Current 6-frame order. Worst transition is 5→0 (0.782).",
+    "selected": false
+  },
+  {
+    "id": "V2",
+    "name": "Smoothest 2-frame",
+    "order": [
+      3,
+      4
+    ],
+    "order_label": "3→4",
+    "fps": 2,
+    "min": 0.898,
+    "avg": 0.898,
+    "tone": "good",
+    "note": "Closest pair in the set: 3↔4. Small pulse; least motion.",
+    "selected": false
+  },
+  {
+    "id": "V3",
+    "name": "Ping-pong 4-frame",
+    "order": [
+      0,
+      2,
+      1,
+      2
+    ],
+    "order_label": "0→2→1→2",
+    "fps": 4,
+    "min": 0.872,
+    "avg": 0.884,
+    "tone": "warn",
+    "note": "Ping-pong 0→2→1→2; repeats the middle pose and reads as a pulse.",
+    "selected": true
+  },
+  {
+    "id": "V4",
+    "name": "Best 4-frame",
+    "order": [
+      0,
+      2,
+      1,
+      4
+    ],
+    "order_label": "0→2→1→4",
+    "fps": 4,
+    "min": 0.864,
+    "avg": 0.877,
+    "tone": "warn",
+    "note": "Best 4-frame geometric loop; drops the remaining poses.",
+    "selected": false
+  },
+  {
+    "id": "V5",
+    "name": "Phase 4-frame",
+    "order": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "order_label": "0→1→2→4",
+    "fps": 4,
+    "min": 0.85,
+    "avg": 0.867,
+    "tone": "warn",
+    "note": "Keeps the exhale→inhale→peak→settle reading; phase order, not pure geometry.",
+    "selected": false
+  },
+  {
+    "id": "V6",
+    "name": "Best 5-frame",
+    "order": [
+      0,
+      2,
+      1,
+      3,
+      4
+    ],
+    "order_label": "0→2→1→3→4",
+    "fps": 5,
+    "min": 0.852,
+    "avg": 0.877,
+    "tone": "warn",
+    "note": "Best 5-frame geometric loop; drops the widest outlier.",
+    "selected": false
+  },
+  {
+    "id": "V7",
+    "name": "Best 3-frame",
+    "order": [
+      0,
+      1,
+      2
+    ],
+    "order_label": "0→1→2",
+    "fps": 3,
+    "min": 0.856,
+    "avg": 0.875,
+    "tone": "warn",
+    "note": "Best 3-frame loop; fewer poses, more repetition.",
+    "selected": false
+  },
+  {
+    "id": "V8",
+    "name": "Best full order",
+    "order": [
+      0,
+      4,
+      5,
+      3,
+      1,
+      2
+    ],
+    "order_label": "0→4→5→3→1→2",
+    "fps": 5,
+    "min": 0.828,
+    "avg": 0.858,
+    "tone": "bad",
+    "note": "Best geometric order using every frame.",
+    "selected": false
+  },
+  {
+    "id": "V9",
+    "name": "Parent 2-frame",
+    "order": [
+      0,
+      2
+    ],
+    "order_label": "0→2",
+    "fps": 2,
+    "min": 0.872,
+    "avg": 0.872,
+    "tone": "warn",
+    "note": "Reset↔2 only; smooth but very little motion.",
+    "selected": false
+  }
+];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const grid = document.getElementById("grid");
+
+    for (const variant of variants) {
+      const card = document.createElement("section");
+      card.className = "card";
+
+      const title = document.createElement("h2");
+      const dot = document.createElement("span");
+      dot.className = `dot ${variant.tone}`;
+      title.append(dot, document.createTextNode(`${variant.id} · ${variant.name}`));
+      if (variant.selected) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = "Selected";
+        title.append(badge);
+      }
+
+      const stats = document.createElement("p");
+      stats.className = "stats";
+      stats.innerHTML = `min IoU <strong>${variant.min.toFixed(3)}</strong> · avg <strong>${variant.avg.toFixed(3)}</strong> · ${variant.fps} FPS · ${variant.order.length} frames`;
+
+      const order = document.createElement("p");
+      order.className = "order";
+      order.textContent = variant.order_label;
+
+      const stage = document.createElement("div");
+      stage.className = "stage";
+      const img = document.createElement("img");
+      img.alt = `${variant.name} idle preview`;
+      img.width = 512;
+      img.height = 512;
+      img.src = `../idle-s-0${variant.order[0]}.png`;
+      stage.append(img);
+
+      const note = document.createElement("p");
+      note.className = "note";
+      note.textContent = variant.note;
+
+      card.append(title, stats, order, stage, note);
+      grid.append(card);
+
+      if (!reduceMotion) {
+        let index = 0;
+        window.setInterval(() => {
+          index = (index + 1) % variant.order.length;
+          img.src = `../idle-s-0${variant.order[index]}.png`;
+        }, Math.round(1000 / variant.fps));
+      }
+    }
+  </script>
+</body>
+</html>
