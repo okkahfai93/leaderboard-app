@@ -1,5 +1,6 @@
 import { AchievementPreviewButton } from "@/features/achievements/AchievementPreviewButton";
 import { DigivolvePreview } from "@/features/dev/DigivolvePreview";
+import { SfxPreview } from "@/features/dev/SfxPreview";
 import { TierUpPreview } from "@/features/dev/TierUpPreview";
 
 export function DevPreviewDock() {
@@ -10,6 +11,7 @@ export function DevPreviewDock() {
       <AchievementPreviewButton />
       <DigivolvePreview />
       <TierUpPreview />
+      <SfxPreview />
     </div>
   );
 }

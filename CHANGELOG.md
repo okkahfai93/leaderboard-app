@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Bard Minstrel T0 avatar now uses a transparent pixel-art render, and magenta-field sprites are keyed without the pink halo or enclosed background gaps.
 - Avatar sprite processing now handles every approved costume tier and writes a per-tier asset folder, processing summary, and app path map.
 - The adventure leaderboard podium now shows each top-three avatar on a separate stepped plinth, with gold, silver, and bronze tiers and rank crests, without the level and points block.
+- Tier-up celebrations now play the dedicated tier-up sound effect instead of the synthesized progress cue.
 
 ## [0.8.0] - 2026-12-08
 
