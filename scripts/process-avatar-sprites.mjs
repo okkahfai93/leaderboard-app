@@ -44,15 +44,27 @@ function tierPaths(tier) {
 }
 
 async function discoverApprovedManifests() {
-  const files = await readdir(PROMPTS_DIR);
   const entries = [];
+  const pathDirs = (await readdir(PROMPTS_DIR, { withFileTypes: true })).filter((entry) =>
+    entry.isDirectory(),
+  );
 
-  for (const file of files) {
-    const match = /^(.+)-costume-(t\d+)\.json$/.exec(file);
-    if (!match || file.endsWith("-blockout.json")) continue;
-    const manifest = JSON.parse(await readFile(resolve(PROMPTS_DIR, file), "utf8"));
-    if (manifest.status !== "approved" || !manifest.source_image || !manifest.path) continue;
-    entries.push({ tier: match[2], path: manifest.path, manifest });
+  for (const dir of pathDirs) {
+    const dirPath = resolve(PROMPTS_DIR, dir.name);
+    const files = await readdir(dirPath);
+
+    for (const file of files) {
+      const match = /^costume-(t\d+)\.json$/.exec(file);
+      if (!match) continue;
+      const manifest = JSON.parse(await readFile(resolve(dirPath, file), "utf8"));
+      if (manifest.path !== dir.name) {
+        throw new Error(
+          `Manifest path ${manifest.path} does not match prompt folder ${dir.name}: ${file}`,
+        );
+      }
+      if (manifest.status !== "approved" || !manifest.source_image || !manifest.path) continue;
+      entries.push({ tier: match[1], path: manifest.path, manifest });
+    }
   }
 
   const byKey = new Map();

@@ -1,0 +1,66 @@
+{
+  "path": "str-cha",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=turned,slightly hunched,rounded | Lead=forward at waist | Off=tight to chest | Head=level | Feet=soft knees,both contact",
+  "bearing": "guarded and hunched, shoulders in, chin slightly down, weight settled back, blade low",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width with no added muscle",
+  "silhouette_masses": "a long scholar robe with a soft hem, no shoulder mass and the belt merged into the cloth; a training blade held low and forward in the lead hand; the off hand empty and close to the chest; a worn spellbook at the hip, not held",
+  "palette": "str-cha",
+  "field": "#FF00FF",
+  "blockout_colours": {
+    "cloth": "#3C6096",
+    "accent": null,
+    "metal": "#B2BDCB",
+    "skin": "#D08350",
+    "hair": "#5A2425",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "master": "art/avatar/paths/str-cha/master-sheet.png",
+  "prompt_file": "art/avatar/prompts/str-cha/costume-t0-blockout.prompt.txt",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (12).png",
+  "blockout": "art/avatar/paths/str-cha/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:4345b520cad35a7281a701bbbe446c37eb0ad69e542734ca88472b261c160c6d",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T15:35:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved then t0 prompt', after QA of the supplied render.",
+    "waivers": [
+      "Background is a near-flat pink-magenta around #E5107C with a soft edge rather than the flat #FF00FF field; it is a control image and is never keyed. The hero prompt keeps #FF00FF.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the head faces camera and the guard is structurally usable. The hero prompt will carry the 's' camera.",
+      "Figure is about 3.2 heads (about 952 px tall with a ~300 px head) and fills about 93% of canvas height rather than exactly 3 heads at 90%; the hero prompt restates the 3-head grid.",
+      "Light interior detail: dark eye slits, a mouth line, hair strands and shading, light-blue collar and hem trim, a sash line, robe fold highlights and a soft outline. Masses otherwise approximate one tone per material slot; the hero prompt drops the face and trim detail.",
+      "No drawn ground line; both feet sit on the canvas baseline and anchor the figure."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "waived",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "waived",
+    "flatness": "waived",
+    "figure_count": "pass",
+    "hands": "pass",
+    "headwear": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T15:35:00Z",
+    "notes": [
+      "Pose matches G1: torso turned, slightly hunched and rounded; lead arm forward at the waist with the blade; off hand empty and tight to the chest; head level; soft knees with both feet on the baseline.",
+      "One figure with two arms, two legs and exactly two hands: the lead hand grips the single training blade and the off hand is empty. The spellbook is worn at the hip and not held.",
+      "The blade runs grip to tip in the picture plane with the tip away from the body; the spellbook reads as a flat slab at the hip with its cover toward the camera.",
+      "The robe has no shoulder mass and a soft hem; the head reads as one dark hair mass with a skin face plane.",
+      "Blockout colours approximate the requested mid-tones: cloth about #355B9D, metal about #8099AE, skin about #F19D4D, hair about #3D1416.",
+      "Condition cues (patch at one cuff, ink on the sleeve) are deferred to the hero prompt so the blockout stays flat."
+    ]
+  },
+  "next": "Generate the T0 hero with the approved master sheet as identity and this blockout as structure, then post-process to the T0 sprite."
+}

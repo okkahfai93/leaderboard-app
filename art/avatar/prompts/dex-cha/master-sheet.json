@@ -1,0 +1,81 @@
+{
+  "path": "dex-cha",
+  "document": "master-sheet",
+  "class": "bard",
+  "state": "reference",
+  "direction": "n/a",
+  "model": "microsoft-mai-image-2.7-flash",
+  "seed": null,
+  "reference": null,
+  "field": "#FF00FF",
+  "appearance": {
+    "gender": "feminine",
+    "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+    "hair": {
+      "form": "long and wavy, half-loose, swept back from one side",
+      "hue": "chestnut",
+      "hex": "#92442F",
+      "ramp": ["#5B2524", "#92442F", "#CC6C3C"]
+    },
+    "eye": {
+      "hex": "#E8B947",
+      "name": "bright gold",
+      "highlight": "#FFF3D6"
+    },
+    "skin": "warm tan",
+    "skin_ramp": ["#B86838", "#D2874E", "#F6B773"],
+    "appearance_roll_seed": 20261215
+  },
+  "palette": "dex-cha",
+  "proportions": "3-head semi-chibi",
+  "physique": "slight - slight, light build; narrow through chest and limbs",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (15).png",
+  "master": "art/avatar/paths/dex-cha/master-sheet.png",
+  "master_sha256": "sha256:545fd67c0149c1a97d6c46b3c868031dd3c313db2d787f711bc1313e362448b0",
+  "dimensions": "1024x1024",
+  "prompt_file": "art/avatar/prompts/dex-cha/master-sheet.prompt.txt",
+  "prompt_hash": "sha256:ba28ae89ddba55928ea502c95bee1e4e3109abe02f377562d00e0f984893fd56",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine fixed",
+    "seed": 20261215,
+    "recorded_at": "2026-12-08T15:39:21Z",
+    "notes": "Hair form and hue from the Bard band (gold/chestnut/rose red; flowing, wavy, half-loose, deliberately styled). The approved sheet renders a chestnut 3-tone ramp, recorded as #5B2524/#92442F/#CC6C3C so every costume and the quantiser match the anchor. Eye colour is the path accent mid #E8B947 (bright gold); the rendered iris reads gold with a #FEEB3A catchlight. The sheet's skin rendering is recorded as the warm tan #B86838/#D2874E/#F6B773 ramp. Field stays #FF00FF for the ladder; the master sheet's own background is a noisy #C714C0 and is never keyed. Frozen for every costume; only hair.form may change."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T15:42:34Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved, blockout', after QA of the supplied render.",
+    "waivers": [
+      "Background is a noisy magenta around #C714C0 rather than the flat #FF00FF field; accepted because the master sheet is the identity anchor and is never keyed. Every costume prompt keeps the recorded #FF00FF field.",
+      "Full-body view reads near-frontal rather than the 45-degree three-quarter; the blockout carries the 's' camera and pose.",
+      "Figure is about 3.5 heads (about 680 px tall with a ~195 px head) and fills about 66% of canvas height rather than exactly 3 heads at 90%; accepted as an identity reference, with the hero prompt still enforcing the 3-head block grid.",
+      "A lute is held in the full-body panel though the master-sheet template names no gear; accepted as path-appropriate and consistent with the T0 Minstrel kit (lute on a shoulder strap), with identity still carried by the face and palette.",
+      "Palette swatches run brighter and cleaner than the path hex table (cloth light about #A2E4DC, accent light about #F3BA15); the hex tables remain authoritative and final sprites quantise to them.",
+      "Clothing is a plain grey-tan tunic and trousers with a V-neck seam rather than a fully clean surface; plain and unornamented otherwise, accepted as a reference placeholder."
+    ]
+  },
+  "qa": {
+    "proportion": "waived",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "plain_clothing": "waived",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "waived",
+    "framing": "waived",
+    "reviewed_at": "2026-12-08T15:42:34Z",
+    "notes": [
+      "Figure measures about 680 px tall with a ~195 px head, about 3.5 heads, and fills about 66% of canvas height; waived for an identity reference while the hero prompt restates the 3-head grid.",
+      "Feminine cues hold across both panels: tapered jaw, rounded chin, arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck and waist taper.",
+      "Hair is long, wavy and half-loose chestnut with a deliberate side sweep; the head, face and hair read as the same person in the full body and closeup.",
+      "Eyes read bright gold with a dark outline and #FEEB3A catchlight; skin reads as the recorded warm tan ramp and is consistent between panels.",
+      "Clothing is a plain grey-tan tunic and trousers with no trim or ornament beyond a V-neck seam; the held lute is accepted as path-appropriate gear.",
+      "Palette swatches show distinct Cloth, Accent, Metal, VFX and Shared groups; they run brighter than the hex table, which stays authoritative.",
+      "Background is a noisy magenta (#C714C0 dominant) rather than flat #FF00FF; it is an identity reference, not a keyed sprite.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the T0 blockout will carry the 's' camera."
+    ]
+  },
+  "next": "Build the T0 Minstrel blockout (G1, coil, slight physique) from this approved sheet; the blockout prompt and manifest are prepared and awaiting generation."
+}

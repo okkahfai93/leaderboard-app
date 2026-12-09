@@ -4,11 +4,11 @@ Community Quest keeps source art, shipped assets, and fixed public files in sepa
 
 ## Lanes
 
-| Lane           | Purpose                                                              | Built? | Rule                                                                 |
-| -------------- | -------------------------------------------------------------------- | ------ | -------------------------------------------------------------------- |
-| `art/`         | Raw generations, master sheets, blockouts, prompts, unused SFX, brand masters | No     | Never import from `art/`; never copy it into `public/`.              |
-| `src/assets/`  | Approved sprites, stat icons, and sound effects used by the app      | Yes    | Import files directly so Vite emits only what the module graph uses. |
-| `public/`      | Fixed-URL root files: favicons, PWA icons, manifest, headers         | Yes    | Allowlisted only. Generated art must not go here.                    |
+| Lane          | Purpose                                                                       | Built? | Rule                                                                 |
+| ------------- | ----------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------- |
+| `art/`        | Raw generations, master sheets, blockouts, prompts, unused SFX, brand masters | No     | Never import from `art/`; never copy it into `public/`.              |
+| `src/assets/` | Approved sprites, stat icons, and sound effects used by the app               | Yes    | Import files directly so Vite emits only what the module graph uses. |
+| `public/`     | Fixed-URL root files: favicons, PWA icons, manifest, headers                  | Yes    | Allowlisted only. Generated art must not go here.                    |
 
 `docs/` may hold preview copies for documentation, such as `docs/assets/avatars/t0` used by `docs/overview.html`. Those copies are not part of the app build.
 
@@ -18,7 +18,7 @@ Community Quest keeps source art, shipped assets, and fixed public files in sepa
 art/
   avatar/
     paths/                  raw renders, master sheets, blockouts
-    prompts/                manifests and prompt text
+    prompts/<path>/         manifests and prompt text per path
     processed/              pipeline summaries
       native/t<n>/          keyed 1024x1024 masters
   brand/                    icon and brand masters
@@ -35,7 +35,7 @@ public/                     fixed-URL files only
 
 - Avatar derivative: `src/assets/sprites/avatars/<tier>/<primary>-<secondary>.png`.
 - Avatar source: `art/avatar/paths/<path>/costume-<tier>/<rank-slug>.png`.
-- Avatar manifest: `art/avatar/prompts/<path>-costume-<tier>.json`.
+- Avatar manifest: `art/avatar/prompts/<path>/costume-<tier>.json`.
 - Sound effect: `src/assets/sfx/<event>-<variant>.mp3`.
 - Docs preview: `docs/assets/avatars/<tier>/<path>.png`.
 

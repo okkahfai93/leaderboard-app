@@ -1,0 +1,90 @@
+{
+  "path": "str-dex",
+  "costume": "T0",
+  "rank_title": "Squire",
+  "state": "hero",
+  "direction": "s",
+  "frame": 0,
+  "model": "microsoft-mai-image-2.7-flash",
+  "seed": null,
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=low,turned,fwd shoulders | Lead=cocked back at hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel flat",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3 logical-pixel flat line angled slightly down",
+  "expression_source": "costume",
+  "signature": null,
+  "vfx": "Flat lighting with palette speculars on the metal only",
+  "palette": "str-dex",
+  "build_profile": "martial",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width, muscle left untrained",
+  "hair": {
+    "form": "tied back",
+    "hue": "dark blonde",
+    "hex": "#9C7C4A",
+    "ramp": ["#6B5334", "#9C7C4A", "#C6A468"]
+  },
+  "eye": {
+    "hex": "#F6D98A",
+    "name": "pale gold",
+    "highlight": "#FFF3D6"
+  },
+  "headwear": "none",
+  "headwear_state": "none",
+  "visor": "n/a",
+  "face_visible": true,
+  "gender": "masculine",
+  "gender_cues": "squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane",
+  "skin": "light",
+  "skin_ramp": ["#A87050", "#D9A277", "#F3D2B0"],
+  "appearance_prompt": "pale gold eyes, dark blonde hair tied back, light warm skin",
+  "master_sheet": "art/avatar/paths/str-dex/master-sheet.png",
+  "blockout": "art/avatar/paths/str-dex/costume-t0/blockout.png",
+  "reference_mode": "master+structure",
+  "source_image": "art/avatar/paths/str-dex/costume-t0/squire.png",
+  "source_sha256": "sha256:fbb772625fe5666546d4dbd68f8663634a19f08505f0dfc650675dfa84d26336",
+  "source_dimensions": "1024x1024",
+  "prompt_hash": "sha256:48fe5067e72ec165cf8de5ecb505346a909908c508f2420e6b2eb161276a334f",
+  "prompt_file": "art/avatar/prompts/str-dex/costume-t0.prompt.txt",
+  "generated_at": "2026-12-08T11:44:13Z",
+  "status": "approved",
+  "qa": {
+    "limbs": "pass",
+    "hands": "pass",
+    "neck": "pass",
+    "physique": "pass",
+    "gender": "pass",
+    "reviewed_at": "2026-12-08T11:44:13Z"
+  },
+  "approval": {
+    "approved_at": "2026-12-08T11:44:13Z",
+    "approved_by": "user",
+    "master": "art/avatar/paths/str-dex/costume-t0/squire.png",
+    "model_source": "model name inferred from the source filename; seed not recorded, so the reproduction triple is incomplete.",
+    "waivers": [
+      "Replaces the previously approved T0 render (source_sha256 54e009dc…); the prior squire was approved 2026-12-08T10:14:51Z.",
+      "Pose now matches the approved blockout (buckler camera-right, sword camera-left), resolving the earlier mirror waiver.",
+      "Expression reads focused rather than the T0 default wary; accepted.",
+      "Bearing reads as a wide guarded-ready stance rather than hunched and weight-back; accepted.",
+      "Background samples near #9D9E9A and is within 24 units of metal #93999F; the 128 key must be tight and protect the shield rim and boss.",
+      "Stored master is the 1024x1024 render; the 128x128 downscale, grey key, palette quantise and outline normalise are pending."
+    ]
+  },
+  "post_process": {
+    "status": "pending",
+    "note": "Downscale to 128x128 (area/box), key the grey with metal protection, quantise to the str-dex palette, and normalise the 2px outline."
+  },
+  "appearance_roll": {
+    "method": "seeded re-roll inside the path bands, gender fixed masculine",
+    "seed": 20261209,
+    "recorded_at": "2026-12-08T05:19:00Z",
+    "source_image": null,
+    "notes": "Fresh roll with gender fixed to masculine. Hair form, hue and ramp inside the Fighter band (brown/black/dark blonde; practical, no loose length). Eye colour taken from the path accent ramp. Skin shifts the shared 3-tone ramp together. Supersedes the seed 20261208 roll. Frozen for every costume; only hair.form may change."
+  },
+  "supersedes": {
+    "file": "_deprecated/avatar/assets/generated/prompts/str-dex-costume-t0.pre-overhaul.json",
+    "reason": "Pre-overhaul manifest described the deprecated 2.5-head squire.png and had no master sheet or blockout references. Refreshed to the 2.18 pipeline; identity roll preserved."
+  },
+  "notes": "T0 hero re-rendered from the microsoft-mai-image-2.7-flash source (model inferred from filename). Pose now matches the approved blockout (buckler camera-right, sword camera-left); this hero is the source of truth for the path's s direction. The 128 delivery (key/quantise) is still pending."
+}

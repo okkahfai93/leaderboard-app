@@ -6,16 +6,16 @@ Script: `scripts/process-avatar-sprites.mjs`
 
 ## Inputs and outputs
 
-| Item               | Path                                                                |
-| ------------------ | ------------------------------------------------------------------- |
-| Approved manifests | `art/avatar/prompts/*-costume-t<N>.json`                            |
-| Source renders     | `art/avatar/paths/<path>/costume-t<N>/<hero>.png`                   |
-| Native masters     | `art/avatar/processed/native/t<N>/<path>.png`                       |
-| App assets         | `src/assets/sprites/avatars/t<N>/<path>.png`                        |
-| Processing summary | `art/avatar/processed/t<N>.json`                                    |
-| Generated app map  | `src/features/profile/t<N>-avatars.ts`                              |
+| Item               | Path                                              |
+| ------------------ | ------------------------------------------------- |
+| Approved manifests | `art/avatar/prompts/<path>/costume-t<N>.json`     |
+| Source renders     | `art/avatar/paths/<path>/costume-t<N>/<hero>.png` |
+| Native masters     | `art/avatar/processed/native/t<N>/<path>.png`     |
+| App assets         | `src/assets/sprites/avatars/t<N>/<path>.png`      |
+| Processing summary | `art/avatar/processed/t<N>.json`                  |
+| Generated app map  | `src/features/profile/t<N>-avatars.ts`            |
 
-The script scans the prompt directory for every costume tier (`t0`-`t3`), reads each manifest with `status: "approved"`, and writes native masters, 512x512 app derivatives, a summary, and a static-import app map per tier. A future completed tier is picked up automatically once its approved manifest and source image exist. A manifest may set `background_strategy` to `background-key` or `chroma-key` to override the automatic key selection. Tiers with no approved manifests are skipped, so an existing app map for those tiers is left untouched.
+The script scans each path folder under the prompt directory for every costume tier (`t0`-`t3`), reads each manifest with `status: "approved"`, and writes native masters, 512x512 app derivatives, a summary, and a static-import app map per tier. A future completed tier is picked up automatically once its approved manifest and source image exist. A manifest may set `background_strategy` to `background-key` or `chroma-key` to override the automatic key selection. Tiers with no approved manifests are skipped, so an existing app map for those tiers is left untouched.
 
 ## Why not remove the most common colour globally
 

@@ -1,12 +1,12 @@
 # Sprite Usage Guide
 
-| Field         | Value                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Product       | Community Quest                                                                         |
-| Document type | Operating procedure for sprite production                                               |
-| Version       | 1.6                                                                                     |
-| Status        | Workflow guide; the Sprite Codex remains the source for every value                     |
-| Date          | 2026-12-08                                                                              |
+| Field         | Value                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Product       | Community Quest                                                                                                                       |
+| Document type | Operating procedure for sprite production                                                                                             |
+| Version       | 1.6                                                                                                                                   |
+| Status        | Workflow guide; the Sprite Codex remains the source for every value                                                                   |
+| Date          | 2026-12-08                                                                                                                            |
 | Related       | [Sprite Codex](SPRITE_CODEX.md), [Animation](ANIMATION.md), [Avatar System](../AVATAR_SYSTEM.md), [Documentation index](../README.md) |
 
 ---
@@ -33,17 +33,17 @@ flowchart LR
   S8 -->|pass| Done["Release"]
 ```
 
-| Stage | Scope | Produces | Exit gate |
-| --- | --- | --- | --- |
-| 1. Roll identity | Once per path, at T0 | Manifest with the frozen identity roll | Roll is inside the path bands and recorded |
-| 1b. Build references | Master sheet once per path; blockout once per costume and pose | Frozen `master-sheet.png` and `blockout.png` | Master sheet copies the T0 roll; blockout matches the selected camera, pose and palette slots |
-| 2. Assemble prompt | Once per costume | Rendered prompt and its hash | Every placeholder resolves to a costume row or the prop-orientation table |
-| 3. Generate | Once per frame | Lossless PNG on the field key | One character, correct pixel scale, stated settings |
-| 4. QA and record | Once per frame, plus a corpus pass | Keyed sprite and filled `qa` object | All six QA fields pass |
-| 5. Approve | Once per costume hero | Immutable approved parent PNG | Human sign-off and matching hash |
-| 6. Ladder one rung | T0 to T3 | The next costume prompt | Exactly one physique step and a new shape |
-| 7. States and animation | Once per path, after its heroes | State and direction frames plus manifests | Every state and direction passes its QA |
-| 8. Validate the corpus | Whole set, before release | Corpus validation report | No `fail` in any manifest; assets match manifests |
+| Stage                   | Scope                                                          | Produces                                     | Exit gate                                                                                     |
+| ----------------------- | -------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1. Roll identity        | Once per path, at T0                                           | Manifest with the frozen identity roll       | Roll is inside the path bands and recorded                                                    |
+| 1b. Build references    | Master sheet once per path; blockout once per costume and pose | Frozen `master-sheet.png` and `blockout.png` | Master sheet copies the T0 roll; blockout matches the selected camera, pose and palette slots |
+| 2. Assemble prompt      | Once per costume                                               | Rendered prompt and its hash                 | Every placeholder resolves to a costume row or the prop-orientation table                     |
+| 3. Generate             | Once per frame                                                 | Lossless PNG on the field key                | One character, correct pixel scale, stated settings                                           |
+| 4. QA and record        | Once per frame, plus a corpus pass                             | Keyed sprite and filled `qa` object          | All six QA fields pass                                                                        |
+| 5. Approve              | Once per costume hero                                          | Immutable approved parent PNG                | Human sign-off and matching hash                                                              |
+| 6. Ladder one rung      | T0 to T3                                                       | The next costume prompt                      | Exactly one physique step and a new shape                                                     |
+| 7. States and animation | Once per path, after its heroes                                | State and direction frames plus manifests    | Every state and direction passes its QA                                                       |
+| 8. Validate the corpus  | Whole set, before release                                      | Corpus validation report                     | No `fail` in any manifest; assets match manifests                                             |
 
 ---
 
@@ -59,7 +59,7 @@ Identity is rolled once and then frozen; every later costume copies it. Do this 
    - Skin tone on the shared 3-tone ramp, shifting the three tones together.
 3. Check the roll against the bands: no neutral gender, no hair hue outside the band, no ramp that blends two hues, and every chosen hex at least 25 units from the chosen path `{field}` key on all three channels.
 4. Plan against the **identity test** and **gender read test** (Codex section 2): the head alone must read as this path and as the rolled presentation. Both tests are run for real on the T0 render before approval.
-5. Write `art/avatar/prompts/<path_key>-costume-t0.json` with the roll, the roll seed and the method, and set `status` to `appearance_recorded`. This is the only stage where `hair`, `eye`, `gender`, `gender_cues` and `skin` are decided; later costumes may change `hair.form` inside the band, but never the hue or ramp.
+5. Write `art/avatar/prompts/<path_key>/costume-t0.json` with the roll, the roll seed and the method, and set `status` to `appearance_recorded`. This is the only stage where `hair`, `eye`, `gender`, `gender_cues` and `skin` are decided; later costumes may change `hair.form` inside the band, but never the hue or ramp.
 
 The roll seed is bookkeeping for the appearance decision; the image seed is recorded separately in stage 3. Do not re-roll unless a variant is explicitly requested, and record a variant as a separate series.
 
@@ -187,7 +187,7 @@ art/avatar/paths/<path_key>/master-sheet.png
 art/avatar/paths/<path_key>/costume-t<n>/blockout.png
 art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
 art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
-art/avatar/prompts/<path_key>-costume-t<n>.json
+art/avatar/prompts/<path_key>/costume-t<n>.json
 ```
 
 One manifest per path and costume, plus one per non-hero frame, with `source_image` pointing at its parent hero. Each manifest also records `master_sheet`, `blockout` and `reference_mode` so the reference roles are reproducible. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can publish into `src/assets/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.

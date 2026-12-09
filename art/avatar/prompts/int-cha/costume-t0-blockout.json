@@ -1,0 +1,62 @@
+{
+  "path": "int-cha",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=still,shoulders in,elbows in | Lead(near)=open palm at chest | Off=closed,low beneath | Head=lowered | Feet=soft knees,both contact",
+  "bearing": "tentative, hand held close, chin slightly down, face toward camera, weight settled back",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "silhouette_masses": "narrow soft-shouldered cloth mass with a flared hem; veiled hat as a single head mass, veil framing the head with the face plane clear; small wooden wand held low in the off hand; lead palm open at the chest",
+  "palette": "int-cha",
+  "blockout_colours": {
+    "cloth": "#4C3E70",
+    "accent": null,
+    "metal": "#9E9DA9",
+    "skin": "#C98F63",
+    "hair": "#38303C",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "prompt_file": "art/avatar/prompts/int-cha/costume-t0-blockout.prompt.txt",
+  "source_image": "assets/image-1 (13).png",
+  "blockout": "art/avatar/paths/int-cha/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:fe98e22a468d4cfa00ef1a621e57a721bc9f1a079ebca4f8f5bd8b0a26d64977",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T10:39:31Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "waivers": [
+      "Headwear reads as a pointed hood rather than the T0 veiled hat; accepted as structural guidance only, with the hero prompt enforcing the veiled hat and QA watching the head silhouette.",
+      "Face carries two block eyes and visible hair strands rather than a plain face plane; accepted as light detail, with identity coming from the master sheet.",
+      "Chest brooch and grey hood/cuff trim add interior detail; masses remain flat with one tone per slot.",
+      "Wand is a brown flat mass outside the four blockout slots; accepted as single-object detail.",
+      "Background is about #8B8B8B with a thin border rather than flat #808080; it is a control image and is never keyed."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "pass",
+    "framing": "pass",
+    "proportion": "pass",
+    "plain_masses": "waived",
+    "flatness": "pass",
+    "figure_count": "pass",
+    "headwear": "waived",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T10:39:31Z",
+    "notes": [
+      "Figure measures about 940 px tall with a ~310 px hood-head, about 3.0 heads, and fills about 92% of canvas height; proportion and framing pass.",
+      "Pose matches G1: torso still with shoulders and elbows in, lead palm open at the chest, off hand closed low holding the wand, head lowered, soft knees with both feet on the ground line.",
+      "One figure with two arms, two legs, two hands and both feet; the wand is in the off hand and no dagger is present.",
+      "Two block eyes, hair strands, a chest brooch and grey hood/cuff trim read as interior detail; the masses are otherwise flat with one tone per slot.",
+      "The headwear is a pointed hood rather than the specified veiled hat; the hero prompt must enforce the veiled hat.",
+      "Background is about #8B8B8B with a thin border and no drawn ground line; it is a control image and is never keyed."
+    ]
+  },
+  "next": "Generate the T0 hero with the approved master sheet as identity and this blockout as structure; enforce the T0 veiled hat, keep the face and identity from the master sheet, and do not carry the blockout's hood, eyes, brooch or trim."
+}

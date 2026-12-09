@@ -1150,14 +1150,14 @@ art/avatar/paths/<path_key>/master-sheet.png
 art/avatar/paths/<path_key>/costume-t<n>/blockout.png
 art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
 art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
-art/avatar/prompts/<path_key>-costume-t<n>.json
+art/avatar/prompts/<path_key>/costume-t<n>.json
 ```
 
 The final app asset contract maps approved derivatives into `src/assets/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume hero pose as the reference, then composite the frames.
 
 ### Prompt manifest
 
-One JSON file per path and costume, at `art/avatar/prompts/<path_key>-costume-t<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
+One JSON file per path and costume, at `art/avatar/prompts/<path_key>/costume-t<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
 
 ```json
 {
