@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tier-up celebrations now play when a member actually reaches a new stage, including stage increases from organizer awards delivered later to offline members.
 - Leaderboard avatars now show a gently floating enlarged preview on hover.
+- Members can read plain-language update notes at `/whats-new`, opened from the footer version or the account menu, with an unread marker for new updates.
 
 ### Changed
 

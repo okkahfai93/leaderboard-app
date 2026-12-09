@@ -34,6 +34,9 @@ const PublicEventPage = lazy(() =>
 const FeedbackPage = lazy(() =>
   import("@/features/feedback/FeedbackPage").then((m) => ({ default: m.FeedbackPage })),
 );
+const WhatsNewPage = lazy(() =>
+  import("@/features/whatsNew/WhatsNewPage").then((m) => ({ default: m.WhatsNewPage })),
+);
 const PublicFeedbackPage = lazy(() =>
   import("@/features/feedback/PublicFeedbackPage").then((m) => ({
     default: m.PublicFeedbackPage,
@@ -145,6 +148,7 @@ export function App() {
               </RequireAuth>
             }
           />
+          <Route path="/whats-new" element={<WhatsNewPage />} />
           <Route
             path="/organizer"
             element={

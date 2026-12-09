@@ -96,6 +96,7 @@ const en = {
     character: "Character",
     feedback: "Feedback",
     organizer: "Organizer",
+    whatsNew: "What's new",
     signIn: "Sign in",
     signOut: "Sign out",
     home: "Home",
@@ -115,6 +116,20 @@ const en = {
     footerAdventure:
       "Community Quest · seasonal points and characters · Adventure Mode is presentation only",
     footerStandard: "Community Quest · community points, events, and standings",
+  },
+  whatsNew: {
+    eyebrow: "Release notes",
+    title: "What's new",
+    description: "A plain-language look at what changed in Community Quest.",
+    latest: "Latest updates",
+    version: "v{{version}}",
+    open: "Open what's new",
+    unread: "New updates",
+    new: "New",
+    improved: "Improved",
+    fixed: "Fixed",
+    removed: "Removed",
+    empty: "No updates yet",
   },
   home: {
     openLeaderboard: "Open the leaderboard",
