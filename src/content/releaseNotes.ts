@@ -21,6 +21,11 @@ export const RELEASE_NOTES: ReleaseNotesGroup[] = [
     entries: [
       {
         category: "added",
+        en: "There is a new notification center behind the bell in the header. It collects new versions, achievements, event reminders, and season updates, with unread badges and a notifications page.",
+        zhCN: "页眉新增了通知铃铛。新版本、成就、活动提醒和赛季更新都会集中在这里，并显示未读提示和通知页面。",
+      },
+      {
+        category: "added",
         en: "Your character now gets a new look at every stage, with more hand-drawn avatars across the paths.",
       },
       {

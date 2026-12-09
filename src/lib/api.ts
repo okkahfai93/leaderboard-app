@@ -24,6 +24,7 @@ import type {
   FeedbackView,
   JoinEventResult,
   LevelThreshold,
+  NotificationFeedRow,
   Profile,
   ProfileTitle,
   ProgressionCelebration,
@@ -68,6 +69,8 @@ export const swrKeys = {
     `admin-app-feedback:${view}:${limit}:${offset}`,
   adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
   adminUser: (profileId: string) => `admin-user:${profileId}`,
+  notifications: (unreadOnly = false, limit = 50, offset = 0) =>
+    `notifications:${unreadOnly ? "unread" : "all"}:${limit}:${offset}`,
 };
 
 export async function fetchSettings(): Promise<CommunitySettings> {
@@ -605,6 +608,68 @@ export async function acknowledgeProgressionCelebrations(ids: string[]): Promise
   return data ?? 0;
 }
 
+export interface NotificationFeedResult {
+  rows: NotificationFeedRow[];
+  unreadCount: number;
+  total: number;
+}
+
+export async function fetchNotifications(params: {
+  unreadOnly?: boolean;
+  limit?: number;
+  offset?: number;
+} = {}): Promise<NotificationFeedResult> {
+  if (!isSupabaseConfigured) return { rows: [], unreadCount: 0, total: 0 };
+  const { data, error } = await supabase.rpc("notifications_feed", {
+    p_limit: params.limit ?? 50,
+    p_offset: params.offset ?? 0,
+    p_unread_only: params.unreadOnly ?? false,
+  });
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as NotificationFeedRow[];
+  return {
+    rows,
+    unreadCount: rows[0]?.unread_count ?? 0,
+    total: rows[0]?.total_count ?? 0,
+  };
+}
+
+export async function syncNotifications(releaseVersion: string | null): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const { data, error } = await supabase.rpc("sync_notifications", {
+    p_release_version: releaseVersion,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
+export async function acknowledgeReleaseNotification(version: string): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const { data: auth } = await supabase.auth.getSession();
+  if (!auth.session) return 0;
+  const { data, error } = await supabase.rpc("acknowledge_release_notification", {
+    p_release_version: version,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
+export async function markNotificationsRead(ids: string[]): Promise<number> {
+  if (!isSupabaseConfigured || ids.length === 0) return 0;
+  const { data, error } = await supabase.rpc("mark_notifications_read", {
+    p_ids: ids,
+  });
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
+export async function markAllNotificationsRead(): Promise<number> {
+  if (!isSupabaseConfigured) return 0;
+  const { data, error } = await supabase.rpc("mark_all_notifications_read");
+  if (error) throw new Error(error.message);
+  return data ?? 0;
+}
+
 // Mutations -----------------------------------------------------------------
 
 export async function ensureProfile(): Promise<Profile> {
@@ -1041,6 +1106,10 @@ export function invalidateAdminMember(profileId: string) {
   void mutate((key) => typeof key === "string" && key.startsWith("admin-app-feedback:"));
 }
 
+export function invalidateNotifications() {
+  void mutate((key) => typeof key === "string" && key.startsWith("notifications:"));
+}
+
 // SWR hooks -----------------------------------------------------------------
 
 const staticSwrOptions = {
@@ -1180,5 +1249,20 @@ export function useAdminUserDetail(profileId: string | null | undefined) {
     isSupabaseConfigured && profileId ? swrKeys.adminUser(profileId) : null,
     () => fetchAdminUserDetail(profileId!),
     adminDetailSwrOptions,
+  );
+}
+
+export function useNotifications(params: {
+  unreadOnly?: boolean;
+  limit?: number;
+  offset?: number;
+} = {}) {
+  const unreadOnly = params.unreadOnly ?? false;
+  const limit = params.limit ?? 50;
+  const offset = params.offset ?? 0;
+  return useSWR(
+    isSupabaseConfigured ? swrKeys.notifications(unreadOnly, limit, offset) : null,
+    () => fetchNotifications({ unreadOnly, limit, offset }),
+    liveSwrOptions,
   );
 }

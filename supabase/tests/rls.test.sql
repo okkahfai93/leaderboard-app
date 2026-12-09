@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(29);
+select plan(43);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.point_awards'::regclass),
@@ -157,6 +157,43 @@ select ok(
 select ok(
   has_function_privilege('authenticated', 'public.undo_event_join(uuid,uuid)', 'EXECUTE'),
   'authenticated can execute undo_event_join'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.notifications'::regclass),
+  'RLS is enabled on notifications'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.notifications', 'INSERT'),
+  'authenticated cannot insert notifications'
+);
+select ok(
+  not has_table_privilege('authenticated', 'public.notifications', 'UPDATE'),
+  'authenticated cannot update notifications'
+);
+select ok(
+  has_table_privilege('authenticated', 'public.notifications', 'SELECT'),
+  'authenticated can read their notifications'
+);
+select ok(
+  not has_function_privilege('anon', 'public.sync_notifications(text)', 'EXECUTE'),
+  'anon cannot execute sync_notifications'
+);
+select ok(
+  has_function_privilege('authenticated', 'public.sync_notifications(text)', 'EXECUTE'),
+  'authenticated can execute sync_notifications'
+);
+select ok(
+  not has_function_privilege('anon', 'public.notifications_feed(integer,integer,boolean)', 'EXECUTE'),
+  'anon cannot execute notifications_feed'
+);
+select ok(
+  has_function_privilege(
+    'authenticated',
+    'public.notifications_feed(integer,integer,boolean)',
+    'EXECUTE'
+  ),
+  'authenticated can execute notifications_feed'
 );
 
 select * from finish();

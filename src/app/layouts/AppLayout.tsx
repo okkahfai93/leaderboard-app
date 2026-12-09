@@ -19,6 +19,7 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { CharacterBootstrap } from "@/features/profile/CharacterBootstrap";
 import { useWhatsNewUnread } from "@/stores/whatsNew";
 import { Button } from "@/components/ui/button";
@@ -113,6 +114,7 @@ export function AppLayout() {
             )}
           </nav>
           <div className="flex items-center gap-2">
+            {session && <NotificationBell />}
             <ThemeToggle />
             <LanguageSwitcher />
             {!session ? (

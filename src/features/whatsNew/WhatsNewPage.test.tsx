@@ -1,9 +1,16 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { LATEST_RELEASE_ID } from "@/content/releaseNotes";
 import { WhatsNewPage } from "@/features/whatsNew/WhatsNewPage";
+import { acknowledgeReleaseNotification } from "@/lib/api";
+import { config } from "@/lib/config";
 import { WHATS_NEW_SEEN_STORAGE_KEY, useWhatsNewStore } from "@/stores/whatsNew";
+
+vi.mock("@/lib/api", () => ({
+  acknowledgeReleaseNotification: vi.fn(() => Promise.resolve(1)),
+  invalidateNotifications: vi.fn(),
+}));
 
 describe("WhatsNewPage", () => {
   beforeEach(() => {
@@ -37,6 +44,14 @@ describe("WhatsNewPage", () => {
     expect(
       screen.getByText(/Your character now gets a new look at every stage/),
     ).toBeInTheDocument();
+  });
+
+  it("marks the current release notification read on mount", async () => {
+    render(<WhatsNewPage />);
+
+    await waitFor(() =>
+      expect(acknowledgeReleaseNotification).toHaveBeenCalledWith(config.appVersion),
+    );
   });
 
   it("does not render admin-only wording", () => {

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   acknowledgeProfileTitles,
   acknowledgeProgressionCelebrations,
+  invalidateNotifications,
 } from "@/lib/api";
 import { playAchievementChime } from "@/lib/achievementSound";
 import { TITLE_TYPE_META, titleTypeOf } from "@/lib/titles";
@@ -59,14 +60,16 @@ export function AchievementCelebration() {
 
   useEffect(() => {
     if (!currentProfileTitleId) return;
-    void acknowledgeProfileTitles([currentProfileTitleId]).catch(() => undefined);
+    void acknowledgeProfileTitles([currentProfileTitleId])
+      .then(invalidateNotifications)
+      .catch(() => undefined);
   }, [currentProfileTitleId]);
 
   useEffect(() => {
     if (!currentTierCelebrationId) return;
-    void acknowledgeProgressionCelebrations([currentTierCelebrationId]).catch(
-      () => undefined,
-    );
+    void acknowledgeProgressionCelebrations([currentTierCelebrationId])
+      .then(invalidateNotifications)
+      .catch(() => undefined);
   }, [currentTierCelebrationId]);
 
   const CelebrationIcon =

@@ -328,6 +328,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/feedback` | Submit app feedback; readable only by admins |
 | `/feedback/public` | Public feedback link for signed-in or anonymous visitors, with optional images |
 | `/whats-new` | Plain-language update notes for members and organizers |
+| `/notifications` | Signed-in notification center with unread state, filters, and mark-all-read |
 | `/organizer` | Organizer overview |
 | `/organizer/season` | Auto-running season window (admins edit dates); community identity and join QR are hidden behind `VITE_SHOW_COMMUNITY_IDENTITY` |
 | `/organizer/events` | Event CRUD, quick events, and primary/secondary stat selection |

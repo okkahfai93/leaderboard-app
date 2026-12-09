@@ -12,6 +12,11 @@ import {
 } from "@/content/releaseNotes";
 import { currentLanguage } from "@/i18n";
 import { formatDate } from "@/lib/format";
+import {
+  acknowledgeReleaseNotification,
+  invalidateNotifications,
+} from "@/lib/api";
+import { config } from "@/lib/config";
 import { useWhatsNewStore } from "@/stores/whatsNew";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +36,11 @@ export function WhatsNewPage() {
 
   useEffect(() => {
     if (LATEST_RELEASE_ID) markSeen(LATEST_RELEASE_ID);
+    void acknowledgeReleaseNotification(config.appVersion)
+      .then((count) => {
+        if (count > 0) invalidateNotifications();
+      })
+      .catch(() => undefined);
   }, [markSeen]);
 
   return (

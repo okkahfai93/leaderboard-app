@@ -8,6 +8,7 @@ import { AchievementCelebration } from "@/features/achievements/AchievementCeleb
 import { DevPreviewDock } from "@/features/dev/DevPreviewDock";
 import { ProgressionCelebrationWatcher } from "@/features/achievements/ProgressionCelebrationWatcher";
 import { TitleAchievementWatcher } from "@/features/achievements/TitleAchievementWatcher";
+import { NotificationWatcher } from "@/features/notifications/NotificationWatcher";
 import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import type { ReactNode } from "react";
@@ -27,6 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
             <AuthProvider>
               <TitleAchievementWatcher />
               <ProgressionCelebrationWatcher />
+              <NotificationWatcher />
               <ErrorBoundary>{children}</ErrorBoundary>
               <Toaster />
               <AchievementCelebration />
