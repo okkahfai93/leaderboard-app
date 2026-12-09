@@ -90,4 +90,21 @@ describe("OneSignalProvider", () => {
 
     await waitFor(() => expect(mocks.logoutOneSignal).toHaveBeenCalled());
   });
+
+  it("refreshes state when the window regains focus", async () => {
+    render(
+      <OneSignalProvider>
+        <Probe />
+      </OneSignalProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("ready")).toBeInTheDocument());
+    const calls = mocks.readOneSignalState.mock.calls.length;
+
+    window.dispatchEvent(new Event("focus"));
+
+    await waitFor(() =>
+      expect(mocks.readOneSignalState.mock.calls.length).toBeGreaterThan(calls),
+    );
+  });
 });

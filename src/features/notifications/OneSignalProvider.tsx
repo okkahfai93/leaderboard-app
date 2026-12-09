@@ -86,6 +86,22 @@ export function OneSignalProvider({ children }: { children: ReactNode }) {
     });
   }, [profileId, refresh]);
 
+  useEffect(() => {
+    if (!profileId) return;
+    const refreshOnFocus = () => {
+      void refresh();
+    };
+    const refreshOnVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("focus", refreshOnFocus);
+    document.addEventListener("visibilitychange", refreshOnVisible);
+    return () => {
+      window.removeEventListener("focus", refreshOnFocus);
+      document.removeEventListener("visibilitychange", refreshOnVisible);
+    };
+  }, [profileId, refresh]);
+
   const enablePush = useCallback(async () => {
     const enabled = await enableOneSignalPush();
     await refresh();

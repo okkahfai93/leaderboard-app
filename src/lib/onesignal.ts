@@ -108,7 +108,8 @@ function withSdk<T>(callback: (sdk: OneSignalSdk) => Promise<T>): Promise<T | nu
     queue.push(async (sdk) => {
       try {
         resolve(await callback(sdk));
-      } catch {
+      } catch (error) {
+        console.error("[OneSignal] SDK call failed", error);
         resolve(null);
       }
     });
@@ -175,6 +176,9 @@ export function initOneSignal(): Promise<boolean> {
     });
 
     if (!ready) {
+      console.error(
+        "[OneSignal] initialization failed; check the app ID, Site URL, and CDN access",
+      );
       initPromise = null;
       return false;
     }
@@ -222,12 +226,27 @@ export async function readOneSignalState(): Promise<OneSignalState> {
 }
 
 export async function enableOneSignalPush(): Promise<boolean> {
+  if (!isOneSignalConfigured()) return false;
+  if (typeof window === "undefined" || typeof Notification === "undefined") return false;
+
+  // Request permission before any await so the click's user gesture is preserved.
+  let permission = Notification.permission;
+  if (permission === "default") {
+    if (typeof Notification.requestPermission !== "function") return false;
+    try {
+      permission = await Notification.requestPermission();
+    } catch (error) {
+      console.error("[OneSignal] permission request failed", error);
+      return false;
+    }
+  }
+  if (permission !== "granted") return false;
+
   const ready = await initOneSignal();
   if (!ready) return false;
+
   const result = await withSdk(async (sdk) => {
     if (!sdk.Notifications.isPushSupported()) return false;
-    const granted = await sdk.Notifications.requestPermission();
-    if (!granted) return false;
     await sdk.User.PushSubscription.optIn();
     return true;
   });

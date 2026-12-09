@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Turning on push reminders now requests browser permission before initializing OneSignal, so the click handler does not lose the permission prompt.
+- The push reminders card now stays visible after subscribing and shows a blocked state when browser notifications are disabled.
+
 ## [0.9.2] - 2026-12-09
 
 ### Added

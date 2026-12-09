@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const invalidateNotifications = vi.fn();
 
@@ -68,15 +68,29 @@ async function initModule(appId = "test-app-id") {
   return { mod, sdk };
 }
 
+function stubNotification(
+  permission: NotificationPermission = "default",
+  result: NotificationPermission = "granted",
+) {
+  const requestPermission = vi.fn(async () => result);
+  vi.stubGlobal("Notification", { permission, requestPermission });
+  return requestPermission;
+}
+
 describe("onesignal", () => {
   beforeEach(() => {
     document.querySelectorAll("script[data-onesignal-sdk]").forEach((element) => element.remove());
     window.OneSignalDeferred = [];
     invalidateNotifications.mockClear();
+    stubNotification();
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
       value: "visible",
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("does nothing when the app id is missing", async () => {
@@ -116,19 +130,29 @@ describe("onesignal", () => {
   });
 
   it("requests permission before opting in", async () => {
+    const requestPermission = stubNotification("default", "granted");
     const { mod, sdk } = await initModule();
 
     await expect(mod.enableOneSignalPush()).resolves.toBe(true);
-    expect(sdk.Notifications.requestPermission).toHaveBeenCalledTimes(1);
+    expect(requestPermission).toHaveBeenCalledTimes(1);
     expect(sdk.User.PushSubscription.optIn).toHaveBeenCalledTimes(1);
   });
 
   it("does not opt in when permission is refused", async () => {
+    stubNotification("default", "denied");
     const { mod, sdk } = await initModule();
-    sdk.Notifications.requestPermission.mockResolvedValue(false);
 
     await expect(mod.enableOneSignalPush()).resolves.toBe(false);
     expect(sdk.User.PushSubscription.optIn).not.toHaveBeenCalled();
+  });
+
+  it("opts in without re-prompting when permission is already granted", async () => {
+    const requestPermission = stubNotification("granted", "granted");
+    const { mod, sdk } = await initModule();
+
+    await expect(mod.enableOneSignalPush()).resolves.toBe(true);
+    expect(requestPermission).not.toHaveBeenCalled();
+    expect(sdk.User.PushSubscription.optIn).toHaveBeenCalledTimes(1);
   });
 
   it("suppresses foreground notifications only while the page is visible", async () => {

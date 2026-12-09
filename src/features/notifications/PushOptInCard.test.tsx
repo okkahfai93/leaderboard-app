@@ -57,6 +57,15 @@ describe("PushOptInCard", () => {
     expect(screen.queryByRole("button", { name: "Turn on reminders" })).not.toBeInTheDocument();
   });
 
+  it("shows blocked when the browser permission is denied even if opted in", () => {
+    Object.assign(mocks.state, { optedIn: true, permission: "granted" });
+    mocks.getPushPermission.mockReturnValue("denied");
+    render(<PushOptInCard />);
+
+    expect(screen.getByText("Notifications are blocked")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "On" })).not.toBeInTheDocument();
+  });
+
   it("explains unsupported browsers", () => {
     Object.assign(mocks.state, { supported: false });
     render(<PushOptInCard />);
@@ -64,10 +73,12 @@ describe("PushOptInCard", () => {
     expect(screen.getByText("Add to Home Screen to get push")).toBeInTheDocument();
   });
 
-  it("hides once opted in", () => {
+  it("shows an enabled state once opted in", () => {
     Object.assign(mocks.state, { optedIn: true });
     render(<PushOptInCard />);
 
-    expect(screen.queryByText("Event reminders")).not.toBeInTheDocument();
+    expect(screen.getByText("Event reminders")).toBeInTheDocument();
+    expect(screen.getByText(/Push reminders are on/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "On" })).toBeDisabled();
   });
 });
