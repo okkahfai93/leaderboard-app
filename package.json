@@ -14,6 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "assets:avatars": "node scripts/process-avatar-sprites.mjs",
+    "assets:animations": "node scripts/process-avatar-animations.mjs",
     "assets:icons": "node scripts/generate-icons.mjs",
     "check:assets": "node scripts/check-assets.mjs",
     "check:dist": "node scripts/check-assets.mjs --dist",

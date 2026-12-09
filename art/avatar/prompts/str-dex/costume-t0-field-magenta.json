@@ -1,0 +1,16 @@
+{
+  "path": "str-dex",
+  "costume": "T0",
+  "kind": "derived-reference",
+  "purpose": "Standardise the path field for animation after the approved T0 render used grey.",
+  "source_image": "art/avatar/processed/native/t0/str-dex.png",
+  "source_sha256": "sha256:9f7b6270ae13274e419583e737af47a24c747b6135924ae99ffcae696336658b",
+  "source_dimensions": "1024x1024",
+  "field": "#FF00FF",
+  "output": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+  "output_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+  "output_dimensions": "1024x1024",
+  "derivation": "Flatten the keyed native master over #FF00FF with sharp; lossless PNG.",
+  "status": "derived",
+  "notes": "Non-destructive. Does not replace the approved grey-field source, the approved manifest, or the app derivative. The keyed master retains the ground shadow; the flat field is #FF00FF. Use as the animation parent reference so T0 matches the T1-T3 magenta field."
+}

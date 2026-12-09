@@ -1,0 +1,293 @@
+{
+  "path": "str-dex",
+  "costume": "T0",
+  "rank_title": "Squire",
+  "kind": "animation",
+  "state": "idle",
+  "direction": "s",
+  "frame_count": 6,
+  "fps": 10,
+  "playback_fps": 5,
+  "fps_note": "Authored at 10 FPS; playback is slowed to 5 FPS (1.2s loop) for a calmer idle. The six approved frames are unchanged.",
+  "loop": true,
+  "anchor": "ground-line",
+  "canvas": "1024x1024",
+  "delivery": "native master only for now; no app animation derivative yet",
+  "post_process": {
+    "status": "keyed_and_composited",
+    "note": "All six frames are keyed to alpha, residual magenta is removed, and edge blends are cleared. The refreshed lossless 1024 RGBA frames, horizontal sheet, 512 preview and HTML preview are in art/avatar/processed/animations/str-dex/t0/idle-s."
+  },
+  "processed": {
+    "summary": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s.json",
+    "output_dir": "art/avatar/processed/animations/str-dex/t0/idle-s",
+    "sheet": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-sheet.png",
+    "sheet_sha256": "sha256:a0fa61937615b33f1090fd1600cda79152fbc1fb2a0214729181d7dbf84304e6",
+    "preview": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-preview.png",
+    "preview_sha256": "sha256:307f9d0765238bce4b28e44b61f7e7c902755cc9ae6710fe0f414ef0d6fc1105",
+    "html_preview": "art/avatar/processed/animations/str-dex/t0/idle-s/idle-s-preview.html",
+    "keyed_at": "2026-12-09T14:44:24.327Z"
+  },
+  "field": "#FF00FF",
+  "field_source": "derived from the approved T0 hero on the path field",
+  "field_derivation": "art/avatar/prompts/str-dex/costume-t0-field-magenta.json",
+  "approved_field": "#808080",
+  "field_waiver": "The approved T0 render used grey #808080. squire-magenta.png is a non-destructive composite of the keyed native master onto the path field #FF00FF so T0 animation matches the T1-T3 field; the approved source is unchanged.",
+  "expression": "wary",
+  "expression_pixels": "inner brow tips raised 1 logical pixel, outer tips down, eyes narrowed to 2 logical pixels with gaze to one side, mouth a 3-logical-pixel flat line angled slightly down",
+  "expression_source": "costume",
+  "expression_waiver": "The approved T0 hero reads focused rather than the contractual T0 default wary; the hero manifest records the waiver. Animation preserves the approved face, and the expression stays recorded as wary.",
+  "signature": null,
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=low,turned,fwd shoulders | Lead=cocked back at hip | Off=forward at chest | Head=chin down | Feet=front flat,knee bent; rear heel flat",
+  "build_profile": "martial",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width, muscle left untrained",
+  "palette": "str-dex",
+  "master_sheet": "art/avatar/paths/str-dex/master-sheet.png",
+  "blockout": "art/avatar/paths/str-dex/costume-t0/blockout.png",
+  "parent_manifest": "art/avatar/prompts/str-dex/costume-t0.json",
+  "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+  "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+  "approved_source_image": "art/avatar/paths/str-dex/costume-t0/squire.png",
+  "approved_source_sha256": "sha256:fbb772625fe5666546d4dbd68f8663634a19f08505f0dfc650675dfa84d26336",
+  "reference_mode": "master+parent",
+  "reference_notes": "The approved T0 hero supplies pose, costume, gear and identity; the master sheet supplies identity. The parent is attached as the magenta-field derivative squire-magenta.png. No frame blockout is attached for idle. Every frame is derived from the hero, not from the previous animation frame.",
+  "frame_pattern": "idle-s-{frame}.png",
+  "frame_index_padding": 2,
+  "status": "in_progress",
+  "frames_status": "all_approved",
+  "approval_policy": "qa_passed_auto_approved",
+  "next": "Review the refreshed sheet and preview. App animation playback and a shipped derivative remain separate work.",
+  "frames": [
+    {
+      "frame": 0,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-00.png",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "field": "#FF00FF",
+      "derivation": "Copy of squire-magenta.png, the approved T0 hero composited on the path field.",
+      "prompt_file": null,
+      "prompt_hash": null,
+      "status": "approved",
+      "note": "Loop reset. The underlying hero is approved; this frame is the deterministic magenta-field presentation."
+    },
+    {
+      "frame": 1,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-01.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-01-raw.png",
+      "raw_sha256": "sha256:fe77944375ba11943ce8d9d557b6b1d90be5ee9cacfe54fab95dfe4c582b2def",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:c052ee48430b65b5b53ad7618ca53f65a122829192f05358828515df76f91503",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw gradient #CC44AC-#F61FF8; normalized to flat #FF00FF",
+      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 699,889 background pixels replaced and 0 character pixels changed.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-01.prompt.txt",
+      "prompt_hash": "sha256:0a18417839daa40cb7dbc183a565870883a00d7906ad67571885675ca25fac24",
+      "prompt_hash_previous": "sha256:c1e1ba0796a9781df909244a7c64d493f111ad6169e47b1da3daf9cc7c5f6628",
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "expression": "pass",
+        "ground_line": "pass",
+        "height": "pass",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "waived",
+        "notes": "Character bbox is 974 px tall vs 978 px for the parent (top 23 vs 22, bottom 996 vs 999), so height and ground line pass within 4 px. The shield/sword silhouette is 599 px wide vs 540 px; the 59 px spread is accepted as an idle settle. The raw background was a magenta gradient/vignette; it was normalized to flat #FF00FF without changing character pixels."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T12:26:39Z",
+        "approved_by": "user",
+        "waivers": [
+          "Shield/sword silhouette is 59 px wider than the approved parent; accepted as an idle settle.",
+          "Raw render background was a magenta gradient/vignette; normalized to flat #FF00FF without changing character pixels."
+        ]
+      }
+    },
+    {
+      "frame": 2,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-02.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-02-raw.png",
+      "raw_sha256": "sha256:96af89490f1287c6ee95e784a35517f4da6c9e8431333a172036228d37bac3c3",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:9b7c82e1ec5dd3387f8a5933c88e0cd7aaca7b04e392640ad89281993690093a",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw gradient #C83EA7-#F71CF5; normalized to flat #FF00FF",
+      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 696,628 background pixels replaced and 0 character pixels changed.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-02.prompt.txt",
+      "prompt_hash": "sha256:39c0f5a9ca6ab9a91c09c963636842c4d561ba3d933afd833727d5965693ffe9",
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "expression": "pass",
+        "ground_line": "pass",
+        "height": "pass",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "pass",
+        "edge_blends": "pending_quantise",
+        "notes": "Character bbox is 589x982 vs 540x978 for the parent (top 18 vs 22, bottom 999 vs 999). Height and ground line pass; the +4 px top is the peak inhale. The shield/sword silhouette is 589 px wide vs 540 px; the 49 px spread is inside the 59 px idle 1 waiver. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,565 edge-blend pixels remain along the outline, the same condition as approved frame 1, and are deferred to the pending palette/outline pass."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T13:54:02Z",
+        "approved_by": "user",
+        "waivers": [
+          "Shield/sword silhouette is 49 px wider than the approved parent; accepted inside the 59 px idle 1 waiver.",
+          "1,565 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+        ]
+      }
+    },
+    {
+      "frame": 3,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-03.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-03-raw.png",
+      "raw_sha256": "sha256:f639b9a0fbd55e9ea885431571dad39018b6fa7dffdb3f89f6f3ad72c25885ff",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:b67b2321a8b9c0aa50b73faafdc616877884a1a7ddbb936b9a92fe93758507a4",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw gradient #CD3EAC-#FC17FD; normalized to flat #FF00FF",
+      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 666,105 background pixels replaced and 0 character pixels changed.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-03.prompt.txt",
+      "prompt_hash": "sha256:7c1127a935810b0d3b7969b61060fb2df751a413e485cabd20427687aea8a363",
+      "prompt_hash_previous": "sha256:10e911952e6849013bfe48469a11a8673cf05e7bc9a778114a1b6dc5e52c0396",
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "palette": "pass",
+        "shield_material": "pass",
+        "expression": "pass",
+        "ground_line": "pass",
+        "height": "pass",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "waived",
+        "edge_blends": "pending_quantise",
+        "notes": "The shield rim is steel and the palette passes. Character bbox is 654x981 vs 540x978 for the parent (top 22 vs 22, bottom 1002 vs 999), so height and ground line pass within 3 px. The shield/sword silhouette is 654 px wide vs 540 px (114 px wider), the widest in the idle set, accepted by the qa_passed auto-approval policy. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,511 edge-blend pixels remain and are deferred to the pending palette/outline pass."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T14:37:04Z",
+        "approved_by": "auto",
+        "policy": "qa_passed_auto_approved",
+        "auto_approved": true,
+        "waivers": [
+          "Shield/sword silhouette is 114 px wider than the approved parent; accepted by the qa_passed auto-approval policy.",
+          "1,511 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+        ]
+      },
+      "previous_generation": {
+        "file_sha256": "sha256:0ed9fcef965080f77e41d45bdda95f34e4dacf28b3a4561609d54bcf3ebb35be",
+        "raw_sha256": "sha256:5b3e78d535fd260fc1b9e8a68df4b5226ccfb75774491ff4127789d720e6a42f",
+        "reason": "Shield rim rendered in the cloth brown ramp instead of the steel ramp; superseded.",
+        "prompt_hash": "sha256:25bbccae5a422c371e4ff6707bfbe2640787dd1923a483c6c2caa6a2c6d6faa5",
+        "approval": {
+          "approved_at": "2026-12-09T13:59:08Z",
+          "approved_by": "user",
+          "waivers": [
+            "Boots sit 6 px below the parent ground line; the +5 px height is accepted as an exhale settle.",
+            "1,286 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+          ]
+        },
+        "revocation": {
+          "at": "2026-12-09T14:20:08Z",
+          "by": "user",
+          "reason": "Shield rim rendered in the cloth brown ramp instead of the approved parent's steel ramp; frame must be regenerated."
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-04.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-04-raw.png",
+      "raw_sha256": "sha256:fd167361fd32418ee3834455ce0c507ea23d8c924da058ed2459d4d581586c78",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:2a1958e4d574cdcf16db3f66a85ca4de010af99496ce9b31faeeabd1760c8764",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw gradient #C940AB-#FC18FC; normalized to flat #FF00FF",
+      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 690,398 background pixels replaced and 0 character pixels changed.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-04.prompt.txt",
+      "prompt_hash": "sha256:ea4cc83f2486e524d17de407b0b89654c4a35fe4d2f9b93757dc9acb59490430",
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "expression": "pass",
+        "ground_line": "waived",
+        "height": "waived",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "waived",
+        "edge_blends": "pending_quantise",
+        "notes": "Character bbox is 612x973 vs 540x978 for the parent (top 22 vs 22, bottom 994 vs 999). The head matches the parent and the sprite is 5 px short; the boots sit 5 px above the ground line, waived as a low-settle variation. The shield/sword width is 612 vs 540 (72 px wider), accepted with explicit sign-off. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,428 edge-blend pixels remain and are deferred to the pending palette/outline pass."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T14:09:23Z",
+        "approved_by": "user",
+        "waivers": [
+          "Sprite is 5 px short and the boots sit 5 px above the parent ground line; accepted as a low-settle variation.",
+          "Shield/sword silhouette is 72 px wider than the approved parent, exceeding the 59 px idle 1 waiver; accepted with explicit sign-off.",
+          "1,428 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+        ]
+      }
+    },
+    {
+      "frame": 5,
+      "file": "art/avatar/paths/str-dex/costume-t0/idle-s-05.png",
+      "raw_file": "art/avatar/paths/str-dex/costume-t0/idle-s-05-raw.png",
+      "raw_sha256": "sha256:c56c9f80c554992925dd23cd1972dd350826d5666fde0d8818a28f41353e2f2d",
+      "source_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+      "source_sha256": "sha256:1ee254037e1a8f3272a4e7641c6bb656b19c63d71ab6524db587df22c4aeda0f",
+      "file_sha256": "sha256:6e9faac062015bfc9a4431eee6f298c45ed51bcb94744aac82f6f4058e3d586b",
+      "dimensions": "1024x1024",
+      "field": "#FF00FF",
+      "observed_field": "raw gradient #C840A6-#FD1AFA; normalized to flat #FF00FF",
+      "field_note": "Raw render had a magenta gradient/vignette. Normalized to exact #FF00FF by replacing only pixels with (r-g)>60 and (b-g)>40; 695,351 background pixels replaced and 0 character pixels changed.",
+      "prompt_file": "art/avatar/prompts/str-dex/costume-t0-idle-s-05.prompt.txt",
+      "prompt_hash": "sha256:a7afece03e080f11daaf70c6fead003b22df24bfbd666508221f9eca4ac2d1ea",
+      "status": "approved",
+      "qa": {
+        "single_character": "pass",
+        "limbs": "pass",
+        "hands": "pass",
+        "props": "pass",
+        "expression": "pass",
+        "ground_line": "pass",
+        "height": "waived",
+        "field_key": "pass",
+        "prop_steadiness": "waived",
+        "motion": "waived",
+        "edge_blends": "pending_quantise",
+        "notes": "Character bbox is 630x968 vs 540x978 for the parent (top 30 vs 22, bottom 997 vs 999). The ground line is within 2 px. The head sits 8 px (one logical block) low and the sprite is 10 px short; waived as the pre-loop return tolerance. The shield/sword width is 630 vs 540 (90 px wider), the widest in the idle set, accepted with explicit sign-off. The raw background gradient was normalized to flat #FF00FF without changing character pixels. 1,437 edge-blend pixels remain and are deferred to the pending palette/outline pass."
+      },
+      "approval": {
+        "approved_at": "2026-12-09T14:13:43Z",
+        "approved_by": "user",
+        "waivers": [
+          "Head sits 8 px (one logical block) low and the sprite is 10 px short; accepted as the pre-loop return tolerance.",
+          "Shield/sword silhouette is 90 px wider than the approved parent, the widest in the idle set; accepted with explicit sign-off.",
+          "1,437 outline edge-blend pixels remain; approval is conditional on the pending palette/outline pass removing them."
+        ]
+      }
+    }
+  ]
+}

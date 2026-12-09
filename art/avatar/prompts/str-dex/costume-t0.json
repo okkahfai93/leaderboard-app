@@ -16,6 +16,11 @@
   "signature": null,
   "vfx": "Flat lighting with palette speculars on the metal only",
   "palette": "str-dex",
+  "field": "#808080",
+  "path_field": "#FF00FF",
+  "derived_field_image": "art/avatar/paths/str-dex/costume-t0/squire-magenta.png",
+  "derived_field_manifest": "art/avatar/prompts/str-dex/costume-t0-field-magenta.json",
+  "field_note": "The approved T0 render used grey #808080. A derived magenta-field reference (squire-magenta.png) standardises the path for animation; the approved source and app derivative are unchanged.",
   "build_profile": "martial",
   "physique": "soft",
   "physique_clause": "soft, untrained build; baseline shoulder width, muscle left untrained",
@@ -73,7 +78,7 @@
   },
   "post_process": {
     "status": "pending",
-    "note": "Downscale to 128x128 (area/box), key the grey with metal protection, quantise to the str-dex palette, and normalise the 2px outline."
+    "note": "Key the grey with metal protection, quantise to the str-dex palette, and normalise the 2px outline. The approved master is 1024x1024; the app derivative pipeline handles the 512x512 publish."
   },
   "appearance_roll": {
     "method": "seeded re-roll inside the path bands, gender fixed masculine",
@@ -86,5 +91,5 @@
     "file": "_deprecated/avatar/assets/generated/prompts/str-dex-costume-t0.pre-overhaul.json",
     "reason": "Pre-overhaul manifest described the deprecated 2.5-head squire.png and had no master sheet or blockout references. Refreshed to the 2.18 pipeline; identity roll preserved."
   },
-  "notes": "T0 hero re-rendered from the microsoft-mai-image-2.7-flash source (model inferred from filename). Pose now matches the approved blockout (buckler camera-right, sword camera-left); this hero is the source of truth for the path's s direction. The 128 delivery (key/quantise) is still pending."
+  "notes": "T0 hero re-rendered from the microsoft-mai-image-2.7-flash source (model inferred from filename). Pose now matches the approved blockout (buckler camera-right, sword camera-left); this hero is the source of truth for the path's s direction. The native key/quantise pass is still pending; the approved master is 1024x1024."
 }

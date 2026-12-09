@@ -2,6 +2,7 @@ import sharp from "sharp";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const ART_DIR = resolve(ROOT, "art/avatar");
@@ -75,7 +76,7 @@ async function discoverApprovedManifests() {
   );
 }
 
-function sha256(buffer) {
+export function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
@@ -284,7 +285,7 @@ function isMagentaScreen(data, index) {
   return Math.min(r, b) > MAGENTA_KEY_MIN_CHANNEL && Math.min(r, b) - g >= MAGENTA_KEY_DOMINANCE;
 }
 
-function keyMagentaBackground(data, width, height) {
+export function keyMagentaBackground(data, width, height) {
   const total = width * height;
   const nearRemoved = new Uint8Array(total);
   let transparentPixels = 0;
@@ -346,7 +347,7 @@ function isMagentaFringe(data, index) {
   );
 }
 
-function removeMagentaFringe(data, width, height) {
+export function removeMagentaFringe(data, width, height) {
   let removed = 0;
 
   for (let pass = 0; pass < MAGENTA_FRINGE_MAX_PASSES; pass += 1) {
@@ -587,7 +588,7 @@ function keyBackground(
   return { transparentPixels, despilledPixels };
 }
 
-function removeSpecks(data, width, height) {
+export function removeSpecks(data, width, height) {
   const labels = new Int32Array(width * height);
   const queue = new Int32Array(width * height);
   const sizes = [0];
@@ -651,7 +652,7 @@ function removeSpecks(data, width, height) {
   return removed;
 }
 
-function findInteriorHoles(data, width, height) {
+export function findInteriorHoles(data, width, height) {
   const labels = new Int32Array(width * height);
   const queue = new Int32Array(width * height);
   const holes = [];
@@ -765,7 +766,7 @@ function fillInteriorHoles(data, width, height, background) {
   return { filledHoles: holes.length, filledPixels };
 }
 
-function opaqueBounds(data, width, height) {
+export function opaqueBounds(data, width, height) {
   let minX = width;
   let minY = height;
   let maxX = -1;
@@ -784,7 +785,7 @@ function opaqueBounds(data, width, height) {
   return maxX < 0 ? null : { minX, minY, maxX, maxY };
 }
 
-function validateCanvas(data, width, height) {
+export function validateCanvas(data, width, height) {
   const issues = [];
 
   for (const [x, y] of [
@@ -937,38 +938,48 @@ function renderAppMap(tier, results) {
   return `${imports.join("\n")}\n\nexport const ${tier}AvatarSources = {\n${entries.join("\n")}\n} as const;\n`;
 }
 
-const MANIFESTS = await discoverApprovedManifests();
-if (MANIFESTS.length === 0)
-  throw new Error(`No approved costume manifests found in ${PROMPTS_DIR}`);
+async function main() {
+  const MANIFESTS = await discoverApprovedManifests();
+  if (MANIFESTS.length === 0)
+    throw new Error(`No approved costume manifests found in ${PROMPTS_DIR}`);
 
-const resultsByTier = new Map();
-for (const entry of MANIFESTS) {
-  const result = await processManifest(entry);
-  const tierResults = resultsByTier.get(entry.tier) ?? [];
-  tierResults.push(result);
-  resultsByTier.set(entry.tier, tierResults);
-  const suffix = result.issues.length ? ` issues: ${result.issues.join("; ")}` : " ok";
-  console.log(
-    `${entry.tier}/${entry.path}: ${result.dimensions}, key ${result.key_color}, ${Math.round((result.transparent_pixels / (1024 * 1024)) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
-  );
+  const resultsByTier = new Map();
+  for (const entry of MANIFESTS) {
+    const result = await processManifest(entry);
+    const tierResults = resultsByTier.get(entry.tier) ?? [];
+    tierResults.push(result);
+    resultsByTier.set(entry.tier, tierResults);
+    const suffix = result.issues.length ? ` issues: ${result.issues.join("; ")}` : " ok";
+    console.log(
+      `${entry.tier}/${entry.path}: ${result.dimensions}, key ${result.key_color}, ${Math.round((result.transparent_pixels / (1024 * 1024)) * 100)}% transparent, filled ${result.filled_holes} holes (${result.filled_pixels}px), remaining ${result.remaining_holes}${suffix}`,
+    );
+  }
+
+  await mkdir(PROCESSED_DIR, { recursive: true });
+  const failures = [];
+  const generatedAt = new Date().toISOString();
+  for (const [tier, results] of [...resultsByTier.entries()].sort(
+    (left, right) => tierOrder(left[0]) - tierOrder(right[0]),
+  )) {
+    const paths = tierPaths(tier);
+    await writeFile(
+      paths.summary,
+      `${JSON.stringify({ generated_at: generatedAt, tier, items: results }, null, 2)}\n`,
+    );
+    await writeFile(paths.appMap, renderAppMap(tier, results));
+    failures.push(...results.filter((result) => result.issues.length > 0));
+  }
+
+  if (failures.length > 0) {
+    console.error(`Validation issues in ${failures.length} sprite(s); see ${PROCESSED_DIR}`);
+    process.exitCode = 1;
+  }
 }
 
-await mkdir(PROCESSED_DIR, { recursive: true });
-const failures = [];
-const generatedAt = new Date().toISOString();
-for (const [tier, results] of [...resultsByTier.entries()].sort(
-  (left, right) => tierOrder(left[0]) - tierOrder(right[0]),
-)) {
-  const paths = tierPaths(tier);
-  await writeFile(
-    paths.summary,
-    `${JSON.stringify({ generated_at: generatedAt, tier, items: results }, null, 2)}\n`,
-  );
-  await writeFile(paths.appMap, renderAppMap(tier, results));
-  failures.push(...results.filter((result) => result.issues.length > 0));
-}
+const isMain =
+  process.argv[1] !== undefined &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-if (failures.length > 0) {
-  console.error(`Validation issues in ${failures.length} sprite(s); see ${PROCESSED_DIR}`);
-  process.exitCode = 1;
+if (isMain) {
+  await main();
 }

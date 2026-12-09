@@ -322,6 +322,7 @@ The field is chosen per path to maximise the distance between the key and the pa
 - The character must not contain the chosen key, and no palette hex (path ramp, rolled hair ramp or shared ramp) may sit inside its 24-unit exclusion zone. Validate against `{field}`, not against the default hex.
 - The field is uniform - no gradient, vignette, shadow or texture - whether it is magenta or green.
 - Keep `{field}` constant for a path across all four costumes and every animation frame, so the whole ladder keys the same way.
+- If an approved hero was already rendered on a different field, standardise the path for later states by compositing its keyed native master onto the path field, recording the derivation in the state manifest, and keeping the approved source unchanged. Do not re-render the approved hero just to change the field.
 - Record the chosen key as `field` in the manifest. The post-process still scans the render's corners for the actual key, so a field that drifts off `{field}` is keyed by its measured colour.
 
 ### Reference assets: master sheet and blockout
@@ -374,6 +375,7 @@ The template uses `{class_lower}`, `{gender}`, `{appearance}`, the T0 `{physique
 - If the model accepts structural conditioning or multiple reference images (for example a ControlNet-style control image or a multi-image reference API), supply both: blockout as structure, master sheet as identity. The T1-T3 previous approved costume PNG may ride along for gear continuity.
 - If the model accepts only one reference image, attach the master sheet for identity and use the blockout as a QA silhouette guide only. Do not feed the blockout to a style-reference model: it will pull the output toward flat blobs.
 - Record which image played which role in the manifest `reference_mode`.
+- Animation frames attach the approved costume hero as the pose parent in addition to the master sheet; record that as `master+parent`, or `master+parent+structure` when a frame blockout is also attached.
 
 **Blockout rules.**
 
@@ -964,7 +966,7 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 
 | Costume | Rank title     | Kit                                                                                    | Silhouette                                                                          | Posture                                                 | Condition                                         | Effects                                              |
 | ------- | -------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------- |
-| T0      | Squire         | Padded gambeson; wooden training sword; buckler.                                       | Loose tabard over gambeson, no shoulder mass                                        | Hunched, hands close                                    | Patches at both elbows, mud at the boots          | None                                                 |
+| T0      | Squire         | Padded gambeson; wooden training sword; steel-rimmed wooden buckler.                   | Loose tabard over gambeson, no shoulder mass                                        | Hunched, hands close                                    | Patches at both elbows, mud at the boots          | None                                                 |
 | T1      | Swordarm       | Half-plate over chain; masterwork longsword; heater shield.                            | Half-plate broadens the shoulder line; heater shield adds a tall mass at one side   | Squared, feet apart                                     | Chain dull under the plate, one strap replaced    | A 2-3 px steel edge along the blade                  |
 | T2      | Battle Captain | Full plate with gilt trim and layered pauldrons; enchanted longsword; heraldic shield. | Layered pauldrons plus a short cloak and a banner pole behind the shoulder          | Commanding, chin up, blade lowered and ready            | Immaculate plate, gilt trim bright, mantle clean  | Warm dust at the boots, aura edge on the pauldron    |
 | T3      | Grand Marshal  | Plate with gold filigree; relic longsword; bulwark shield with gold rim and crest.     | Layered pauldrons, full cape flaring past the hips, banner pole planted at the side | Authoritative, mid-action, blade raised across the body | Flawless plate, filigree bright, no dust anywhere | Dust plume, steel sparks, crest glow, banner flutter |
@@ -1149,11 +1151,14 @@ Working prompt assets:
 art/avatar/paths/<path_key>/master-sheet.png
 art/avatar/paths/<path_key>/costume-t<n>/blockout.png
 art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
-art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>-<frame>.png
 art/avatar/prompts/<path_key>/costume-t<n>.json
+art/avatar/prompts/<path_key>/costume-t<n>-<state>-<direction>.json
 ```
 
 The final app asset contract maps approved derivatives into `src/assets/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume hero pose as the reference, then composite the frames.
+
+Animation states use one manifest per state and direction. Its `frames` array records each frame's file, prompt hash, parent, status and QA.
 
 ### Prompt manifest
 
@@ -1212,7 +1217,7 @@ One JSON file per path and costume, at `art/avatar/prompts/<path_key>/costume-t<
 Field rules:
 
 - `palette` is a key into the hex tables, never a copy; `prompt_hash` is the SHA-256 of the fully rendered prompt; and `seed` + `model` + `prompt_hash` is the reproduction triple (without all three a rerun is a re-roll).
-- `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
+- `master_sheet` and `blockout` are relative paths to the references actually attached; `reference_mode` is `master`, `master+parent`, `master+parent+structure`, `master+structure` or `master+structure+previous`, and states which roles the model honoured.
 - `field` is the flat background key rendered into the prompt (`#FF00FF` by default, or the `#00FF00` fallback when the path palette is too close to magenta); it is copied unchanged across a path's costumes and states.
 - `pose_variant` names the selected band entry (`G1`, `G2` and any added guarded entry, `E1`-`E3`), `pose_archetype` its silhouette key, and `pose` the entry text after `{bearing}` is layered. T0/T1 use guarded, T2/T3 extended, adjacent costumes never share an archetype, and every animation frame reuses the approved costume hero as parent.
 - `expression` is one of the seven expressions or a path signature, `expression_pixels` is the rendered clause, `expression_source` is `costume`, `state` or `emote`, and `signature` names the preset or is `null` (review metadata, not a prompt field).

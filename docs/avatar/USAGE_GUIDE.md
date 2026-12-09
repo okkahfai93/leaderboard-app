@@ -153,11 +153,11 @@ The hero frame is already approved; this stage animates the nine states in [Anim
 1. Read the animation contract before generating: section 2 for states, frame counts, loops and expression mapping; section 3 for the per-path attack, cast and signature VFX; section 3.1 for emotes; section 5 for the technical contract; section 7 for the prompt template.
 2. Choose one direction set, four (`s`, `w`, `n`, `e`) or eight, and never mix sets. The approved hero supplies `s`; derive every other direction from that hero, one frame at a time.
 3. Fix the plan per state: frame count, loop flag, the contact or release beat, and one frame rate for the set, 8-12 FPS. Do not vary frame counts or rates inside one state.
-4. Build each frame prompt from the Animation section 7 template with the approved costume hero, master sheet and (where supported) frame blockout attached. Use the state's mapped expression, the path's motion cue, the costume's VFX cap and the reduced-motion clause.
+4. Build each frame prompt from the Animation section 7 template with the approved costume hero (or its derived path-field reference), master sheet and (where supported) frame blockout attached. Use the state's mapped expression, the path's motion cue, the costume's VFX cap and the reduced-motion clause.
 5. Generate one frame per call with a fixed per-frame seed and the recorded model. Keep body mass, head size, total height and ground or hover anchor constant; no motion blur, speed lines, baked background or sprite sheet request.
-6. Save frames as `<state>-<direction>.png` and record a manifest per frame: parent `source_image`, `state`, `direction`, `frame`, `frame_count`, `fps`, loop flag, anchor and the expression fields from the Codex.
-7. Run the Animation section 8 QA checklist and the Codex corpus pass on the frames, then composite the sheets horizontally by state. Masters stay keyed and lossless; sheets are an export, not a new source.
-8. Approve only frames that pass. Regenerate a failing frame from its approved parent; never patch one frame or borrow a limb, weapon or effect from another.
+6. Save frames as `<state>-<direction>-<frame>.png` with a zero-padded frame index and record each frame in the state manifest: parent `source_image`, `state`, `direction`, `frame`, `frame_count`, `fps`, loop flag, anchor and the expression fields from the Codex.
+7. Run the Animation section 8 QA checklist and the Codex corpus pass on the frames. Then run `npm run assets:animations -- <state-manifest>` to key the approved frames, clear residual magenta, and write the horizontal sheet and preview under `art/avatar/processed/animations/`. Masters stay keyed and lossless; sheets are an export, not a new source.
+8. A frame that reaches `qa_passed` is automatically approved; record any waivers in its approval object. Regenerate a failing frame from its approved parent; never patch one frame or borrow a limb, weapon or effect from another.
 
 Exit gate: every state has the planned frames and manifest, the sheets align, and the emote and reveal match the path signature.
 
@@ -186,11 +186,12 @@ Exit gate: a clean corpus report. Any `fail` returns the frame to stage 4 or the
 art/avatar/paths/<path_key>/master-sheet.png
 art/avatar/paths/<path_key>/costume-t<n>/blockout.png
 art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
-art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>-<frame>.png
 art/avatar/prompts/<path_key>/costume-t<n>.json
+art/avatar/prompts/<path_key>/costume-t<n>-<state>-<direction>.json
 ```
 
-One manifest per path and costume, plus one per non-hero frame, with `source_image` pointing at its parent hero. Each manifest also records `master_sheet`, `blockout` and `reference_mode` so the reference roles are reproducible. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can publish into `src/assets/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.
+One manifest per path and costume, plus one state manifest per animation state whose `frames` array records each frame, with `source_image` pointing at its parent hero. Each manifest also records `master_sheet`, `blockout` and `reference_mode` so the reference roles are reproducible. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can publish into `src/assets/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.
 
 ---
 
