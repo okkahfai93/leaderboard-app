@@ -15,6 +15,18 @@ export type ReleaseNotesGroup = {
 
 export const RELEASE_NOTES: ReleaseNotesGroup[] = [
   {
+    id: "0.9.1",
+    version: "0.9.1",
+    date: "2026-12-09",
+    entries: [
+      {
+        category: "fixed",
+        en: "Bug fixes and stability improvements.",
+        zhCN: "错误修复和稳定性改进。",
+      },
+    ],
+  },
+  {
     id: "0.9.0",
     version: "0.9.0",
     date: "2026-12-09",
