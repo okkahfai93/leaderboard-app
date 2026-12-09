@@ -9,6 +9,15 @@
 - Write each entry as a concise, user-facing summary of the change, one bullet per change, without repeating the bullet style used by the task tracker.
 - Only log changes that affect the app itself. Do not add entries for non-app work such as documentation or docs changes, generated assets (e.g. avatar PNGs), or other internal/tooling artifacts.
 
+## Analytics
+
+- New analytics events must be added to both `private.analytics_event_catalog` (SQL) and the `AnalyticsPayloads` map in `src/lib/analytics.ts`. Update `ANALYTICS_EVENT_NAMES` and the event-name test too.
+- Never send PII or free text: no email, display name, IP, user agent, search text, feedback text, or arbitrary strings. Property values are scalars capped at 80 characters and 1024 bytes per payload.
+- Enum-like property values must be listed in `private.analytics_event_catalog.allowed_values`; notification kinds are validated against `notification_kind`, and versions must match the safe token pattern.
+- Prefer ledger-derived facts over duplicate events. Joins, RSVPs, titles, level-ups, and stage-ups come from `point_awards`, `event_participants`, `profile_titles`, and `notifications`.
+- Admin reads go through the `admin_pilot_insights` aggregate; do not grant direct table access to `anon` or `authenticated`.
+- Keep raw retention at 365 days unless the pilot scope changes, and keep the `occurred_at` BRIN index in place for the retention job.
+
 ## Release
 
 - A release is one patch-minor-major bump applied consistently: update `package.json`, `package-lock.json` (both `version` fields), `CHANGELOG.md` (move `Unreleased` into a `## [version] - YYYY-MM-DD` section and add the compare links), and `docs/overview.html`.

@@ -72,6 +72,7 @@ function PublicFeedbackShare() {
               url={url}
               title={t("feedback.sharePublicTitle")}
               text={t("feedback.sharePublicText")}
+              analyticsTarget="feedback"
             />
             <Button variant="secondary" onClick={() => window.open(url, "_blank", "noopener")}>
               <QrCode className="h-4 w-4" /> {t("events.openPage")}

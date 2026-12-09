@@ -35,6 +35,7 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
               title={t("joinQr.shareTitle")}
               text={t("joinQr.shareText")}
               size="sm"
+              analyticsTarget="community_join"
             />
             <Dialog>
               <DialogTrigger asChild>
@@ -57,6 +58,7 @@ export function JoinQrCard({ slug, name }: { slug: string; name: string }) {
                     title={t("joinQr.shareTitle")}
                     text={t("joinQr.shareText")}
                     variant="secondary"
+                    analyticsTarget="community_join"
                   />
                 </div>
               </DialogContent>
@@ -94,6 +96,7 @@ export function JoinQrButton({ slug, name }: { slug: string; name: string }) {
             url={url}
             title={t("joinQr.shareTitle")}
             text={t("joinQr.shareText")}
+            analyticsTarget="community_join"
           />
           <Button asChild variant="secondary">
             <Link to={`/join/${slug}`}>{t("joinQr.openJoinPage")}</Link>

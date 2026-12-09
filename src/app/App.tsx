@@ -50,6 +50,9 @@ const PublicFeedbackPage = lazy(() =>
 const AdminFeedbackPage = lazy(() =>
   import("@/features/feedback/AdminFeedbackPage").then((m) => ({ default: m.AdminFeedbackPage })),
 );
+const PilotInsightsPage = lazy(() =>
+  import("@/features/admin/PilotInsightsPage").then((m) => ({ default: m.PilotInsightsPage })),
+);
 const MePage = lazy(() =>
   import("@/features/profile/MePage").then((m) => ({ default: m.MePage })),
 );
@@ -195,6 +198,14 @@ export function App() {
               element={
                 <RequireAdmin>
                   <AdminFeedbackPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="admin/insights"
+              element={
+                <RequireAdmin>
+                  <PilotInsightsPage />
                 </RequireAdmin>
               }
             />

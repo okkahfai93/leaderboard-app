@@ -20,6 +20,7 @@ import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { homeCtaLabel, homeLabel, homePath } from "@/lib/modeHome";
 import { celebrateProgression } from "@/lib/progressionCelebration";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
+import { usePageView } from "@/lib/analytics";
 import type { RsvpStatus } from "@/types/db";
 
 export function PublicEventPage() {
@@ -34,6 +35,19 @@ export function PublicEventPage() {
   const autoRsvpRef = useRef(false);
   const adventure = profile ? profile.adventure_mode : (settings?.adventure_mode_default ?? false);
   const isRsvpMode = rawMode === "rsvp";
+
+  usePageView(
+    "event_viewed",
+    {
+      surface: "public_event",
+      status: data?.status === "completed" ? "completed" : "published",
+    },
+    {
+      key: data?.id ?? eventId ?? "public-event",
+      eventId: data?.id ?? eventId ?? null,
+      enabled: Boolean(session && data?.id),
+    },
+  );
 
   const viewer = data?.viewer ?? null;
   const joined = viewer?.attendance_status === "attended" && !viewer?.attendance_award?.revoked_at;

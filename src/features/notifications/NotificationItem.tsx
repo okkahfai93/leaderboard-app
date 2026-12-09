@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { relativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import type { AppNotification } from "@/types/db";
 import {
   NOTIFICATION_KIND_META,
@@ -26,7 +27,10 @@ export function NotificationItem({
   return (
     <Link
       to={content.href}
-      onClick={() => onOpen?.(notification)}
+      onClick={() => {
+        void track("notification_opened", { kind: notification.kind });
+        onOpen?.(notification);
+      }}
       className={cn(
         "flex gap-3 rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         compact ? "p-2.5" : "p-3.5",

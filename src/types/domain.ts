@@ -5,6 +5,7 @@ import type {
   EventRow,
   EventSeries,
   PointAward,
+  PilotInsights,
   Profile,
   ProfileTitle,
   RsvpStatus,
@@ -106,4 +107,4 @@ export interface PlayerHistory {
   }>;
 }
 
-export type { AttendanceStatus, ProfileTitle, RsvpStatus, StatCode };
+export type { AttendanceStatus, PilotInsights, ProfileTitle, RsvpStatus, StatCode };

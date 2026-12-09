@@ -577,6 +577,110 @@ export interface CloseSeasonResult {
   retired_characters: number;
 }
 
+export interface AnalyticsEventRow {
+  id: number;
+  occurred_at: string;
+  profile_id: string | null;
+  session_id: string | null;
+  event_name: string;
+  season_id: string | null;
+  event_id: string | null;
+  app_version: string | null;
+  source: "client" | "server";
+  properties: Json;
+}
+
+export interface PilotInsights {
+  generated_at: string;
+  season: {
+    id: string;
+    label: string;
+    name: string;
+    status: string;
+    starts_at: string;
+    ends_at: string;
+  } | null;
+  totals: {
+    profiles: number;
+    participants: number;
+    participation_rate: number;
+    joins: number;
+    events: number;
+    completed_events: number;
+    points: number;
+  };
+  weekly: Array<{
+    week_start: string;
+    active_members: number;
+    joined_members: number;
+    app_opens: number;
+  }>;
+  latest_weekly_active: {
+    week_start: string;
+    active_members: number;
+    joined_members: number;
+    app_opens: number;
+    partial: boolean;
+  } | null;
+  retention: {
+    d7: { eligible: number; returned: number; rate: number };
+    d14: { eligible: number; returned: number; rate: number };
+    cohorts: Array<{
+      cohort_week: string;
+      cohort_size: number;
+      week_1: number;
+      week_2: number;
+      week_4: number;
+    }>;
+  };
+  modes: {
+    standard: number;
+    adventure: number;
+    toggled_to_adventure: number;
+    toggled_to_standard: number;
+  };
+  event_funnel: {
+    viewed: number;
+    rsvp: number;
+    joined: number;
+    completed_events: number;
+  };
+  event_rows: Array<{
+    event_id: string;
+    title: string;
+    starts_at: string;
+    status: string;
+    viewed: number;
+    rsvp: number;
+    joined: number;
+  }>;
+  shares: Array<{ channel: string; count: number }>;
+  notifications: {
+    delivered: number;
+    read: number;
+    clicked: number;
+    by_kind: Array<{
+      kind: string;
+      delivered: number;
+      read: number;
+      clicked: number;
+    }>;
+  };
+  progression: {
+    titles_awarded: number;
+    titles_read: number;
+    level_ups: number;
+    stage_ups: number;
+    celebrations_acknowledged: number;
+  };
+  features: {
+    leaderboard_views: number;
+    whats_new_views: number;
+    whats_new_viewers: number;
+    retired_card_views: number;
+  };
+}
+
 type Insert<T> = Partial<T> & Record<string, unknown>;
 type Update<T> = Partial<T> & Record<string, unknown>;
 type Table<T> = {
@@ -605,6 +709,7 @@ export type Database = {
       stage_thresholds: Table<StageThreshold>;
       audit_logs: Table<AuditLog>;
       app_feedback: Table<AppFeedback>;
+      analytics_events: Table<AnalyticsEventRow>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -780,6 +885,21 @@ export type Database = {
       delete_event_permanently: {
         Args: { p_event_id: string };
         Returns: AdminDeleteEventResult;
+      };
+      track_event: {
+        Args: {
+          p_event_name: string;
+          p_session_id?: string | null;
+          p_event_id?: string | null;
+          p_season_id?: string | null;
+          p_app_version?: string | null;
+          p_properties?: Json;
+        };
+        Returns: number;
+      };
+      admin_pilot_insights: {
+        Args: { p_season_id?: string | null };
+        Returns: PilotInsights;
       };
     };
     Enums: {

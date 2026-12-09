@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -34,6 +34,12 @@ import {
 import { cn } from "@/lib/utils";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { homePath } from "@/lib/modeHome";
+import {
+  ANALYTICS_SESSION_KEY,
+  analyticsLanguage,
+  analyticsMode,
+  trackOnce,
+} from "@/lib/analytics";
 
 function navClass(active: boolean) {
   return cn(
@@ -64,6 +70,16 @@ export function AppLayout() {
       // Ignore storage failures; the prompt still dismisses for this page view.
     }
   }
+
+  useEffect(() => {
+    if (!session || !profile) return;
+    trackOnce(
+      `app_opened:${profile.id}`,
+      "app_opened",
+      { mode: analyticsMode(adventure), language: analyticsLanguage() },
+      { sessionKey: `${ANALYTICS_SESSION_KEY}:app_opened:${profile.id}` },
+    );
+  }, [session, profile, adventure]);
 
   const initial = (profile?.display_name || session?.user.email || "?").slice(0, 1).toUpperCase();
   const profileLabel = adventure ? t("nav.character") : t("nav.profile");

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Admins now have a pilot insights page with participation, weekly activity, D7/D14 retention, cohorts, mode split, event funnels, notification engagement, progression, and feature usage.
+- First-party analytics now records page and intent events through validated RPCs, with a 365-day retention job and no PII.
+
 ### Changed
 
 - Avatar, stat-icon, and tier-up sound assets now ship as imported, content-hashed files, and generated source art stays outside the production build. Avatar sprites are delivered at 512x512 instead of 1024x1024.

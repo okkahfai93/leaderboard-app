@@ -43,6 +43,7 @@ import type {
   EventWithRelations,
   LeaderboardEntry,
   PendingTitleCelebration,
+  PilotInsights,
 } from "@/types/domain";
 
 export type EventAccess = "member" | "organizer" | "admin";
@@ -69,6 +70,7 @@ export const swrKeys = {
     `admin-app-feedback:${view}:${limit}:${offset}`,
   adminUsers: (params: AdminUserDirectoryParams) => `admin-users:${JSON.stringify(params)}`,
   adminUser: (profileId: string) => `admin-user:${profileId}`,
+  pilotInsights: (seasonId: string) => `pilot-insights:${seasonId}`,
   notifications: (unreadOnly = false, limit = 50, offset = 0) =>
     `notifications:${unreadOnly ? "unread" : "all"}:${limit}:${offset}`,
 };
@@ -110,6 +112,13 @@ export async function fetchCurrentSeason(): Promise<Season | null> {
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data;
+}
+
+export async function fetchPilotInsights(seasonId: string): Promise<PilotInsights> {
+  const { data, error } = await supabase.rpc("admin_pilot_insights", {
+    p_season_id: seasonId,
+  });
+  return unwrap(data, error);
 }
 
 export async function fetchLeaderboard(seasonId: string): Promise<LeaderboardEntry[]> {
@@ -1179,6 +1188,14 @@ export function useLeaderboard(seasonId: string | null | undefined) {
     isSupabaseConfigured && seasonId ? swrKeys.leaderboard(seasonId) : null,
     () => fetchLeaderboard(seasonId!),
     liveSwrOptions,
+  );
+}
+
+export function usePilotInsights(seasonId: string | null | undefined) {
+  return useSWR(
+    isSupabaseConfigured && seasonId ? swrKeys.pilotInsights(seasonId) : null,
+    () => fetchPilotInsights(seasonId!),
+    { keepPreviousData: true, refreshInterval: 60_000, revalidateOnFocus: true },
   );
 }
 

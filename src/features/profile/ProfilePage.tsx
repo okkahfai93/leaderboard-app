@@ -9,6 +9,7 @@ import { useCharacterBundle, useCurrentSeason, useLeaderboard, useSeasons } from
 import { formatOrdinal } from "@/lib/format";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { homeLabel, homePath } from "@/lib/modeHome";
+import { usePageView } from "@/lib/analytics";
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -20,6 +21,16 @@ export function ProfilePage() {
   const { data: bundle, error, isLoading, mutate } = useCharacterBundle(id, season?.id);
   const { data: leaderboard } = useLeaderboard(season?.id);
   const rank = leaderboard?.find((entry) => entry.profile.id === id)?.rank ?? null;
+
+  usePageView(
+    "retired_character_viewed",
+    { surface: "other_profile" },
+    {
+      key: bundle?.character?.id ?? "retired-character",
+      seasonId: bundle?.season?.id ?? null,
+      enabled: bundle?.character?.status === "retired",
+    },
+  );
 
   if (isLoading) {
     return (

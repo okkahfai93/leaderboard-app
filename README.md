@@ -322,6 +322,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 - Organizers manage events through RLS-restricted writes. Community name, join slug, and the Adventure Mode default are database-managed until community management ships. Only admins can update season fields; seasons are otherwise created by the definer rollover function.
 - Privileged helpers live in the `private` schema.
 - `audit_logs` records joins, undo joins, revocations, season close, title creation, participation changes, and profile bootstrap.
+- Pilot analytics are first-party. `analytics_events` has no Data API grants; clients write only through the validated `track_event` RPC, and admins read aggregates through `admin_pilot_insights`. The `private.analytics_event_catalog` allowlists event names, property keys, and enum-like values, rejects nested or oversized payloads, and bans PII/free text. Raw events are pruned after 365 days by `pg_cron`. Do not duplicate joins, RSVPs, titles, level-ups, or stage-ups; derive them from the existing ledger.
 
 ## Routes
 
@@ -348,6 +349,7 @@ Levels use the 12-week thresholds `L2 10, L3 20, L4 35, L5 50, L6 65, L7 80, L8 
 | `/organizer/admin/users` | Admin-only user directory with search, filters, sorting, and pagination |
 | `/organizer/admin/users/:profileId` | Admin-only 360 user detail: identity, editable name/email, progression, titles, events, awards, feedback, and recent audit |
 | `/organizer/feedback` | Admin-only app feedback inbox with Open/Archive, resolution notes, images, and public-link sharing |
+| `/organizer/admin/insights` | Admin-only pilot insights: participation, weekly activity, D7/D14 retention, cohorts, mode split, event funnel, notification engagement, progression, and feature usage |
 | `/organizer/close` | Redirects to `/organizer/season` for old bookmarks |
 
 ## Deploying to Cloudflare

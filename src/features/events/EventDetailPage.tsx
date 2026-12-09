@@ -45,6 +45,7 @@ import { STAT_KEYS, computeStatDelta, eventStatProfile } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
 import { celebrateProgression } from "@/lib/progressionCelebration";
 import { celebrateAchievement } from "@/stores/achievementCelebration";
+import { usePageView } from "@/lib/analytics";
 import type { RsvpStatus } from "@/types/db";
 
 export function EventDetailPage() {
@@ -56,6 +57,20 @@ export function EventDetailPage() {
   const { data, error, isLoading, mutate: refresh } = useEventDetail(id, access);
   const { data: seasons } = useSeasons();
   const [busy, setBusy] = useState<RsvpStatus | "join" | null>(null);
+
+  usePageView(
+    "event_viewed",
+    {
+      surface: "member_event",
+      status: data?.event.status === "completed" ? "completed" : "published",
+    },
+    {
+      key: data?.event.id ?? id ?? "event",
+      eventId: data?.event.id ?? id ?? null,
+      seasonId: data?.event.season_id ?? null,
+      enabled: Boolean(data?.event.id),
+    },
+  );
 
   async function updateRsvp(status: RsvpStatus) {
     if (!data) return;

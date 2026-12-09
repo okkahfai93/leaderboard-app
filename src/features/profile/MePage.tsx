@@ -27,6 +27,7 @@ import { formatDateTime } from "@/lib/format";
 import { statShort } from "@/i18n/catalog";
 import { STAT_KEYS, stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { usePageView } from "@/lib/analytics";
 import type { CharacterProgression } from "@/types/db";
 
 export function MePage() {
@@ -41,6 +42,16 @@ export function MePage() {
   const rank = leaderboard?.find((entry) => entry.profile.id === profile?.id)?.rank ?? null;
   const { data: history } = useHistory(bundle?.character?.id);
   const { data: progression } = useCharacterProgression(bundle?.character?.id);
+
+  usePageView(
+    "retired_character_viewed",
+    { surface: "own_profile" },
+    {
+      key: bundle?.character?.id ?? "retired-character",
+      seasonId: bundle?.season?.id ?? null,
+      enabled: bundle?.character?.status === "retired",
+    },
+  );
 
   if (!profile || !session) return <FullPageSpinner label={t("profile.loading")} />;
   if (isLoading) return <FullPageSpinner label={t("profile.loading")} />;

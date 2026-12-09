@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Award, Crown, Medal, Sparkles, Users } from "lucide-react";
@@ -16,6 +17,7 @@ import { config } from "@/lib/config";
 import { formatDate, formatOrdinal } from "@/lib/format";
 import { stageLabel } from "@/lib/scoring";
 import { useAdventureMode } from "@/lib/useAdventureMode";
+import { ANALYTICS_SESSION_KEY, analyticsMode, trackOnce } from "@/lib/analytics";
 import type { LeaderboardEntry } from "@/types/domain";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +83,7 @@ function PodiumCard({ entry, place }: { entry: LeaderboardEntry; place: number }
 
 export function LeaderboardPage() {
   const { t } = useTranslation();
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
   const adventure = useAdventureMode();
   const showCommunityIdentity = config.showCommunityIdentity;
   const { data: settings } = useSettings();
@@ -89,6 +91,17 @@ export function LeaderboardPage() {
   const { data: seasons } = useSeasons();
   const season = currentSeason ?? seasons?.[0] ?? null;
   const { data: entries, error, isLoading, mutate } = useLeaderboard(season?.id);
+  const mode = analyticsMode(adventure);
+
+  useEffect(() => {
+    if (!profile) return;
+    trackOnce(
+      `leaderboard_viewed:${mode}`,
+      "leaderboard_viewed",
+      { mode },
+      { sessionKey: `${ANALYTICS_SESSION_KEY}:leaderboard_viewed:${mode}` },
+    );
+  }, [profile, mode]);
 
   const docs = isLeaderboardEmpty(entries);
   const completed = season?.status === "completed";

@@ -15,6 +15,7 @@ import {
   telegramShareUrl,
   whatsAppShareUrl,
 } from "@/lib/share";
+import { track, type ShareTarget } from "@/lib/analytics";
 
 interface ShareLinkButtonProps {
   url: string;
@@ -24,6 +25,7 @@ interface ShareLinkButtonProps {
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   className?: string;
+  analyticsTarget?: ShareTarget;
 }
 
 export function ShareLinkButton({
@@ -34,6 +36,7 @@ export function ShareLinkButton({
   variant = "outline",
   size,
   className,
+  analyticsTarget = "other",
 }: ShareLinkButtonProps) {
   const { t } = useTranslation();
   const labelText = label ?? t("common.share");
@@ -45,6 +48,7 @@ export function ShareLinkButton({
         size={size}
         className={className}
         onClick={() => {
+          void track("share_started", { target: analyticsTarget, channel: "native" });
           void shareLink({ title, text, url }).then((outcome) => {
             if (outcome === "failed") toast.error(t("share.failed"));
           });
@@ -57,6 +61,7 @@ export function ShareLinkButton({
   }
 
   async function copy() {
+    void track("share_started", { target: analyticsTarget, channel: "copy" });
     try {
       await navigator.clipboard.writeText(url);
       toast.success(t("common.copied"));
@@ -75,19 +80,32 @@ export function ShareLinkButton({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuItem asChild>
-          <a href={whatsAppShareUrl(text, url)} target="_blank" rel="noopener noreferrer">
+          <a
+            href={whatsAppShareUrl(text, url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => void track("share_started", { target: analyticsTarget, channel: "whatsapp" })}
+          >
             <MessageCircle className="mr-2 h-4 w-4" />
             {t("share.whatsApp")}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={telegramShareUrl(text, url)} target="_blank" rel="noopener noreferrer">
+          <a
+            href={telegramShareUrl(text, url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => void track("share_started", { target: analyticsTarget, channel: "telegram" })}
+          >
             <Send className="mr-2 h-4 w-4" />
             {t("share.telegram")}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <a href={emailShareUrl(title, text, url)}>
+          <a
+            href={emailShareUrl(title, text, url)}
+            onClick={() => void track("share_started", { target: analyticsTarget, channel: "email" })}
+          >
             <Mail className="mr-2 h-4 w-4" />
             {t("share.email")}
           </a>

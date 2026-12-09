@@ -17,6 +17,7 @@ import {
   invalidateNotifications,
 } from "@/lib/api";
 import { config } from "@/lib/config";
+import { usePageView } from "@/lib/analytics";
 import { useWhatsNewStore } from "@/stores/whatsNew";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ export function WhatsNewPage() {
   const { t } = useTranslation();
   const markSeen = useWhatsNewStore((state) => state.markSeen);
   const language = currentLanguage();
+  usePageView("whats_new_viewed", { version: config.appVersion });
 
   useEffect(() => {
     if (LATEST_RELEASE_ID) markSeen(LATEST_RELEASE_ID);

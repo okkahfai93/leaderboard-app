@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { track } from "@/lib/analytics";
 import { eventHasStarted, eventShareUrl, eventStartLabel, type EventShareMode } from "@/lib/event-share";
 
 function ShareLink({
@@ -44,7 +45,7 @@ function ShareLink({
         {url}
       </p>
       <div className="flex flex-wrap justify-between gap-2">
-        <ShareLinkButton url={url} title={shareTitle} text={text} />
+        <ShareLinkButton url={url} title={shareTitle} text={text} analyticsTarget="event" />
         <Button variant="secondary" onClick={() => window.open(url, "_blank", "noopener")}>
           <QrCode className="h-4 w-4" /> {t("events.openPage")}
         </Button>
@@ -71,6 +72,7 @@ export function EventShare({
   const start = eventStartLabel(startsAt);
 
   async function copy(mode: EventShareMode, url: string) {
+    void track("share_started", { target: "event", channel: "copy" });
     try {
       await navigator.clipboard.writeText(url);
       toast.success(mode === "rsvp" ? t("events.rsvpLinkCopied") : t("events.joinLinkCopied"));
