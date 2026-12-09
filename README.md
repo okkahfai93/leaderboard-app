@@ -382,6 +382,7 @@ No automatic guest claiming/merge (admins can attach an email manually), OAuth p
 ```text
 src/
   app/            providers, router, layouts
+  assets/         shipped sprites, stat icons, and sound effects imported by code
   components/     shared UI and shadcn-style primitives
   features/
     auth/         magic link, guest join, callback, guards, bootstrap
@@ -393,6 +394,9 @@ src/
     organizer/    season, events, participants
   lib/            Supabase client, SWR/API, scoring, formatting
   types/          database and domain types
+art/              source-only avatar art, prompts, brand masters, and unused SFX
+public/           fixed-URL favicons, PWA icons, site.webmanifest, and headers
+scripts/          asset publishing, icon generation, and build-size checks
 supabase/
   functions/      Edge Functions (admin-member-email, admin-delete-member)
   migrations/     schema, helpers, RPCs, RLS, storage bucket/policies

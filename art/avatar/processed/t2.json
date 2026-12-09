@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-09T11:10:57.613Z",
+  "tier": "t2",
+  "items": [
+    {
+      "path": "str-dex",
+      "source": "art/avatar/paths/str-dex/costume-t2/battle-captain.png",
+      "source_sha256": "8dbe1b3f09f6771738a617cbf3df9e92f06af5ca45dd51e6c3dcb0083a0bbb13",
+      "output": "src/assets/sprites/avatars/t2/str-dex.png",
+      "output_sha256": "9cf3e4733a29666a91303ac57e032dae81e27f99734d255465fc1249d439cd9f",
+      "output_bytes": 66808,
+      "native_output": "art/avatar/processed/native/t2/str-dex.png",
+      "native_output_sha256": "13f62e6a2e49013160e59f10a50ccb2881e5c81c951c3dffa9eda99bdf180d82",
+      "dimensions": "1024x1024",
+      "app_dimensions": "512x512",
+      "strategy": "background-key",
+      "key_color": "#FD08F6",
+      "key_tolerance": 12,
+      "transparent_pixels": 587449,
+      "despilled_pixels": 0,
+      "removed_fringe": 18804,
+      "removed_specks": 5758,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 1,
+      "opaque_bbox": {
+        "minX": 132,
+        "minY": 13,
+        "maxX": 924,
+        "maxY": 990
+      },
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "path": "str-dex",
+  "document": "master-sheet",
+  "class": "fighter",
+  "state": "reference",
+  "direction": "n/a",
+  "model": null,
+  "seed": null,
+  "reference": null,
+  "appearance": {
+    "gender": "masculine",
+    "gender_cues": "squared jaw, flat chin, thick 2px level brows, no lash line, flat 3px mouth, straight hairline with hair held clear of the face, thicker neck, straight waist with little taper, shoulder line 1px wider than hip, flat T0 chest plane",
+    "hair": {
+      "form": "tied back",
+      "hue": "dark blonde",
+      "hex": "#9C7C4A",
+      "ramp": ["#6B5334", "#9C7C4A", "#C6A468"]
+    },
+    "eye": {
+      "hex": "#F6D98A",
+      "name": "pale gold",
+      "highlight": "#FFF3D6"
+    },
+    "skin": "light",
+    "skin_ramp": ["#A87050", "#D9A277", "#F3D2B0"],
+    "appearance_roll_seed": 20261209
+  },
+  "palette": "str-dex",
+  "proportions": "3-head semi-chibi",
+  "source_image": "assets/image.png",
+  "master": "art/avatar/paths/str-dex/master-sheet.png",
+  "master_sha256": "sha256:6d87e93c5c1da801275b848274292bdfd62375b3f8e811290ce8af942327e20b",
+  "dimensions": "480x480",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T09:23:19Z",
+    "approved_by": "user",
+    "supersedes": "_deprecated/avatar/assets/generated/paths/str-dex/master-sheet.pre-plain.png",
+    "waivers": [
+      "Sheet is 480x480 RGB, not 1024x1024; acceptable as an identity reference and not upscaled.",
+      "Full-body view is near-frontal rather than the 45-degree three-quarter; the blockout carries the 's' camera and pose.",
+      "Clothing colour differs between the full-body (brown) and the closeup (grey-green) and is not strictly grey-tan; accepted as a reference placeholder because T0 garments come from the Kit and the hex tables are authoritative. The clothing is plain, with no gold sash or trim, which removes the ornament bleed that caused the earlier clean T0."
+    ]
+  },
+  "qa": {
+    "proportion": "pass",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "plain_clothing": "pass",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "pass",
+    "reviewed_at": "2026-12-08T09:23:19Z"
+  },
+  "next": "Render the T0 with this approved master sheet (identity) and the approved blockout (structure); confirm the plain T0 kit and watch for any residual gold ornament."
+}

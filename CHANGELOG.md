@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Avatar, stat-icon, and tier-up sound assets now ship as imported, content-hashed files, and generated source art stays outside the production build. Avatar sprites are delivered at 512x512 instead of 1024x1024.
+
 ### Fixed
 
 - The What's new page now keeps proper spacing between the release header divider and the category labels on wider screens.

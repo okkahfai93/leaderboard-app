@@ -84,8 +84,8 @@ export function Avatar({ seed, stage, focus, stats, className, label }: AvatarPr
       <img
         src={spriteSrc}
         alt={label ?? t("avatar.spriteLabel", { stage: stageName(stage), tier: `T${stageValue}` })}
-        width={1024}
-        height={1024}
+        width={512}
+        height={512}
         draggable={false}
         loading="lazy"
         decoding="async"

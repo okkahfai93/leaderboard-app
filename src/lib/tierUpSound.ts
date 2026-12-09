@@ -1,4 +1,4 @@
-import tierUpSfxUrl from "../../assets/sfx/1.mp3";
+import tierUpSfxUrl from "@/assets/sfx/tier-up.mp3";
 
 const VOLUME = 0.7;
 

@@ -1,0 +1,71 @@
+{
+  "path": "str-int",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "pose_variant": "G1",
+  "pose_archetype": "column",
+  "pose": "Torso=upright,square | Lead=low at hip | Off=forearm stacked vertical at chest | Head=chin slightly down | Feet=even,both flat",
+  "bearing": "guarded and resolute, chin slightly down, face toward camera, weight settled, longsword blade vertical to the ground, tabard worn at the hem, shield rim chipped, dust at the boots",
+  "physique": "soft",
+  "physique_clause": "soft, untrained build; baseline shoulder width with no added muscle",
+  "silhouette_masses": "loose tabard over plain trousers with a flared hem and no shoulder mass; tall wooden shield slung across the back behind the shoulders, its rim reading above one shoulder and past the opposite hip; longsword held low at the hip in the lead hand, blade pointing straight down to the ground; off forearm stacked vertically at the chest, the hand empty; tabard worn at the hem; shield rim chipped",
+  "prop": "longsword",
+  "prop_orientation": "held longsword: hilt in the lead fist at the hip, blade tip straight down to the ground on one straight vertical axis in the picture plane, blade flat 30-45 degrees to camera so its width reads; back-worn shield: rim and straps toward the camera, upper rim above one shoulder and lower rim past the opposite hip, never edge-on, back-out or aimed at the camera",
+  "palette": "str-int",
+  "blockout_colours": {
+    "cloth": "#7A87A8",
+    "accent": null,
+    "metal": "#A6ADB8",
+    "skin": "#D9A277",
+    "hair": "#9C9483",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "prompt_file": "art/avatar/prompts/str-int-costume-t0-blockout.prompt.txt",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (5).png",
+  "blockout": "art/avatar/paths/str-int/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:1617a8b516d313ba5dbeb6370a256d44d953a68d7a6be1133bd7de932675869c",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T12:29:40Z",
+    "approved_by": "user",
+    "supersedes": "sha256:4206fd33ab444332d9e0b84dda41230897425c193e623aaad73314d674857d8a",
+    "waivers": [
+      "Figure is about 3.3 heads (about 954 px tall with a ~290 px head) rather than exactly 3; accepted as structural guidance with the hero prompt restating the 3-head grid.",
+      "Body reads near-frontal with a slight turn rather than the full 45-degree three-quarter, and the head is angled down and toward viewer-left so the face plane is not level to camera; the hero prompt will level and lift the face.",
+      "Background is a soft mid-grey around #757678 with a thin dark frame border and a drawn ground line rather than flat #808080; it is a control image and is never keyed.",
+      "The tall back-worn shield is about 0.55 of figure height and sits high on the back; accepted as structural guidance, with the hero prompt scaling it to the chibi body and keeping the rim-and-straps read.",
+      "The blockout carries facial and hair marks (two eye/brow marks and hair locks) plus a lighter tabard trim strip, collar, notched hem and shield strap fitting; the blockout should be faceless with one tone per slot. Accepted as structural guidance only; identity stays with the master sheet and the hero must not copy these marks."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "waived",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "waived",
+    "flatness": "pass",
+    "figure_count": "pass",
+    "hands": "pass",
+    "props": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T12:29:40Z",
+    "notes": [
+      "Figure measures about 954 px tall with a ~290 px head, about 3.3 heads, and fills about 93% of canvas height; proportion is waived for structural guidance and the hero prompt restates the 3-head grid.",
+      "Pose matches G1: torso upright and square, lead hand low at the hip on the longsword, off forearm stacked vertically at the chest, chin slightly down, and both boots even and flat on the shared ground line.",
+      "One figure with two arms, two legs and exactly two hands: the lead hand grips the longsword and the off hand is empty at the chest. The tall shield is slung across the back, not held.",
+      "Props pass the 2.29 orientation check: the longsword shows one straight blade with the hilt in the fist, tip at the ground, long axis vertical in the picture plane and the blade flat 30-45 degrees to camera; the back-worn shield shows its rim and straps toward the camera, upper rim above the near shoulder and lower rim past the opposite hip, and is neither edge-on nor back-out.",
+      "The tabard carries no shoulder mass and a flared, notched hem; the shield rim is chipped; both match the worn T0 condition.",
+      "The blockout adds facial and hair marks plus light tabard and shield detail, which the blockout rules exclude; the masses remain flat and the hero prompt must take identity from the master sheet rather than these marks.",
+      "The body reads near-frontal with a slight turn and the head is angled down toward viewer-left, so the face plane is not level to camera; the hero prompt will correct the head and face.",
+      "Background is a soft mid-grey around #757678 with a thin dark frame border and a drawn ground line; it is a control image and is never keyed."
+    ]
+  },
+  "revision": {
+    "revises": "sha256:4206fd33ab444332d9e0b84dda41230897425c193e623aaad73314d674857d8a",
+    "reason": "Regenerated for the 2.29 prop-orientation pass: the longsword hilt-to-tip axis is vertical in the picture plane with the blade flat to camera, and the back-worn shield reads by its rim and straps rather than its face."
+  },
+  "next": "Rebuild the T0 hero prompt on the 2.29 template using this approved blockout, then generate and QA the T0 Oathsworn hero."
+}

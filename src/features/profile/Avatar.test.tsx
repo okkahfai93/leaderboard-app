@@ -5,22 +5,24 @@ import { Avatar } from "@/features/profile/Avatar";
 const coveredStats = { str: 5, dex: 3, int: 2, cha: 2 };
 const newlyCoveredStats = { str: 5, cha: 4, dex: 1, int: 0 };
 
+function expectSprite(image: HTMLElement, tier: string, key: string) {
+  const src = image.getAttribute("src");
+  expect(src).toContain(`/avatars/${tier}/${key}`);
+  expect(src).not.toContain("?v=");
+}
+
 describe("Avatar sprites", () => {
   it("renders the T0 sprite for a novice on a covered path", () => {
     render(<Avatar seed="seed-1" stage="novice" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
-    expect(image.getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(image, "t0", "str-dex");
   });
 
   it("treats the legacy apprentice stage as Novice", () => {
     render(<Avatar seed="seed-1" stage="apprentice" stats={coveredStats} />);
 
-    expect(screen.getByRole("img").getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t0\/str-dex\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(screen.getByRole("img"), "t0", "str-dex");
   });
 
   it("keeps the procedural avatar when a path has no sprite for that stage", () => {
@@ -34,36 +36,28 @@ describe("Avatar sprites", () => {
     render(<Avatar seed="seed-1" stage="adept" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T1 pixel-art character at Adept stage" });
-    expect(image.getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t1\/str-dex\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(image, "t1", "str-dex");
   });
 
   it("renders the T2 sprite for a champion on a covered tier", () => {
     render(<Avatar seed="seed-1" stage="champion" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T2 pixel-art character at Champion stage" });
-    expect(image.getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t2\/str-dex\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(image, "t2", "str-dex");
   });
 
   it("renders the T3 sprite for an awakened character on a covered tier", () => {
     render(<Avatar seed="seed-1" stage="awakened" stats={coveredStats} />);
 
     const image = screen.getByRole("img", { name: "T3 pixel-art character at Awakened stage" });
-    expect(image.getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t3\/str-dex\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(image, "t3", "str-dex");
   });
 
   it("renders the T0 sprite for a newly covered path", () => {
     render(<Avatar seed="seed-1" stage="novice" stats={newlyCoveredStats} />);
 
     const image = screen.getByRole("img", { name: "T0 pixel-art character at Novice stage" });
-    expect(image.getAttribute("src")).toMatch(
-      /^\/sprites\/avatars\/t0\/str-cha\.png\?v=[a-f0-9]{8}$/,
-    );
+    expectSprite(image, "t0", "str-cha");
   });
 
   it("keeps the procedural avatar when stats are missing", () => {

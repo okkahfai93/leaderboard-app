@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 
-const MASTER = resolve("assets/app-icon-master.jpg");
+const MASTER = resolve("art/brand/app-icon-master.jpg");
 const PUBLIC = resolve("public");
 
 const FAVICON = { left: 232, top: 206, width: 560, height: 560 };
@@ -14,7 +14,10 @@ const roundedMask = (size, radius) =>
   );
 
 async function fullBleed(size) {
-  return sharp(MASTER).resize(size, size, { fit: "cover" }).png().toBuffer();
+  return sharp(MASTER)
+    .resize(size, size, { fit: "cover" })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
 }
 
 async function tileIcon(size) {
@@ -25,7 +28,7 @@ async function tileIcon(size) {
     .toBuffer();
   return sharp(base)
     .composite([{ input: roundedMask(size, radius), blend: "dest-in" }])
-    .png()
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
 }
 

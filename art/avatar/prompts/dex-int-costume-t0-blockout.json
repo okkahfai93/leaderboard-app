@@ -1,0 +1,70 @@
+{
+  "path": "dex-int",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "rank_title": "Tinkerer",
+  "pose_variant": "G1",
+  "pose_archetype": "coil",
+  "pose": "Torso=hunched,one shoulder fwd | Lead(near)=at belt | Off=low beside near hand | Head=down over hands | Feet=soft knees,both contact",
+  "bearing": "guarded and hunched over the kit, shoulders in, chin slightly down, weight settled back, hands low",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "silhouette_masses": "a plain coat with soft shoulders and no straps; a reagent pouch at the belt; one round bomb low in the near hand at the belt; the off hand empty and low beside it; a light crossbow slung across the back with both limbs and the stock visible above the shoulder line; no shoulder mass",
+  "palette": "dex-int",
+  "field": "#FF00FF",
+  "blockout_colours": {
+    "cloth": "#445F5A",
+    "accent": null,
+    "metal": "#969CA1",
+    "skin": "#CE7F4A",
+    "hair": "#8F3D1D",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "master": "art/avatar/paths/dex-int/master-sheet.png",
+  "master_sha256": "sha256:f8de17ef7a70a777dc07cb8299249cef1a2d305d7dd0b718eee805c0b6499a13",
+  "prompt_file": "art/avatar/prompts/dex-int-costume-t0-blockout.prompt.txt",
+  "prompt_hash": "sha256:e29a088cd87a4f8ec848e64814f7860e4fced5ef6e720492970eed61820a0d24",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (17).png",
+  "blockout": "art/avatar/paths/dex-int/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:152082ebcb408eb8ec3f576d328e124754adf4f9e0b8c4acb6a439eb275f2952",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T15:48:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved prompt', after QA of the supplied render. The revised crossbow prompt now reads as a crossbow with visible limbs and string.",
+    "waivers": [
+      "Background is a near-flat magenta around #E4077E with a soft edge rather than the flat #FF00FF field; it is a control image and is never keyed. The hero prompt keeps #FF00FF.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the face looks toward camera and the guard is structurally usable. The hero prompt will carry the 's' camera.",
+      "Figure is about 3.3 heads (about 940 px tall with a roughly 285 px head) and fills about 92% of canvas height rather than exactly 3 heads at 90%; the hero prompt restates the 3-head grid.",
+      "Light interior detail: darker eye marks, a mouth line, hair strands, a coat seam, belt and pouch lines, a crossbow string and a soft outline. Masses otherwise approximate one tone per material slot; the hero prompt drops the face and interior detail.",
+      "Blockout colours approximate the requested mid-tones: cloth about #4E7369, metal about #848586, skin about #E1A55D and hair about #503018; the hero prompt uses the recorded palette and identity hexes.",
+      "No drawn ground line; both feet sit on the canvas baseline and anchor the figure."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "waived",
+    "framing": "pass",
+    "proportion": "waived",
+    "plain_masses": "waived",
+    "flatness": "waived",
+    "figure_count": "pass",
+    "hands": "pass",
+    "headwear": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T15:48:00Z",
+    "notes": [
+      "Pose matches G1: torso hunched with one shoulder forward; near arm at the belt with the bomb; off hand empty and low beside it; head down over the hands; soft knees with both feet on the baseline.",
+      "One figure with two arms, two legs and exactly two hands: the near hand grips the single round bomb and the off hand is empty. The crossbow is worn across the back and not held.",
+      "The crossbow now reads as a crossbow: stock running diagonally from above the far shoulder toward the near hip, wide horizontal bow crossing it at right angles, both limbs and the taut string visible in the picture plane.",
+      "The plain coat has soft shoulders and no added mass; the reagent pouch reads as one flat slab at the belt.",
+      "Blockout colours approximate the requested mid-tones: cloth about #4E7369, metal about #848586, skin about #E1A55D, hair about #503018.",
+      "Condition cues (singed cuff, stained apron) are deferred to the hero prompt so the blockout stays flat."
+    ]
+  },
+  "next": "Generate the T0 hero with the approved master sheet as identity and this blockout as structure, then post-process to the T0 sprite."
+}

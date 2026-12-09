@@ -59,7 +59,7 @@ Identity is rolled once and then frozen; every later costume copies it. Do this 
    - Skin tone on the shared 3-tone ramp, shifting the three tones together.
 3. Check the roll against the bands: no neutral gender, no hair hue outside the band, no ramp that blends two hues, and every chosen hex at least 25 units from the chosen path `{field}` key on all three channels.
 4. Plan against the **identity test** and **gender read test** (Codex section 2): the head alone must read as this path and as the rolled presentation. Both tests are run for real on the T0 render before approval.
-5. Write `docs/avatar/assets/generated/prompts/<path_key>-costume-t0.json` with the roll, the roll seed and the method, and set `status` to `appearance_recorded`. This is the only stage where `hair`, `eye`, `gender`, `gender_cues` and `skin` are decided; later costumes may change `hair.form` inside the band, but never the hue or ramp.
+5. Write `art/avatar/prompts/<path_key>-costume-t0.json` with the roll, the roll seed and the method, and set `status` to `appearance_recorded`. This is the only stage where `hair`, `eye`, `gender`, `gender_cues` and `skin` are decided; later costumes may change `hair.form` inside the band, but never the hue or ramp.
 
 The roll seed is bookkeeping for the appearance decision; the image seed is recorded separately in stage 3. Do not re-roll unless a variant is explicitly requested, and record a variant as a separate series.
 
@@ -71,7 +71,7 @@ Both references are images, not prose; see the reference-assets subsection in [S
 
 1. **Master sheet (once per path).** Generate and approve one frozen `master-sheet.png` from the T0 roll using the **Master sheet prompt template** (Codex section 2): full-body three-quarter neutral view, head-and-shoulders closeup, palette swatches, flat `{field}` field, 1:1. It carries face structure, eye colour, hair hue and 3-tone ramp, skin, gender and palette for every costume, including T0.
 2. **Blockout (once per costume and pose).** Build one flat colour-block `blockout.png` in the selected hero pose using the **Blockout prompt template** (Codex section 2): exact `s` camera, ground line and pose geometry, one flat mid-tone per material slot (cloth, accent, metal, skin, hair, VFX). No face, eyes, shading, outline, texture or interior detail.
-3. Save the master sheet at `docs/avatar/assets/generated/paths/<path_key>/master-sheet.png` and the blockout at `.../costume-t<n>/blockout.png`; record both in the manifest.
+3. Save the master sheet at `art/avatar/paths/<path_key>/master-sheet.png` and the blockout at `.../costume-t<n>/blockout.png`; record both in the manifest.
 
 Exit gate: the master sheet matches the T0 roll; the blockout matches the selected band entry and uses only path mid-tones.
 
@@ -85,7 +85,7 @@ Exit gate: the master sheet matches the T0 roll; the blockout matches the select
    - Expression follows the costume ladder: `wary`, `neutral`, `confident`, then signature or `confident`/`joyful`.
    - VFX follows the cue cap: none at T0, local at T1, strong at T2, full at T3.
 4. Add the reference lines directly above `CHARACTER:`: `MASTER SHEET` on every costume (T0 included) and `STRUCTURE` where the model supports compositional guidance; add `PREVIOUS COSTUME` at T1-T3 only when the model accepts an extra reference. See the codex template note.
-5. Keep the prompt short and front-load the hard constraints: square `1024x1024` (1:1) native canvas with a delivered 128x128 sprite, 3-head proportion, pixel art, outline, palette, one character, one pose, and the fixed three-quarter `s` view. Do not append extra prose after `VIEW:`.
+5. Keep the prompt short and front-load the hard constraints: square `1024x1024` (1:1) native canvas with a 512x512 app derivative, 3-head proportion, pixel art, outline, palette, one character, one pose, and the fixed three-quarter `s` view. Do not append extra prose after `VIEW:`.
 6. Record `prompt_hash` (SHA-256 of the fully rendered prompt) and set `status` to `prompt_assembled`.
 
 Exit gate: every placeholder traces to the chosen costume row or the Prop orientation table, the prompt names at most one held item, the prompt names no prop inside `HERO POSE`, and `prop_orientation` states the grip or mount, the business end or readable face, and the camera-facing read for every held or worn prop (or is omitted when there is none).
@@ -94,18 +94,18 @@ Exit gate: every placeholder traces to the chosen costume row or the Prop orient
 
 ## 4. Stage 3 - You generate
 
-1. Configure the generator once per session: text+image model with reference-image input (and structural conditioning where available), lossless PNG, square 1024x1024 (1:1) native output, fixed seed and recorded model id. Ask the prompt for the 8x block grid (one logical pixel = one 8x8 block); the delivered 128x128 frame comes from an area/box downscale in post.
+1. Configure the generator once per session: text+image model with reference-image input (and structural conditioning where available), lossless PNG, square 1024x1024 (1:1) native output, fixed seed and recorded model id. Ask the prompt for the 8x block grid (one logical pixel = one 8x8 block); the 512x512 app derivative comes from a high-quality downscale in post, with a 128x128 QA copy for readability.
 2. Generate the hero frame first, on the flat `{field}` field (`#FF00FF` by default, or the `#00FF00` fallback when the palette is too close to magenta) with no gradient, shadow or texture. The character must not use the field key.
 3. Attach the master sheet unmodified on every costume; attach the blockout as structure where supported; at T1-T3 optionally attach the approved parent PNG for gear continuity. Do not resize or re-encode any reference.
 4. For animation states, use [Animation](ANIMATION.md) section 3 for the motion cue and section 7 for the frame prompt, and derive every frame from the approved costume hero. Generate one frame per call and composite the sheet afterwards.
-5. Save the PNG to `docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png`. Record `model`, `seed`, `generated_at` and `source_image` in the manifest and set `status` to `generated`.
-6. Reject immediately, before QA, if the raw output is JPEG or lossy WebP/AVIF, is not lossless PNG, adds a second character, or changes pixel scale between frames. After downscaling, reject a delivered frame that is not exactly `128x128`.
+5. Save the PNG to `art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png`. Record `model`, `seed`, `generated_at` and `source_image` in the manifest and set `status` to `generated`.
+6. Reject immediately, before QA, if the raw output is JPEG or lossy WebP/AVIF, is not lossless PNG, adds a second character, or changes pixel scale between frames. After downscaling, reject a delivered app derivative that is not exactly `512x512`; the QA copy is `128x128`.
 
 ---
 
 ## 5. Stage 4 - QA and record
 
-1. Downscale the 1024x1024 native render to exactly `128x128` with an area/box filter, key the field to transparency, quantise to the path palette, then normalise the 2px outline. The rolled hair ramp replaces the shared hair ramp before quantising; anything else outside the tables is drift. The current app delivery keeps the native 1024x1024 render instead; see [Background Removal Strategy](BACKGROUND_REMOVAL.md) for that pipeline.
+1. Key the flat field to transparency, keep the native 1024x1024 master in `art/avatar/processed/native/`, and publish a 512x512 display derivative to `src/assets/sprites/avatars/`. Use a downscaled QA copy at 128x128 to check readability, but do not ship that copy. The rolled hair ramp replaces the shared hair ramp before any palette quantising; anything else outside the tables is drift. See [Background Removal Strategy](BACKGROUND_REMOVAL.md) for the current keying pipeline.
 2. Run the **Prompt QA checklist** (Codex section 17) on the frame, then run the **Corpus QA pass: limbs, hands, props and neck** at T0, after each costume batch, after animation compositing, and before a release.
 3. Check the identity chain: place T0 and the current costume side by side at neutral expression and align them by the ground line. Head, face, hair hue and ramp, skin and gender must match; only width, depth, limb thickness and hover offset may move.
 4. Inspect VFX by hand at 64 px and 2x/4x nearest-neighbour. No automated check catches a soft halo, a third hand, a hidden foot or an edge-on carried shield.
@@ -183,14 +183,14 @@ Exit gate: a clean corpus report. Any `fail` returns the frame to stage 4 or the
 ## 10. File layout and records
 
 ```text
-docs/avatar/assets/generated/paths/<path_key>/master-sheet.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/blockout.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.png
-docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
+art/avatar/paths/<path_key>/master-sheet.png
+art/avatar/paths/<path_key>/costume-t<n>/blockout.png
+art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
+art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+art/avatar/prompts/<path_key>-costume-t<n>.json
 ```
 
-One manifest per path and costume, plus one per non-hero frame, with `source_image` pointing at its parent hero. Each manifest also records `master_sheet`, `blockout` and `reference_mode` so the reference roles are reproducible. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can move into `public/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.
+One manifest per path and costume, plus one per non-hero frame, with `source_image` pointing at its parent hero. Each manifest also records `master_sheet`, `blockout` and `reference_mode` so the reference roles are reproducible. The guide's `status` values (`appearance_recorded`, `prompt_assembled`, `generated`, `qa_passed`, `approved`) are workflow bookkeeping for the gate reached; they never appear in a rendered prompt. Keep paths relative so the working tree can publish into `src/assets/` without rewriting metadata. Never put rank titles, costume codes, path keys or stat words into the rendered prompt; those live in the manifest and filenames only.
 
 ---
 
@@ -199,7 +199,7 @@ One manifest per path and costume, plus one per non-hero frame, with `source_ima
 - [ ] Identity rolled once, inside the path bands, and frozen in the manifest.
 - [ ] Prompt assembled from one costume row with no invented gear or effects.
 - [ ] Master sheet built from the T0 roll and attached on every costume; blockout built per costume and pose and attached where supported; previous costume only at T1-T3.
-- [ ] One generation per frame, square `1024x1024` (1:1) native, area/box downscaled to exactly `128x128`, flat `{field}` field, 3-head proportion (head 36-42 px).
+- [ ] One generation per frame, square `1024x1024` (1:1) native, published at `512x512` with a `128x128` QA copy, flat `{field}` field, 3-head proportion (head 36-42 px).
 - [ ] Field keyed to transparency and palette quantised to the hex tables.
 - [ ] `qa` fields all `pass`, `reviewed_at` set, corpus pass run.
 - [ ] Human approval recorded; only approved frames used as parents.

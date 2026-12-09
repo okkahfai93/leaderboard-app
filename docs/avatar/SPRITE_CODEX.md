@@ -142,7 +142,7 @@ Example `{gender}` clauses:
 Modern 3-head pixel-art chibi, not retro sprite art.
 
 - **Proportions:** 3 heads tall. Large expressive head, compact body, short limbs. The head is still the focal point: face and eyes read whenever exposed, hair carries the head silhouette when no helmet is worn, and under a closed visor the helm shape carries the head while the same face is preserved beneath it. A 3-head head gets roughly 36-42 logical px of height, enough for the face to read while leaving about two-thirds of the figure for costume and effect progression; an 8-head realistic figure would leave the face about 16 px. 3 heads is measured on height; physique growth widens the body and never enlarges the head, lengthens the legs or changes the head count.
-- **Resolution:** delivered at the native 1024x1024 render. The prompt asks for pixel art with large crisp blocks rather than a specific N. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. Avoid non-integer downscales of the native render; no upscaling and no 64x64-then-2x.
+- **Resolution:** native master at 1024x1024; app delivery at 512x512. The prompt asks for pixel art with large crisp blocks rather than a specific N. Judge the blocks: head 36-42 logical px, 2-logical-px outline, no sub-pixel detail. The 512x512 derivative is a high-quality downscale of the native master; no upscaling and no 64x64-then-2x.
 - **Outline:** uniform 2 px dark outline on every form, silhouette and interior alike. No mixed line weights. One outline colour shared by every path (see palette budget). A single outline instruction is easier for the generator to follow than variable weighting, and on a large-headed chibi the interior-weight difference is not visible anyway.
 - **Shading:** cel shading in 3-4 tone ramps per material. Hard step boundaries, no smooth gradients, no dithering.
 - **Palette:** 32 colours maximum per sprite, including outline and skin.
@@ -302,13 +302,13 @@ Randomise within the bands defined in **Identity persistence is the first rule**
 
 ### Canvas, pixel scale, and background
 
-**Native 1024x1024, delivered at native size.** The pipeline generates on a square 1024x1024 canvas; the prompt asks for pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The app keeps the native render; the native size and block factor are pipeline settings, not prompt text.
+**Native 1024x1024 master, 512x512 app delivery.** The pipeline generates on a square 1024x1024 canvas; the prompt asks for pixel art with large crisp blocks, hard edges, a 2-logical-pixel outline, and no anti-aliasing or sub-pixel detail. The keyed native master stays in `art/avatar/processed/native/`, and the app imports a 512x512 derivative from `src/assets/sprites/avatars/`. The native size and block factor are pipeline settings, not prompt text.
 
-- Use one square 1024x1024 native for every generation; the pipeline sets it, and the prompt asks for crisp blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height; the delivered file is the native render. Never downscale by a non-integer factor, and never upscale a smaller render.
-- Process in this order: key the field to alpha, quantise to the exact palette, then normalise the uniform 2px outline. Quantise on the final pixels and do not dither.
+- Use one square 1024x1024 native for every generation; the pipeline sets it, and the prompt asks for crisp blocks rather than a specific N. Target a head about 36-42 logical pixels tall with the figure filling about 90% of the frame height. Never upscale a smaller render.
+- Process in this order: key the field to alpha, keep the keyed native master, then produce the 512x512 app derivative. Quantise on the final pixels and do not dither.
 - Generate on the path's flat `{field}` field (uniform, no gradient, no vignette, no shadow, no texture) and key it to transparency after generation. `{field}` defaults to magenta `#FF00FF`; fall back to green `#00FF00` when a palette hex would otherwise sit inside the magenta key's 24-unit exclusion zone (see Key field colour). Every path hex must sit outside the chosen key's 24-unit exclusion zone; validate the palette rather than assuming magenta is safe.
 - The character must not contain the key colour, or anything within 24 units of it on all three channels. Recolour desaturated grey in the sprite to a warm or cool tint before generation.
-- The current app post-process scans each render's 10% corner blocks for its actual key, flood-fills the flat background field (or chroma-keys a saturated green screen), removes detached specks, and leaves interior transparent pixels as-is without downscaling; see [Background Removal Strategy](BACKGROUND_REMOVAL.md).
+- The current app post-process scans each render's 10% corner blocks for its actual key, flood-fills the flat background field (or chroma-keys a saturated green screen), removes detached specks, and leaves interior transparent pixels as-is; see [Background Removal Strategy](BACKGROUND_REMOVAL.md).
 - Keep the character full-body and anchored to a shared ground line; the feet may rest on it or hover clear of it by the pose's stated height, and props (weapon, shield, staff) fully separated from the body and apparel, so the silhouette stays readable at small size.
 - Scale weapons to the chibi body: a longsword blade should not exceed about one body height, and a shield about half body height. At 3-head proportions an accurate-scale greatsword is taller than the character and reads as a prop error. Orientation follows the prop-orientation rule below.
 - Request `PNG` output, lossless. Never accept JPEG, lossy WebP or AVIF: chroma subsampling smears the 2px outline and shifts the 32-colour palette before the key and quantise steps. PNG is also the format the reference-image chain feeds back in, so a lossy parent poisons every later costume.
@@ -1146,18 +1146,18 @@ In each path key the first stat is primary and the second secondary. The T0 appo
 Working prompt assets:
 
 ```text
-docs/avatar/assets/generated/paths/<path_key>/master-sheet.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/blockout.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<rank-slug>.png
-docs/avatar/assets/generated/paths/<path_key>/costume-t<n>/<state>-<direction>.png
-docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json
+art/avatar/paths/<path_key>/master-sheet.png
+art/avatar/paths/<path_key>/costume-t<n>/blockout.png
+art/avatar/paths/<path_key>/costume-t<n>/<rank-slug>.png
+art/avatar/paths/<path_key>/costume-t<n>/<state>-<direction>.png
+art/avatar/prompts/<path_key>-costume-t<n>.json
 ```
 
-The final app asset contract can map these working files into `public/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume hero pose as the reference, then composite the frames.
+The final app asset contract maps approved derivatives into `src/assets/` without changing the prompt metadata. Generate each state and direction frame independently with a fixed seed and the costume hero pose as the reference, then composite the frames.
 
 ### Prompt manifest
 
-One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<path_key>-costume-t<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
+One JSON file per path and costume, at `art/avatar/prompts/<path_key>-costume-t<n>.json`. It records everything needed to reproduce the sprite and to detect drift.
 
 ```json
 {
@@ -1200,11 +1200,11 @@ One JSON file per path and costume, at `docs/avatar/assets/generated/prompts/<pa
     "gender": "pass",
     "reviewed_at": "2026-12-06T13:05:00+08:00"
   },
-  "master_sheet": "docs/avatar/assets/generated/paths/str-dex/master-sheet.png",
-  "blockout": "docs/avatar/assets/generated/paths/str-dex/costume-t0/blockout.png",
+  "master_sheet": "art/avatar/paths/str-dex/master-sheet.png",
+  "blockout": "art/avatar/paths/str-dex/costume-t0/blockout.png",
   "reference_mode": "master+structure",
   "prompt_hash": "sha256:<hex>",
-  "source_image": "docs/avatar/assets/generated/paths/str-dex/costume-t0/squire.png",
+  "source_image": "art/avatar/paths/str-dex/costume-t0/squire.png",
   "generated_at": "2026-12-06T12:40:00+08:00"
 }
 ```
@@ -1220,7 +1220,7 @@ Field rules:
 - `hair`, `eye`, `gender`, `gender_cues`, `skin` record the T0 roll and are copied unchanged; `hair.form` is costume-specific inside the band; `eye.hex` must come from the path palette; `gender` is `masculine` or `feminine` and `gender_cues` is the frozen cue clause from the gender table.
 - `build_profile` is `martial` for `Heavy`/`Medium` and `agile` for `Light`; `physique` is the costume key for that profile (`soft`/`toned`/`broad`/`powerful` or `slight`/`wiry`/`dense`/`taut`), one step per costume, never skipped, repeated or reversed.
 - `headwear` is `none`, `circlet`, `hood`, `veil`, `coif` or `helm`; `visor` is `open`, `closed` or `n/a`. `hair.hex` and the face values stay the rolled values even when the visor is closed.
-- `source_image` is relative so a later migration into `public/` needs no metadata rewrite; non-hero states and directions carry their own manifest per frame, with the costume hero manifest as the parent reference.
+- `source_image` is relative so a later publish step into `src/assets/` needs no metadata rewrite; non-hero states and directions carry their own manifest per frame, with the costume hero manifest as the parent reference.
 - `prop` names the single held item taken from the costume kit, or `null` when both hands are free; `prop_orientation` is the rendered grip-or-mount, business-end and camera-face clause and is omitted when there is no held or worn prop. A held item that is not in the kit, or an orientation that does not name the grip or mount and the camera-facing read, is invalid.
 - `qa` records the corpus pass for the frame: `limbs`, `hands`, `neck`, `props`, `physique` and `gender` are `pass` or `fail`, `reviewed_at` is the review time, and a `fail` blocks approval and parent use.
 

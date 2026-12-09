@@ -4,6 +4,10 @@ import { statName, statShort } from "@/i18n/catalog";
 import type { StatCode, StatTotals } from "@/types/db";
 import { useTheme } from "@/features/theme/theme-context";
 import { cn } from "@/lib/utils";
+import strIcon from "@/assets/sprites/stat-icons/str.png";
+import dexIcon from "@/assets/sprites/stat-icons/dex.png";
+import intIcon from "@/assets/sprites/stat-icons/int.png";
+import chaIcon from "@/assets/sprites/stat-icons/cha.png";
 
 function useStatColor(stat: StatCode): string {
   const { theme } = useTheme();
@@ -12,10 +16,10 @@ function useStatColor(stat: StatCode): string {
 }
 
 const STAT_ICON: Record<StatCode, string> = {
-  str: "/sprites/stat-icons/str.png",
-  dex: "/sprites/stat-icons/dex.png",
-  int: "/sprites/stat-icons/int.png",
-  cha: "/sprites/stat-icons/cha.png",
+  str: strIcon,
+  dex: dexIcon,
+  int: intIcon,
+  cha: chaIcon,
 };
 
 export function StatDot({ stat, className }: { stat: StatCode; className?: string }) {

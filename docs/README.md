@@ -12,11 +12,12 @@ This directory is the documentation set for **Community Quest**. It keeps produc
 | 4     | [Sprite Codex](avatar/SPRITE_CODEX.md)                       | The four stat meanings, 12 path identities, categories, four-costume progression, four rank titles, gear, magic, apparel, prompt cues, and motion context for sprite and animation generation. | Design reference; prompt context        |
 | 5     | [Animation](avatar/ANIMATION.md)                         | Animation states, per-path signatures, costume VFX, frame and direction rules, and motion prompts.                                             | Design reference; prompt context        |
 | 6     | [Sprite Usage Guide](avatar/USAGE_GUIDE.md)              | The staged procedure for rolling identity, building the master sheet and blockout, assembling prompts, generating, QA, approving, laddering costumes, animating states, and validating the corpus. | Operating procedure                     |
-| 7     | [Pilot implementation](../README.md)                     | What is built and runnable today.                                                                                                           | As-built reference                      |
-| 8     | [Diagrams](diagrams/)                                    | Architecture, data model, award flow, and delivery shape.                                                                                   | Supporting reference                    |
-| 9     | [OAuth Provider Setup](OAUTH_PROVIDERS.md)               | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in.        | Supporting reference                    |
-| 10    | [Product overview](overview.html)                        | A visual overview of the product story for presentations.                                                                                   | Supporting presentation                 |
-| 11    | [Titles Catalog](TITLES.md)                              | Every title the pilot ships, its kind, bonus, scope, award rules, and source of truth.                                                      | As-built reference                      |
+| 7     | [Asset Organization](ASSETS.md)                          | Where source art, shipped assets, and fixed public files live, plus the publishing commands and build-size guard.                                                                                            | As-built reference                      |
+| 8     | [Pilot implementation](../README.md)                     | What is built and runnable today.                                                                                                           | As-built reference                      |
+| 9     | [Diagrams](diagrams/)                                    | Architecture, data model, award flow, and delivery shape.                                                                                   | Supporting reference                    |
+| 10    | [OAuth Provider Setup](OAUTH_PROVIDERS.md)               | What each sign-in provider requires before it can be added, including the paid Apple Developer Program membership for Apple sign-in.        | Supporting reference                    |
+| 11    | [Product overview](overview.html)                        | A visual overview of the product story for presentations.                                                                                   | Supporting presentation                 |
+| 12    | [Titles Catalog](TITLES.md)                              | Every title the pilot ships, its kind, bonus, scope, award rules, and source of truth.                                                      | As-built reference                      |
 
 ## Plans
 
@@ -32,6 +33,7 @@ Implementation plans live in `.kilo/plans/` and are working documents. They are 
 | What do the stats mean, and what are the path identities, rank titles, and sprite/animation prompts? | [Sprite Codex](avatar/SPRITE_CODEX.md)                       |
 | How do I roll, generate, QA, approve, ladder, animate, and validate sprites? | [Sprite Usage Guide](avatar/USAGE_GUIDE.md)               |
 | How should avatar animations behave?                                     | [Animation](avatar/ANIMATION.md)                         |
+| Where do source art, shipped assets, and public files live?               | [Asset Organization](ASSETS.md)                          |
 | What is implemented today?                                               | [Root README](../README.md)                              |
 | What titles exist and how are they awarded?                              | [Titles Catalog](TITLES.md)                              |
 | What does adding a sign-in provider require?                             | [OAuth Provider Setup](OAUTH_PROVIDERS.md)               |

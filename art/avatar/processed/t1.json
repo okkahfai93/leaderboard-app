@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-09T11:10:57.613Z",
+  "tier": "t1",
+  "items": [
+    {
+      "path": "str-dex",
+      "source": "art/avatar/paths/str-dex/costume-t1/swordarm.png",
+      "source_sha256": "109f79f72fbfcb02900cec3c092eb9c8d202c9c91a16909d6e54691865dfef1a",
+      "output": "src/assets/sprites/avatars/t1/str-dex.png",
+      "output_sha256": "bc26b506064101a78808126345b266f24911d24b47a0c4c9c8b96a82bed78a28",
+      "output_bytes": 54921,
+      "native_output": "art/avatar/processed/native/t1/str-dex.png",
+      "native_output_sha256": "5a397a0989a65ff2d9d8c17432f0b878a1e6f5b8f1e5aaa6e4ad3f19ddeb7a76",
+      "dimensions": "1024x1024",
+      "app_dimensions": "512x512",
+      "strategy": "background-key",
+      "key_color": "#FD10EF",
+      "key_tolerance": 12,
+      "transparent_pixels": 709201,
+      "despilled_pixels": 0,
+      "removed_fringe": 13008,
+      "removed_specks": 130,
+      "filled_holes": 0,
+      "filled_pixels": 0,
+      "remaining_holes": 2,
+      "opaque_bbox": {
+        "minX": 41,
+        "minY": 48,
+        "maxX": 840,
+        "maxY": 958
+      },
+      "issues": []
+    }
+  ]
+}

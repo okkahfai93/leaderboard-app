@@ -1,0 +1,84 @@
+{
+  "path": "cha-dex",
+  "document": "master-sheet",
+  "class": "swashbuckler",
+  "state": "reference",
+  "direction": "n/a",
+  "model": "microsoft-mai-image-2.7-flash",
+  "seed": null,
+  "reference": null,
+  "field": "#FF00FF",
+  "appearance": {
+    "gender": "feminine",
+    "gender_cues": "tapered jaw, rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck, waist taper, hip line equal to shoulder line",
+    "hair": {
+      "form": "long, swept up and back with loose curls at the temples",
+      "hue": "raven-black",
+      "hex": "#352D3E",
+      "ramp": ["#140C18", "#352D3E", "#554C54"]
+    },
+    "eye": {
+      "hex": "#9FE0D8",
+      "name": "pale sea-glass teal",
+      "highlight": "#FFF3D6"
+    },
+    "skin": "tan",
+    "skin_ramp": ["#CC7C40", "#E19A5C", "#F3B673"],
+    "appearance_roll_seed": 20261217
+  },
+  "palette": "cha-dex",
+  "proportions": "3-head semi-chibi",
+  "physique": "slight - slight, light build; narrow through chest and limbs",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (26).png",
+  "master": "art/avatar/paths/cha-dex/master-sheet.png",
+  "master_sha256": "sha256:af737e6dc7485a0f68f36965a9b56d5b102a089f57399facb3382a4a2b3d1089",
+  "dimensions": "1024x1024",
+  "prompt_file": "art/avatar/prompts/cha-dex-master-sheet.prompt.txt",
+  "prompt_hash": "sha256:5f67bf8d4bef565681172ccabcc8e3386bb107f9fe6d6daaf286cf254b6ff24b",
+  "status": "approved",
+  "appearance_roll": {
+    "method": "single roll inside the path bands; feminine fixed",
+    "seed": 20261217,
+    "recorded_at": "2026-12-08T16:24:32Z",
+    "notes": "Hair form and hue from the Swashbuckler band (black/chestnut/raven; curled, feathered, or long and swept up; 20-30, arch, confident). The approved sheet renders a true raven-black with a violet-grey sheen, recorded as #140C18/#352D3E/#554C54 so every costume and the quantiser match the anchor; the light tone is #554C54, close to the planned #554E63. Eye colour is the path VFX mid #9FE0D8 (pale sea-glass teal); the rendered iris reads a sea-glass green near #98D0B0. The sheet's skin rendering is recorded as the tan #CC7C40/#E19A5C/#F3B673 ramp, with the dominant face tone about #F3B673 and the shadow about #CC7C40. Feminine presentation is frozen for every costume; only hair.form may change later. Field stays #FF00FF for the ladder; the master sheet's own background is a noisy #E30B79 and is never keyed."
+  },
+  "approval": {
+    "approved_at": "2026-12-08T16:27:03Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved, blockout', after QA of the supplied render.",
+    "waivers": [
+      "Background is a noisy magenta around #E30B79 rather than the flat #FF00FF field; accepted because the master sheet is the identity anchor and is never keyed. Every costume prompt keeps the recorded #FF00FF field.",
+      "Full-body view reads near-frontal rather than the 45-degree three-quarter; the blockout carries the 's' camera and pose.",
+      "Figure is about 3.0 heads (about 645 px tall with a ~215 px head) and fills about 63% of canvas height rather than exactly 3 heads at 90%; accepted as an identity reference, with the hero prompt still enforcing the 3-head block grid.",
+      "Hair renders as a near-black raven updo with loose curls at the temples rather than the prompt's swept-back wording; recorded as the #140C18/#352D3E/#554C54 ramp, inside the raven band.",
+      "Skin renders as a light warm tan (dominant about #F3B673) and is recorded as the tan #CC7C40/#E19A5C/#F3B673 ramp; the quantiser folds the render to the recorded three tones.",
+      "Iris renders sea-glass green near #98D0B0 rather than the recorded VFX mid #9FE0D8; recorded as #9FE0D8 because the eye hex must come from the path palette, and the quantiser folds the iris to the VFX ramp.",
+      "Clothing is a plain grey-tan tunic and trousers with a wrap collar seam and tall boots rather than a fully clean surface; plain and unornamented otherwise, accepted as a reference placeholder.",
+      "Palette swatches run cleaner and brighter than the path hex table (cloth light about #98B0C8 and the accent band leans saturated gold); the hex tables remain authoritative and final sprites quantise to them.",
+      "Image is anti-aliased with about 132k unique colours; the quantiser must fold it to the cha-dex palette."
+    ]
+  },
+  "qa": {
+    "proportion": "pass",
+    "gender": "pass",
+    "hair_eye_skin": "pass",
+    "plain_clothing": "waived",
+    "palette_groups": "pass",
+    "view": "waived",
+    "background": "waived",
+    "framing": "waived",
+    "reviewed_at": "2026-12-08T16:27:03Z",
+    "notes": [
+      "Figure measures about 645 px tall with a ~215 px head, about 3.0 heads, and fills about 63% of canvas height; the proportion is correct, while the 90% fill is waived for an identity reference and restated in the hero prompt.",
+      "Feminine cues hold across both panels: tapered jaw and rounded chin, thin arched brows, upper lash line, lower lip in skin-shadow, side locks framing the cheeks, narrow neck and waist taper.",
+      "Hair is a near-black raven updo with loose temple curls; the head, face and hair read as the same person in the full body and closeup.",
+      "Eyes read pale sea-glass green with dark outlines; skin reads as the recorded tan ramp and is consistent between panels.",
+      "Clothing is a plain grey-tan tunic and trousers with tall boots and no trim or ornament beyond a wrap collar seam; accepted as a reference placeholder.",
+      "Palette swatches show distinct Cloth, Accent, Metal, VFX and Shared groups; they run brighter than the hex table, which stays authoritative.",
+      "Background is a noisy magenta (#E30B79 dominant) rather than flat #FF00FF; it is an identity reference, not a keyed sprite.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the T0 blockout will carry the 's' camera."
+    ]
+  },
+  "next": "Build the T0 Bravo blockout (G1, coil, slight physique) from this approved sheet; the blockout prompt and manifest are prepared and awaiting generation."
+}

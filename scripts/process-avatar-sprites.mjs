@@ -4,11 +4,15 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const AVATARS_DIR = resolve(ROOT, "public/sprites/avatars");
-const PROCESSED_DIR = resolve(ROOT, "docs/avatar/assets/generated/processed");
+const ART_DIR = resolve(ROOT, "art/avatar");
+const AVATARS_DIR = resolve(ROOT, "src/assets/sprites/avatars");
+const PROCESSED_DIR = resolve(ART_DIR, "processed");
+const NATIVE_DIR = resolve(PROCESSED_DIR, "native");
 const PROFILE_DIR = resolve(ROOT, "src/features/profile");
-const PROMPTS_DIR = resolve(ROOT, "docs/avatar/assets/generated/prompts");
+const PROMPTS_DIR = resolve(ART_DIR, "prompts");
 const TIERS = ["t0", "t1", "t2", "t3"];
+const APP_SPRITE_SIZE = 512;
+const APP_SPRITE_MAX_BYTES = 200 * 1024;
 const BACKGROUND_TOLERANCE = 12;
 const BACKGROUND_CLEANUP_TOLERANCE = 10;
 const MAGENTA_CLEANUP_TOLERANCE = 120;
@@ -33,8 +37,9 @@ function tierOrder(tier) {
 function tierPaths(tier) {
   return {
     outDir: resolve(AVATARS_DIR, tier),
+    nativeDir: resolve(NATIVE_DIR, tier),
     summary: resolve(PROCESSED_DIR, `${tier}.json`),
-    appMap: resolve(PROFILE_DIR, `${tier}-avatars.json`),
+    appMap: resolve(PROFILE_DIR, `${tier}-avatars.ts`),
   };
 }
 
@@ -834,23 +839,52 @@ async function processManifest({ tier, path, manifest }) {
   // Hole fill is disabled, so remaining interior holes are expected and not a failure.
   // if (remainingHoles > 0) issues.push(`${remainingHoles} interior hole(s) remain after fill`);
 
-  const outputBuffer = await sharp(data, {
+  const nativeBuffer = await sharp(data, {
     raw: { width: info.width, height: info.height, channels: 4 },
   })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
 
-  const { outDir } = tierPaths(tier);
+  const appBuffer = await sharp(nativeBuffer)
+    .resize(APP_SPRITE_SIZE, APP_SPRITE_SIZE, { fit: "inside", kernel: "lanczos3" })
+    .png({
+      compressionLevel: 9,
+      adaptiveFiltering: true,
+      palette: true,
+      colours: 128,
+      dither: 0,
+    })
+    .toBuffer();
+
+  const appMeta = await sharp(appBuffer).metadata();
+  if (appMeta.width !== APP_SPRITE_SIZE || appMeta.height !== APP_SPRITE_SIZE) {
+    throw new Error(
+      `${tier}/${path}: expected ${APP_SPRITE_SIZE}x${APP_SPRITE_SIZE} app derivative, got ${appMeta.width}x${appMeta.height}`,
+    );
+  }
+  if (appBuffer.length > APP_SPRITE_MAX_BYTES) {
+    console.warn(
+      `${tier}/${path}: app derivative is ${Math.round(appBuffer.length / 1024)} KB, above the ${Math.round(APP_SPRITE_MAX_BYTES / 1024)} KB target`,
+    );
+  }
+
+  const { outDir, nativeDir } = tierPaths(tier);
   await mkdir(outDir, { recursive: true });
-  await writeFile(resolve(outDir, `${path}.png`), outputBuffer);
+  await mkdir(nativeDir, { recursive: true });
+  await writeFile(resolve(nativeDir, `${path}.png`), nativeBuffer);
+  await writeFile(resolve(outDir, `${path}.png`), appBuffer);
 
   return {
     path,
     source: manifest.source_image,
     source_sha256: sha256(sourceBuffer),
-    output: `public/sprites/avatars/${tier}/${path}.png`,
-    output_sha256: sha256(outputBuffer),
+    output: `src/assets/sprites/avatars/${tier}/${path}.png`,
+    output_sha256: sha256(appBuffer),
+    output_bytes: appBuffer.length,
+    native_output: `art/avatar/processed/native/${tier}/${path}.png`,
+    native_output_sha256: sha256(nativeBuffer),
     dimensions: `${info.width}x${info.height}`,
+    app_dimensions: `${APP_SPRITE_SIZE}x${APP_SPRITE_SIZE}`,
     strategy: magentaKey ? "magenta-key" : chroma ? "chroma-key" : "background-key",
     key_color: `#${background
       .map((value) => value.toString(16).padStart(2, "0"))
@@ -871,6 +905,24 @@ async function processManifest({ tier, path, manifest }) {
     opaque_bbox: opaqueBounds(data, info.width, info.height),
     issues,
   };
+}
+
+function appImportName(tier, path) {
+  return `${tier}${path
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("")}`;
+}
+
+function renderAppMap(tier, results) {
+  const imports = results.map(
+    (result) =>
+      `import ${appImportName(tier, result.path)} from "@/assets/sprites/avatars/${tier}/${result.path}.png";`,
+  );
+  const entries = results.map(
+    (result) => `  "${result.path}": ${appImportName(tier, result.path)},`,
+  );
+  return `${imports.join("\n")}\n\nexport const ${tier}AvatarSources = {\n${entries.join("\n")}\n} as const;\n`;
 }
 
 const MANIFESTS = await discoverApprovedManifests();
@@ -900,19 +952,7 @@ for (const [tier, results] of [...resultsByTier.entries()].sort(
     paths.summary,
     `${JSON.stringify({ generated_at: generatedAt, tier, items: results }, null, 2)}\n`,
   );
-  await writeFile(
-    paths.appMap,
-    `${JSON.stringify(
-      Object.fromEntries(
-        results.map((result) => [
-          result.path,
-          `/${result.output.replace(/^public\//, "")}?v=${result.output_sha256.slice(0, 8)}`,
-        ]),
-      ),
-      null,
-      2,
-    )}\n`,
-  );
+  await writeFile(paths.appMap, renderAppMap(tier, results));
   failures.push(...results.filter((result) => result.issues.length > 0));
 }
 

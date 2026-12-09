@@ -1,0 +1,70 @@
+{
+  "path": "cha-int",
+  "costume": "T0",
+  "document": "blockout",
+  "role": "structural-guidance",
+  "rank_title": "Seer",
+  "pose_variant": "G1",
+  "pose_archetype": "column",
+  "pose": "Torso=upright | Lead=in front of chest | Off=over lead,vertical at chest | Head=chin down | Feet=even,both flat",
+  "bearing": "guarded and bowed, chin slightly down, hands stacked on the staff at chest height, staff planted beside the near foot, weight even, robe worn at the hem",
+  "physique": "slight",
+  "physique_clause": "slight, light build; narrow through chest and limbs",
+  "silhouette_masses": "plain robes with soft shoulders and a flared hem; a veil containing the hair with only the face and two short side locks showing; one tall wooden staff planted beside the near foot, its shaft held vertically at chest height by both stacked hands and its plain rounded knob above them; a short dagger sheathed flat at the belt, not held; no shoulder mass",
+  "palette": "cha-int",
+  "field": "#FF00FF",
+  "blockout_colours": {
+    "cloth": "#45518A",
+    "accent": null,
+    "metal": "#A7ACB2",
+    "skin": "#E9B696",
+    "hair": "#B0B3CD",
+    "vfx": null
+  },
+  "reference_mode": "structure-only",
+  "master": "art/avatar/paths/cha-int/master-sheet.png",
+  "master_sha256": "sha256:e095b45965c3c74e3a53f77ee9ebd71a4aa88b259f63b30002bda4b652fca770",
+  "prompt_file": "art/avatar/prompts/cha-int-costume-t0-blockout.prompt.txt",
+  "prompt_hash": "sha256:f55255f9c3e2f3db60e5df82dfe91927b0200bb55b93abf9f0dc97b1a1d2b1a7",
+  "source_image": "art/avatar/prompts/microsoft-mai-image-2.7-flash-generated (30).png",
+  "blockout": "art/avatar/paths/cha-int/costume-t0/blockout.png",
+  "blockout_sha256": "sha256:018bc7eaef581e0bbca3baf42d0dd404f5d503ec7f505e2a4839cad2be13e277",
+  "dimensions": "1024x1024",
+  "status": "approved",
+  "approval": {
+    "approved_at": "2026-12-08T16:33:00Z",
+    "approved_by": "user",
+    "supersedes": null,
+    "notes": "Approved under the user's instruction: 'if approved, prompt', after QA of the revised render. The veil now contains the hair and the staff reads clearly as a planted wooden staff.",
+    "waivers": [
+      "Background is a noisy magenta around #E30A78 with a drawn ground line rather than the flat #FF00FF field; it is a control image and is never keyed. The hero prompt keeps #FF00FF.",
+      "Body reads near-frontal rather than the 45-degree three-quarter; the face looks toward camera and the guard is structurally usable. The hero prompt will carry the 's' camera.",
+      "Figure is about 3.1 heads (about 950 px tall with a roughly 310 px head) and fills about 93% of canvas height; close to the target, and the hero prompt restates the 3-head grid.",
+      "Light interior detail: black eye dashes, a hood seam, a belt line, the dagger crossguard and pommel, and a soft anti-aliased outline. Masses otherwise approximate one tone per material slot; the hero prompt drops the face and interior detail.",
+      "Blockout colours approximate the requested mid-tones: cloth about #555EAD, skin about #FDC891, hair about #C8C3E6 and the dagger grey about #ADB4C2. The staff renders in a warm wood tone about #FAC874 rather than the metal mid-tone; accepted because it is a wooden staff and the blockout is never quantised."
+    ]
+  },
+  "qa": {
+    "pose_archetype": "pass",
+    "front_view": "waived",
+    "framing": "pass",
+    "proportion": "pass",
+    "plain_masses": "waived",
+    "flatness": "waived",
+    "figure_count": "pass",
+    "hands": "pass",
+    "headwear": "pass",
+    "background": "waived",
+    "reviewed_at": "2026-12-08T16:33:00Z",
+    "notes": [
+      "Pose matches G1 column: torso upright; both hands stack on one vertical staff at chest height; chin down; both feet flat and even on the baseline.",
+      "One figure with two arms, two legs and exactly two hands, both gripping the staff; the staff is planted beside the near foot with a plain rounded knob above the hands and a continuous shaft.",
+      "The veil contains the hair, with only two short side locks framing the face; no hair mass spills behind the shoulders.",
+      "The dagger is sheathed flat at the belt with a small crossguard and round pommel and is not held; the staff is the only held item.",
+      "Robes read as one plain cloth mass with soft shoulders, a belt merged into the cloth and a flared, worn hem; no shoulder mass.",
+      "Blockout colours approximate the requested mid-tones; the staff renders as a warm wood tone, which suits a wooden staff and is never quantised.",
+      "Background is a noisy magenta with a drawn ground line; it is a control image and is never keyed."
+    ]
+  },
+  "next": "The T0 Seer hero is approved; post-process remains pending."
+}

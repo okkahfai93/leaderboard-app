@@ -1,17 +1,17 @@
 import { STAT_KEYS } from "@/lib/scoring";
 import type { StatCode, StatTotals } from "@/types/db";
-import t0AvatarSources from "@/features/profile/t0-avatars.json";
-import t1AvatarSources from "@/features/profile/t1-avatars.json";
-import t2AvatarSources from "@/features/profile/t2-avatars.json";
-import t3AvatarSources from "@/features/profile/t3-avatars.json";
+import { t0AvatarSources } from "@/features/profile/t0-avatars";
+import { t1AvatarSources } from "@/features/profile/t1-avatars";
+import { t2AvatarSources } from "@/features/profile/t2-avatars";
+import { t3AvatarSources } from "@/features/profile/t3-avatars";
 
-type AvatarSourceMap = Record<string, string>;
+type AvatarSourceMap = Readonly<Record<string, string>>;
 
 export type CoveredAvatarPath = keyof typeof t0AvatarSources;
 
 export const T0_AVATAR_SRC = t0AvatarSources;
 
-const TIER_AVATAR_SRC: AvatarSourceMap[] = [
+const TIER_AVATAR_SRC: readonly AvatarSourceMap[] = [
   t0AvatarSources,
   t1AvatarSources,
   t2AvatarSources,

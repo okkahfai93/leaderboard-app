@@ -20,3 +20,11 @@
 ## Ignored paths
 
 - `_deprecated/` is deprecated and out of scope for all work unless explicitly mentioned by the user. Do not read, search, index, edit, reference, or use files in this folder to inform implementation or decisions. Otherwise, treat it as if it does not exist.
+
+## Assets
+
+- Source-only art belongs in `art/`: raw generations, master sheets, blockouts, prompts, unused SFX, and brand masters. Never import from `art/` or copy it into `public/`.
+- Shipped assets belong in `src/assets/` and must be imported by code so Vite emits only referenced files. Do not use string URLs to shipped sprites or sounds.
+- `public/` is reserved for the fixed-URL allowlist: favicons, PWA icons, `site.webmanifest`, and `_headers`. Do not place generated images or SFX there.
+- Run `npm run assets:avatars` after approving sprite manifests and `npm run check:assets` before finishing asset work. The build runs both asset checks.
+- See `docs/ASSETS.md` for the lanes, naming, publishing flow, and size limits.
