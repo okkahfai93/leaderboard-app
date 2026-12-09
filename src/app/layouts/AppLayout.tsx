@@ -6,6 +6,7 @@ import {
   House,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   MessageSquare,
   Send,
   ShieldCheck,
@@ -18,7 +19,9 @@ import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppVersion } from "@/components/AppVersion";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { CharacterBootstrap } from "@/features/profile/CharacterBootstrap";
+import { useWhatsNewUnread } from "@/stores/whatsNew";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -43,6 +46,7 @@ export function AppLayout() {
   const { t } = useTranslation();
   const { session, profile, isOrganizer, signOut } = useAuth();
   const adventure = useAdventureMode();
+  const whatsNewUnread = useWhatsNewUnread();
   const location = useLocation();
   const [feedbackPromptDismissed, setFeedbackPromptDismissed] = useState(() => {
     try {
@@ -110,6 +114,7 @@ export function AppLayout() {
             )}
           </nav>
           <div className="flex items-center gap-2">
+            {session && <NotificationBell />}
             <ThemeToggle />
             <LanguageSwitcher />
             {!session ? (
@@ -151,6 +156,20 @@ export function AppLayout() {
                   <DropdownMenuItem asChild>
                     <Link to="/feedback">
                       <MessageSquare className="mr-2 h-4 w-4" /> {t("layout.sendFeedback")}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/whats-new">
+                      <Megaphone className="mr-2 h-4 w-4" /> {t("nav.whatsNew")}
+                      {whatsNewUnread && (
+                        <>
+                          <span
+                            aria-hidden
+                            className="ml-auto h-2 w-2 rounded-full bg-amber-500 dark:bg-amber-300"
+                          />
+                          <span className="sr-only">{t("whatsNew.unread")}</span>
+                        </>
+                      )}
                     </Link>
                   </DropdownMenuItem>
                   {isOrganizer && (

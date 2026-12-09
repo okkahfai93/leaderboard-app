@@ -14,6 +14,7 @@
 - A release is one patch-minor-major bump applied consistently: update `package.json`, `package-lock.json` (both `version` fields), `CHANGELOG.md` (move `Unreleased` into a `## [version] - YYYY-MM-DD` section and add the compare links), and `docs/overview.html`.
 - In `docs/overview.html`, update every version stamp, not just the nav badge: the nav `Pilot build · vX.Y.Z` tag, the roadmap `Shipped · vX.Y.Z` status, and the footer `Reflects pilot build vX.Y.Z` line. Grep for the previous version to confirm none remain.
 - Also fold user-visible changes shipped in that release into the overview's as-built content (feature cards, shipped list), so the page stays accurate.
+- Also add or update the matching entry in `src/content/releaseNotes.ts` for the in-app What's new page. Use plain language and include member- and organizer-visible changes only; keep admin tooling and backend/security internals out.
 - After updating, commit the release bump, tag `vX.Y.Z` with an annotated tag, and push both the branch and the tag.
 
 ## Ignored paths

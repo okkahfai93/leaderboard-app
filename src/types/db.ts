@@ -10,6 +10,15 @@ export type TitleStatMode = "role" | "event" | "none" | "all";
 export type CharacterStatus = "active" | "retired";
 export type AwardSource = "attendance" | "title" | "auto";
 export type StatCode = "str" | "dex" | "int" | "cha";
+export type NotificationKind =
+  | "release"
+  | "tier_up"
+  | "title"
+  | "level_up"
+  | "event_reminder"
+  | "event_published"
+  | "season_started"
+  | "season_ended";
 
 export type StatTotals = Record<StatCode, number>;
 
@@ -139,6 +148,23 @@ export interface ProgressionCelebration {
   source: string;
   created_at: string;
   celebrated_at: string | null;
+}
+
+export interface AppNotification {
+  id: string;
+  profile_id: string;
+  kind: NotificationKind;
+  season_id: string | null;
+  dedupe_key: string;
+  payload: Json;
+  read_at: string | null;
+  created_at: string;
+  expires_at: string | null;
+}
+
+export interface NotificationFeedRow extends AppNotification {
+  unread_count: number;
+  total_count: number;
 }
 
 export interface Character {
@@ -572,6 +598,7 @@ export type Database = {
       event_participants: Table<EventParticipant>;
       profile_titles: Table<ProfileTitle>;
       progression_celebrations: Table<ProgressionCelebration>;
+      notifications: Table<AppNotification>;
       characters: Table<Character>;
       point_awards: Table<PointAward>;
       level_thresholds: Table<LevelThreshold>;
@@ -635,6 +662,30 @@ export type Database = {
       };
       acknowledge_progression_celebrations: {
         Args: { p_ids: string[] };
+        Returns: number;
+      };
+      sync_notifications: {
+        Args: { p_release_version?: string | null };
+        Returns: number;
+      };
+      acknowledge_release_notification: {
+        Args: { p_release_version: string };
+        Returns: number;
+      };
+      notifications_feed: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_unread_only?: boolean;
+        };
+        Returns: NotificationFeedRow[];
+      };
+      mark_notifications_read: {
+        Args: { p_ids: string[] };
+        Returns: number;
+      };
+      mark_all_notifications_read: {
+        Args: Record<string, never>;
         Returns: number;
       };
       character_progression: {
@@ -742,6 +793,7 @@ export type Database = {
       character_status: CharacterStatus;
       award_source: AwardSource;
       stat_code: StatCode;
+      notification_kind: NotificationKind;
     };
     CompositeTypes: { [_ in never]: never };
   };
