@@ -20,6 +20,11 @@ export const RELEASE_NOTES: ReleaseNotesGroup[] = [
     date: "2026-12-09",
     entries: [
       {
+        category: "added",
+        en: "You can now turn on browser push reminders for events you're going to, and for season start and end, so they reach you even when the app is closed.",
+        zhCN: "现在可以开启浏览器推送提醒，在活动即将开始以及赛季开始、结束时收到通知，即使应用已关闭也能收到。",
+      },
+      {
         category: "fixed",
         en: "Bug fixes and stability improvements.",
         zhCN: "错误修复和稳定性改进。",

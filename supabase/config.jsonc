@@ -485,6 +485,10 @@
     },
     "admin-member-email": {
       "verify_jwt": true
+    },
+    "push-dispatch": {
+      // Invoked by pg_cron, not a user. The function checks x-push-dispatch-token itself.
+      "verify_jwt": false
     }
   },
 

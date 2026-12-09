@@ -160,6 +160,9 @@ export interface AppNotification {
   read_at: string | null;
   created_at: string;
   expires_at: string | null;
+  pushed_at?: string | null;
+  push_attempts?: number;
+  push_last_error?: string | null;
 }
 
 export interface NotificationFeedRow extends AppNotification {

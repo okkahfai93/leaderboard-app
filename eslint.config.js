@@ -32,6 +32,7 @@ export default tseslint.config(
     files: [
       "src/components/ui/**/*.tsx",
       "src/features/auth/AuthProvider.tsx",
+      "src/features/notifications/OneSignalProvider.tsx",
       "src/features/join/JoinQr.tsx",
       "src/features/profile/Avatar.tsx",
     ],

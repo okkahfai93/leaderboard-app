@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Members can now opt in to browser push reminders for events they are going to and for season start/end, delivered even when the app is closed.
 - Admins now have a pilot insights page with participation, weekly activity, D7/D14 retention, cohorts, mode split, event funnels, notification engagement, progression, and feature usage.
 - First-party analytics now records page and intent events through validated RPCs, with a 365-day retention job and no PII.
 

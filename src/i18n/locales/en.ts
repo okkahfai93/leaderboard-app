@@ -205,6 +205,25 @@ const en = {
       },
     },
   },
+  push: {
+    title: "Event reminders",
+    description:
+      "Get a push when an event you're going to is about to start, and when a season starts or ends.",
+    enable: "Turn on reminders",
+    enabling: "Turning on…",
+    enabledToast: "Push reminders are on",
+    welcomeTitle: "You're subscribed",
+    welcomeMessage: "Event reminders and season updates will arrive here.",
+    unsupportedTitle: "Add to Home Screen to get push",
+    unsupportedBody:
+      "On iPhone and iPad, add this site to your Home Screen before enabling notifications.",
+    blockedTitle: "Notifications are blocked",
+    blockedBody:
+      "Allow notifications for this site in your browser settings, then reload the page.",
+    rsvpPrompt: "Want a reminder before this event starts?",
+    rsvpAction: "Turn on reminders",
+    error: "Could not turn on push notifications",
+  },
   home: {
     openLeaderboard: "Open the leaderboard",
     browseEvents: "Browse events",

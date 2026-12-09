@@ -8,6 +8,7 @@ export const config = {
   communitySlug: String(env.VITE_COMMUNITY_SLUG || "community-quest").trim(),
   showCommunityIdentity: String(env.VITE_SHOW_COMMUNITY_IDENTITY || "false").trim() === "true",
   turnstileSiteKey: String(env.VITE_TURNSTILE_SITE_KEY || "").trim(),
+  onesignalAppId: String(env.VITE_ONESIGNAL_APP_ID || "").trim(),
   refreshIntervalMs: 30_000,
 };
 

@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { EmptyState, ErrorState, LoadingBlock } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { NotificationItem } from "@/features/notifications/NotificationItem";
+import { PushOptInCard } from "@/features/notifications/PushOptInCard";
 import {
   invalidateNotifications,
   markAllNotificationsRead,
@@ -76,6 +77,8 @@ export function NotificationsPage() {
           </Button>
         }
       />
+
+      <PushOptInCard />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex rounded-xl bg-muted/60 p-1" role="group" aria-label={t("notifications.filterLabel")}>

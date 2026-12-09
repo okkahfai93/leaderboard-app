@@ -50,6 +50,7 @@ Defined in `src/lib/config.ts`; these are the only variables the browser reads.
 | `VITE_COMMUNITY_NAME` | No | Static community name before the settings query resolves. Defaults to `Community Quest`. |
 | `VITE_COMMUNITY_SLUG` | No | Static community slug before the settings query resolves. Defaults to `community-quest`. |
 | `VITE_SHOW_COMMUNITY_IDENTITY` | No | `true` re-enables the community identity editor and join QR. Defaults to `false`. |
+| `VITE_ONESIGNAL_APP_ID` | No | OneSignal Web Push app ID. Leave empty to disable browser push. Requires `public/OneSignalSDKWorker.js`; see [Push notifications](docs/PUSH_NOTIFICATIONS.md). |
 
 Minimal production build environment:
 
@@ -60,6 +61,8 @@ VITE_TURNSTILE_SITE_KEY=your-turnstile-site-key
 ```
 
 Never put `SUPABASE_SERVICE_ROLE_KEY` or a database password in the SPA. Only public `VITE_*` values belong in Cloudflare.
+
+Browser push is optional. When `VITE_ONESIGNAL_APP_ID` is set, the app loads the OneSignal Web SDK, links `profiles.id` as the OneSignal external ID, and sends event reminders and season start/end pushes from a Supabase Edge Function. The service worker lives at `public/OneSignalSDKWorker.js`. Dashboard, secrets, dispatch cron, and troubleshooting are documented in [docs/PUSH_NOTIFICATIONS.md](docs/PUSH_NOTIFICATIONS.md).
 
 `VITE_TURNSTILE_SITE_KEY` is optional only when Supabase CAPTCHA is disabled. If Supabase CAPTCHA is enabled but this variable is missing, the client hides the Turnstile widget and sends no token, so guest and email auth fail with `no captcha token found`.
 

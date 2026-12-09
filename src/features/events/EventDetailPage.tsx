@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { useOneSignal } from "@/features/notifications/OneSignalProvider";
 import { EventShare } from "@/features/events/EventShare";
 import { EventStatusPill } from "@/features/events/EventCard";
 import { SeriesOccurrenceList } from "@/features/events/SeriesOccurrenceList";
@@ -52,6 +53,7 @@ export function EventDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const { profile, isOrganizer, isAdmin } = useAuth();
+  const { supported, optedIn, permission, enablePush } = useOneSignal();
   const adventure = useAdventureMode();
   const access = isAdmin ? "admin" : isOrganizer ? "organizer" : "member";
   const { data, error, isLoading, mutate: refresh } = useEventDetail(id, access);
@@ -78,6 +80,19 @@ export function EventDetailPage() {
     try {
       await rsvpEvent(data.event.id, status);
       toast.success(status === "going" ? t("events.rsvpSavedGoing") : t("events.rsvpSavedCantGo"));
+      if (status === "going" && supported && !optedIn && permission !== "denied") {
+        toast(t("push.rsvpPrompt"), {
+          action: {
+            label: t("push.rsvpAction"),
+            onClick: () => {
+              void enablePush().then((enabled) => {
+                if (enabled) toast.success(t("push.enabledToast"));
+                else toast.error(t("push.error"));
+              });
+            },
+          },
+        });
+      }
       await Promise.all([refresh(), mutate(swrKeys.events(data.event.season_id))]);
     } catch (cause) {
       toast.error(t("events.rsvpSaveFailed"), {

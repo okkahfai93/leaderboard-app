@@ -13,6 +13,7 @@ const MEDIA_EXTENSIONS = new Set([".png", ".jpg", ".jpeg", ".webp", ".avif", ".m
 
 const PUBLIC_ALLOW = new Set([
   "_headers",
+  "OneSignalSDKWorker.js",
   "apple-touch-icon.png",
   "favicon-32.png",
   "favicon.ico",
